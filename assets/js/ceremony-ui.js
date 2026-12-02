@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard } from './dom.js?v=wedding-features-75';
-import { formatDate } from './content.js?v=wedding-features-75';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-75';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-75';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-75';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu } from './dom.js?v=wedding-features-76';
+import { formatDate } from './content.js?v=wedding-features-76';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-76';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-76';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-76';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -928,10 +928,12 @@ export function renderCeremony(ctx) {
       E('div', { class: 'page-actions ceremony-action-bar' },
         button('🎙️ 라이브 큐시트 모드', openLiveCueSheetModal, 'button'),
         button('📤 역할별 브리핑 팩', openRoleBriefingModal, 'button quiet'),
-        button('📋 타임테이블·식순 복사', () => copyCeremonyPlanText(ctx, timeline, orderSteps, cPlan, inv, baseTime, isNoOfficiant, bgmMap), 'button quiet'),
-        button('🎤 사회자 대본 복사', () => copyAmorMcScript(ctx, inv, cPlan, bgmMap), 'button quiet'),
-        button('🖨️ 서약서·선언문 인쇄', printCeremonyPapersOnly, 'button quiet'),
-        button('🖨️ 전체 인쇄 / PDF', () => window.print(), 'button quiet'))),
+        actionOverflowMenu([
+          ['📋 타임테이블·식순 복사', () => copyCeremonyPlanText(ctx, timeline, orderSteps, cPlan, inv, baseTime, isNoOfficiant, bgmMap)],
+          ['🎤 사회자 대본 복사', () => copyAmorMcScript(ctx, inv, cPlan, bgmMap)],
+          ['🖨️ 서약서·선언문 인쇄', printCeremonyPapersOnly],
+          ['🖨️ 전체 인쇄 / PDF', () => window.print()]
+        ], { label: '⋯ 복사 · 인쇄', ariaLabel: '본식 식순 복사 및 인쇄 메뉴' }))),
     E('div', { class: 'amor-cue-grid', 'aria-label': '순천아모르웨딩컨벤션 현장 진행 핵심 포인트' },
       E('div', { class: 'amor-cue-card' },
         E('span', { class: 'amor-cue-tag' }, '🪑 홀 하객석 방향'),

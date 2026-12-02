@@ -832,6 +832,7 @@ body.is-guest-mode #main:has(> .invitation) .page-header .page-actions {
   font-family: var(--display);
   font-size: clamp(23px, 3.2vw, 30px);
   font-weight: 700;
+  line-height: 1.35;
   color: var(--ink);
   margin: 18px 0 6px;
   letter-spacing: -0.025em;
@@ -2157,10 +2158,24 @@ a.spec-chip:hover {
 @media (max-width: 680px) {
   body { font-size: 14px; }
   .button { max-width: 100%; text-align: center; }
-  .header-inner { padding: 10px 14px; gap: 8px; }
-  .brand { font-size: 15px; }
-  .brand-mark { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
-  .manage-button { padding: 7px 12px; font-size: 12px; min-height: 35px; white-space: nowrap; }
+  button.text-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 8px;
+  }
+  .invitation-text-btn,
+  .invitation-bgm-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+  .header-inner { padding: 8px 12px; gap: 6px 8px; }
+  .brand { font-size: 14px; gap: 7px; min-width: 0; }
+  .brand small { display: none; }
+  .brand-mark { width: 28px; height: 28px; font-size: 12.5px; border-radius: 9px; }
+  .header-actions { gap: 5px; }
+  .manage-button { padding: 6px 10px; font-size: 11.5px; min-height: 36px; white-space: nowrap; }
   .main { padding: 18px 14px 56px; }
   body.is-guest-mode[data-route="invitation"] .main {
     padding: 12px 12px 92px;
@@ -2773,11 +2788,11 @@ body.is-mobile-menu-open { overflow: hidden; }
     display: inline-flex;
     padding: 7px 11px;
     font-size: 12.5px;
-    min-height: 35px;
+    min-height: 36px;
   }
 }
 @media (max-width: 440px) {
-  .button.mobile-menu-btn { padding: 6px 9px; font-size: 11.5px; }
+  .button.mobile-menu-btn { padding: 6px 9px; font-size: 11.5px; min-height: 36px; }
   body.is-guest-mode[data-route="invitation"] .header-inner { flex-wrap: wrap; }
   body.is-guest-mode[data-route="invitation"] .main-nav-wrap { order: 3; flex-basis: 100%; width: 100%; }
 }

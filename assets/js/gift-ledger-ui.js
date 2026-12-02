@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox } from './dom.js?v=wedding-features-75';
-import { formatDate } from './content.js?v=wedding-features-75';
-import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS } from './preferences.js?v=wedding-features-75';
-import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-75';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-75';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-76';
+import { formatDate } from './content.js?v=wedding-features-76';
+import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS } from './preferences.js?v=wedding-features-76';
+import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-76';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-76';
 
 let giftSideFilter = 'all';
 let giftChannelFilter = 'all';
@@ -1015,12 +1015,14 @@ export function renderGiftLedgerBoard(ctx) {
         button('⚡ 축의대 빠른 입력', () => openQuickGiftEntryModal(ctx)),
         button('📤 내역·CSV 일괄 등록', () => openGiftImportModal(ctx), 'button quiet'),
         summary.thankYouPending > 0 ? button(`📨 미감사 ${summary.thankYouPending}명 연속 보내기`, () => openBatchThankYouModal(ctx), 'button quiet') : null,
-        button('+ 상세 기록', () => openGiftEditor(ctx), 'button quiet'),
-        list.length ? button('🖨️ 정산표 인쇄', () => printDedicatedSheet('print-gift-sheet', buildGiftPrintSheet(ctx, list)), 'button quiet') : null,
-        list.length ? button('📥 CSV 내보내기', () => {
-          downloadText(giftsToCsv(list), 'wedding-gift-ledger.csv', 'text/csv;charset=utf-8');
-          ctx.toast('축의금 정산 장부(wedding-gift-ledger.csv)를 내려받았습니다.');
-        }, 'button quiet') : null)),
+        actionOverflowMenu([
+          ['+ 상세 기록', () => openGiftEditor(ctx)],
+          list.length ? ['🖨️ 정산표 인쇄', () => printDedicatedSheet('print-gift-sheet', buildGiftPrintSheet(ctx, list))] : null,
+          list.length ? ['📥 CSV 내보내기', () => {
+            downloadText(giftsToCsv(list), 'wedding-gift-ledger.csv', 'text/csv;charset=utf-8');
+            ctx.toast('축의금 정산 장부(wedding-gift-ledger.csv)를 내려받았습니다.');
+          }] : null
+        ], { label: '⋯ 상세 · 인쇄', ariaLabel: '축의금 장부 상세 기록 및 내보내기 메뉴' }))),
     E('div', { class: 'ledger-kpi-grid' },
       E('div', { class: 'ledger-kpi-card is-accent' },
         E('span', { class: 'small muted' }, '축의금 합계'),

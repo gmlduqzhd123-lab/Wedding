@@ -1,7 +1,7 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-75';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-75';
-import { E, S, button, linkButton, externalLink, image, downloadText } from './dom.js?v=wedding-features-75';
-import { renderInvitationBgmControls } from './bgm.js?v=wedding-features-75';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-76';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-76';
+import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-76';
+import { renderInvitationBgmControls } from './bgm.js?v=wedding-features-76';
 import {
   formatKoreanTimeLabel,
   buildInvitationShareMessages,
@@ -13,7 +13,7 @@ import {
   downloadInvitationCardPng,
   triggerBlobDownload,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-75';
+} from './invitation-card.js?v=wedding-features-76';
 
 function renderInvitationParents(info) {
   const gp = (info.groomParents || '').trim();
@@ -469,9 +469,11 @@ export function renderInvitationView(ctx) {
   const headerActions = guestMode ? null : E('div', { class: 'page-actions' },
     ctx.editButton('예식 정보 편집', () => ctx.openEditor('invitation')),
     button('👀 하객 미리보기', () => ctx.toggleGuestPreview(true), 'button quiet'),
-    button('📱 390px 폰 미리보기', () => openMobilePreviewModal(ctx), 'button quiet'),
-    button('💬 초대 문구', () => openInvitationMessageModal(ctx), 'button quiet'),
-    button('📱 QR · 공유', () => openInvitationQrModal(ctx), 'button quiet'));
+    actionOverflowMenu([
+      ['📱 390px 폰 미리보기', () => openMobilePreviewModal(ctx)],
+      ['💬 초대 문구 복사', () => openInvitationMessageModal(ctx)],
+      ['📱 QR · 링크 공유', () => openInvitationQrModal(ctx)]
+    ], { label: '⋯ 미리보기 · 공유', ariaLabel: '청첩장 미리보기 및 공유 메뉴' }));
   const topHeader = guestMode && hasContent
     ? null
     : ctx.pageHeader('소중한 분들을 초대합니다.', guestMode ? '두 사람의 새로운 시작을 함께 축복해 주세요.' : '우리의 마음과 예식 안내를 한 장에 담아요.', headerActions, 'THE INVITATION');
@@ -487,7 +489,7 @@ export function renderInvitationView(ctx) {
           ctx.renderPetalsButton(),
           ctx.renderLargeTextButton(),
           renderInvitationBgmControls(ctx.toast))),
-      E('div', { class: 'invitation-title' }, '우리 두 사람, 결혼합니다'),
+      E(guestMode ? 'h1' : 'div', { class: 'invitation-title' }, '우리 두 사람, 결혼합니다'),
       E('p', { class: 'invitation-sub' }, 'With love, together'),
       renderInvitationHeroVisual(info, content.albums, ctx.openPhotos),
       (info.partner1 || info.partner2 || info.groomParents || info.brideParents) ? E('div', { class: 'invitation-couple-plaque' },

@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-75';
-import { safeUrl, validDate } from './content.js?v=wedding-features-75';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-75';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-75';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-76';
+import { safeUrl, validDate } from './content.js?v=wedding-features-76';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-76';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-76';
 import {
   CORE_REGION_KEYS,
   MORE_DESTINATION_NOTES,
@@ -24,7 +24,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-75';
+} from './travel.js?v=wedding-features-76';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -34,7 +34,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-75';
+} from './travel-tools-ui.js?v=wedding-features-76';
 
 export { tripFlightBadge };
 
@@ -49,10 +49,13 @@ let tripSearchQuery = '';
 let overviewExpanded = false;
 let compareDiffOnly = false;
 let tripCompactMode = true;
-let tripVisibleLimit = 12;
+let tripVisibleLimit = null;
 let moreDestinationsExpanded = false;
 let moreSubRegionFilter = 'all';
-const TRIP_PAGE_STEP = 12;
+
+export function defaultTripPageStep(width = typeof window !== 'undefined' ? window.innerWidth : 1280) {
+  return width <= 680 ? 6 : 12;
+}
 
 function sortTripList(trips) {
   return tripSort === 'recommended'
@@ -69,10 +72,12 @@ export function ensureTripVisible(ctx, tripId) {
     moreSubRegionFilter = 'all';
     return changed;
   }
+  const step = defaultTripPageStep();
+  if (tripVisibleLimit === null) tripVisibleLimit = step;
   const orderedCore = sortedTrips(ctx).filter(isCoreRegionTrip);
   const idx = orderedCore.findIndex(item => item.id === tripId);
   if (idx >= tripVisibleLimit) {
-    tripVisibleLimit = Math.ceil((idx + 1) / TRIP_PAGE_STEP) * TRIP_PAGE_STEP;
+    tripVisibleLimit = Math.ceil((idx + 1) / step) * step;
     return true;
   }
   return false;
@@ -165,7 +170,7 @@ export function resetTripFilters() {
   tripRegionFilter = 'all';
   tripAgencyFilter = 'all';
   tripSearchQuery = '';
-  tripVisibleLimit = TRIP_PAGE_STEP;
+  tripVisibleLimit = defaultTripPageStep();
   moreSubRegionFilter = 'all';
 }
 
@@ -912,7 +917,7 @@ function tripSortControl(ctx) {
   agencySelect.addEventListener('change', () => {
     const before = agencySelect.getBoundingClientRect().top;
     tripAgencyFilter = agencySelect.value;
-    tripVisibleLimit = TRIP_PAGE_STEP;
+    tripVisibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-agency-filter');
     target?.focus({ preventScroll: true });
@@ -926,7 +931,7 @@ function tripSortControl(ctx) {
     onInput: (val, el) => {
       const before = el.getBoundingClientRect().top, start = el.selectionStart, end = el.selectionEnd;
       tripSearchQuery = val;
-      tripVisibleLimit = TRIP_PAGE_STEP;
+      tripVisibleLimit = defaultTripPageStep();
       ctx.render();
       const target = $('#trip-search');
       if (target) {
@@ -941,7 +946,7 @@ function tripSortControl(ctx) {
   favCheck.addEventListener('change', () => {
     const before = favCheck.getBoundingClientRect().top;
     tripFavoritesOnly = favCheck.checked;
-    tripVisibleLimit = TRIP_PAGE_STEP;
+    tripVisibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-favorites-only');
     target?.focus({ preventScroll: true });
@@ -952,7 +957,7 @@ function tripSortControl(ctx) {
   noteCheck.addEventListener('change', () => {
     const before = noteCheck.getBoundingClientRect().top;
     withTripNoteOnly = noteCheck.checked;
-    tripVisibleLimit = TRIP_PAGE_STEP;
+    tripVisibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-notes-only');
     target?.focus({ preventScroll: true });
@@ -963,7 +968,7 @@ function tripSortControl(ctx) {
   quoteCheck.addEventListener('change', () => {
     const before = quoteCheck.getBoundingClientRect().top;
     withTripQuoteOnly = quoteCheck.checked;
-    tripVisibleLimit = TRIP_PAGE_STEP;
+    tripVisibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-quotes-only');
     target?.focus({ preventScroll: true });
@@ -997,7 +1002,7 @@ function tripSortControl(ctx) {
       'aria-pressed': String(tripQuickFilter === key),
       onclick: () => {
         tripQuickFilter = tripQuickFilter === key && key !== 'all' ? 'all' : key;
-        tripVisibleLimit = TRIP_PAGE_STEP;
+        tripVisibleLimit = defaultTripPageStep();
         ctx.render();
         main.querySelector(`[data-trip-filter="${tripQuickFilter}"]`)?.focus({ preventScroll: true });
       }
@@ -1030,7 +1035,7 @@ function tripSortControl(ctx) {
       'aria-pressed': String(tripRegionFilter === key),
       onclick: () => {
         tripRegionFilter = tripRegionFilter === key && key !== 'all' ? 'all' : key;
-        tripVisibleLimit = TRIP_PAGE_STEP;
+        tripVisibleLimit = defaultTripPageStep();
         ctx.render();
         main.querySelector(`[data-trip-region="${tripRegionFilter}"]`)?.focus({ preventScroll: true });
       }
@@ -1288,6 +1293,8 @@ export function renderHoneymoon(ctx) {
   const allExtraTrips = content.honeymoon.filter(item => !isCoreRegionTrip(item));
   const coreVisibleTrips = sortedTrips(ctx).filter(isCoreRegionTrip);
   const extraFilteredTrips = sortTripList(allExtraTrips.filter(item => matchesTripPool(ctx, item, 'region')));
+  const pageStep = defaultTripPageStep();
+  if (tripVisibleLimit === null) tripVisibleLimit = pageStep;
   const shownTrips = coreVisibleTrips.slice(0, tripVisibleLimit);
   const remaining = coreVisibleTrips.length - shownTrips.length;
   const emptyMsg = tripFavoritesOnly && !withTripNoteOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripRegionFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
@@ -1317,7 +1324,7 @@ export function renderHoneymoon(ctx) {
   const selectRegionFromTool = regionKey => {
     if (regionKey === 'all' || CORE_REGION_KEYS.includes(regionKey)) {
       tripRegionFilter = regionKey;
-      tripVisibleLimit = TRIP_PAGE_STEP;
+      tripVisibleLimit = defaultTripPageStep();
       ctx.render();
       $('.travel-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
@@ -1350,19 +1357,19 @@ export function renderHoneymoon(ctx) {
 
   const pagerBar = remaining > 0
     ? E('div', { class: 'list-pager-bar' },
-      button(`핵심 후보 ${Math.min(TRIP_PAGE_STEP, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
-        tripVisibleLimit += TRIP_PAGE_STEP;
+      button(`핵심 후보 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
+        tripVisibleLimit += pageStep;
         ctx.render();
       }, 'button quiet'),
-      remaining > TRIP_PAGE_STEP ? button(`핵심 ${coreVisibleTrips.length}곳 한 번에 보기`, () => {
+      remaining > pageStep ? button(`핵심 ${coreVisibleTrips.length}곳 한 번에 보기`, () => {
         tripVisibleLimit = coreVisibleTrips.length;
         ctx.render();
       }, 'text-button') : null)
-    : (coreVisibleTrips.length > TRIP_PAGE_STEP
+    : (coreVisibleTrips.length > pageStep
       ? E('div', { class: 'list-pager-bar' },
         E('span', { class: 'small muted' }, `필터된 핵심 ${coreVisibleTrips.length}곳을 모두 보고 있어요.`),
-        button('처음 12곳만 보기', () => {
-          tripVisibleLimit = TRIP_PAGE_STEP;
+        button(`처음 ${pageStep}곳만 보기`, () => {
+          tripVisibleLimit = pageStep;
           ctx.render();
           $('.travel-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 'text-button'))

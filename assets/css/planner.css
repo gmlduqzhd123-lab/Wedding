@@ -5088,6 +5088,10 @@ body.has-compare-tray .scroll-top-btn {
   .story-prompts-grid {
     grid-template-columns: 1fr;
   }
+  .small-copy-btn {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
   .ceremony-bgm-row {
     grid-template-columns: auto minmax(0, 1fr);
   }
