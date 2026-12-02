@@ -1,4 +1,4 @@
-import { safeUrl } from './content.js?v=wedding-features-76';
+import { safeUrl } from './content.js?v=wedding-features-77';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -144,6 +144,23 @@ function ensureOverflowMenuListeners() {
   });
 }
 
+export function computeOverflowPosition({ summaryLeft, summaryRight, panelWidth, viewportWidth, margin = 12 }) {
+  const rightAlignedLeft = summaryRight - panelWidth;
+  const leftAlignedRight = summaryLeft + panelWidth;
+  const rightFits = rightAlignedLeft >= margin && summaryRight <= viewportWidth - margin;
+  const leftFits = summaryLeft >= margin && leftAlignedRight <= viewportWidth - margin;
+  if (rightFits) return { align: 'right', shiftX: 0 };
+  if (leftFits) return { align: 'left', shiftX: 0 };
+  const rightClip = Math.max(0, margin - rightAlignedLeft) + Math.max(0, summaryRight - (viewportWidth - margin));
+  const leftClip = Math.max(0, margin - summaryLeft) + Math.max(0, leftAlignedRight - (viewportWidth - margin));
+  if (leftClip <= rightClip) {
+    const clampedLeft = Math.max(margin, Math.min(summaryLeft, viewportWidth - margin - panelWidth));
+    return { align: 'left', shiftX: Math.round(clampedLeft - summaryLeft) };
+  }
+  const clampedLeft = Math.max(margin, Math.min(rightAlignedLeft, viewportWidth - margin - panelWidth));
+  return { align: 'right', shiftX: Math.round(clampedLeft - rightAlignedLeft) };
+}
+
 export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLabel = '추가 작업 메뉴', summaryClass = 'button quiet action-more-summary' } = {}) {
   const valid = (Array.isArray(items) ? items : []).filter(Boolean);
   if (!valid.length) return null;
@@ -164,6 +181,26 @@ export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLa
       });
       return btn;
     }));
+  details.addEventListener('toggle', () => {
+    if (!details.open) {
+      panel.classList.remove('is-align-left');
+      panel.style.transform = '';
+      return;
+    }
+    panel.classList.remove('is-align-left');
+    panel.style.transform = '';
+    const sr = summary.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth || window.innerWidth || 390;
+    const { align, shiftX } = computeOverflowPosition({
+      summaryLeft: sr.left,
+      summaryRight: sr.right,
+      panelWidth: pr.width || 224,
+      viewportWidth: vw
+    });
+    panel.classList.toggle('is-align-left', align === 'left');
+    panel.style.transform = shiftX ? `translateX(${shiftX}px)` : '';
+  });
   details.append(summary, panel);
   return details;
 }

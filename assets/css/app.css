@@ -2796,6 +2796,15 @@ body.is-mobile-menu-open { overflow: hidden; }
   body.is-guest-mode[data-route="invitation"] .header-inner { flex-wrap: wrap; }
   body.is-guest-mode[data-route="invitation"] .main-nav-wrap { order: 3; flex-basis: 100%; width: 100%; }
 }
+@media (max-width: 400px) {
+  .header-inner { padding: 8px 10px; gap: 6px; }
+  .brand { font-size: 13px; overflow: hidden; }
+  .brand > span { overflow: hidden; text-overflow: ellipsis; }
+  .brand-mark { display: none; }
+  .header-actions { gap: 4px; }
+  .button.mobile-menu-btn { padding: 6px 7px; font-size: 11px; }
+  .manage-button { padding: 6px 8px; font-size: 11px; }
+}
 @media (max-width: 360px) {
   .mobile-menu-grid { grid-template-columns: 1fr; }
 }
@@ -3217,7 +3226,7 @@ body.is-mobile-menu-open { overflow: hidden; }
   right: 0;
   top: calc(100% + 6px);
   min-width: 224px;
-  max-width: min(280px, calc(100vw - 28px));
+  max-width: min(280px, calc(100vw - 24px));
   padding: 6px;
   border-radius: 14px;
   background: var(--surface-elevated);
@@ -3226,6 +3235,10 @@ body.is-mobile-menu-open { overflow: hidden; }
   display: grid;
   gap: 3px;
   z-index: 45;
+}
+.action-more-panel.is-align-left {
+  left: 0;
+  right: auto;
 }
 .action-more-item {
   width: 100%;

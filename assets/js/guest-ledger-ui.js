@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox } from './dom.js?v=wedding-features-76';
-import { formatDate } from './content.js?v=wedding-features-76';
-import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES } from './preferences.js?v=wedding-features-76';
-import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-76';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-76';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-77';
+import { formatDate } from './content.js?v=wedding-features-77';
+import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES } from './preferences.js?v=wedding-features-77';
+import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-77';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-77';
 import {
   printDedicatedSheet,
   openThankYouModal,
@@ -11,7 +11,7 @@ import {
   openQuickGiftEntryModal,
   renderGiftLedgerBoard,
   focusGiftSearch
-} from './gift-ledger-ui.js?v=wedding-features-76';
+} from './gift-ledger-ui.js?v=wedding-features-77';
 
 export { openThankYouModal, openBatchThankYouModal, openGiftEditor, openQuickGiftEntryModal, renderGiftLedgerBoard, focusGiftSearch };
 
@@ -764,12 +764,14 @@ export function renderGuestListBoard(ctx) {
       E('div', { class: 'page-actions guest-board-toolbar' },
         button('+ 하객 추가', () => openGuestEditor(ctx)),
         button('📤 명단·CSV 일괄 등록', () => openGuestCsvImportModal(ctx), 'button quiet'),
-        list.length ? button(`🏛️ ${syncModeLabel}(${syncTarget}명) 시뮬레이터 반영`, syncVenueGuestCount, 'button quiet') : null,
-        button('🖨️ 축의대 명부 인쇄', () => printDedicatedSheet('print-guest-sheet', buildGuestPrintSheet(ctx, list)), 'button quiet'),
-        list.length ? button('📥 CSV 내보내기', () => {
-          downloadText(guestsToCsv(list), 'wedding-guest-list.csv', 'text/csv;charset=utf-8');
-          ctx.toast('하객 명단(wedding-guest-list.csv)을 내려받았습니다.');
-        }, 'button quiet') : null)),
+        actionOverflowMenu([
+          list.length ? [`🏛️ ${syncModeLabel}(${syncTarget}명) 시뮬레이터 반영`, syncVenueGuestCount] : null,
+          ['🖨️ 축의대 명부 인쇄', () => printDedicatedSheet('print-guest-sheet', buildGuestPrintSheet(ctx, list))],
+          list.length ? ['📥 CSV 내보내기', () => {
+            downloadText(guestsToCsv(list), 'wedding-guest-list.csv', 'text/csv;charset=utf-8');
+            ctx.toast('하객 명단(wedding-guest-list.csv)을 내려받았습니다.');
+          }] : null
+        ], { label: '⋯ 인쇄 · 연동', ariaLabel: '하객 명단 인쇄 및 연동 메뉴' }))),
     E('div', { class: 'ledger-kpi-grid' },
       E('div', { class: 'ledger-kpi-card is-accent' },
         E('span', { class: 'small muted' }, '참석 확정 인원'),

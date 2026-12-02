@@ -1,5 +1,5 @@
-import { parseContent, validateContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content.js?v=wedding-features-76';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner } from './dom.js?v=wedding-features-76';
+import { parseContent, validateContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content.js?v=wedding-features-77';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner } from './dom.js?v=wedding-features-77';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,13 +11,13 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-76';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-76';
-import { stopInvitationBgm } from './bgm.js?v=wedding-features-76';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-76';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-76';
-import { sortedStories as sortStoryRecords, renderStoriesView, renderAlbumsView, focusStorySearch } from './story-album-ui.js?v=wedding-features-76';
-import { openPhotoViewer } from './photo-viewer.js?v=wedding-features-76';
+} from './ui-shell.js?v=wedding-features-77';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-77';
+import { stopInvitationBgm } from './bgm.js?v=wedding-features-77';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-77';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-77';
+import { sortedStories as sortStoryRecords, renderStoriesView, renderAlbumsView, focusStorySearch } from './story-album-ui.js?v=wedding-features-77';
+import { openPhotoViewer } from './photo-viewer.js?v=wedding-features-77';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -44,20 +44,20 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  preferences: () => import('./preferences.js?v=wedding-features-76'),
-  storage: () => import('./storage.js?v=wedding-features-76'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-76'),
-  manager: () => import('./manager-ui.js?v=wedding-features-76'),
-  studios: () => import('./studio-ui.js?v=wedding-features-76'),
-  honeymoon: () => import('./travel-ui.js?v=wedding-features-76'),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-76'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-76'),
-  tips: () => import('./planning-ui.js?v=wedding-features-76'),
-  editor: () => import('./editor-ui.js?v=wedding-features-76'),
-  search: () => import('./search-ui.js?v=wedding-features-76'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-76'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-76'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-76')
+  preferences: () => import('./preferences.js?v=wedding-features-77'),
+  storage: () => import('./storage.js?v=wedding-features-77'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-77'),
+  manager: () => import('./manager-ui.js?v=wedding-features-77'),
+  studios: () => import('./studio-ui.js?v=wedding-features-77'),
+  honeymoon: () => import('./travel-ui.js?v=wedding-features-77'),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-77'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-77'),
+  tips: () => import('./planning-ui.js?v=wedding-features-77'),
+  editor: () => import('./editor-ui.js?v=wedding-features-77'),
+  search: () => import('./search-ui.js?v=wedding-features-77'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-77'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-77'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-77')
 };
 
 function loadModule(key) {
@@ -1238,7 +1238,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-76')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-77')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

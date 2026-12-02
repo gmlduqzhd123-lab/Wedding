@@ -2395,6 +2395,13 @@
   border-radius: 999px;
 }
 .header-icon-btn[hidden] { display: none !important; }
+@media (max-width: 400px) {
+  .header-icon-btn {
+    width: 32px;
+    min-width: 32px;
+    font-size: 14px;
+  }
+}
 
 .home-section-nav {
   display: flex;

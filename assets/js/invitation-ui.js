@@ -1,7 +1,7 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-76';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-76';
-import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-76';
-import { renderInvitationBgmControls } from './bgm.js?v=wedding-features-76';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-77';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-77';
+import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-77';
+import { renderInvitationBgmControls } from './bgm.js?v=wedding-features-77';
 import {
   formatKoreanTimeLabel,
   buildInvitationShareMessages,
@@ -13,7 +13,7 @@ import {
   downloadInvitationCardPng,
   triggerBlobDownload,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-76';
+} from './invitation-card.js?v=wedding-features-77';
 
 function renderInvitationParents(info) {
   const gp = (info.groomParents || '').trim();

@@ -1,4 +1,4 @@
-import { E, button, image } from './dom.js?v=wedding-features-76';
+import { E, button, image } from './dom.js?v=wedding-features-77';
 
 export function openPhotoViewer(ctx, title, photos, startIndex = 0) {
   if (!photos?.length) return null;
