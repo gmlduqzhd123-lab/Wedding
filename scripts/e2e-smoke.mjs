@@ -117,8 +117,15 @@ class CDP {
   async waitFor(fnExpr, timeout = 10000) {
     const start = Date.now();
     while (Date.now() - start < timeout) {
-      const ok = await this.eval(`Boolean((${fnExpr})())`);
-      if (ok) return;
+      try {
+        const ok = await this.eval(`Boolean((${fnExpr})())`);
+        if (ok) return;
+      } catch (err) {
+        const msg = String(err?.message || '');
+        if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context/i.test(msg)) {
+          throw err;
+        }
+      }
       await new Promise(r => setTimeout(r, 100));
     }
     throw new Error(`waitFor timeout: ${fnExpr}`);
@@ -151,7 +158,19 @@ try {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
   };
   const goto = async url => {
+    const loaded = new Promise(resolve => {
+      const timer = setTimeout(resolve, 6000);
+      const once = () => {
+        clearTimeout(timer);
+        const list = cdp.listeners.get('Page.loadEventFired') || [];
+        const i = list.indexOf(once);
+        if (i >= 0) list.splice(i, 1);
+        resolve();
+      };
+      cdp.on('Page.loadEventFired', once);
+    });
     await cdp.send('Page.navigate', { url });
+    await loaded;
     await cdp.waitFor(`() => document.querySelector('#main')?.getAttribute('aria-busy') === 'false' && !document.querySelector('.loading-state')`);
     await new Promise(r => setTimeout(r, 150));
   };
