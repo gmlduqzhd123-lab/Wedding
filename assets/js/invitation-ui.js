@@ -1,6 +1,6 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-78';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-78';
-import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-78';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content-core.js?v=wedding-features-79';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-79';
+import { E, S, button, linkButton, externalLink, image, downloadText, triggerBlobDownload, actionOverflowMenu } from './dom.js?v=wedding-features-79';
 import {
   formatKoreanTimeLabel,
   buildInvitationShareMessages,
@@ -9,10 +9,18 @@ import {
   renderBotanicalLeaf,
   renderInvitationHeroVisual,
   renderInvitationCalendar,
-  downloadInvitationCardPng,
-  triggerBlobDownload,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-78';
+} from './invitation-card.js?v=wedding-features-79';
+
+async function exportInvitationCardPng(ctx, info, albums, options = {}) {
+  try {
+    const mod = await ctx.loadModule('invitationCardExport');
+    return await mod.downloadInvitationCardPng(info, albums, ctx.toast, options);
+  } catch (error) {
+    ctx.toast(error?.message || '청첩장 이미지 저장 기능을 불러오지 못했습니다.', true);
+    return false;
+  }
+}
 
 function renderLazyInvitationBgmControls(ctx) {
   const loaded = ctx.getBgmModule?.();
@@ -290,8 +298,8 @@ async function openInvitationQrModal(ctx) {
       downloadPngBtn,
       previewPngBtn,
       downloadSvgBtn,
-      button('🖼️ QR 포함 청첩장 카드(PNG)', () => downloadInvitationCardPng(content.invitation, content.albums, ctx.toast, { includeQr: true, shareUrl: url, onPreview }), 'button quiet'),
-      button('🖼️ 청첩장 카드(PNG) 미리보기·저장', () => downloadInvitationCardPng(content.invitation, content.albums, ctx.toast, { preferModal: true, onPreview }), 'button quiet'),
+      button('🖼️ QR 포함 청첩장 카드(PNG)', () => exportInvitationCardPng(ctx, content.invitation, content.albums, { includeQr: true, shareUrl: url, onPreview }), 'button quiet'),
+      button('🖼️ 청첩장 카드(PNG) 미리보기·저장', () => exportInvitationCardPng(ctx, content.invitation, content.albums, { preferModal: true, onPreview }), 'button quiet'),
       button('💌 청첩장 공유하기', ctx.shareInvitationLink, 'button quiet'),
       button('🔗 링크 복사', ctx.copyInvitationLink, 'button quiet')));
   ctx.showDialog('📱 모바일 청첩장 QR · 공유', body);
@@ -599,7 +607,7 @@ export function renderInvitationView(ctx) {
             ev.currentTarget
           ), 'button quiet'),
           !guestMode ? button('💬 초대 문구', () => openInvitationMessageModal(ctx), 'button quiet') : null,
-          button('🖼️ 이미지 저장', () => downloadInvitationCardPng(info, content.albums, ctx.toast, { onPreview }), 'button quiet'),
+          button('🖼️ 이미지 저장', () => exportInvitationCardPng(ctx, info, content.albums, { onPreview }), 'button quiet'),
           button('🖨️ 청첩장 인쇄', () => window.print(), 'button quiet')))) :
       ctx.empty('우리의 첫 초대장을 준비해요.', '두 분의 이름, 예식 날짜와 장소를 입력하면 청첩장에 담깁니다.', '예식 정보 입력', () => ctx.openEditor('invitation')),
     hasContent ? renderGuestQuickDock(ctx, info, Boolean(gallerySection)) : null];

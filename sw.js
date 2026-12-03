@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-78';
+const CACHE_VERSION = 'wedding-features-79';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -7,29 +7,31 @@ const CORE_PRECACHE_URLS = [
   './manifest.webmanifest',
   `./assets/css/app.css?v=${CACHE_VERSION}`,
   `./assets/js/app.js?v=${CACHE_VERSION}`,
-  `./assets/js/content.js?v=${CACHE_VERSION}`,
-  `./assets/js/travel.js?v=${CACHE_VERSION}`,
+  `./assets/js/content-core.js?v=${CACHE_VERSION}`,
   `./assets/js/calendar.js?v=${CACHE_VERSION}`,
   `./assets/js/dom.js?v=${CACHE_VERSION}`,
   `./assets/js/ui-shell.js?v=${CACHE_VERSION}`,
   `./assets/js/shell-effects.js?v=${CACHE_VERSION}`,
-  `./assets/js/bgm.js?v=${CACHE_VERSION}`,
   `./assets/js/invitation-card.js?v=${CACHE_VERSION}`,
   `./assets/js/invitation-ui.js?v=${CACHE_VERSION}`,
-  `./assets/js/story-album-ui.js?v=${CACHE_VERSION}`,
-  `./assets/js/photo-viewer.js?v=${CACHE_VERSION}`,
   './assets/favicon.svg',
   './assets/apple-touch-icon.png',
   './assets/icon-192.png',
   './assets/fonts/Paperlogy-7Bold.woff2',
   './assets/fonts/SUITE-Regular.woff2',
-  './assets/fonts/SUITE-SemiBold.woff2',
-  './assets/fonts/SUITE-Bold.woff2',
   './data/guest-site.json'
 ];
 
 const PLANNER_PRECACHE_URLS = [
   `./assets/css/planner.css?v=${CACHE_VERSION}`,
+  './assets/fonts/SUITE-SemiBold.woff2',
+  './assets/fonts/SUITE-Bold.woff2',
+  `./assets/js/content.js?v=${CACHE_VERSION}`,
+  `./assets/js/travel.js?v=${CACHE_VERSION}`,
+  `./assets/js/bgm.js?v=${CACHE_VERSION}`,
+  `./assets/js/story-album-ui.js?v=${CACHE_VERSION}`,
+  `./assets/js/photo-viewer.js?v=${CACHE_VERSION}`,
+  `./assets/js/invitation-card-export.js?v=${CACHE_VERSION}`,
   `./assets/js/preferences.js?v=${CACHE_VERSION}`,
   `./assets/js/storage.js?v=${CACHE_VERSION}`,
   `./assets/js/ledger.js?v=${CACHE_VERSION}`,

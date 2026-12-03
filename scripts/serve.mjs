@@ -3,7 +3,10 @@ import { readFile,stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseContent, extractGuestContent } from '../assets/js/content.js';
-const root=fileURLToPath(new URL('../',import.meta.url));
+const projectRoot=fileURLToPath(new URL('../',import.meta.url));
+const rootArgIdx=process.argv.indexOf('--root');
+const customRoot=(rootArgIdx>=0&&process.argv[rootArgIdx+1])||process.env.SITE_ROOT||'';
+const root=customRoot?path.resolve(projectRoot,customRoot):projectRoot;
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const port=Number(process.env.PORT||4173);
 const server=http.createServer(async(req,res)=>{
@@ -12,11 +15,18 @@ const server=http.createServer(async(req,res)=>{
     if(requested==='/Wedding'||requested==='/Wedding/'){res.writeHead(302,{location:'/Wedding/index.html'+url.search}).end();return;}
     if(requested.startsWith('/Wedding/'))requested=requested.slice('/Wedding'.length);
     if(requested==='/data/guest-site.json'){
-      const siteRaw=await readFile(path.join(root,'data','site.json'),'utf8');
-      const payload=JSON.stringify(extractGuestContent(parseContent(siteRaw)))+'\n';
-      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-      res.end(payload);
-      return;
+      try{
+        const staticGuest=await readFile(path.join(root,'data','guest-site.json'));
+        res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+        res.end(staticGuest);
+        return;
+      }catch{
+        const siteRaw=await readFile(path.join(root,'data','site.json'),'utf8');
+        const payload=JSON.stringify(extractGuestContent(parseContent(siteRaw)))+'\n';
+        res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+        res.end(payload);
+        return;
+      }
     }
     let file=path.resolve(root,'.'+requested);
     const relative=path.relative(root,file);

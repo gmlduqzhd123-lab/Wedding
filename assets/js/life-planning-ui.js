@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-78';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-78';
-import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-78';
-import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-78';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-78';
+import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-79';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-79';
+import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-79';
+import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-79';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-79';
 
 const won = value => (value === null || value === undefined ? '미입력' : `${value.toLocaleString('ko-KR')}원`);
 

@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-78';
+import { E } from './dom.js?v=wedding-features-79';
 
 export const BGM_PRESETS = [
   {

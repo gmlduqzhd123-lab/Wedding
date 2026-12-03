@@ -1,5 +1,5 @@
-import { parseContent, validateContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content.js?v=wedding-features-78';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner } from './dom.js?v=wedding-features-78';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-79';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown } from './dom.js?v=wedding-features-79';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,10 +11,10 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-78';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-78';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-78';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-78';
+} from './ui-shell.js?v=wedding-features-79';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-79';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-79';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-79';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -41,23 +41,25 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  bgm: () => import('./bgm.js?v=wedding-features-78'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-78'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-78'),
-  preferences: () => import('./preferences.js?v=wedding-features-78'),
-  storage: () => import('./storage.js?v=wedding-features-78'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-78'),
-  manager: () => import('./manager-ui.js?v=wedding-features-78'),
-  studios: () => import('./studio-ui.js?v=wedding-features-78'),
-  honeymoon: () => import('./travel-ui.js?v=wedding-features-78'),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-78'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-78'),
-  tips: () => import('./planning-ui.js?v=wedding-features-78'),
-  editor: () => import('./editor-ui.js?v=wedding-features-78'),
-  search: () => import('./search-ui.js?v=wedding-features-78'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-78'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-78'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-78')
+  content: () => import('./content.js?v=wedding-features-79'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-79'),
+  bgm: () => import('./bgm.js?v=wedding-features-79'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-79'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-79'),
+  preferences: () => import('./preferences.js?v=wedding-features-79'),
+  storage: () => import('./storage.js?v=wedding-features-79'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-79'),
+  manager: () => import('./manager-ui.js?v=wedding-features-79'),
+  studios: () => import('./studio-ui.js?v=wedding-features-79'),
+  honeymoon: () => import('./travel-ui.js?v=wedding-features-79'),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-79'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-79'),
+  tips: () => import('./planning-ui.js?v=wedding-features-79'),
+  editor: () => import('./editor-ui.js?v=wedding-features-79'),
+  search: () => import('./search-ui.js?v=wedding-features-79'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-79'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-79'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-79')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -451,7 +453,7 @@ function setDraft(next, base = structuredClone(content), approvedRaw) {
 async function persistDraft(next, base, approvedRaw) {
   pendingWrites++;
   try {
-    const storageMod = await loadModule('storage');
+    const [storageMod, contentMod] = await Promise.all([loadModule('storage'), loadModule('content')]);
     const result = await storageMod.lockedMerge({
       locks: navigator.locks,
       storage: localStorage,
@@ -459,8 +461,8 @@ async function persistDraft(next, base, approvedRaw) {
       base,
       next,
       fallback: baseContent,
-      parse: parseContent,
-      validate: validateContent,
+      parse: contentMod.parseContent,
+      validate: contentMod.validateContent,
       approvedRaw,
       encode: valid => {
         const current = localStorage.getItem(DRAFT_KEY);
@@ -1023,7 +1025,8 @@ async function openEditor(type, item = null) {
 
 function syncDraftFromStorage() {
   const saved = readStorage(DRAFT_KEY);
-  content = saved ? parseContent(saved) : structuredClone(baseContent);
+  const parse = loadedModules.content?.parseContent || parseGuestContent;
+  content = saved ? parse(saved) : structuredClone(baseContent);
   isDraft = Boolean(saved);
   draftRevision = saved ? JSON.parse(saved).baseRevision ?? null : baseRevision;
   syncMemoryPrefs();
@@ -1035,6 +1038,21 @@ const mobileMenuSheet = $('#mobile-menu-sheet');
 const mobileMenuBackdrop = $('#mobile-menu-backdrop');
 const mobileMenuList = $('#mobile-menu-list');
 const mobileMenuClose = $('#mobile-menu-close');
+let mobileMenuReturnFocus = null;
+function setMobileMenuBackgroundInert(locked) {
+  const targets = [
+    document.querySelector('.site-header'),
+    main,
+    document.querySelector('.site-footer'),
+    $('#planner-bottom-dock')
+  ];
+  for (const el of targets) {
+    if (!el) continue;
+    try { el.inert = locked; } catch {}
+    if (locked) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
+  }
+}
 function renderMobileMenuSheet() {
   if (!mobileMenuList) return;
   const route = currentRoute();
@@ -1074,9 +1092,13 @@ function renderMobileMenuSheet() {
     ...planningEntries.map(buildTile)
   );
 }
-function openMobileMenu() {
+function openMobileMenu(triggerEl = null) {
   if (!mobileMenuSheet || !mobileMenuBackdrop) return;
+  mobileMenuReturnFocus = triggerEl instanceof HTMLElement
+    ? triggerEl
+    : (document.activeElement instanceof HTMLElement ? document.activeElement : mobileMenuBtn);
   renderMobileMenuSheet();
+  setMobileMenuBackgroundInert(true);
   mobileMenuBackdrop.hidden = false;
   mobileMenuSheet.hidden = false;
   mobileMenuBtn?.setAttribute('aria-expanded', 'true');
@@ -1086,21 +1108,27 @@ function openMobileMenu() {
 }
 function closeMobileMenu(restoreFocus = false) {
   if (!mobileMenuSheet || mobileMenuSheet.hidden) return;
+  const returnTarget = mobileMenuReturnFocus;
+  mobileMenuReturnFocus = null;
+  setMobileMenuBackgroundInert(false);
   mobileMenuSheet.hidden = true;
   if (mobileMenuBackdrop) mobileMenuBackdrop.hidden = true;
   mobileMenuBtn?.setAttribute('aria-expanded', 'false');
   plannerDockMore?.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('is-mobile-menu-open');
-  if (restoreFocus) mobileMenuBtn?.focus({ preventScroll: true });
+  if (restoreFocus) {
+    const target = (returnTarget && returnTarget.isConnected && !returnTarget.hidden) ? returnTarget : mobileMenuBtn;
+    target?.focus({ preventScroll: true });
+  }
 }
 
 mobileMenuBtn?.addEventListener('click', () => {
-  if (mobileMenuSheet?.hidden) openMobileMenu();
+  if (mobileMenuSheet?.hidden) openMobileMenu(mobileMenuBtn);
   else closeMobileMenu(true);
 });
 plannerDockMore?.addEventListener('click', () => {
-  if (mobileMenuSheet?.hidden) openMobileMenu();
-  else closeMobileMenu(false);
+  if (mobileMenuSheet?.hidden) openMobileMenu(plannerDockMore);
+  else closeMobileMenu(true);
 });
 mobileMenuClose?.addEventListener('click', () => closeMobileMenu(true));
 mobileMenuBackdrop?.addEventListener('click', () => closeMobileMenu(true));
@@ -1115,10 +1143,16 @@ async function openGlobalSearch() {
 }
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && mobileMenuSheet && !mobileMenuSheet.hidden) {
-    event.preventDefault();
-    closeMobileMenu(true);
-    return;
+  if (mobileMenuSheet && !mobileMenuSheet.hidden) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMobileMenu(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      trapFocusKeydown(mobileMenuSheet, event);
+      return;
+    }
   }
   if (guestMode || !content || dialog.open) return;
   const tag = (document.activeElement?.tagName || '').toLowerCase();
@@ -1260,7 +1294,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-78')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-79')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -1284,12 +1318,12 @@ function registerAppServiceWorker() {
 async function fetchInitialSiteText() {
   if (urlGuestMode) {
     const guestRes = await fetch('./data/guest-site.json');
-    if (guestRes.ok) return guestRes.text();
+    if (guestRes.ok) return { text: await guestRes.text(), isGuestPayload: true };
     if (guestRes.status !== 404) throw new Error('콘텐츠 파일을 불러오지 못했습니다.');
   }
   const siteResponse = await fetch('./data/site.json');
   if (!siteResponse.ok) throw new Error('콘텐츠 파일을 불러오지 못했습니다.');
-  return siteResponse.text();
+  return { text: await siteResponse.text(), isGuestPayload: false };
 }
 
 async function init() {
@@ -1298,17 +1332,19 @@ async function init() {
     syncLargeTextUi();
     syncThemeUi();
     if (!urlGuestMode) void loadStudios();
-    const [siteText, prefMod] = await Promise.all([
+    const [siteResult, contentMod, prefMod] = await Promise.all([
       fetchInitialSiteText(),
+      urlGuestMode ? Promise.resolve(null) : loadModule('content'),
       urlGuestMode ? Promise.resolve(null) : Promise.all([loadModule('preferences'), loadModule('storage'), loadModule('homeDashboard')]).then(([p]) => p)
     ]);
-    baseContent = parseContent(siteText);
+    const activeContentMod = siteResult.isGuestPayload ? null : (contentMod || await loadModule('content'));
+    baseContent = siteResult.isGuestPayload ? parseGuestContent(siteResult.text) : activeContentMod.parseContent(siteResult.text);
     baseRevision = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(baseContent))))).map(value => value.toString(16).padStart(2, '0')).join('');
     content = structuredClone(baseContent);
     let notice = '';
     const saved = readStorage(DRAFT_KEY);
     if (saved && !guestMode) {
-      try { content = parseContent(saved); draftRevision = JSON.parse(saved).baseRevision ?? null; isDraft = true; }
+      try { content = activeContentMod.parseContent(saved); draftRevision = JSON.parse(saved).baseRevision ?? null; isDraft = true; }
       catch { notice = '저장된 초안을 읽지 못해 공개본을 표시합니다. 기존 초안은 지우지 않았습니다.'; }
     }
     if (prefMod) {

@@ -6,9 +6,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const PORT = Number(process.env.E2E_PORT || 4179);
-const CDP_PORT = Number(process.env.E2E_CDP_PORT || 9339);
+const IS_DIST = process.argv.includes('--dist') || process.env.E2E_TARGET === 'dist';
+const SERVE_ROOT = IS_DIST ? path.join(ROOT, 'dist') : ROOT;
+const PORT = Number(process.env.E2E_PORT || (IS_DIST ? 4180 : 4179));
+const CDP_PORT = Number(process.env.E2E_CDP_PORT || (IS_DIST ? 9340 : 9339));
 const BASE = `http://127.0.0.1:${PORT}/Wedding/`;
+
+if (IS_DIST) {
+  await access(path.join(SERVE_ROOT, 'index.html')).catch(() => {
+    throw new Error('dist/index.html not found. Run `npm run build` before `npm run e2e:dist`.');
+  });
+}
 
 async function findChromeBinary() {
   const candidates = [
@@ -35,7 +43,7 @@ const chromeBin = await findChromeBinary();
 
 const server = spawn(process.execPath, ['scripts/serve.mjs'], {
   cwd: ROOT,
-  env: { ...process.env, PORT: String(PORT) },
+  env: { ...process.env, PORT: String(PORT), SITE_ROOT: SERVE_ROOT },
   stdio: ['ignore', 'pipe', 'pipe']
 });
 
@@ -207,7 +215,14 @@ try {
   assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
-  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, full content.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  if (IS_DIST) {
+    const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
+    assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
+    const cssRes = await fetch(BASE + 'assets/css/app.css');
+    const cssBytes = Buffer.byteLength(await cssRes.text(), 'utf8');
+    assert(cssRes.ok && cssBytes < 75000, `dist/assets/css/app.css must be served minified (<75KB), got: ${cssBytes}`);
+  }
   assert.equal(await cdp.eval(`Boolean(document.querySelector('h1.invitation-title'))`), true, 'Guest invitation must render semantic h1.invitation-title');
   assert.equal(await cdp.eval(`Math.round(document.querySelector('.invitation-text-btn')?.getBoundingClientRect().height || 0) >= 36`), true, 'Guest invitation topbar buttons must meet 36px mobile tap height');
   assert.equal(await cdp.eval(`[...document.querySelectorAll('.invitation-share-foot button')].some(b => b.textContent.includes('예식 요약 복사'))`), true, 'Guest invitation must include wedding summary copy button');
@@ -229,9 +244,9 @@ try {
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.guest-quick-dock .guest-dock-text-btn'))`), true, 'Guest quick dock must always include Large Text toggle button');
   assert.equal(await cdp.eval(`document.documentElement.scrollWidth <= window.innerWidth`), true, 'Guest mobile zero overflow');
   await cdp.eval(`localStorage.removeItem('wedding:v1:theme')`);
-  console.log('E2E PASS 1/8: Guest lightweight lazy-boot, font diet, dark-theme immunity, semantic H1, 36px taps, 390px OK');
+  console.log('E2E PASS 1/8: Guest lightweight lazy-boot (no travel/content/PNG-export/BGM), font diet, dark-theme immunity, semantic H1, 36px taps, 390px OK');
 
-  // 2. Mobile 390px/360px header & overflow guards + Desktop planner Home, 2-group nav, Couple Sync, Dark Theme, Global Search
+  // 2. Mobile 390px/360px header, overflow & menu focus-trap guards + Desktop planner Home, 2-group nav, Couple Sync, Dark Theme, Global Search
   await setViewport(390, 844);
   requestedUrls.length = 0;
   await goto(BASE + '#/home');
@@ -248,6 +263,36 @@ try {
   })()`);
   assert(mobHomeGuard.hdrH <= 105, `Mobile sticky header must stay <=105px (2 rows), got: ${mobHomeGuard.hdrH}`);
   assert.equal(mobHomeGuard.clipped, false, 'Mobile overflow menu dropdown must never clip off-screen');
+  const mobMenuTrap = await cdp.eval(`(() => {
+    const btn = document.querySelector('#mobile-menu-btn');
+    const sheet = document.querySelector('#mobile-menu-sheet');
+    const mainEl = document.querySelector('#main');
+    btn.focus();
+    btn.click();
+    const openInert = Boolean(mainEl.inert) && !sheet.hidden;
+    const links = [...sheet.querySelectorAll('a[href], button:not([disabled])')];
+    const first = links[0], last = links[links.length - 1];
+    // Shift+Tab from heading should wrap to last focusable item inside sheet
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+    const wrappedToLast = document.activeElement === last;
+    // Tab from last item should wrap to first focusable item inside sheet
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    const wrappedToFirst = document.activeElement === first;
+    // Escape closes sheet, clears inert, and restores focus to triggering button
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    return {
+      openInert,
+      wrappedToLast,
+      wrappedToFirst,
+      closedClean: sheet.hidden && !mainEl.inert,
+      restoredId: document.activeElement?.id || ''
+    };
+  })()`);
+  assert.equal(mobMenuTrap.openInert, true, 'Mobile menu sheet must open and mark background main inert');
+  assert.equal(mobMenuTrap.wrappedToLast, true, 'Shift+Tab inside mobile menu sheet must wrap to last item');
+  assert.equal(mobMenuTrap.wrappedToFirst, true, 'Tab from last item inside mobile menu sheet must wrap to first item');
+  assert.equal(mobMenuTrap.closedClean, true, 'Escape must close mobile menu sheet and clear inert');
+  assert.equal(mobMenuTrap.restoredId, 'mobile-menu-btn', 'Closing mobile menu sheet must restore focus to triggering button');
   await setViewport(360, 780);
   await new Promise(r => setTimeout(r, 80));
   const mob360Guard = await cdp.eval(`(() => {
@@ -882,7 +927,7 @@ try {
   console.log('E2E PASS 8/8: 18-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
 
   assert.deepEqual(consoleErrors, [], 'Browser console errors detected:\n' + consoleErrors.join('\n'));
-  console.log('ALL E2E SMOKE TESTS PASSED WITH ZERO CONSOLE ERRORS!');
+  console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);
 } finally {
   if (cdp) await cdp.close();
   chrome.kill('SIGKILL');

@@ -163,8 +163,10 @@ test('v72: app.js removes native confirm(), invitation-card.js uses loaded SUITE
   const appJs = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
   assert.equal(/\bconfirm\s*\(/.test(appJs), false, 'app.js must not call native window.confirm()');
 
-  const cardJs = readFileSync(new URL('../assets/js/invitation-card.js', import.meta.url), 'utf8');
-  assert.equal(/500\s+\d+px\s+SUITE/.test(cardJs), false, 'invitation-card.js must not request trimmed SUITE weight 500');
+  const cardJs = readFileSync(new URL('../assets/js/invitation-card.js', import.meta.url), 'utf8')
+    + '\n'
+    + readFileSync(new URL('../assets/js/invitation-card-export.js', import.meta.url), 'utf8');
+  assert.equal(/500\s+\d+px\s+SUITE/.test(cardJs), false, 'invitation-card modules must not request trimmed SUITE weight 500');
 
   const appCss = readFileSync(new URL('../assets/css/app.css', import.meta.url), 'utf8');
   assert.ok(appCss.includes('.status-banner, .draft-banner'), 'app.css @media print must hide .status-banner');

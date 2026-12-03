@@ -1,4 +1,4 @@
-import { safeUrl } from './content.js?v=wedding-features-78';
+import { safeUrl } from './content-core.js?v=wedding-features-79';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -204,4 +204,52 @@ export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLa
   details.append(summary, panel);
   return details;
 }
+
+export function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = E('a', { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+export function getFocusableElements(container) {
+  if (!container?.querySelectorAll) return [];
+  return [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter(el => {
+    if (el.hidden || el.getAttribute?.('aria-hidden') === 'true') return false;
+    if (typeof el.closest === 'function' && el.closest('[hidden]')) return false;
+    return true;
+  });
+}
+
+export function trapFocusKeydown(container, event, activeElement = typeof document !== 'undefined' ? document.activeElement : null) {
+  if (!container || !event || event.key !== 'Tab') return false;
+  const focusables = getFocusableElements(container);
+  if (!focusables.length) {
+    event.preventDefault?.();
+    return true;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const inContainer = typeof container.contains === 'function' ? container.contains(activeElement) : focusables.includes(activeElement);
+  const onFocusable = focusables.includes(activeElement);
+  if (event.shiftKey) {
+    if (!inContainer || !onFocusable || activeElement === first) {
+      event.preventDefault?.();
+      last.focus?.({ preventScroll: true });
+      return true;
+    }
+    return false;
+  }
+  if (!inContainer || activeElement === last) {
+    event.preventDefault?.();
+    first.focus?.({ preventScroll: true });
+    return true;
+  }
+  return false;
+}
+
 
