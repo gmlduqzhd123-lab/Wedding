@@ -1,7 +1,6 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-77';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-77';
-import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-77';
-import { renderInvitationBgmControls } from './bgm.js?v=wedding-features-77';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content.js?v=wedding-features-78';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-78';
+import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-78';
 import {
   formatKoreanTimeLabel,
   buildInvitationShareMessages,
@@ -13,7 +12,52 @@ import {
   downloadInvitationCardPng,
   triggerBlobDownload,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-77';
+} from './invitation-card.js?v=wedding-features-78';
+
+function renderLazyInvitationBgmControls(ctx) {
+  const loaded = ctx.getBgmModule?.();
+  if (loaded?.renderInvitationBgmControls) return loaded.renderInvitationBgmControls(ctx.toast);
+  let loading = false;
+  const presetBtn = E('button', {
+    type: 'button',
+    class: 'invitation-bgm-preset-btn',
+    'aria-label': '배경음악 분위기 전환 (현재: 클래식 캐논)',
+    title: '배경음악 곡 변경 · 현재: 클래식 캐논'
+  }, '🎼 캐논 ↻');
+  presetBtn.hidden = true;
+  const volBtn = E('button', {
+    type: 'button',
+    class: 'invitation-bgm-vol-btn',
+    'aria-label': '배경음악 음량 조절 (현재: 보통)',
+    title: '음량: 보통 (누르면 변경)'
+  }, '🔉');
+  volBtn.hidden = true;
+  const playBtn = E('button', {
+    type: 'button',
+    class: 'invitation-bgm-btn',
+    'aria-pressed': 'false',
+    'aria-label': '청첩장 배경음악 재생 또는 정지',
+    onclick: async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        const mod = await ctx.loadBgm();
+        const realControls = mod.renderInvitationBgmControls(ctx.toast);
+        wrap.replaceWith(realControls);
+        await mod.toggleInvitationBgm(ctx.toast);
+      } catch {
+        ctx.toast('배경음악 모듈을 불러오지 못했습니다. 다시 눌러 주세요.', true);
+      } finally {
+        loading = false;
+      }
+    }
+  }, '🎵 배경음악');
+  const wrap = E('div', { class: 'invitation-bgm-controls', role: 'group', 'aria-label': '청첩장 배경음악 제어' },
+    playBtn,
+    presetBtn,
+    volBtn);
+  return wrap;
+}
 
 function renderInvitationParents(info) {
   const gp = (info.groomParents || '').trim();
@@ -488,7 +532,7 @@ export function renderInvitationView(ctx) {
         E('div', { class: 'invitation-topbar-tools' },
           ctx.renderPetalsButton(),
           ctx.renderLargeTextButton(),
-          renderInvitationBgmControls(ctx.toast))),
+          renderLazyInvitationBgmControls(ctx))),
       E(guestMode ? 'h1' : 'div', { class: 'invitation-title' }, '우리 두 사람, 결혼합니다'),
       E('p', { class: 'invitation-sub' }, 'With love, together'),
       renderInvitationHeroVisual(info, content.albums, ctx.openPhotos),

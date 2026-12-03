@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-77';
-import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-77';
-import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-77';
-import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-77';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-77';
+import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-78';
+import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-78';
+import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-78';
+import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-78';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-78';
 
 function describeValue(value, path = '') {
   if (value === undefined) return '삭제됨';
@@ -262,22 +262,33 @@ export function evaluatePublishPreflight(content = {}) {
   const albums = Array.isArray(content?.albums) ? content.albums : [];
   const stories = Array.isArray(content?.stories) ? content.stories : [];
   const photoCount = albums.reduce((sum, a) => sum + ((a?.images || []).length), 0);
+  let inlineBase64Count = 0;
+  const isDataImg = src => typeof src === 'string' && src.startsWith('data:image/');
+  if (isDataImg(inv.venueMapImage)) inlineBase64Count++;
+  for (const a of albums) for (const img of a?.images || []) if (isDataImg(img)) inlineBase64Count++;
+  for (const s of stories) if (isDataImg(s?.image)) inlineBase64Count++;
+
   const checks = [
-    ['신랑·신부 이름', Boolean(inv.partner1?.trim() && inv.partner2?.trim())],
-    ['예식 일시·장소', Boolean(inv.date && inv.time && inv.venue?.trim())],
-    ['초대 인사말', Boolean(inv.message?.trim())],
-    ['양가 혼주 성함', Boolean(inv.groomParents?.trim() || inv.brideParents?.trim())],
-    ['교통·주차·예식 안내', Boolean(inv.transit?.trim() || inv.notice?.trim())],
-    ['연락처·축의 계좌', Boolean(inv.contacts?.trim() || inv.groomAccounts?.trim() || inv.brideAccounts?.trim())],
-    ['RSVP 참석 설문', Boolean(inv.rsvpUrl?.trim())],
-    ['웨딩 포토 앨범', photoCount > 0]
+    ['신랑·신부 이름', Boolean(inv.partner1?.trim() && inv.partner2?.trim()), true],
+    ['예식 일시·장소', Boolean(inv.date && inv.time && inv.venue?.trim()), true],
+    ['초대 인사말', Boolean(inv.message?.trim()), true],
+    ['양가 혼주 성함', Boolean(inv.groomParents?.trim() || inv.brideParents?.trim()), true],
+    ['교통·주차·예식 안내', Boolean(inv.transit?.trim() || inv.notice?.trim()), true],
+    ['연락처·축의 계좌', Boolean(inv.contacts?.trim() || inv.groomAccounts?.trim() || inv.brideAccounts?.trim()), false],
+    ['RSVP 참석 설문', Boolean(inv.rsvpUrl?.trim()), false],
+    ['웨딩 포토 앨범', photoCount > 0, false]
   ];
   const readinessCount = checks.filter(([, ok]) => ok).length;
   const missingLabels = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  const essentialMissing = checks.filter(([, ok, essential]) => essential && !ok).map(([label]) => label);
+  const optionalMissing = checks.filter(([, ok, essential]) => !essential && !ok).map(([label]) => label);
   return {
     readinessCount,
     readinessTotal: checks.length,
     missingLabels,
+    essentialMissing,
+    optionalMissing,
+    inlineBase64Count,
     storyCount: stories.length,
     albumCount: albums.length,
     photoCount,
@@ -590,9 +601,13 @@ export function openManager(ctx) {
             E('span', { class: 'spec-chip' + (pf.readinessCount >= 6 ? ' direct' : ' highlight') }, `💌 청첩장 완성도 ${pf.readinessCount}/${pf.readinessTotal}`),
             E('span', { class: 'spec-chip' }, `📷 앨범 ${pf.albumCount}개 (사진 ${pf.photoCount}장)`),
             E('span', { class: 'spec-chip' }, `📖 일대기 ${pf.storyCount}편`),
-            E('span', { class: 'spec-chip direct' }, '🛡️ 개인 기록 자동 제외 ✓')),
+            E('span', { class: 'spec-chip direct' }, '🛡️ 개인 기록 자동 제외 ✓'),
+            pf.inlineBase64Count > 0 ? E('span', { class: 'spec-chip highlight' }, `⚠️ 인라인 사진 ${pf.inlineBase64Count}장 · npm run photos 권장`) : null),
           pf.missingLabels.length
-            ? E('p', { class: 'small muted' }, `아직 비어 있는 공개 항목: ${pf.missingLabels.join(' · ')}`)
+            ? E('p', { class: 'small muted' }, [
+              pf.essentialMissing.length ? `필수 미입력: ${pf.essentialMissing.join(' · ')}` : '',
+              pf.optionalMissing.length ? `선택 미입력: ${pf.optionalMissing.join(' · ')}` : ''
+            ].filter(Boolean).join(' / '))
             : E('p', { class: 'small' }, '✅ 모바일 청첩장 핵심 항목이 모두 채워져 바로 공개 배포할 준비가 되었습니다.')),
         button('공개용 파일 저장', () => downloadSaved(ctx, ctx.DRAFT_KEY)));
     })(),

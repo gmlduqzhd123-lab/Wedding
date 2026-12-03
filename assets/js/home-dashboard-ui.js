@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-77';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-77';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-77';
-import { dateSpan, tripFlightBadge } from './travel.js?v=wedding-features-77';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-77';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-78';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-78';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-78';
+import { dateSpan, tripFlightBadge } from './travel.js?v=wedding-features-78';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-78';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -14,8 +14,9 @@ import {
   WEDDING_BUDGET_CATEGORIES,
   activeVendorSchedules,
   collectMasterTimeline,
-  weddingPhaseInfo
-} from './planning.js?v=wedding-features-77';
+  weddingPhaseInfo,
+  activeFieldOpsBanner
+} from './planning.js?v=wedding-features-78';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -323,6 +324,12 @@ export function renderHomeDashboard(ctx) {
       button('📥 파일 백업', () => ctx.downloadPrivate(), 'button quiet small-copy-btn'),
       ctx.canShareBackupFiles() ? button('📤 파일 공유', () => ctx.sharePrivateBackup(), 'button quiet small-copy-btn') : null,
       button('일주일 숨기기', () => { ctx.writeBackupMeta({ snoozeUntil: Date.now() + 7 * 86400000 }); ctx.render(); ctx.toast('백업 알림을 일주일간 숨겼습니다. 내용 관리에서 언제든 백업할 수 있어요.'); }, 'text-button small'))) : null;
+  const ddayOps = activeFieldOpsBanner({ content, studio: selectedStudio });
+  const ddayOpsStrip = ddayOps ? E('div', { class: 'dashboard-prenatal-strip is-urgent dday-fieldops-banner', role: 'region', 'aria-label': ddayOps.title },
+    E('div', { class: 'dashboard-prenatal-info' },
+      E('strong', {}, ddayOps.title),
+      E('span', { class: 'small muted' }, ddayOps.detail)),
+    button(ddayOps.actionLabel, () => (ddayOps.kind === 'wedding' ? ctx.openWeddingDayHub?.() : ctx.openShootDayMode?.()), 'button small-copy-btn')) : null;
   return E('section', { class: 'home-dashboard', 'aria-labelledby': 'home-dashboard-title' },
     E('div', { class: 'section-heading' },
       E('div', {},
@@ -338,6 +345,7 @@ export function renderHomeDashboard(ctx) {
           ['🖨️ 요약 인쇄 / PDF', () => window.print()],
           ['📥 개인 백업 JSON 저장', () => ctx.downloadPrivate()]
         ], { ariaLabel: '홈 대시보드 추가 도구' }))),
+    ddayOpsStrip,
     backupStrip,
     prenatalStrip,
     E('div', { class: 'dashboard-grid' },

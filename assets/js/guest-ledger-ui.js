@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-77';
-import { formatDate } from './content.js?v=wedding-features-77';
-import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES } from './preferences.js?v=wedding-features-77';
-import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-77';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-77';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-78';
+import { formatDate } from './content.js?v=wedding-features-78';
+import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES, savePreferenceRollback } from './preferences.js?v=wedding-features-78';
+import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-78';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-78';
 import {
   printDedicatedSheet,
   openThankYouModal,
@@ -11,7 +11,7 @@ import {
   openQuickGiftEntryModal,
   renderGiftLedgerBoard,
   focusGiftSearch
-} from './gift-ledger-ui.js?v=wedding-features-77';
+} from './gift-ledger-ui.js?v=wedding-features-78';
 
 export { openThankYouModal, openBatchThankYouModal, openGiftEditor, openQuickGiftEntryModal, renderGiftLedgerBoard, focusGiftSearch };
 
@@ -271,7 +271,11 @@ export function openGuestCsvImportModal(ctx) {
     saving = true;
     submit.disabled = true;
     try {
-      const saved = await ctx.queuePreference(() => ctx.savePrefs({ ...ctx.getPrefs(), guestList: plan.nextList }));
+      const saved = await ctx.queuePreference(() => {
+        const curPrefs = ctx.getPrefs();
+        savePreferenceRollback(`하객 일괄 등록(+${plan.addedCount}${plan.updatedCount ? `/수정 ${plan.updatedCount}` : ''}건) 직전`, curPrefs);
+        return ctx.savePrefs({ ...curPrefs, guestList: plan.nextList });
+      });
       if (saved) {
         ctx.closeDialog();
         ctx.render();

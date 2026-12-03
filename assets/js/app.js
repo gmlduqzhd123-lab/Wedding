@@ -1,5 +1,5 @@
-import { parseContent, validateContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content.js?v=wedding-features-77';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner } from './dom.js?v=wedding-features-77';
+import { parseContent, validateContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content.js?v=wedding-features-78';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner } from './dom.js?v=wedding-features-78';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,13 +11,10 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-77';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-77';
-import { stopInvitationBgm } from './bgm.js?v=wedding-features-77';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-77';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-77';
-import { sortedStories as sortStoryRecords, renderStoriesView, renderAlbumsView, focusStorySearch } from './story-album-ui.js?v=wedding-features-77';
-import { openPhotoViewer } from './photo-viewer.js?v=wedding-features-77';
+} from './ui-shell.js?v=wedding-features-78';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-78';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-78';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-78';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -44,21 +41,25 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  preferences: () => import('./preferences.js?v=wedding-features-77'),
-  storage: () => import('./storage.js?v=wedding-features-77'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-77'),
-  manager: () => import('./manager-ui.js?v=wedding-features-77'),
-  studios: () => import('./studio-ui.js?v=wedding-features-77'),
-  honeymoon: () => import('./travel-ui.js?v=wedding-features-77'),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-77'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-77'),
-  tips: () => import('./planning-ui.js?v=wedding-features-77'),
-  editor: () => import('./editor-ui.js?v=wedding-features-77'),
-  search: () => import('./search-ui.js?v=wedding-features-77'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-77'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-77'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-77')
+  bgm: () => import('./bgm.js?v=wedding-features-78'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-78'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-78'),
+  preferences: () => import('./preferences.js?v=wedding-features-78'),
+  storage: () => import('./storage.js?v=wedding-features-78'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-78'),
+  manager: () => import('./manager-ui.js?v=wedding-features-78'),
+  studios: () => import('./studio-ui.js?v=wedding-features-78'),
+  honeymoon: () => import('./travel-ui.js?v=wedding-features-78'),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-78'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-78'),
+  tips: () => import('./planning-ui.js?v=wedding-features-78'),
+  editor: () => import('./editor-ui.js?v=wedding-features-78'),
+  search: () => import('./search-ui.js?v=wedding-features-78'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-78'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-78'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-78')
 };
+const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
 function loadModule(key) {
   if (loadedModules[key]) return Promise.resolve(loadedModules[key]);
@@ -356,10 +357,13 @@ function moduleCtx() {
     },
     focusStorySearch: query => {
       if (currentRoute() !== 'story') return;
-      focusStorySearch(query);
-      render();
-      $('#story-search')?.focus({ preventScroll: true });
+      loadModule('storyAlbum').then(mod => {
+        mod.focusStorySearch?.(query);
+        if (currentRoute() === 'story') { render(); $('#story-search')?.focus({ preventScroll: true }); }
+      }).catch(() => {});
     },
+    getBgmModule: () => loadedModules.bgm || null,
+    loadBgm: () => loadModule('bgm'),
     recordActions,
     copyTextToClipboard,
     copyVenueAddress,
@@ -698,7 +702,9 @@ function renderInvitation() {
 }
 
 function sortedStories() {
-  return sortStoryRecords(content.stories);
+  return loadedModules.storyAlbum?.sortedStories
+    ? loadedModules.storyAlbum.sortedStories(content.stories)
+    : [...(content.stories || [])].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
 }
 function focusTrip(id) {
   if (currentRoute() !== 'honeymoon' || dialog.open) return;
@@ -783,20 +789,36 @@ function recordActions(type, item) {
   }, 'text-button'));
 }
 
+function renderPublicLazyRoute(key, route, title, subtitle, eyebrow, fnName) {
+  if (loadedModules[key]) return loadedModules[key][fnName](moduleCtx());
+  if (moduleErrors[key]) {
+    return [pageHeader(title, subtitle, null, eyebrow),
+      empty('화면을 불러오지 못했어요.', moduleErrors[key], '다시 불러오기', () => { delete moduleErrors[key]; render(); }, true)];
+  }
+  loadModule(key)
+    .then(() => { if (currentRoute() === route) render(); })
+    .catch(() => { if (currentRoute() === route) render(); });
+  return [E('div', { class: 'loading-state' }, '화면을 불러오고 있어요.')];
+}
+
 function renderStories() {
-  return renderStoriesView(moduleCtx());
+  return renderPublicLazyRoute('storyAlbum', 'story', '우리의 일대기', '첫 만남부터 오늘까지, 함께 쌓아 온 시간.', 'OUR STORY', 'renderStoriesView');
 }
 
 function openPhotos(title, photos, index = 0) {
   photoCleanup?.(); photoCleanup = null;
-  const handle = openPhotoViewer({ showDialog, closeDialog }, title, photos, index);
-  if (handle) {
-    photoNavigation = handle.navigate;
-    photoCleanup = handle.cleanup;
-  }
+  const launch = mod => {
+    const handle = mod.openPhotoViewer({ showDialog, closeDialog }, title, photos, index);
+    if (handle) {
+      photoNavigation = handle.navigate;
+      photoCleanup = handle.cleanup;
+    }
+  };
+  if (loadedModules.photoViewer) { launch(loadedModules.photoViewer); return; }
+  loadModule('photoViewer').then(launch).catch(() => toast('사진 뷰어를 불러오지 못했습니다. 다시 눌러 주세요.', true));
 }
 function renderAlbums() {
-  return renderAlbumsView(moduleCtx());
+  return renderPublicLazyRoute('storyAlbum', 'albums', '포토 앨범', '오래 꺼내 보고 싶은 두 사람의 순간들.', 'PHOTO ALBUM', 'renderAlbumsView');
 }
 
 function renderLazyRoute(route, guestTitle, guestSubtitle, eyebrow, fnName) {
@@ -1238,7 +1260,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-77')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-78')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

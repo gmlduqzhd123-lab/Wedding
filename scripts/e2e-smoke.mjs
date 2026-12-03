@@ -207,7 +207,9 @@ try {
   assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
-  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS or studios.json');
+  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('h1.invitation-title'))`), true, 'Guest invitation must render semantic h1.invitation-title');
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.invitation-text-btn')?.getBoundingClientRect().height || 0) >= 36`), true, 'Guest invitation topbar buttons must meet 36px mobile tap height');
   assert.equal(await cdp.eval(`[...document.querySelectorAll('.invitation-share-foot button')].some(b => b.textContent.includes('예식 요약 복사'))`), true, 'Guest invitation must include wedding summary copy button');
   const petalsBtnText = await cdp.eval(`document.querySelector('.invitation-petals-btn')?.textContent?.trim()`);
   const textBtnText = await cdp.eval(`document.querySelector('.invitation-text-btn:not(.invitation-petals-btn)')?.textContent?.trim()`);
@@ -227,13 +229,39 @@ try {
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.guest-quick-dock .guest-dock-text-btn'))`), true, 'Guest quick dock must always include Large Text toggle button');
   assert.equal(await cdp.eval(`document.documentElement.scrollWidth <= window.innerWidth`), true, 'Guest mobile zero overflow');
   await cdp.eval(`localStorage.removeItem('wedding:v1:theme')`);
-  console.log('E2E PASS 1/8: Guest lightweight boot, font diet, dark-theme immunity, petals/text isolation, clean topbar, 390px OK');
+  console.log('E2E PASS 1/8: Guest lightweight lazy-boot, font diet, dark-theme immunity, semantic H1, 36px taps, 390px OK');
 
-  // 2. Desktop planner: Home scroll diet, 2-group nav separator, Couple Sync modal, Action Overflow menu, Dark Theme persistence, Global Search
-  await setViewport(1280, 900);
+  // 2. Mobile 390px/360px header & overflow guards + Desktop planner Home, 2-group nav, Couple Sync, Dark Theme, Global Search
+  await setViewport(390, 844);
   requestedUrls.length = 0;
   await goto(BASE + '#/home');
   assert(requestedUrls.some(u => u.includes('planner.css')), 'Planner mode must load planner.css');
+  const mobHomeGuard = await cdp.eval(`(() => {
+    const hdrH = Math.round(document.querySelector('.site-header').getBoundingClientRect().height);
+    const m = document.querySelector('.action-more-menu');
+    m.querySelector('summary').click();
+    return new Promise(resolve => requestAnimationFrame(() => {
+      const pr = m.querySelector('.action-more-panel').getBoundingClientRect();
+      m.open = false;
+      resolve({ hdrH, clipped: pr.left < 0 || pr.right > window.innerWidth });
+    }));
+  })()`);
+  assert(mobHomeGuard.hdrH <= 105, `Mobile sticky header must stay <=105px (2 rows), got: ${mobHomeGuard.hdrH}`);
+  assert.equal(mobHomeGuard.clipped, false, 'Mobile overflow menu dropdown must never clip off-screen');
+  await setViewport(360, 780);
+  await new Promise(r => setTimeout(r, 80));
+  const mob360Guard = await cdp.eval(`(() => {
+    const b = document.querySelector('.brand').getBoundingClientRect();
+    const s = document.querySelector('.brand > span');
+    const a = document.querySelector('.header-actions').getBoundingClientRect();
+    return { wrapped: Math.abs(b.top - a.top) > 15, truncated: s.scrollWidth > s.clientWidth + 1, overflow: document.documentElement.scrollWidth - window.innerWidth };
+  })()`);
+  assert.equal(mob360Guard.wrapped, false, '360px header must stay single top row');
+  assert.equal(mob360Guard.truncated, false, '360px brand title must not truncate');
+  assert.equal(mob360Guard.overflow, 0, '360px zero horizontal overflow');
+
+  await setViewport(1280, 900);
+  await new Promise(r => setTimeout(r, 80));
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.main-nav .nav-group-sep')) && !document.querySelector('.main-nav .nav-group-sep').hidden`), true, 'Planner desktop nav shows group separator');
   assert.equal(await cdp.eval(`document.querySelectorAll('.home-section-nav .home-jump-chip').length`), 5, 'Home quick-jump nav renders 5 chips');
   assert(await cdp.eval(`Boolean(document.querySelector('#home-phase-focus.phase-focus-card'))`), 'Phase focus card renders');

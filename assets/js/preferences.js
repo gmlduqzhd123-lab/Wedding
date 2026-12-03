@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-77';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-78';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -725,5 +725,22 @@ export function summarizePreferencesMerge(currentInput, mergedInput) {
       + ((cur.photoOrderNote || '') !== (mer.photoOrderNote || '') ? 1 : 0)
       + (JSON.stringify(cur.shootBrief || {}) !== JSON.stringify(mer.shootBrief || {}) ? 1 : 0)
   };
+}
+
+export const PREF_ROLLBACK_KEY = 'wedding:v1:prefRollback';
+
+export function savePreferenceRollback(reason, snapshotPrefs, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!storage?.setItem) return false;
+  try {
+    const valid = validatePreferences(snapshotPrefs || {});
+    storage.setItem(PREF_ROLLBACK_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      reason: String(reason || '직전 상태'),
+      preferences: valid
+    }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 

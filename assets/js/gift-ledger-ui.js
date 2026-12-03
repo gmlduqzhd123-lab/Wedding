@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-77';
-import { formatDate } from './content.js?v=wedding-features-77';
-import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS } from './preferences.js?v=wedding-features-77';
-import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-77';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-77';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-78';
+import { formatDate } from './content.js?v=wedding-features-78';
+import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS, savePreferenceRollback } from './preferences.js?v=wedding-features-78';
+import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-78';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-78';
 
 let giftSideFilter = 'all';
 let giftChannelFilter = 'all';
@@ -776,6 +776,7 @@ export function openGiftImportModal(ctx) {
             return g;
           });
         }
+        savePreferenceRollback(`축의금 일괄 등록(+${latestPlan.addedCount}건) 직전`, curPrefs);
         return ctx.savePrefs({
           ...curPrefs,
           giftLedger: latestPlan.nextList,

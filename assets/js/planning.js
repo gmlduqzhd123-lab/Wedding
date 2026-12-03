@@ -16,7 +16,7 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-77';
+} from './ledger.js?v=wedding-features-78';
 
 export {
   guestListSummary,
@@ -1065,4 +1065,35 @@ export function buildCashFlowSummaryText(cf, { groomRatio = 50, inv = {} } = {})
     lines.push(`· ${r.label}: 총 ${fmt(r.total)} / 계약금 ${fmt(r.deposit)} / 잔금 ${fmt(r.remaining)} (${r.basis})`);
   }
   return lines.join('\n');
+}
+
+export function activeFieldOpsBanner({ content = {}, studio = null, now = new Date() } = {}) {
+  const shootDate = studio?.deepGuide?.schedule?.date || '2027-02-03';
+  const wedDate = VALID_YMD.test(content?.invitation?.date || '') ? content.invitation.date : '2027-06-05';
+  const shootDiff = kstDayDiff(shootDate, now);
+  const wedDiff = kstDayDiff(wedDate, now);
+  const dayTag = d => (d === 0 ? 'D-DAY · 오늘' : d > 0 ? `D-${d} · 내일` : `D+${Math.abs(d)}`);
+  if (wedDiff !== null && wedDiff >= -1 && wedDiff <= 1) {
+    return {
+      kind: 'wedding',
+      date: wedDate,
+      daysLeft: wedDiff,
+      ddayLabel: dayTag(wedDiff),
+      title: `💍 본식 현장 통합 모드 (${dayTag(wedDiff)})`,
+      detail: `${content?.invitation?.venue || '순천아모르웨딩컨벤션'} · 라이브 큐시트·축의대 빠른 입력·현금 봉투·원판·본식 BGM을 1-tap 전환으로 바로 여세요.`,
+      actionLabel: '💍 본식 현장 통합 모드 열기'
+    };
+  }
+  if (shootDiff !== null && shootDiff >= -1 && shootDiff <= 1) {
+    return {
+      kind: 'shoot',
+      date: shootDate,
+      daysLeft: shootDiff,
+      ddayLabel: dayTag(shootDiff),
+      title: `📸 ${studio?.name || '라크마'} 웨딩촬영 현장 모드 (${dayTag(shootDiff)})`,
+      detail: '루나메이크업(천변좌로 432) → 라크마(중앙로 117) 동선 · 당일 현금 헬퍼비 25만 원 · 착장 시안을 한 화면에서 바로 확인하세요.',
+      actionLabel: '📸 촬영 현장 브리핑 열기'
+    };
+  }
+  return null;
 }
