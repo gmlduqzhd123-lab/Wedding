@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu } from './dom.js?v=wedding-features-81';
-import { formatDate } from './content.js?v=wedding-features-81';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-81';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-81';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-81';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu } from './dom.js?v=wedding-features-82';
+import { formatDate } from './content.js?v=wedding-features-82';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-82';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-82';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-82';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -733,7 +733,7 @@ export function renderCeremony(ctx) {
       const fontUpBtn = button('A+', () => { fontScale = Math.min(145, fontScale + 15); draw(); }, 'button quiet small-copy-btn');
       fontUpBtn.setAttribute('aria-label', '대본 글자 크게');
       fontUpBtn.disabled = fontScale >= 145;
-      const dots = E('div', { class: 'live-cue-dots', role: 'tablist', 'aria-label': '식순 단계 선택' },
+      const dots = enhanceTablistKeyboard(E('div', { class: 'live-cue-dots', role: 'tablist', 'aria-label': '식순 단계 선택' },
         mcSteps.map(([sNo, sTitle], idx) => E('button', {
           type: 'button',
           role: 'tab',
@@ -741,7 +741,7 @@ export function renderCeremony(ctx) {
           'aria-selected': String(idx === stepIdx),
           title: `${sNo}. ${sTitle}`,
           onclick: () => { stepIdx = idx; draw(); }
-        }, sNo)));
+        }, sNo))));
 
       const prevBtn = button('← 이전 단계', () => { if (stepIdx > 0) { stepIdx--; draw(); } }, 'button quiet');
       prevBtn.disabled = stepIdx === 0;
@@ -765,6 +765,7 @@ export function renderCeremony(ctx) {
             : E('span', { class: 'small muted' }, `미지정 (${bgmSlotMeta[2]})`))
         : null;
 
+      const keepDotFocus = Boolean(document.activeElement?.closest?.('.live-cue-dots'));
       body.replaceChildren(
         E('div', { class: 'live-cue-topbar' },
           E('span', { class: 'spec-chip direct' }, `진행 ${stepIdx + 1} / ${mcSteps.length} (완료 ${completed.size})`),
@@ -789,6 +790,7 @@ export function renderCeremony(ctx) {
             E('strong', { class: 'small' }, `${nextStep[0]}. ${nextStep[1]} — ${nextStep[2]}`))
           : E('div', { class: 'live-cue-next' }, E('strong', { class: 'small' }, '🎊 마지막 순서입니다. 행진 후 원판 사진 촬영으로 안내해 주세요.')),
         E('div', { class: 'page-actions live-cue-nav' }, prevBtn, nextBtn));
+      if (keepDotFocus) dots.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     };
 
     let cleaned = false;
@@ -805,6 +807,7 @@ export function renderCeremony(ctx) {
         cleanupAll();
         return;
       }
+      if (event.defaultPrevented || event.target?.closest?.('.live-cue-dots')) return;
       if (event.key === 'ArrowRight' && stepIdx < mcSteps.length - 1) { event.preventDefault(); stepIdx++; draw(); }
       else if (event.key === 'ArrowLeft' && stepIdx > 0) { event.preventDefault(); stepIdx--; draw(); }
     };

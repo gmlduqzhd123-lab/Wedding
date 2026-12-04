@@ -1,4 +1,6 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-81';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-82';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-82';
+export { buildDestinationPrintSheetData, printDestinationDeepGuide };
 
 export const CEBU_RESORT_CATALOG = [
   {
@@ -318,60 +320,8 @@ const CEBU_PRINT_CONFIG = {
   footerNote: '※ 2026-12-04 기준 조사 자료이며 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
 };
 
-export function buildDestinationPrintSheetData(guide, itineraryKey = '') {
-  const itineraries = Array.isArray(guide?.itineraries) ? guide.itineraries : [];
-  const itinerary = itineraries.find(it => it.key === itineraryKey) || itineraries[0] || { key: 'default', title: '추천 일정', summary: '', days: [] };
-  return {
-    title: guide?.title || '허니문 딥가이드',
-    subtitle: guide?.subtitle || '',
-    itinerary,
-    lastDayTitle: guide?.lastDayTitle || '마지막 날 귀국 동선',
-    lastDayTimeline: Array.isArray(guide?.lastDayTimeline) ? guide.lastDayTimeline : [],
-    essentials: Array.isArray(guide?.essentials) ? guide.essentials : [],
-    questions: Array.isArray(guide?.questions) ? guide.questions : [],
-    footerNote: guide?.footerNote || '※ 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
-  };
-}
-
 export function buildCebuPrintSheetData(itineraryKey = 'relax') {
   return buildDestinationPrintSheetData(CEBU_PRINT_CONFIG, itineraryKey);
-}
-
-export function printDestinationDeepGuide(guide, itineraryKey = '') {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return;
-  const data = buildDestinationPrintSheetData(guide, itineraryKey);
-  document.querySelectorAll('.print-only-sheet').forEach(el => el.remove());
-  document.body.classList.remove('print-guest-sheet', 'print-gift-sheet', 'print-dayops-sheet', 'print-shoot-sheet', 'print-dest-guide-sheet');
-
-  const sheet = E('section', { class: 'print-only-sheet print-dayops-root', 'aria-label': `${data.title} A4 인쇄본` },
-    E('h1', {}, data.title),
-    data.subtitle ? E('p', { class: 'small' }, data.subtitle) : null,
-    E('h2', {}, `1. 선택한 일정표 — ${data.itinerary.title}`),
-    data.itinerary.summary ? E('p', { class: 'small' }, data.itinerary.summary) : null,
-    E('ol', {}, (data.itinerary.days || []).map(d => E('li', {},
-      E('strong', {}, `${d.day} — ${d.title}`),
-      E('div', { class: 'small' }, d.detail)))),
-    E('h2', {}, `2. ${data.lastDayTitle}`),
-    E('ol', {}, data.lastDayTimeline.map(step => E('li', {}, step))),
-    E('h2', {}, '3. 입국 · 현지 핵심 체크'),
-    E('ul', {}, data.essentials.map(item => E('li', {}, E('strong', {}, `${item.title}: `), item.body))),
-    E('h2', {}, `4. 전용 상담 필수 질문 (${data.questions.length}가지)`),
-    E('ol', {}, data.questions.map(q => E('li', {}, q))),
-    E('p', { class: 'print-sheet-foot' }, data.footerNote));
-
-  document.body.append(sheet);
-  document.body.classList.add('print-dest-guide-sheet');
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    document.body.classList.remove('print-dest-guide-sheet');
-    sheet.remove();
-    window.removeEventListener('afterprint', cleanup);
-  };
-  window.addEventListener('afterprint', cleanup, { once: true });
-  window.print();
-  setTimeout(cleanup, 1500);
 }
 
 let deepOpen = false;

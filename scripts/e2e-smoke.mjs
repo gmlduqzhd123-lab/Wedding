@@ -248,7 +248,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
-  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, cebu-guide.js, dest-deep-guides.js, full content.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, full content.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -276,8 +276,13 @@ try {
   assert(dockTargets.includes('inv-sec-schedule') && dockTargets.includes('inv-sec-location'), 'Guest quick dock must include Scroll-Spy targets');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.guest-quick-dock .guest-dock-text-btn'))`), true, 'Guest quick dock must always include Large Text toggle button');
   assert.equal(await cdp.eval(`document.documentElement.scrollWidth <= window.innerWidth`), true, 'Guest mobile zero overflow');
+  await cdp.waitFor(`() => { const img = document.querySelector('.invitation-venue-map-img'); return Boolean(img && img.complete && img.naturalWidth >= 800 && img.src.includes('venue-map.png')); }`);
+  await cdp.eval(`document.querySelector('.invitation-venue-map-btn').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open && Boolean(document.querySelector('#editor-body .photo-viewer img[src*="venue-map.png"]'))`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
   await cdp.eval(`localStorage.removeItem('wedding:v1:theme')`);
-  console.log('E2E PASS 1/8: Guest lightweight lazy-boot (no travel/content/PNG-export/BGM), font diet, dark-theme immunity, semantic H1, 36px taps, 390px OK');
+  console.log('E2E PASS 1/8: Guest lightweight lazy-boot (no travel/content/PNG-export/BGM), venue map image+zoom, font diet, dark-theme immunity, semantic H1, 36px taps, 390px OK');
 
   // 2. Mobile 390px/360px header, overflow & menu focus-trap guards + Desktop planner Home, 2-group nav, Couple Sync, Dark Theme, Global Search
   await setViewport(390, 844);
@@ -507,6 +512,10 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-day-row').length === 7 && [...document.querySelectorAll('.cebu-deep-body button')].some(b => b.textContent.includes('A4 인쇄'))`);
   await cdp.eval(`document.querySelector('[data-dest-tab="questions"][data-dest-region="bali"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-questions-list li').length === 6`);
+  await cdp.eval(`[...document.querySelectorAll('.dest-deep-guide[data-deep-guide="bali"] button')].find(b => b.textContent.includes('맞춤 준비물')).click()`);
+  await cdp.waitFor(`() => document.querySelector('.honeymoon-packing')?.open === true && document.querySelector('.region-packing-banner')?.dataset.packingRegion === 'bali' && [...document.querySelectorAll('.honeymoon-packing button')].some(b => b.textContent.includes('체크리스트 A4 인쇄 / PDF'))`);
+  await cdp.eval(`document.querySelector('.honeymoon-packing summary').click()`);
+  await cdp.waitFor(`() => !document.querySelector('.honeymoon-packing')?.open`);
   await cdp.eval(`document.querySelector('.dest-deep-guide[data-deep-guide="bali"] summary').click()`);
   await cdp.waitFor(`() => document.querySelector('.dest-deep-guide[data-deep-guide="bali"]')?.open === false`);
 
@@ -630,6 +639,13 @@ try {
 
   await cdp.eval(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('라이브 큐시트 모드')).click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelector('.live-cue-stage')?.innerText.includes('STEP 01') && Boolean(document.querySelector('.live-cue-wake-btn')) && Boolean(document.querySelector('.live-cue-stage-badge'))`);
+  await cdp.eval(`document.querySelector('.live-cue-dots [role="tab"][aria-selected="true"]')?.focus()`);
+  await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))`);
+  await cdp.waitFor(`() => document.querySelector('.live-cue-stage')?.innerText.includes('STEP 02') && Boolean(document.activeElement?.closest?.('.live-cue-dots')) && document.activeElement?.getAttribute('aria-selected') === 'true'`);
+  await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }))`);
+  await cdp.waitFor(`() => document.querySelector('.live-cue-stage')?.innerText.includes('STEP 12') && Boolean(document.activeElement?.closest?.('.live-cue-dots')) && document.activeElement?.getAttribute('aria-selected') === 'true'`);
+  await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }))`);
+  await cdp.waitFor(`() => document.querySelector('.live-cue-stage')?.innerText.includes('STEP 01') && Boolean(document.activeElement?.closest?.('.live-cue-dots')) && document.activeElement?.getAttribute('aria-selected') === 'true'`);
   await cdp.eval(`[...document.querySelectorAll('.live-cue-font-group button')].find(b => b.textContent === 'A+').click()`);
   await cdp.waitFor(`() => document.querySelector('.live-cue-font-pct')?.textContent === '115%'`);
   await cdp.eval(`[...document.querySelectorAll('.live-cue-nav button')].find(b => b.textContent.includes('다음 단계')).click()`);

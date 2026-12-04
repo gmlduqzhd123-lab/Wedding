@@ -1,4 +1,4 @@
-import { safeUrl } from './content-core.js?v=wedding-features-81';
+import { safeUrl } from './content-core.js?v=wedding-features-82';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -181,12 +181,7 @@ export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLa
       });
       return btn;
     }));
-  details.addEventListener('toggle', () => {
-    if (!details.open) {
-      panel.classList.remove('is-align-left');
-      panel.style.transform = '';
-      return;
-    }
+  const positionPanel = () => {
     panel.classList.remove('is-align-left');
     panel.style.transform = '';
     const sr = summary.getBoundingClientRect();
@@ -200,6 +195,24 @@ export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLa
     });
     panel.classList.toggle('is-align-left', align === 'left');
     panel.style.transform = shiftX ? `translateX(${shiftX}px)` : '';
+    panel.classList.remove('is-positioning');
+  };
+  summary.addEventListener('click', () => {
+    if (!details.open) {
+      panel.classList.add('is-positioning');
+      queueMicrotask(() => {
+        if (details.open) positionPanel();
+        else panel.classList.remove('is-positioning');
+      });
+    }
+  });
+  details.addEventListener('toggle', () => {
+    if (!details.open) {
+      panel.classList.remove('is-positioning', 'is-align-left');
+      panel.style.transform = '';
+      return;
+    }
+    positionPanel();
   });
   details.append(summary, panel);
   return details;

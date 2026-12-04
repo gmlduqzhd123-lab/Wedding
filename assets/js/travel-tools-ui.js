@@ -1,5 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-81';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-81';
+import { E, button } from './dom.js?v=wedding-features-82';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-82';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-82';
 import {
   CORE_REGION_KEYS,
   CORE_DESTINATION_GUIDES,
@@ -15,13 +16,14 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-81';
+} from './travel.js?v=wedding-features-82';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
 let selectedGuideRegion = 'cebu';
 let guideViewMode = 'single';
 let lastSyncedFilterRegion = 'all';
+let packingRegionOverride = '';
 
 const deepOpenByRegion = { cebu: false, bali: false, hawaii: false, guam: false };
 const deepAutoOpenSeen = { cebu: false, bali: false, hawaii: false, guam: false };
@@ -46,8 +48,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[slot]) {
     deepGuideErrors[slot] = '';
     deepGuidePromises[slot] = (slot === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-81')
-      : import('./dest-deep-guides.js?v=wedding-features-81'))
+      ? import('./cebu-guide.js?v=wedding-features-82')
+      : import('./dest-deep-guides.js?v=wedding-features-82'))
       .then(mod => {
         deepGuideMods[slot] = mod;
         return mod;
@@ -74,6 +76,7 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu') {
   const targetKey = CORE_REGION_KEYS.includes(regionKey) ? regionKey : 'cebu';
   guideViewMode = 'single';
   selectedGuideRegion = targetKey;
+  packingRegionOverride = '';
   deepOpenByRegion[targetKey] = true;
   deepAutoOpenSeen[targetKey] = true;
   try {
@@ -117,6 +120,9 @@ let packingPendingOnly = false;
 
 export function isPackingExpanded() { return packingExpanded; }
 export function setPackingExpanded(val) { packingExpanded = Boolean(val); }
+export function setPackingRegionOverride(regionKey = '') {
+  packingRegionOverride = REGION_PACKING_SUGGESTIONS[regionKey] ? regionKey : '';
+}
 
 export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelectRegion, onCompareTrips, onFocusTrip, onOpenPacking } = {}) {
   if (ctx.isGuestMode()) return null;
@@ -126,6 +132,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
 
   if (activeRegion !== lastSyncedFilterRegion) {
     lastSyncedFilterRegion = activeRegion;
+    packingRegionOverride = '';
     if (CORE_REGION_KEYS.includes(activeRegion)) selectedGuideRegion = activeRegion;
   }
   if (!coreMatrix.some(r => r.key === selectedGuideRegion)) selectedGuideRegion = coreMatrix[0].key;
@@ -141,13 +148,14 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
     const mod = deepGuideMods[slot];
     const err = deepGuideErrors[slot];
     if (isOpen && !mod && !err) ensureDeepGuideLoaded(regKey, ctx);
+    const openPackingForGuide = onOpenPacking ? () => onOpenPacking(regKey) : null;
 
     let bodyNode = null;
     if (isOpen) {
       if (mod) {
         bodyNode = regKey === 'cebu'
-          ? mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking })
-          : mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking });
+          ? mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking: openPackingForGuide })
+          : mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking: openPackingForGuide });
       } else if (err) {
         bodyNode = E('div', { class: 'cebu-deep-body' },
           E('p', { class: 'small muted' }, err),
@@ -297,7 +305,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
                 class: 'core-guide-tab' + (isSelected ? ' is-active' : ''),
                 'data-guide-tab': reg.key,
                 'aria-pressed': String(isSelected),
-                onclick: () => { selectedGuideRegion = reg.key; ctx.render(); }
+                onclick: () => { selectedGuideRegion = reg.key; packingRegionOverride = ''; ctx.render(); }
               },
                 E('div', { class: 'core-guide-tab-head' },
                   E('strong', {}, `${reg.flag} ${reg.label}`),
@@ -714,7 +722,22 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null, activeReg
     .filter(([, items]) => items.length > 0);
   const displayCats = packingPendingOnly ? uncheckedGroups : cats;
 
-  const targetRegionKey = selectedTrip ? tripRegionInfo(selectedTrip).key : (activeRegion !== 'all' ? activeRegion : 'cebu');
+  const selectedKey = selectedTrip ? tripRegionInfo(selectedTrip).key : '';
+  let targetRegionKey = 'cebu';
+  let regionSourceNote = '';
+  if (packingRegionOverride && REGION_PACKING_SUGGESTIONS[packingRegionOverride]) {
+    targetRegionKey = packingRegionOverride;
+    regionSourceNote = ' (딥가이드 선택 지역 기준)';
+  } else if (selectedKey && REGION_PACKING_SUGGESTIONS[selectedKey]) {
+    targetRegionKey = selectedKey;
+    regionSourceNote = ' (최종 선택 여행지 기준)';
+  } else if (activeRegion !== 'all' && REGION_PACKING_SUGGESTIONS[activeRegion]) {
+    targetRegionKey = activeRegion;
+    regionSourceNote = ' (지역 필터 기준)';
+  } else if (REGION_PACKING_SUGGESTIONS[selectedGuideRegion]) {
+    targetRegionKey = selectedGuideRegion;
+    regionSourceNote = ' (핵심 가이드 선택 지역 기준)';
+  }
   const regionPack = REGION_PACKING_SUGGESTIONS[targetRegionKey] || null;
   const existingTitles = new Set((prefs.customPackingList || []).map(c => c.title.trim()));
   const missingRegionItems = regionPack ? regionPack.items.filter(it => !existingTitles.has(it.title.trim())) : [];
@@ -778,13 +801,18 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null, activeReg
         E('p', { class: 'small muted' }, '출국 전 꼭 챙겨야 할 필수 서류·로밍·스냅 의상·상비약 체크리스트입니다. 체크 상태와 직접 추가한 준비물은 이 기기에 자동 저장됩니다.'),
         E('div', { class: 'page-actions' },
           button('+ 우리만의 준비물 추가', () => openCustomPackingEditor(ctx), 'button quiet'),
-          button('🖨️ 인쇄 / PDF 저장', () => window.print(), 'button quiet'),
+          button('🖨️ 체크리스트 A4 인쇄 / PDF', () => printPackingChecklistSheet({
+            cats,
+            checkedSet: checked,
+            regionLabel: regionPack?.label || '',
+            selectedTripTitle: selectedTrip?.title || ''
+          }), 'button quiet'),
           doneCount > 0 ? button('짐 체크 초기화', async () => {
             if (!await ctx.confirmAction({ title: '짐 체크 초기화', message: '신혼여행 짐 싸기 체크 기록을 모두 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
             ctx.queuePreference(async () => { const saved = await ctx.savePrefs({ ...ctx.getPrefs(), packingList: [] }); if (saved) { ctx.render(); ctx.toast('신혼여행 짐 체크를 초기화했습니다.'); } return saved; });
           }, 'button quiet') : null)),
-      regionPack && missingRegionItems.length > 0 ? E('div', { class: 'region-packing-banner' },
-        E('span', { class: 'small' }, `${regionPack.label} ${missingRegionItems.length}건이 준비되어 있어요.${selectedTrip ? ' (최종 선택 여행지 기준)' : ''}`),
+      regionPack && missingRegionItems.length > 0 ? E('div', { class: 'region-packing-banner', 'data-packing-region': targetRegionKey },
+        E('span', { class: 'small' }, `${regionPack.label} ${missingRegionItems.length}건이 준비되어 있어요.${regionSourceNote}`),
         button(`+ ${regionPack.label.replace(/^\S+\s*/, '')} ${missingRegionItems.length}건 한 번에 추가`, addRegionPackingPreset, 'button quiet small-copy-btn')) : null,
       E('div', { class: 'packing-filter-row' },
         E('label', { class: 'check-label', for: 'packing-pending-only' }, pendingBox, `미챙긴 항목만 보기 (${remainingCount}개 남음)`),

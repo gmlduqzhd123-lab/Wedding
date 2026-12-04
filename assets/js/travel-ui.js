@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-81';
-import { safeUrl, validDate } from './content.js?v=wedding-features-81';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-81';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-81';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-82';
+import { safeUrl, validDate } from './content.js?v=wedding-features-82';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-82';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-82';
 import {
   CORE_REGION_KEYS,
   MORE_DESTINATION_NOTES,
@@ -24,10 +24,11 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-81';
+} from './travel.js?v=wedding-features-82';
 import {
   isPackingExpanded,
   setPackingExpanded,
+  setPackingRegionOverride,
   renderCoreDestinationGuide,
   openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
@@ -35,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-81';
+} from './travel-tools-ui.js?v=wedding-features-82';
 
 export { tripFlightBadge };
 
@@ -1404,10 +1405,12 @@ export function renderHoneymoon(ctx) {
       onSelectRegion: selectRegionFromTool,
       onCompareTrips: setCompareTrips,
       onFocusTrip: focusTripFromTool,
-      onOpenPacking: () => {
+      onOpenPacking: (regionKey = '') => {
+        if (regionKey) setPackingRegionOverride(regionKey);
+        setPackingExpanded(true);
+        ctx.render();
         const det = $('.honeymoon-packing');
         if (det) {
-          setPackingExpanded(true);
           det.open = true;
           det.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-81';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-81';
+import { E, button } from './dom.js?v=wedding-features-82';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-82';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',

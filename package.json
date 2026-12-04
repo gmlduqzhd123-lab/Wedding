@@ -10,6 +10,7 @@
     "check": "node scripts/check.mjs && node --test",
     "build": "node scripts/build.mjs",
     "share-card": "node scripts/generate-share-card.mjs",
+    "venue-map": "node scripts/generate-venue-map.mjs",
     "photos": "node scripts/optimize-photos.mjs",
     "bump": "node scripts/bump-version.mjs",
     "e2e": "node scripts/e2e-smoke.mjs",

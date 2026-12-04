@@ -9,6 +9,9 @@ const guestSite=extractGuestContent(site);
 assert.equal(guestSite.honeymoon.length,0,'Guest site projection must omit honeymoon items.');
 assert.equal(guestSite.tips.length,0,'Guest site projection must omit tips.');
 assert.deepEqual(guestSite.invitation,site.invitation,'Guest site projection must preserve invitation.');
+if(site.invitation?.venueMapImage&&site.invitation.venueMapImage.startsWith('./')){
+  await access(new URL(site.invitation.venueMapImage.replace(/^\.\//,''),root));
+}
 assert.equal(site.tips.length,50,'Wedding tips must preserve all 50 curated YouTube entries.');
 for(const tip of site.tips){
   assert(tip.title&&tip.category&&tip.channel&&tip.body,'Each wedding tip must include title, category, channel, and body.');
@@ -90,7 +93,7 @@ for(const sc of manifest.shortcuts||[]){
   assert(sc.name&&sc.url,'Each manifest shortcut must define name and url.');
   for(const icon of sc.icons||[])await access(new URL(String(icon.src||'').replace(/^\.\//,''),root));
 }
-for(const cli of ['scripts/bump-version.mjs','scripts/optimize-photos.mjs','scripts/e2e-smoke.mjs']){
+for(const cli of ['scripts/bump-version.mjs','scripts/optimize-photos.mjs','scripts/e2e-smoke.mjs','scripts/generate-venue-map.mjs']){
   execFileSync(process.execPath,['--check',fileURLToPath(new URL(cli,root))]);
 }
 console.log('Content, guest projection, 50 wedding tips, all 30 studios, 60 photographs, contacts, manifest, sw.js, 404 fallback, split CSS tokens, fonts, CLI tools, asset versions and JavaScript syntax verified.');

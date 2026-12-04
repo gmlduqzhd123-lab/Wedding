@@ -56,6 +56,13 @@
       "description": "2027-02-03 라크마 촬영 동선 및 준비물",
       "url": "./#/studios",
       "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+    },
+    {
+      "name": "신혼여행 · 딥가이드",
+      "short_name": "신혼여행",
+      "description": "40개 신혼여행 후보 비교 및 세부·발리·하와이·괌 딥가이드",
+      "url": "./#/honeymoon",
+      "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
     }
   ]
 }
