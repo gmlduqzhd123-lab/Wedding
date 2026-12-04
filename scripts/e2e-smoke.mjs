@@ -56,31 +56,64 @@ await new Promise((resolve, reject) => {
   server.on('exit', code => { clearTimeout(timer); reject(new Error(`Dev server exited unexpectedly (${code})`)); });
 });
 
-const userDataDir = await mkdtemp(path.join(os.tmpdir(), 'wedding-e2e-'));
-const chrome = spawn(chromeBin, [
-  '--headless=new',
-  '--no-sandbox',
-  '--disable-gpu',
-  '--disable-dev-shm-usage',
-  '--autoplay-policy=no-user-gesture-required',
-  `--remote-debugging-port=${CDP_PORT}`,
-  `--user-data-dir=${userDataDir}`,
-  'about:blank'
-], { stdio: ['ignore', 'pipe', 'pipe'] });
+let activeChrome = null;
+const tempDirs = [];
 
-async function waitForCdp() {
-  for (let i = 0; i < 60; i++) {
+async function launchChromeAndWaitForCdp() {
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'wedding-e2e-'));
+    tempDirs.push(dir);
+    let stderrText = '';
+    let exitInfo = null;
+    const proc = spawn(chromeBin, [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--autoplay-policy=no-user-gesture-required',
+      '--remote-debugging-address=127.0.0.1',
+      `--remote-debugging-port=${CDP_PORT}`,
+      `--user-data-dir=${dir}`,
+      'about:blank'
+    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    activeChrome = proc;
+    proc.stderr.on('data', chunk => {
+      stderrText = (stderrText + String(chunk)).slice(-2000);
+    });
+    proc.on('exit', (code, signal) => {
+      exitInfo = { code, signal };
+    });
+
     try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`);
-      if (res.ok) {
-        const list = await res.json();
-        const target = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
-        if (target) return target.webSocketDebuggerUrl;
+      for (let i = 0; i < 150; i++) {
+        if (exitInfo) {
+          throw new Error(`Chrome exited early (code=${exitInfo.code}, signal=${exitInfo.signal})`);
+        }
+        try {
+          const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`);
+          if (res.ok) {
+            const list = await res.json();
+            const target = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+            if (target) return target.webSocketDebuggerUrl;
+          }
+        } catch {}
+        await new Promise(r => setTimeout(r, 200));
       }
-    } catch {}
-    await new Promise(r => setTimeout(r, 200));
+      throw new Error('Chrome CDP endpoint did not become ready');
+    } catch (err) {
+      lastError = new Error(
+        `${err.message} (attempt ${attempt}/2${exitInfo ? `, exit=${exitInfo.code}/${exitInfo.signal}` : ''})${stderrText.trim() ? `\nChrome stderr:\n${stderrText.trim()}` : ''}`
+      );
+      try { proc.kill('SIGKILL'); } catch {}
+      activeChrome = null;
+    }
   }
-  throw new Error('Chrome CDP endpoint did not become ready');
+  throw lastError;
 }
 
 class CDP {
@@ -145,7 +178,7 @@ class CDP {
 
 let cdp;
 try {
-  const wsUrl = await waitForCdp();
+  const wsUrl = await launchChromeAndWaitForCdp();
   cdp = new CDP(wsUrl);
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
@@ -952,7 +985,9 @@ try {
   console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);
 } finally {
   if (cdp) await cdp.close();
-  chrome.kill('SIGKILL');
-  server.kill('SIGKILL');
-  await rm(userDataDir, { recursive: true, force: true }).catch(() => {});
+  try { activeChrome?.kill('SIGKILL'); } catch {}
+  try { server.kill('SIGKILL'); } catch {}
+  for (const dir of tempDirs) {
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
 }
