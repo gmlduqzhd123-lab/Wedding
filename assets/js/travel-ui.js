@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-82';
-import { safeUrl, validDate } from './content.js?v=wedding-features-82';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-82';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-82';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-83';
+import { safeUrl, validDate } from './content.js?v=wedding-features-83';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-83';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-83';
 import {
   CORE_REGION_KEYS,
   MORE_DESTINATION_NOTES,
@@ -24,11 +24,12 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-82';
+} from './travel.js?v=wedding-features-83';
 import {
   isPackingExpanded,
   setPackingExpanded,
   setPackingRegionOverride,
+  renderDestinationDeepGuideDisclosure,
   renderCoreDestinationGuide,
   openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
@@ -36,13 +37,20 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-82';
+} from './travel-tools-ui.js?v=wedding-features-83';
 
 export { tripFlightBadge };
 
+const SUPPORTED_DEEP_GUIDES = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
+
 export async function openDestinationDeepGuide(ctx, regionKey = 'cebu') {
-  const targetKey = CORE_REGION_KEYS.includes(regionKey) ? regionKey : 'cebu';
-  if (tripRegionFilter !== 'all' && tripRegionFilter !== targetKey) tripRegionFilter = 'all';
+  const targetKey = SUPPORTED_DEEP_GUIDES.includes(regionKey) ? regionKey : 'cebu';
+  if (targetKey === 'nhatrang' || targetKey === 'danang') {
+    moreDestinationsExpanded = true;
+    moreSubRegionFilter = targetKey;
+  } else if (tripRegionFilter !== 'all' && tripRegionFilter !== targetKey) {
+    tripRegionFilter = 'all';
+  }
   return openCoreDestinationDeepGuide(ctx, targetKey);
 }
 
@@ -1229,7 +1237,7 @@ function renderTripCard(ctx, item) {
     ctx.recordActions('honeymoon', item));
 }
 
-function renderMoreDestinationsSection(ctx, extraTripsAll, extraFiltered, coreVisibleCount) {
+function renderMoreDestinationsSection(ctx, extraTripsAll, extraFiltered, coreVisibleCount, { onFocusTrip, onOpenPacking } = {}) {
   if (!extraTripsAll.length) return null;
   const subGroups = [
     ['nhatrang', '🇻🇳 나트랑'],
@@ -1255,6 +1263,8 @@ function renderMoreDestinationsSection(ctx, extraTripsAll, extraFiltered, coreVi
   const notes = subGroups
     .map(g => MORE_DESTINATION_NOTES[g.key])
     .filter(Boolean);
+  const deepGuideRegions = ['nhatrang', 'danang'].filter(k =>
+    subGroups.some(g => g.key === k) && (moreSubRegionFilter === 'all' || moreSubRegionFilter === k));
 
   return E('details', {
     class: 'disclosure more-destinations-section',
@@ -1282,6 +1292,11 @@ function renderMoreDestinationsSection(ctx, extraTripsAll, extraFiltered, coreVi
           'aria-pressed': String(moreSubRegionFilter === g.key),
           onclick: () => { moreSubRegionFilter = moreSubRegionFilter === g.key ? 'all' : g.key; moreDestinationsExpanded = true; ctx.render(); }
         }, `${g.label} (${g.items.length})`))) : null,
+      deepGuideRegions.length ? E('div', { class: 'more-deep-guides-stack' },
+        deepGuideRegions.map(regKey => renderDestinationDeepGuideDisclosure(ctx, regKey, {
+          onFocusTrip,
+          onOpenPacking
+        }))) : null,
       shownExtra.length
         ? E('section', { class: 'travel-grid more-travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') },
           shownExtra.map(item => renderTripCard(ctx, item)))
@@ -1383,6 +1398,17 @@ export function renderHoneymoon(ctx) {
         }, 'text-button'))
       : null);
 
+  const openPackingDrawer = (regionKey = '') => {
+    if (regionKey) setPackingRegionOverride(regionKey);
+    setPackingExpanded(true);
+    ctx.render();
+    const det = $('.honeymoon-packing');
+    if (det) {
+      det.open = true;
+      det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return [
     ctx.pageHeader('둘만의 첫 여행을 그리며', '세부·발리·하와이·괌 4대 핵심 휴양지의 상세 가이드와 후보를 먼저 비교하고, 나머지 여행지는 더보기란에서 살펴보세요.',
       E('div', { class: 'page-actions' },
@@ -1405,16 +1431,7 @@ export function renderHoneymoon(ctx) {
       onSelectRegion: selectRegionFromTool,
       onCompareTrips: setCompareTrips,
       onFocusTrip: focusTripFromTool,
-      onOpenPacking: (regionKey = '') => {
-        if (regionKey) setPackingRegionOverride(regionKey);
-        setPackingExpanded(true);
-        ctx.render();
-        const det = $('.honeymoon-packing');
-        if (det) {
-          det.open = true;
-          det.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+      onOpenPacking: openPackingDrawer
     }),
     tripSortControl(ctx),
     E('div', { class: 'honeymoon-tools-strip', 'aria-label': '신혼여행 비교·추천·요약 도구' },
@@ -1433,7 +1450,10 @@ export function renderHoneymoon(ctx) {
           : null))
       : ctx.empty('어디로 떠나고 싶나요?', '아직 정하지 않아도 괜찮아요. 끌리는 여행지부터 후보로 남겨 두세요.', '여행 후보 남기기', () => ctx.openEditor('honeymoon')),
     pagerBar,
-    renderMoreDestinationsSection(ctx, allExtraTrips, extraFilteredTrips, coreVisibleTrips.length),
+    renderMoreDestinationsSection(ctx, allExtraTrips, extraFilteredTrips, coreVisibleTrips.length, {
+      onFocusTrip: focusTripFromTool,
+      onOpenPacking: openPackingDrawer
+    }),
     E('div', { id: 'local-calc-region' }, renderLocalSpendingSimulator(ctx, selectedTrip)),
     E('div', { id: 'packing-list-region' }, renderHoneymoonPackingList(ctx, { selectedTrip, activeRegion: tripRegionFilter })),
     E('div', { id: 'trip-compare-tray-region' }, renderCompareFloatingTray(ctx))

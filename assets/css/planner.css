@@ -3136,7 +3136,7 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
 
 /* Migrated Planner-Only Print Sheets */
 @media print {
-  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .benefit-calc-inputs, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions {
+  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .core-guide-header-actions, .core-guide-tabs, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions {
     display: none !important;
   }
   .home-dashboard, .home-timeline, .home-checklist, .wedding-budget-calc, .ceremony-planner, .private-ledger-section, .travel-card, .selected-trip, .travel-comparison, .honeymoon-packing, .selected-studio-card, .vendor-schedule-board, .lachma-deep-guide, .journey-ribbon, .prenatal-card, .prenatal-kpi-card, .benefit-calc-box {
@@ -5626,5 +5626,11 @@ body.has-compare-tray .scroll-top-btn {
   body.is-dark-theme:not(.is-guest-mode) .cebu-resort-name {
     color: #f0f5f1;
   }
+}
+
+.more-deep-guides-stack {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 14px;
 }
 

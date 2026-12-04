@@ -1,4 +1,4 @@
-import { E, button, image } from './dom.js?v=wedding-features-82';
+import { E, button, image, triggerBlobDownload } from './dom.js?v=wedding-features-83';
 
 export function openPhotoViewer(ctx, title, photos, startIndex = 0) {
   if (!photos?.length) return null;
@@ -220,12 +220,38 @@ export function openPhotoViewer(ctx, title, photos, startIndex = 0) {
     window.removeEventListener('mouseup', onWindowMouseUp);
   };
 
+  const downloadCurrentPhoto = async () => {
+    const src = photos[index];
+    if (!src) return;
+    const extMatch = src.split(/[?#]/)[0].match(/\.(png|jpe?g|webp|gif|svg)$/i);
+    const dataExtMatch = !extMatch ? src.match(/^data:image\/(png|jpeg|jpg|webp|gif)/i) : null;
+    const rawExt = (extMatch?.[1] || dataExtMatch?.[1] || 'png').toLowerCase();
+    const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+    const safeBase = String(title || 'wedding-photo').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-') || 'wedding-photo';
+    const filename = `${safeBase}${photos.length > 1 ? `-${index + 1}` : ''}.${ext}`;
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error('download-failed');
+      const blob = await res.blob();
+      triggerBlobDownload(blob, filename);
+      ctx?.toast?.('이미지를 저장했습니다.');
+    } catch {
+      const a = E('a', { href: src, download: filename, target: '_blank', rel: 'noopener noreferrer' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  };
+
   const draw = () => {
     const previous = button('이전 사진', () => goDelta(-1, '.viewer-controls button:first-child'), 'button quiet');
     const next = button('다음 사진', () => goDelta(1, '.viewer-controls button:last-child'), 'button quiet');
     const playBtn = photos.length > 1 ? button(slideshowTimer ? '⏸ 일시정지' : '▶ 슬라이드쇼', toggleSlideshow, 'button quiet slideshow-toggle') : null;
     if (playBtn) playBtn.setAttribute('aria-pressed', String(Boolean(slideshowTimer)));
     previous.disabled = next.disabled = photos.length < 2;
+
+    const saveBtn = button('⬇️ 저장', downloadCurrentPhoto, 'button quiet photo-download-btn');
+    saveBtn.setAttribute('aria-label', '현재 이미지 파일로 저장');
 
     const zoomOutBtn = button('−', () => setZoom(scale - 0.5), 'button quiet photo-zoom-btn');
     zoomOutBtn.setAttribute('aria-label', '사진 축소');
@@ -267,7 +293,7 @@ export function openPhotoViewer(ctx, title, photos, startIndex = 0) {
 
     body.replaceChildren(...[
       stage,
-      E('div', { class: 'viewer-controls' }, previous, E('span', { 'aria-live': 'polite' }, `${index + 1} / ${photos.length}`), playBtn, next),
+      E('div', { class: 'viewer-controls' }, previous, E('span', { 'aria-live': 'polite' }, `${index + 1} / ${photos.length}`), playBtn, saveBtn, next),
       hint,
       thumbs
     ].filter(Boolean));

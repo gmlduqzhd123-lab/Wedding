@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-82';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-82';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-82';
+import { E, button, enhanceTablistKeyboard } from './dom.js?v=wedding-features-83';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-83';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-83';
 import {
   CORE_REGION_KEYS,
   CORE_DESTINATION_GUIDES,
@@ -16,7 +16,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-82';
+} from './travel.js?v=wedding-features-83';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -25,47 +25,45 @@ let guideViewMode = 'single';
 let lastSyncedFilterRegion = 'all';
 let packingRegionOverride = '';
 
-const deepOpenByRegion = { cebu: false, bali: false, hawaii: false, guam: false };
-const deepAutoOpenSeen = { cebu: false, bali: false, hawaii: false, guam: false };
-const deepGuideMods = { cebu: null, extra: null };
-const deepGuidePromises = { cebu: null, extra: null };
-const deepGuideErrors = { cebu: '', extra: '' };
+const ALL_DEEP_GUIDE_KEYS = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
+const deepOpenByRegion = { cebu: false, bali: false, hawaii: false, guam: false, nhatrang: false, danang: false };
+const deepAutoOpenSeen = { cebu: false, bali: false, hawaii: false, guam: false, nhatrang: false, danang: false };
+const deepGuideMods = {};
+const deepGuidePromises = {};
+const deepGuideErrors = {};
 
 const DEEP_GUIDE_SUMMARIES = {
   cebu: '📖 세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국·심야귀국 · A4 인쇄)',
   bali: '📖 발리 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · e-VOA·관광세 · A4 인쇄)',
   hawaii: '📖 하와이 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · ESTA·리조트피 · A4 인쇄)',
-  guam: '📖 괌 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 투어·맛집 · ETA·EDF·렌터카 · A4 인쇄)'
+  guam: '📖 괌 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 투어·맛집 · ETA·EDF·렌터카 · A4 인쇄)',
+  nhatrang: '📖 나트랑 · 깜라인 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 호핑·머드 · 45일 무비자 · A4 인쇄)',
+  danang: '📖 다낭 · 호이안 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 호이안·바나힐 · 45일 무비자 · A4 인쇄)'
 };
 
-function deepGuideSlot(regionKey) {
-  return regionKey === 'cebu' ? 'cebu' : 'extra';
-}
-
 function loadDeepGuideModule(regionKey = 'cebu') {
-  const slot = deepGuideSlot(regionKey);
-  if (deepGuideMods[slot]) return Promise.resolve(deepGuideMods[slot]);
-  if (!deepGuidePromises[slot]) {
-    deepGuideErrors[slot] = '';
-    deepGuidePromises[slot] = (slot === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-82')
-      : import('./dest-deep-guides.js?v=wedding-features-82'))
-      .then(mod => {
-        deepGuideMods[slot] = mod;
-        return mod;
+  const key = ALL_DEEP_GUIDE_KEYS.includes(regionKey) ? regionKey : 'cebu';
+  if (deepGuideMods[key]) return Promise.resolve(deepGuideMods[key]);
+  if (!deepGuidePromises[key]) {
+    deepGuideErrors[key] = '';
+    deepGuidePromises[key] = (key === 'cebu'
+      ? import('./cebu-guide.js?v=wedding-features-83').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-83').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      .then(entry => {
+        deepGuideMods[key] = entry;
+        return entry;
       })
       .catch(error => {
-        deepGuidePromises[slot] = null;
-        deepGuideErrors[slot] = error?.message || '상세 딥가이드를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
+        deepGuidePromises[key] = null;
+        deepGuideErrors[key] = error?.message || '상세 딥가이드를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
         throw error;
       });
   }
-  return deepGuidePromises[slot];
+  return deepGuidePromises[key];
 }
 
 function ensureDeepGuideLoaded(regionKey, ctx) {
-  const slot = deepGuideSlot(regionKey);
-  if (deepGuideMods[slot]) return;
+  if (deepGuideMods[regionKey]) return;
   loadDeepGuideModule(regionKey)
     .then(() => { ctx?.render?.(); })
     .catch(() => { ctx?.render?.(); });
@@ -73,9 +71,11 @@ function ensureDeepGuideLoaded(regionKey, ctx) {
 
 export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu') {
   if (ctx?.isGuestMode?.()) return;
-  const targetKey = CORE_REGION_KEYS.includes(regionKey) ? regionKey : 'cebu';
-  guideViewMode = 'single';
-  selectedGuideRegion = targetKey;
+  const targetKey = ALL_DEEP_GUIDE_KEYS.includes(regionKey) ? regionKey : 'cebu';
+  if (CORE_REGION_KEYS.includes(targetKey)) {
+    guideViewMode = 'single';
+    selectedGuideRegion = targetKey;
+  }
   packingRegionOverride = '';
   deepOpenByRegion[targetKey] = true;
   deepAutoOpenSeen[targetKey] = true;
@@ -124,6 +124,61 @@ export function setPackingRegionOverride(regionKey = '') {
   packingRegionOverride = REGION_PACKING_SUGGESTIONS[regionKey] ? regionKey : '';
 }
 
+export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion = 'all', onFocusTrip, onOpenPacking } = {}) {
+  if (ctx?.isGuestMode?.()) return null;
+  const summaryText = DEEP_GUIDE_SUMMARIES[regKey];
+  if (!summaryText) return null;
+  const autoOpen = activeRegion === regKey;
+  if (autoOpen && !deepAutoOpenSeen[regKey]) deepOpenByRegion[regKey] = true;
+  deepAutoOpenSeen[regKey] = Boolean(autoOpen);
+  const isOpen = Boolean(deepOpenByRegion[regKey]);
+  const entry = deepGuideMods[regKey];
+  const err = deepGuideErrors[regKey];
+  if (isOpen && !entry && !err) ensureDeepGuideLoaded(regKey, ctx);
+  const openPackingForGuide = onOpenPacking ? () => onOpenPacking(regKey) : null;
+
+  let bodyNode = null;
+  if (isOpen) {
+    if (entry) {
+      bodyNode = regKey === 'cebu'
+        ? entry.mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking: openPackingForGuide })
+        : entry.mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking: openPackingForGuide, guide: entry.guide });
+    } else if (err) {
+      bodyNode = E('div', { class: 'cebu-deep-body' },
+        E('p', { class: 'small muted' }, err),
+        button('다시 불러오기', () => {
+          deepGuideErrors[regKey] = '';
+          ensureDeepGuideLoaded(regKey, ctx);
+          ctx.render();
+        }, 'button quiet small-copy-btn'));
+    } else {
+      bodyNode = E('div', { class: 'cebu-deep-body' },
+        E('p', { class: 'small muted dest-guide-loading' }, '딥가이드를 불러오는 중입니다…'));
+    }
+  }
+
+  return E('details', {
+    class: 'disclosure dest-deep-guide' + (regKey === 'cebu' ? ' cebu-deep-guide' : ''),
+    'data-deep-guide': regKey,
+    'data-view-key': `${regKey}-deep-guide`,
+    'data-managed-open': 'true',
+    open: isOpen,
+    ontoggle: ev => {
+      if (!ev.currentTarget.isConnected) return;
+      const nextOpen = ev.currentTarget.open;
+      const prevOpen = Boolean(deepOpenByRegion[regKey]);
+      if (nextOpen === prevOpen) return;
+      deepOpenByRegion[regKey] = nextOpen;
+      if (nextOpen) {
+        ensureDeepGuideLoaded(regKey, ctx);
+        ctx.render();
+      }
+    }
+  },
+    E('summary', {}, summaryText),
+    bodyNode);
+}
+
 export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelectRegion, onCompareTrips, onFocusTrip, onOpenPacking } = {}) {
   if (ctx.isGuestMode()) return null;
   const trips = ctx.getContent()?.honeymoon || [];
@@ -137,60 +192,11 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
   }
   if (!coreMatrix.some(r => r.key === selectedGuideRegion)) selectedGuideRegion = coreMatrix[0].key;
 
-  const renderDeepGuideDisclosure = regKey => {
-    const summaryText = DEEP_GUIDE_SUMMARIES[regKey];
-    if (!summaryText) return null;
-    const autoOpen = activeRegion === regKey;
-    if (autoOpen && !deepAutoOpenSeen[regKey]) deepOpenByRegion[regKey] = true;
-    deepAutoOpenSeen[regKey] = Boolean(autoOpen);
-    const isOpen = Boolean(deepOpenByRegion[regKey]);
-    const slot = deepGuideSlot(regKey);
-    const mod = deepGuideMods[slot];
-    const err = deepGuideErrors[slot];
-    if (isOpen && !mod && !err) ensureDeepGuideLoaded(regKey, ctx);
-    const openPackingForGuide = onOpenPacking ? () => onOpenPacking(regKey) : null;
-
-    let bodyNode = null;
-    if (isOpen) {
-      if (mod) {
-        bodyNode = regKey === 'cebu'
-          ? mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking: openPackingForGuide })
-          : mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking: openPackingForGuide });
-      } else if (err) {
-        bodyNode = E('div', { class: 'cebu-deep-body' },
-          E('p', { class: 'small muted' }, err),
-          button('다시 불러오기', () => {
-            deepGuideErrors[slot] = '';
-            ensureDeepGuideLoaded(regKey, ctx);
-            ctx.render();
-          }, 'button quiet small-copy-btn'));
-      } else {
-        bodyNode = E('div', { class: 'cebu-deep-body' },
-          E('p', { class: 'small muted dest-guide-loading' }, '딥가이드를 불러오는 중입니다…'));
-      }
-    }
-
-    return E('details', {
-      class: 'disclosure dest-deep-guide' + (regKey === 'cebu' ? ' cebu-deep-guide' : ''),
-      'data-deep-guide': regKey,
-      'data-view-key': `${regKey}-deep-guide`,
-      'data-managed-open': 'true',
-      open: isOpen,
-      ontoggle: ev => {
-        if (!ev.currentTarget.isConnected) return;
-        const nextOpen = ev.currentTarget.open;
-        const prevOpen = Boolean(deepOpenByRegion[regKey]);
-        if (nextOpen === prevOpen) return;
-        deepOpenByRegion[regKey] = nextOpen;
-        if (nextOpen) {
-          ensureDeepGuideLoaded(regKey, ctx);
-          ctx.render();
-        }
-      }
-    },
-      E('summary', {}, summaryText),
-      bodyNode);
-  };
+  const renderDeepGuideDisclosure = regKey => renderDestinationDeepGuideDisclosure(ctx, regKey, {
+    activeRegion,
+    onFocusTrip,
+    onOpenPacking
+  });
 
   const renderGuideCard = (reg, compact = false) => {
     const g = CORE_DESTINATION_GUIDES[reg.key];
@@ -294,7 +300,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
       : guideViewMode === 'all'
         ? E('div', { class: 'core-guide-all-grid' }, coreMatrix.map(reg => renderGuideCard(reg, true)))
         : [
-          E('div', { class: 'core-guide-tabs', role: 'group', 'aria-label': '핵심 여행지 4곳 선택' },
+          enhanceTablistKeyboard(E('div', { class: 'core-guide-tabs', role: 'tablist', 'aria-label': '핵심 여행지 4곳 선택' },
             coreMatrix.map(reg => {
               const g = CORE_DESTINATION_GUIDES[reg.key];
               const isSelected = reg.key === activeReg.key;
@@ -302,9 +308,11 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
               const flightShort = reg.key === 'hawaii' ? '✈️ 8~9시간' : reg.key === 'bali' ? '✈️ 7시간' : '✈️ 4.5시간';
               return E('button', {
                 type: 'button',
+                role: 'tab',
                 class: 'core-guide-tab' + (isSelected ? ' is-active' : ''),
                 'data-guide-tab': reg.key,
-                'aria-pressed': String(isSelected),
+                'aria-selected': String(isSelected),
+                tabindex: isSelected ? '0' : '-1',
                 onclick: () => { selectedGuideRegion = reg.key; packingRegionOverride = ''; ctx.render(); }
               },
                 E('div', { class: 'core-guide-tab-head' },
@@ -315,7 +323,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
                 E('div', { class: 'core-guide-tab-chips' },
                   E('span', { class: 'spec-chip' }, flightShort),
                   E('span', { class: 'spec-chip' + (reg.key === 'bali' ? ' direct' : '') }, weatherShort)));
-            })),
+            }))),
           renderGuideCard(activeReg, false)
         ]);
 }
@@ -323,7 +331,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
 export async function openAgencyQuestionsModal(ctx, item = null) {
   const titleLabel = item ? `${item.title}` : '신혼여행 후보';
   const regionInfo = item ? tripRegionInfo(item) : null;
-  const regionKey = regionInfo && CORE_REGION_KEYS.includes(regionInfo.key) ? regionInfo.key : '';
+  const regionKey = regionInfo && ALL_DEEP_GUIDE_KEYS.includes(regionInfo.key) ? regionInfo.key : '';
   const regionLabel = regionInfo?.label || '';
   const flag = regionInfo?.flag || '';
   let extraQuestions = [];
@@ -331,13 +339,13 @@ export async function openAgencyQuestionsModal(ctx, item = null) {
 
   if (regionKey) {
     try {
-      const mod = await loadDeepGuideModule(regionKey);
+      const entry = await loadDeepGuideModule(regionKey);
       if (regionKey === 'cebu') {
-        extraQuestions = mod.CEBU_AGENCY_QUESTIONS || [];
-        extraCopyText = mod.buildCebuQuestionsText?.() || '';
+        extraQuestions = entry.mod.CEBU_AGENCY_QUESTIONS || [];
+        extraCopyText = entry.mod.buildCebuQuestionsText?.() || '';
       } else {
-        extraQuestions = mod.EXTRA_DEST_DEEP_GUIDES?.[regionKey]?.questions || [];
-        extraCopyText = mod.buildExtraGuideQuestionsText?.(regionKey) || '';
+        extraQuestions = entry.guide?.questions || [];
+        extraCopyText = entry.mod.buildExtraGuideQuestionsText?.(entry.guide || regionKey) || '';
       }
     } catch {
       extraQuestions = [];

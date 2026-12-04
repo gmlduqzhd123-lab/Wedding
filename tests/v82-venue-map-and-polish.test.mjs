@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extractGuestContent } from '../assets/js/content.js';
 import { buildPackingPrintSheetData } from '../assets/js/guide-print.js';
-import { EXTRA_DEST_DEEP_GUIDES } from '../assets/js/dest-deep-guides.js';
+import { loadDestDeepGuide } from '../assets/js/dest-deep-guides.js';
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
 test('v82: venue map PNG exists, is wired into invitation/guest projection, and is precached in SW core', () => {
   assert.equal(site.invitation.venueMapImage, './assets/venue-map.png');
   const mapBytes = readFileSync(new URL('../assets/venue-map.png', import.meta.url));
-  assert.ok(mapBytes.length > 50000, 'assets/venue-map.png must be a substantive rendered PNG');
+  assert.ok(mapBytes.length > 20000 && mapBytes.length < 90000, `assets/venue-map.png must be an optimized PNG (20KB~90KB), got ${mapBytes.length}`);
   assert.deepEqual([...mapBytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'assets/venue-map.png must have valid PNG magic bytes');
+  assert.equal(mapBytes.readUInt32BE(16), 1200, 'assets/venue-map.png width must be 1200px');
+  assert.equal(mapBytes.readUInt32BE(20), 820, 'assets/venue-map.png height must be 820px');
 
   const guest = extractGuestContent(site);
   assert.equal(guest.invitation.venueMapImage, './assets/venue-map.png');
@@ -21,8 +23,11 @@ test('v82: venue map PNG exists, is wired into invitation/guest projection, and 
   assert.equal(coreBlock.includes('./assets/venue-map.png'), true, 'CORE_PRECACHE_URLS must precache ./assets/venue-map.png');
 });
 
-test('v82: dest-deep-guides.js fixes all typos/location errors and decouples from cebu-guide.js via guide-print.js', () => {
+test('v82: dest-deep-guides.js fixes all typos/location errors and decouples from cebu-guide.js via guide-print.js', async () => {
   const src = readFileSync(new URL('../assets/js/dest-deep-guides.js', import.meta.url), 'utf8');
+  const dataSrc = ['bali', 'hawaii', 'guam']
+    .map(k => readFileSync(new URL(`../assets/js/deep-guide-${k}.js`, import.meta.url), 'utf8'))
+    .join('\n');
   const staleStrings = [
     '세가가·림바',
     '자유 휴영',
@@ -37,10 +42,11 @@ test('v82: dest-deep-guides.js fixes all typos/location errors and decouples fro
     '프리티엘로',
     '남부 이파오'
   ];
-  const serialized = JSON.stringify(EXTRA_DEST_DEEP_GUIDES);
+  const guides = await Promise.all(['bali', 'hawaii', 'guam'].map(k => loadDestDeepGuide(k)));
+  const serialized = JSON.stringify(guides);
   for (const s of staleStrings) {
-    assert.equal(src.includes(s), false, `dest-deep-guides.js must not contain stale typo "${s}"`);
-    assert.equal(serialized.includes(s), false, `EXTRA_DEST_DEEP_GUIDES must not contain stale typo "${s}"`);
+    assert.equal(dataSrc.includes(s), false, `deep-guide data must not contain stale typo "${s}"`);
+    assert.equal(serialized.includes(s), false, `loaded deep guides must not contain stale typo "${s}"`);
   }
 
   const fixedStrings = [
@@ -58,7 +64,7 @@ test('v82: dest-deep-guides.js fixes all typos/location errors and decouples fro
     '이판(탈로포포)'
   ];
   for (const s of fixedStrings) {
-    assert.equal(serialized.includes(s), true, `EXTRA_DEST_DEEP_GUIDES must contain corrected string "${s}"`);
+    assert.equal(serialized.includes(s), true, `loaded deep guides must contain corrected string "${s}"`);
   }
 
   assert.match(src, /import\s+\{[^}]*printDestinationDeepGuide[^}]*\}\s+from\s+'\.\/guide-print\.js\?v=wedding-features-\d+'/);

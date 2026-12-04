@@ -1,5 +1,5 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-82';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-82';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-83';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-83';
 export { buildDestinationPrintSheetData, printDestinationDeepGuide };
 
 export const CEBU_RESORT_CATALOG = [

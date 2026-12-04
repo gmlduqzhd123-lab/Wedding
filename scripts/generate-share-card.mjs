@@ -11,9 +11,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import os from 'node:os';
-import { spawn } from 'node:child_process';
+import { spawn, execFile as execFileCb } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { parseContent, formatDate, safeUrl } from '../assets/js/content.js';
+
+const execFile = promisify(execFileCb);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -498,6 +501,30 @@ async function captureHtmlToPng(html, outPath) {
   }
 }
 
+async function optimizePngIfAvailable(outPath, { dither = true } = {}) {
+  const pyScript = `
+import os, sys
+from PIL import Image
+p = sys.argv[1]
+dither = sys.argv[2] == '1'
+before = os.path.getsize(p)
+method = Image.Quantize.MEDIANCUT if dither else Image.Quantize.FASTOCTREE
+dmode = Image.Dither.FLOYDSTEINBERG if dither else Image.Dither.NONE
+tmp = p + '.opt.png'
+Image.open(p).convert('RGB').quantize(colors=256, method=method, dither=dmode).save(tmp, format='PNG', optimize=True)
+after = os.path.getsize(tmp)
+if after > 0 and after < before:
+    os.replace(tmp, p)
+else:
+    os.remove(tmp)
+`;
+  try {
+    await execFile('python3', ['-c', pyScript, outPath, dither ? '1' : '0'], { timeout: 15000 });
+  } catch {
+    // Graceful skip if python3 or Pillow is unavailable
+  }
+}
+
 async function main() {
   const { sitePath, outPath } = parseArgs(process.argv.slice(2));
   const raw = await fs.readFile(sitePath, 'utf8');
@@ -505,6 +532,7 @@ async function main() {
   const coverSrc = await resolveCoverPhotoDataUrl(content.albums);
   const html = buildShareCardHtml(content, coverSrc);
   await captureHtmlToPng(html, outPath);
+  await optimizePngIfAvailable(outPath, { dither: !coverSrc });
   const stat = await fs.stat(outPath);
   console.log(`Generated OG share card: ${path.relative(ROOT, outPath) || outPath} (1200x630, ${(stat.size / 1024).toFixed(1)} KB${coverSrc ? ', with album cover photo' : ''})`);
 }

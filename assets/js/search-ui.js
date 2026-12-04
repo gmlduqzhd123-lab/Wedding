@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-82';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-82';
+import { E, button } from './dom.js?v=wedding-features-83';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-83';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -24,6 +24,8 @@ const STATIC_COMMANDS = [
   { id: 'guide-bali-deep', category: '신혼여행 · 발리', icon: '🇮🇩', title: '발리 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · 입국)', subtitle: '아야나·물리아·캠핀스키·메루사카·파드마우붓 · 울루와뚜·짐바란 · e-VOA · Love Bali 관광세', keywords: '발리 딥가이드 아야나 락바 물리아 캠핀스키 코랄 메루사카 누사두아 파드마 우붓 짐바란 스미냑 뜨갈랄랑 울루와뚜 페니다 e-voa lovebali allindonesia 발리밸리 풀빌라', route: 'honeymoon', action: 'dest-guide:bali' },
   { id: 'guide-hawaii-deep', category: '신혼여행 · 하와이', icon: '🇺🇸', title: '하와이 오아후 허니문 완전정복 딥가이드 (리조트 6선 · 일정 3종 · 맛집 · ESTA)', subtitle: '쉐라톤 와이키키·할레쿨라니·하얏트·프린스·힐튼·메리어트 · 다이아몬드헤드·하나우마베이 · 리조트피', keywords: '하와이 딥가이드 오아후 와이키키 쉐라톤 할레쿨라니 하얏트 프린스 힐튼 메리어트 다이아몬드헤드 하나우마베이 쿠알로아 노스쇼어 울프강 마루가메 esta 리조트피 렌터카', route: 'honeymoon', action: 'dest-guide:hawaii' },
   { id: 'guide-guam-deep', category: '신혼여행 · 괌', icon: '🇬🇺', title: '괌 투몬 비치 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · ETA·EDF)', subtitle: '더츠바키·두짓타니·롯데·하얏트·PIC·크라운플라자 · 남부 드라이브·돌핀·별빛 · G-CNMI ETA', keywords: '괌 딥가이드 투몬 츠바키 두짓타니 롯데 하얏트 pic 크라운플라자 남부 드라이브 돌핀크루즈 별빛투어 사랑의절벽 론스타 프로아 돈키 eta g-cnmi edf 렌터카', route: 'honeymoon', action: 'dest-guide:guam' },
+  { id: 'guide-nhatrang-deep', category: '신혼여행 · 나트랑', icon: '🇻🇳', title: '나트랑 · 깜라인 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 호핑·머드)', subtitle: '더아남·모벤픽·래디슨블루·멜리아빈펄·아미아나·빈펄럭셔리 · 판랑 사막 · 45일 무비자', keywords: '나트랑 깜라인 딥가이드 더아남 모벤픽 래디슨블루 멜리아빈펄 아미아나 빈펄럭셔리 혼째섬 빈원더스 머드온천 판랑 사막 그랩 베트남 무비자', route: 'honeymoon', action: 'dest-guide:nhatrang' },
+  { id: 'guide-danang-deep', category: '신혼여행 · 다낭', icon: '🇻🇳', title: '다낭 · 호이안 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 호이안·바나힐)', subtitle: '인터컨티넨탈·티아웰니스·하얏트·신라모노그램·나만리트리트·남하이 · 골든브릿지 · 45일 무비자', keywords: '다낭 호이안 딥가이드 인터컨티넨탈 티아웰니스 하얏트 신라모노그램 나만리트리트 포시즌스 남하이 바나힐 골든브릿지 안방비치 한시장 그랩 베트남 무비자', route: 'honeymoon', action: 'dest-guide:danang' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },

@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox } from './dom.js?v=wedding-features-82';
-import { weddingDday } from './content.js?v=wedding-features-82';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-82';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-82';
+import { $, E, button, externalLink, image, downloadText, searchBox } from './dom.js?v=wedding-features-83';
+import { weddingDday } from './content.js?v=wedding-features-83';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-83';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-83';
 
 function copyLachmaGuideSummary(ctx, studio) {
   const g = studio?.deepGuide;

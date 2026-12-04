@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-82';
+const CACHE_VERSION = 'wedding-features-83';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -33,6 +33,7 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/story-album-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/photo-viewer.js?v=${CACHE_VERSION}`,
   `./assets/js/invitation-card-export.js?v=${CACHE_VERSION}`,
+  `./assets/js/invitation-tools-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/preferences.js?v=${CACHE_VERSION}`,
   `./assets/js/storage.js?v=${CACHE_VERSION}`,
   `./assets/js/ledger.js?v=${CACHE_VERSION}`,
@@ -45,6 +46,11 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/guide-print.js?v=${CACHE_VERSION}`,
   `./assets/js/cebu-guide.js?v=${CACHE_VERSION}`,
   `./assets/js/dest-deep-guides.js?v=${CACHE_VERSION}`,
+  `./assets/js/deep-guide-bali.js?v=${CACHE_VERSION}`,
+  `./assets/js/deep-guide-hawaii.js?v=${CACHE_VERSION}`,
+  `./assets/js/deep-guide-guam.js?v=${CACHE_VERSION}`,
+  `./assets/js/deep-guide-nhatrang.js?v=${CACHE_VERSION}`,
+  `./assets/js/deep-guide-danang.js?v=${CACHE_VERSION}`,
   `./assets/js/ceremony-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guest-ledger-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/gift-ledger-ui.js?v=${CACHE_VERSION}`,

@@ -1,4 +1,4 @@
-import { E, S } from './dom.js?v=wedding-features-82';
+import { E, S } from './dom.js?v=wedding-features-83';
 
 const BUDGET_COLORS = {
   'seg-venue': '#3b5944',

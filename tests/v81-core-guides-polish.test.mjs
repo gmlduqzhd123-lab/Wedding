@@ -6,7 +6,8 @@ import {
   buildCebuPrintSheetData
 } from '../assets/js/cebu-guide.js';
 import {
-  EXTRA_DEST_DEEP_GUIDES,
+  EXTRA_DEEP_GUIDE_KEYS,
+  loadDestDeepGuide,
   buildExtraGuideItineraryText,
   buildExtraGuideQuestionsText
 } from '../assets/js/dest-deep-guides.js';
@@ -27,11 +28,11 @@ test('v81: all 40 honeymoon trips including 4 new Cebu combos have at least 2 Yo
   }
 });
 
-test('v81: EXTRA_DEST_DEEP_GUIDES provides complete 5-tab deep guides for Bali, Hawaii, and Guam without hardcoded YouTube URLs', () => {
+test('v81: EXTRA_DEST_DEEP_GUIDES provides complete 5-tab deep guides for Bali, Hawaii, and Guam without hardcoded YouTube URLs', async () => {
   const tripIds = new Set(site.honeymoon.map(t => t.id));
   for (const key of ['bali', 'hawaii', 'guam']) {
-    const g = EXTRA_DEST_DEEP_GUIDES[key];
-    assert.ok(g, `Missing EXTRA_DEST_DEEP_GUIDES.${key}`);
+    const g = await loadDestDeepGuide(key);
+    assert.ok(g, `Missing deep guide for ${key}`);
     assert.equal(g.resorts.length, 6, `${key} must list 6 resorts`);
     for (const resort of g.resorts) {
       assert.match(resort.url, /^https:\/\//, `Invalid resort official URL for ${resort.id}`);
@@ -41,7 +42,7 @@ test('v81: EXTRA_DEST_DEEP_GUIDES provides complete 5-tab deep guides for Bali, 
     assert.equal(g.itineraries.length, 3, `${key} must define 3 sample itineraries`);
     for (const plan of g.itineraries) {
       assert.equal(plan.days.length, 7, `${key}:${plan.key} itinerary must cover 7 days`);
-      const text = buildExtraGuideItineraryText(key, plan.key);
+      const text = buildExtraGuideItineraryText(g, plan.key);
       assert.ok(text.includes(plan.title));
     }
     assert.equal(g.tours.length, 4);
@@ -53,24 +54,25 @@ test('v81: EXTRA_DEST_DEEP_GUIDES provides complete 5-tab deep guides for Bali, 
     for (const [, href] of g.officialLinks) {
       assert.match(href, /^https:\/\//);
     }
-    const qText = buildExtraGuideQuestionsText(key);
+    const qText = buildExtraGuideQuestionsText(g);
     assert.ok(qText.includes('6. '));
   }
 
-  for (const file of ['cebu-guide.js', 'dest-deep-guides.js']) {
+  for (const file of ['cebu-guide.js', 'dest-deep-guides.js', ...EXTRA_DEEP_GUIDE_KEYS.map(k => `deep-guide-${k}.js`)]) {
     const src = readFileSync(new URL(`../assets/js/${file}`, import.meta.url), 'utf8');
     assert.equal(/youtube\.com\/watch\?v=/.test(src), false, `${file} must never hardcode YouTube ?v= URLs`);
   }
 });
 
-test('v81: A4 print data builders and expanded Bali/Hawaii/Guam packing presets format cleanly', () => {
+test('v81: A4 print data builders and expanded Bali/Hawaii/Guam packing presets format cleanly', async () => {
   const cebuPrint = buildCebuPrintSheetData('bohol');
   assert.ok(cebuPrint.title.includes('세부'));
   assert.equal(cebuPrint.itinerary.key, 'bohol');
   assert.equal(cebuPrint.lastDayTimeline.length, 6);
   assert.equal(cebuPrint.questions.length, 8);
 
-  const baliPrint = buildDestinationPrintSheetData(EXTRA_DEST_DEEP_GUIDES.bali, 'ubud-combo');
+  const baliGuide = await loadDestDeepGuide('bali');
+  const baliPrint = buildDestinationPrintSheetData(baliGuide, 'ubud-combo');
   assert.ok(baliPrint.title.includes('발리'));
   assert.equal(baliPrint.itinerary.key, 'ubud-combo');
   assert.equal(baliPrint.questions.length, 6);
