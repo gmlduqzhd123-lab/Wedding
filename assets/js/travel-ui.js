@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-79';
-import { safeUrl, validDate } from './content.js?v=wedding-features-79';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-79';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-79';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-80';
+import { safeUrl, validDate } from './content.js?v=wedding-features-80';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-80';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-80';
 import {
   CORE_REGION_KEYS,
   MORE_DESTINATION_NOTES,
@@ -24,7 +24,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-79';
+} from './travel.js?v=wedding-features-80';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -34,7 +34,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-79';
+} from './travel-tools-ui.js?v=wedding-features-80';
 
 export { tripFlightBadge };
 
@@ -1392,7 +1392,20 @@ export function renderHoneymoon(ctx) {
           ['🖨️ 선택·비교 요약 인쇄', printHoneymoonSummary]
         ], { ariaLabel: '신혼여행 추가 도구' })),
       'HONEYMOON'),
-    renderCoreDestinationGuide(ctx, { activeRegion: tripRegionFilter, onSelectRegion: selectRegionFromTool, onCompareTrips: setCompareTrips }),
+    renderCoreDestinationGuide(ctx, {
+      activeRegion: tripRegionFilter,
+      onSelectRegion: selectRegionFromTool,
+      onCompareTrips: setCompareTrips,
+      onFocusTrip: focusTripFromTool,
+      onOpenPacking: () => {
+        const det = $('.honeymoon-packing');
+        if (det) {
+          setPackingExpanded(true);
+          det.open = true;
+          det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }),
     tripSortControl(ctx),
     E('div', { class: 'honeymoon-tools-strip', 'aria-label': '신혼여행 비교·추천·요약 도구' },
       renderRegionMatrixSection(ctx, { onSelectRegion: selectRegionFromTool, onCompareTrips: setCompareTrips, onFocusTrip: focusTripFromTool }),

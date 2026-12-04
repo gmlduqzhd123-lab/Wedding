@@ -5332,3 +5332,225 @@ body.has-compare-tray .scroll-top-btn {
     border-color: #2c3830;
   }
 }
+
+/* ===== Cebu Honeymoon Deep Guide ===== */
+.cebu-deep-guide {
+  margin-top: 6px;
+  background: var(--surface);
+  border-radius: 14px;
+}
+.cebu-deep-guide > summary {
+  font-weight: 700;
+  color: var(--green-dark);
+}
+.cebu-deep-body {
+  display: grid;
+  gap: 12px;
+  padding-top: 10px;
+}
+.cebu-deep-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cebu-deep-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-tint);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.cebu-deep-tab:hover {
+  border-color: var(--olive);
+}
+.cebu-deep-tab.is-active {
+  background: var(--olive-soft);
+  border-color: var(--green-solid);
+  color: var(--green-dark);
+}
+.cebu-deep-pane {
+  display: grid;
+  gap: 12px;
+}
+.cebu-resort-grid,
+.cebu-tour-grid,
+.cebu-dining-grid,
+.cebu-practical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cebu-resort-card,
+.cebu-info-card,
+.cebu-itinerary-box,
+.cebu-timeline-box,
+.cebu-flight-callout {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.cebu-resort-head,
+.cebu-info-card-head,
+.cebu-itinerary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.cebu-resort-name {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.cebu-resort-sub {
+  display: block;
+  margin-top: 2px;
+}
+.cebu-resort-budget {
+  margin: 0;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+.cebu-resort-line,
+.cebu-info-card p,
+.cebu-itinerary-box > p,
+.cebu-flight-callout p,
+.cebu-deep-pane > p {
+  margin: 0;
+  line-height: 1.54;
+  word-break: keep-all;
+}
+.cebu-resort-actions,
+.cebu-official-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cebu-itinerary-title,
+.cebu-subhead {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+.cebu-itinerary-days,
+.cebu-timeline-strip,
+.cebu-questions-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.54;
+  word-break: keep-all;
+}
+.cebu-day-row {
+  list-style: none;
+  margin-left: -18px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+}
+.cebu-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.cebu-tip-callout {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--olive-soft);
+  border: 1px solid var(--olive-line);
+  color: var(--ink);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.cebu-modal-extra {
+  margin-top: 4px;
+}
+
+@media (max-width: 680px) {
+  .cebu-resort-grid,
+  .cebu-tour-grid,
+  .cebu-dining-grid,
+  .cebu-practical-grid {
+    grid-template-columns: 1fr;
+  }
+  .cebu-deep-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cebu-deep-tab {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-day-row,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-day-row {
+    background: #18201b;
+    border-color: #2c3830;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-resort-card,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-resort-card,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-info-card,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-info-card,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-itinerary-box,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-itinerary-box,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-timeline-box,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-timeline-box,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-flight-callout,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-flight-callout,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab {
+    background: #1c241f;
+    border-color: #2c3830;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab.is-active,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-tip-callout,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-tip-callout {
+    background: #213026;
+    border-color: #3d5d48;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide > summary,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide > summary,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab.is-active,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-resort-budget,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-resort-budget,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-itinerary-title,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-itinerary-title,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-subhead,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-subhead {
+    color: #9ad4ab;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-resort-name,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-resort-name {
+    color: #f0f5f1;
+  }
+}
+

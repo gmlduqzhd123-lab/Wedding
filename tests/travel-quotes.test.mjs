@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {validateContent,parseContent} from '../assets/js/content.js';
-import {quoteReview,quoteBasis,dateSpan} from '../assets/js/travel.js';
+import {quoteReview,quoteBasis,dateSpan,stayReview} from '../assets/js/travel.js';
 const source=JSON.parse(await readFile(new URL('../data/site.json',import.meta.url),'utf8'));
 // Research acceptance values: 2 adults roundtrip, room plus displayed charges (2026-11-09 checked FIT snapshots).
 const checked={
@@ -12,15 +12,16 @@ const checked={
  nhatrang:[1610600,1435786,'07:25','06-06','06-12'],
  danang:[1159000,830097,'22:30','06-06','06-13']
 };
-test('published FIT research matches verified quotes for Bali/Hawaii/Guam/Nha Trang/Da Nang and honest date-specific search links for Cebu',()=>{
+test('published FIT research matches verified quotes for Bali/Hawaii/Guam/Nha Trang/Da Nang and honest date-specific search links for 5 Cebu FIT plans',()=>{
  const data=validateContent(source);
  const fitTrips=data.honeymoon.filter(t=>!t.id.startsWith('pkg-'));
- assert.deepEqual(fitTrips.map(t=>t.id),['cebu','bali','hawaii','guam','nhatrang','danang']);
+ assert.deepEqual(fitTrips.map(t=>t.id),['cebu','cebu-bohol','cebu-crimson-villa','cebu-city-nustar','cebu-oslob-moalboal','bali','hawaii','guam','nhatrang','danang']);
  for(const trip of fitTrips){
   const p=trip.plan,q=p.quote;
   const cin='06-06',cout=(trip.id==='guam'||trip.id==='danang')?'06-13':'06-12';
-  assert.equal(p.stays.length,1);assert.equal(p.stays[0].checkIn,'2027-'+cin);assert.equal(p.stays[0].checkOut,'2027-'+cout);
-  assert.equal(p.stays[0].nights,dateSpan('2027-'+cin,'2027-'+cout));
+  assert(p.stays.length>=1);assert.equal(p.stays[0].checkIn,'2027-'+cin);assert.equal(p.stays.at(-1).checkOut,'2027-'+cout);
+  assert.equal(stayReview(trip).warnings.length,0);
+  assert.equal(stayReview(trip).nights,dateSpan('2027-'+cin,'2027-'+cout));
   const flight=new URL(p.references.find(r=>r.title.startsWith('날짜 지정 항공사')).url);
   assert.match(flight.searchParams.get('q'),/on 2027-06-06.*2 adults/);
   const hotel=new URL(p.references.find(r=>r.title.startsWith('날짜 지정 객실')).url);

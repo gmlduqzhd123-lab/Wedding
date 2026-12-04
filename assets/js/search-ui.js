@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-79';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-79';
+import { E, button } from './dom.js?v=wedding-features-80';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-80';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -19,7 +19,8 @@ const STATIC_COMMANDS = [
   { id: 'nav-story', category: '메뉴', icon: '📖', title: '우리의 일대기', subtitle: '첫 만남부터 결혼까지 타임라인 기록', keywords: '일대기 스토리 이야기 연애 기록', route: 'story' },
   { id: 'nav-albums', category: '메뉴', icon: '📷', title: '포토 앨범', subtitle: '웨딩 사진 앨범·대표 커버 지정', keywords: '포토 앨범 사진 갤러리 대표 커버 웨딩사진', route: 'albums' },
   { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 안내 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 착장 시안 · A4 인쇄', keywords: '스튜디오 라크마 lacma 촬영 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 누브라 준비물 착장 시안 a4 인쇄 062-714-1970', route: 'studios' },
-  { id: 'nav-honeymoon', category: '메뉴', icon: '✈️', title: '신혼여행 핵심 4곳 가이드 · 후보 비교 (세부·발리·하와이·괌 + 더보기)', subtitle: '세부·발리·하와이·괌 24곳 + 더보기(나트랑·다낭) 12곳 · 실견적 · 출국 짐', keywords: '신혼여행 허니문 세부 막탄 발리 하와이 괌 나트랑 다낭 호이안 하나투어 모두투어 노랑풍선 여행이지 실견적 짐 체크리스트 출국', route: 'honeymoon' },
+  { id: 'nav-honeymoon', category: '메뉴', icon: '✈️', title: '신혼여행 핵심 4곳 가이드 · 후보 비교 (세부·발리·하와이·괌 + 더보기)', subtitle: '세부·발리·하와이·괌 28곳 + 더보기(나트랑·다낭) 12곳 · 실견적 · 출국 짐', keywords: '신혼여행 허니문 세부 막탄 보홀 오슬롭 모알보알 누스타 더리프 제이파크 tops 레촌 etravel 발리 하와이 괌 나트랑 다낭 호이안 하나투어 모두투어 노랑풍선 여행이지 실견적 짐 체크리스트 출국', route: 'honeymoon' },
+  { id: 'guide-cebu-deep', category: '신혼여행 · 세부', icon: '🇵🇭', title: '세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·누스타 · 보홀/오슬롭 · eTravel · 심야귀국', keywords: '세부 막탄 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 누스타 6박7일 보홀 오션젯 오슬롭 고래상어 모알보알 정어리떼 가와산 호핑 마사지 치스파 아움스파 마리바고 그릴 골드망고 란타우 레촌 tops 전망대 그랩 cclex etravel', route: 'honeymoon' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },
@@ -62,11 +63,12 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
     return results.slice(0, 10);
   }
 
-  // Honeymoon trips (36) + private real quotes
+  // Honeymoon trips (40) + private real quotes
   for (const trip of content?.honeymoon || []) {
     const pq = prefs?.tripQuotes?.[trip.id];
     const pqHay = pq ? `${pq.agency || ''} ${pq.perks || ''} ${pq.cancelUntil || ''} 실견적` : '';
-    const hay = `${trip.title} ${trip.country} ${trip.pros || ''} ${trip.cons || ''} ${prefs?.tripNotes?.[trip.id] || ''} ${pqHay}`;
+    const stayHay = (trip.plan?.stays || []).map(s => s.region).join(' ');
+    const hay = `${trip.title} ${trip.country} ${trip.pros || ''} ${trip.cons || ''} ${stayHay} ${trip.plan?.lodgingNotes || ''} ${trip.plan?.experiences || ''} ${prefs?.tripNotes?.[trip.id] || ''} ${pqHay}`;
     if (matches(hay)) {
       const qAmt = pq && (pq.total != null || pq.airfare != null || pq.lodging != null)
         ? (pq.total ?? ((pq.airfare || 0) + (pq.lodging || 0)))

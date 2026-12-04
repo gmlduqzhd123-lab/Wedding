@@ -16,7 +16,7 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-79';
+} from './ledger.js?v=wedding-features-80';
 
 export {
   guestListSummary,

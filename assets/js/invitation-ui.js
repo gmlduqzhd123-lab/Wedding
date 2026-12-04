@@ -1,6 +1,6 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content-core.js?v=wedding-features-79';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-79';
-import { E, S, button, linkButton, externalLink, image, downloadText, triggerBlobDownload, actionOverflowMenu } from './dom.js?v=wedding-features-79';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content-core.js?v=wedding-features-80';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-80';
+import { E, S, button, linkButton, externalLink, image, downloadText, triggerBlobDownload, actionOverflowMenu } from './dom.js?v=wedding-features-80';
 import {
   formatKoreanTimeLabel,
   buildInvitationShareMessages,
@@ -10,7 +10,7 @@ import {
   renderInvitationHeroVisual,
   renderInvitationCalendar,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-79';
+} from './invitation-card.js?v=wedding-features-80';
 
 async function exportInvitationCardPng(ctx, info, albums, options = {}) {
   try {

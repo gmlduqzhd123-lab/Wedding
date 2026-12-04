@@ -215,7 +215,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
-  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, full content.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('cebu-guide.js') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, cebu-guide.js, full content.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -414,9 +414,31 @@ try {
   await cdp.eval(`[...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent === '비우기').click()`);
   await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray') && !document.body.classList.contains('has-compare-tray')`);
 
-  // Region matrix (4 regions: Cebu, Bali, Hawaii, Guam) + 30s recommender (Top 3)
+  // Region matrix (4 regions: Cebu 10, Bali 6, Hawaii 6, Guam 6) + Cebu deep guide + 30s recommender (Top 3)
+  await cdp.eval(`document.querySelector('[data-guide-tab="cebu"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.core-guide-panel')?.dataset.guideRegion === 'cebu' && Boolean(document.querySelector('.cebu-deep-guide'))`);
+  await cdp.eval(`document.querySelector('.cebu-deep-guide summary').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-deep-guide')?.open === true && document.querySelectorAll('[data-cebu-resort]').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-zone="city"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 1`);
+  await cdp.eval(`document.querySelector('[data-cebu-zone="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="itineraries"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-course]').length === 3 && document.querySelectorAll('.cebu-day-row').length === 7`);
+  await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('보홀')`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="tours"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-tour-grid .cebu-info-card').length === 5 && document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="practical"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-timeline-strip li').length === 6 && document.querySelectorAll('.cebu-practical-grid .cebu-info-card').length === 6`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="questions"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-questions-list li').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
+  await cdp.eval(`document.querySelector('.cebu-deep-guide summary').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-deep-guide')?.open === false`);
+
   await cdp.eval(`document.querySelector('.honeymoon-matrix-section summary').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.region-matrix-card').length === 4 && document.querySelectorAll('.region-bar-row').length === 6`);
+  await cdp.waitFor(`() => document.querySelectorAll('.region-matrix-card').length === 4 && document.querySelectorAll('.region-bar-row').length === 10`);
   await cdp.eval(`document.querySelector('.honeymoon-recommender summary').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.recommender-card').length === 3`);
 
@@ -424,7 +446,7 @@ try {
   await cdp.eval(`document.querySelectorAll('[data-trip-action="tripSelected"]')[0].click()`);
   await cdp.waitFor(`() => [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('캘린더(.ics)')) && [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('여행사 상담 질문집'))`);
   await cdp.eval(`[...document.querySelectorAll('#selected-trip-region button')].find(b => b.textContent.includes('여행사 상담 질문집')).click()`);
-  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.agency-question-list li').length === 7`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.agency-question-list li').length === 7 && document.querySelectorAll('.cebu-questions-list li').length === 8`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
@@ -434,13 +456,13 @@ try {
   await cdp.eval(`(() => { const fx = document.querySelector('#local-calc-fx'); fx.value = '24.5'; fx.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelector('.local-calc-summary')?.innerText.includes('입력 환율 환산')`);
 
-  // Regional packing preset banner + packing pending-only filter & copy button
+  // Regional packing preset banner (8 Cebu items) + packing pending-only filter & copy button
   await cdp.eval(`document.querySelector('.honeymoon-packing summary').click()`);
   await cdp.waitFor(`() => Boolean(document.querySelector('#packing-pending-only')) && Boolean(document.querySelector('.region-packing-banner')) && [...document.querySelectorAll('.packing-filter-row button')].some(b => b.textContent.includes('남은 짐 카톡 복사'))`);
   const packBeforePreset = await cdp.eval(`document.querySelectorAll('.honeymoon-packing .checklist-item').length`);
   await cdp.eval(`document.querySelector('.region-packing-banner button').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packBeforePreset + 4}`);
-  const packTotal = packBeforePreset + 4;
+  await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packBeforePreset + 8}`);
+  const packTotal = packBeforePreset + 8;
   await cdp.eval(`document.querySelector('.honeymoon-packing .checklist-item input[type="checkbox"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item.done').length === 1`);
   await cdp.eval(`document.querySelector('#packing-pending-only').click()`);

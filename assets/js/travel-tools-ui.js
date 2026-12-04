@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-79';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-79';
+import { E, button } from './dom.js?v=wedding-features-80';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-80';
 import {
   CORE_REGION_KEYS,
   CORE_DESTINATION_GUIDES,
@@ -15,7 +15,8 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-79';
+} from './travel.js?v=wedding-features-80';
+import { renderCebuDeepGuide, CEBU_AGENCY_QUESTIONS, buildCebuQuestionsText } from './cebu-guide.js?v=wedding-features-80';
 
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
@@ -53,7 +54,7 @@ let packingPendingOnly = false;
 export function isPackingExpanded() { return packingExpanded; }
 export function setPackingExpanded(val) { packingExpanded = Boolean(val); }
 
-export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelectRegion, onCompareTrips } = {}) {
+export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelectRegion, onCompareTrips, onFocusTrip, onOpenPacking } = {}) {
   if (ctx.isGuestMode()) return null;
   const trips = ctx.getContent()?.honeymoon || [];
   const coreMatrix = buildRegionMatrix(trips, { coreOnly: true });
@@ -108,7 +109,10 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
         E('div', { class: 'core-guide-cell' },
           E('h4', {}, '💡 추천 커플 · 출발 전 체크'),
           E('p', {}, E('strong', {}, '추천: '), g.bestFor),
-          E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution))));
+          E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution))),
+      reg.key === 'cebu' && !compact
+        ? renderCebuDeepGuide(ctx, { autoOpen: activeRegion === 'cebu', onFocusTrip, onOpenPacking })
+        : null);
   };
 
   const renderGuideComparisonTable = () => {
@@ -194,18 +198,26 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
 
 export function openAgencyQuestionsModal(ctx, item = null) {
   const titleLabel = item ? `${item.title}` : '신혼여행 후보';
+  const isCebuItem = item && tripRegionInfo(item).key === 'cebu';
   const copyPayload = [
     `[신혼여행 여행사·리조트 상담 질문 체크리스트 · ${titleLabel}]`,
     item ? `• 일정: ${item.startDate || '미정'} ~ ${item.endDate || '미정'} · 목표 예산 ${won(item.budget)}` : '',
     '',
-    ...HONEYMOON_AGENCY_QUESTIONS.map((q, i) => `${i + 1}. ${q}`)
+    ...HONEYMOON_AGENCY_QUESTIONS.map((q, i) => `${i + 1}. ${q}`),
+    ...(isCebuItem ? ['', '[🇵🇭 세부 전용 추가 확인 질문]', ...CEBU_AGENCY_QUESTIONS.map((q, i) => `• ${i + 1}. ${q}`)] : [])
   ].filter(Boolean).join('\n');
+
+  const cebuExtraBlock = isCebuItem ? E('details', { class: 'disclosure cebu-modal-extra', open: true },
+    E('summary', {}, `🇵🇭 세부 전용 추가 확인 질문 (${CEBU_AGENCY_QUESTIONS.length}가지)`),
+    E('ol', { class: 'cebu-questions-list' }, CEBU_AGENCY_QUESTIONS.map(q => E('li', { class: 'small' }, q)))) : null;
 
   const body = E('div', { class: 'editor-form' },
     E('p', { class: 'form-note' }, '여행사 카톡·방문 상담 시 빠뜨리기 쉬운 필수 확인 항목입니다. 복사해서 상담 채팅방에 바로 붙여넣어 질문해 보세요.'),
     E('ol', { class: 'agency-question-list' }, HONEYMOON_AGENCY_QUESTIONS.map(q => E('li', {}, q))),
+    cebuExtraBlock,
     E('div', { class: 'form-actions' },
       button('닫기', ctx.closeDialog, 'button quiet'),
+      isCebuItem ? button('🇵🇭 세부 질문 8가지 복사', () => ctx.copyTextToClipboard(buildCebuQuestionsText(), '세부 상담 질문 8가지를 복사했습니다.', '세부 상담 질문 복사'), 'button quiet') : null,
       button('📋 상담 질문 7가지 복사', () => ctx.copyTextToClipboard(copyPayload, '여행사 상담 질문 체크리스트를 복사했습니다.', '상담 질문 복사'), 'button')));
   ctx.showDialog('💬 여행사 상담 필수 질문 체크리스트', body);
 }

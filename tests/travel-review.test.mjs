@@ -37,7 +37,7 @@ test('quote/schema roundtrip preserves evidence, rejects invalid prices and inst
   assert.deepEqual(validateContent(data).honeymoon[0].plan.quote,emptyQuote());assert.equal(validateContent(data).honeymoon[0].plan.narrativeVersion,1);
 });
 test('dated research snapshots are labelled separately; generated text follows current costs and nights',()=>{
-  for(const trip of original.honeymoon){assert.equal(trip.plan.narrativeVersion,2);for(const field of ['itinerary','lodgingNotes','budgetNotes'])assert.match(trip.plan[field],/^2026-11-(09|16|26) (조회|조사 당시)/,trip.id+':'+field);}
+  for(const trip of original.honeymoon){assert.equal(trip.plan.narrativeVersion,2);for(const field of ['itinerary','lodgingNotes','budgetNotes'])assert.match(trip.plan[field],/^2026-(?:11-(?:09|16|26)|12-04) (조회|조사 당시)/,trip.id+':'+field);}
   const trip=quoted();trip.plan.costs.airfare=2700000;trip.plan.stays[0].nights=3;
   const text=currentBudgetText(trip);assert.match(text,/항공 2,700,000원/);assert.match(text,/현재 7박/);assert(!text.includes('2,200,000원'));
   assert.equal(isBundledPackageTrip(trip),false);
