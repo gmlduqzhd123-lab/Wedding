@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-80';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-80';
+import { E, button } from './dom.js?v=wedding-features-81';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-81';
 import {
   CORE_REGION_KEYS,
   CORE_DESTINATION_GUIDES,
@@ -15,15 +15,79 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-80';
-import { renderCebuDeepGuide, CEBU_AGENCY_QUESTIONS, buildCebuQuestionsText } from './cebu-guide.js?v=wedding-features-80';
-
+} from './travel.js?v=wedding-features-81';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
 let selectedGuideRegion = 'cebu';
 let guideViewMode = 'single';
 let lastSyncedFilterRegion = 'all';
+
+const deepOpenByRegion = { cebu: false, bali: false, hawaii: false, guam: false };
+const deepAutoOpenSeen = { cebu: false, bali: false, hawaii: false, guam: false };
+const deepGuideMods = { cebu: null, extra: null };
+const deepGuidePromises = { cebu: null, extra: null };
+const deepGuideErrors = { cebu: '', extra: '' };
+
+const DEEP_GUIDE_SUMMARIES = {
+  cebu: '📖 세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국·심야귀국 · A4 인쇄)',
+  bali: '📖 발리 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · e-VOA·관광세 · A4 인쇄)',
+  hawaii: '📖 하와이 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · ESTA·리조트피 · A4 인쇄)',
+  guam: '📖 괌 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 투어·맛집 · ETA·EDF·렌터카 · A4 인쇄)'
+};
+
+function deepGuideSlot(regionKey) {
+  return regionKey === 'cebu' ? 'cebu' : 'extra';
+}
+
+function loadDeepGuideModule(regionKey = 'cebu') {
+  const slot = deepGuideSlot(regionKey);
+  if (deepGuideMods[slot]) return Promise.resolve(deepGuideMods[slot]);
+  if (!deepGuidePromises[slot]) {
+    deepGuideErrors[slot] = '';
+    deepGuidePromises[slot] = (slot === 'cebu'
+      ? import('./cebu-guide.js?v=wedding-features-81')
+      : import('./dest-deep-guides.js?v=wedding-features-81'))
+      .then(mod => {
+        deepGuideMods[slot] = mod;
+        return mod;
+      })
+      .catch(error => {
+        deepGuidePromises[slot] = null;
+        deepGuideErrors[slot] = error?.message || '상세 딥가이드를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
+        throw error;
+      });
+  }
+  return deepGuidePromises[slot];
+}
+
+function ensureDeepGuideLoaded(regionKey, ctx) {
+  const slot = deepGuideSlot(regionKey);
+  if (deepGuideMods[slot]) return;
+  loadDeepGuideModule(regionKey)
+    .then(() => { ctx?.render?.(); })
+    .catch(() => { ctx?.render?.(); });
+}
+
+export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu') {
+  if (ctx?.isGuestMode?.()) return;
+  const targetKey = CORE_REGION_KEYS.includes(regionKey) ? regionKey : 'cebu';
+  guideViewMode = 'single';
+  selectedGuideRegion = targetKey;
+  deepOpenByRegion[targetKey] = true;
+  deepAutoOpenSeen[targetKey] = true;
+  try {
+    await loadDeepGuideModule(targetKey);
+  } catch {
+    // Error UI will render inside the disclosure
+  }
+  ctx.render();
+  const el = document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
+  if (el) {
+    el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
 
 let matrixExpanded = false;
 let matrixIncludeMore = false;
@@ -65,6 +129,60 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
     if (CORE_REGION_KEYS.includes(activeRegion)) selectedGuideRegion = activeRegion;
   }
   if (!coreMatrix.some(r => r.key === selectedGuideRegion)) selectedGuideRegion = coreMatrix[0].key;
+
+  const renderDeepGuideDisclosure = regKey => {
+    const summaryText = DEEP_GUIDE_SUMMARIES[regKey];
+    if (!summaryText) return null;
+    const autoOpen = activeRegion === regKey;
+    if (autoOpen && !deepAutoOpenSeen[regKey]) deepOpenByRegion[regKey] = true;
+    deepAutoOpenSeen[regKey] = Boolean(autoOpen);
+    const isOpen = Boolean(deepOpenByRegion[regKey]);
+    const slot = deepGuideSlot(regKey);
+    const mod = deepGuideMods[slot];
+    const err = deepGuideErrors[slot];
+    if (isOpen && !mod && !err) ensureDeepGuideLoaded(regKey, ctx);
+
+    let bodyNode = null;
+    if (isOpen) {
+      if (mod) {
+        bodyNode = regKey === 'cebu'
+          ? mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking })
+          : mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking });
+      } else if (err) {
+        bodyNode = E('div', { class: 'cebu-deep-body' },
+          E('p', { class: 'small muted' }, err),
+          button('다시 불러오기', () => {
+            deepGuideErrors[slot] = '';
+            ensureDeepGuideLoaded(regKey, ctx);
+            ctx.render();
+          }, 'button quiet small-copy-btn'));
+      } else {
+        bodyNode = E('div', { class: 'cebu-deep-body' },
+          E('p', { class: 'small muted dest-guide-loading' }, '딥가이드를 불러오는 중입니다…'));
+      }
+    }
+
+    return E('details', {
+      class: 'disclosure dest-deep-guide' + (regKey === 'cebu' ? ' cebu-deep-guide' : ''),
+      'data-deep-guide': regKey,
+      'data-view-key': `${regKey}-deep-guide`,
+      'data-managed-open': 'true',
+      open: isOpen,
+      ontoggle: ev => {
+        if (!ev.currentTarget.isConnected) return;
+        const nextOpen = ev.currentTarget.open;
+        const prevOpen = Boolean(deepOpenByRegion[regKey]);
+        if (nextOpen === prevOpen) return;
+        deepOpenByRegion[regKey] = nextOpen;
+        if (nextOpen) {
+          ensureDeepGuideLoaded(regKey, ctx);
+          ctx.render();
+        }
+      }
+    },
+      E('summary', {}, summaryText),
+      bodyNode);
+  };
 
   const renderGuideCard = (reg, compact = false) => {
     const g = CORE_DESTINATION_GUIDES[reg.key];
@@ -110,9 +228,7 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
           E('h4', {}, '💡 추천 커플 · 출발 전 체크'),
           E('p', {}, E('strong', {}, '추천: '), g.bestFor),
           E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution))),
-      reg.key === 'cebu' && !compact
-        ? renderCebuDeepGuide(ctx, { autoOpen: activeRegion === 'cebu', onFocusTrip, onOpenPacking })
-        : null);
+      !compact ? renderDeepGuideDisclosure(reg.key) : null);
   };
 
   const renderGuideComparisonTable = () => {
@@ -196,28 +312,51 @@ export function renderCoreDestinationGuide(ctx, { activeRegion = 'all', onSelect
         ]);
 }
 
-export function openAgencyQuestionsModal(ctx, item = null) {
+export async function openAgencyQuestionsModal(ctx, item = null) {
   const titleLabel = item ? `${item.title}` : '신혼여행 후보';
-  const isCebuItem = item && tripRegionInfo(item).key === 'cebu';
+  const regionInfo = item ? tripRegionInfo(item) : null;
+  const regionKey = regionInfo && CORE_REGION_KEYS.includes(regionInfo.key) ? regionInfo.key : '';
+  const regionLabel = regionInfo?.label || '';
+  const flag = regionInfo?.flag || '';
+  let extraQuestions = [];
+  let extraCopyText = '';
+
+  if (regionKey) {
+    try {
+      const mod = await loadDeepGuideModule(regionKey);
+      if (regionKey === 'cebu') {
+        extraQuestions = mod.CEBU_AGENCY_QUESTIONS || [];
+        extraCopyText = mod.buildCebuQuestionsText?.() || '';
+      } else {
+        extraQuestions = mod.EXTRA_DEST_DEEP_GUIDES?.[regionKey]?.questions || [];
+        extraCopyText = mod.buildExtraGuideQuestionsText?.(regionKey) || '';
+      }
+    } catch {
+      extraQuestions = [];
+    }
+  }
+
   const copyPayload = [
     `[신혼여행 여행사·리조트 상담 질문 체크리스트 · ${titleLabel}]`,
     item ? `• 일정: ${item.startDate || '미정'} ~ ${item.endDate || '미정'} · 목표 예산 ${won(item.budget)}` : '',
     '',
     ...HONEYMOON_AGENCY_QUESTIONS.map((q, i) => `${i + 1}. ${q}`),
-    ...(isCebuItem ? ['', '[🇵🇭 세부 전용 추가 확인 질문]', ...CEBU_AGENCY_QUESTIONS.map((q, i) => `• ${i + 1}. ${q}`)] : [])
+    ...(extraQuestions.length ? ['', `[${flag} ${regionLabel} 전용 추가 확인 질문]`, ...extraQuestions.map((q, i) => `• ${i + 1}. ${q}`)] : [])
   ].filter(Boolean).join('\n');
 
-  const cebuExtraBlock = isCebuItem ? E('details', { class: 'disclosure cebu-modal-extra', open: true },
-    E('summary', {}, `🇵🇭 세부 전용 추가 확인 질문 (${CEBU_AGENCY_QUESTIONS.length}가지)`),
-    E('ol', { class: 'cebu-questions-list' }, CEBU_AGENCY_QUESTIONS.map(q => E('li', { class: 'small' }, q)))) : null;
+  const extraBlock = extraQuestions.length ? E('details', { class: 'disclosure cebu-modal-extra', open: true },
+    E('summary', {}, `${flag} ${regionLabel} 전용 추가 확인 질문 (${extraQuestions.length}가지)`),
+    E('ol', { class: 'cebu-questions-list' }, extraQuestions.map(q => E('li', { class: 'small' }, q)))) : null;
 
   const body = E('div', { class: 'editor-form' },
     E('p', { class: 'form-note' }, '여행사 카톡·방문 상담 시 빠뜨리기 쉬운 필수 확인 항목입니다. 복사해서 상담 채팅방에 바로 붙여넣어 질문해 보세요.'),
     E('ol', { class: 'agency-question-list' }, HONEYMOON_AGENCY_QUESTIONS.map(q => E('li', {}, q))),
-    cebuExtraBlock,
+    extraBlock,
     E('div', { class: 'form-actions' },
       button('닫기', ctx.closeDialog, 'button quiet'),
-      isCebuItem ? button('🇵🇭 세부 질문 8가지 복사', () => ctx.copyTextToClipboard(buildCebuQuestionsText(), '세부 상담 질문 8가지를 복사했습니다.', '세부 상담 질문 복사'), 'button quiet') : null,
+      extraQuestions.length && extraCopyText
+        ? button(`${flag} ${regionLabel} 질문 ${extraQuestions.length}가지 복사`, () => ctx.copyTextToClipboard(extraCopyText, `${regionLabel} 상담 질문 ${extraQuestions.length}가지를 복사했습니다.`, `${regionLabel} 상담 질문 복사`), 'button quiet')
+        : null,
       button('📋 상담 질문 7가지 복사', () => ctx.copyTextToClipboard(copyPayload, '여행사 상담 질문 체크리스트를 복사했습니다.', '상담 질문 복사'), 'button')));
   ctx.showDialog('💬 여행사 상담 필수 질문 체크리스트', body);
 }
@@ -632,7 +771,7 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null, activeReg
     });
   };
 
-  const details = E('details', { class: 'disclosure honeymoon-packing', 'data-view-key': 'honeymoon-packing' },
+  const details = E('details', { class: 'disclosure honeymoon-packing', 'data-view-key': 'honeymoon-packing', 'data-managed-open': 'true' },
     E('summary', {}, `🧳 신혼여행 출국·짐 싸기 체크리스트 (${doneCount}/${totalCount} 완료 · ${pct}%)`),
     E('div', { class: 'packing-body' },
       E('div', { class: 'packing-toolbar' },

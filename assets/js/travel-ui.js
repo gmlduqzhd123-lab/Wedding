@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-80';
-import { safeUrl, validDate } from './content.js?v=wedding-features-80';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-80';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-80';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-81';
+import { safeUrl, validDate } from './content.js?v=wedding-features-81';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-81';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-81';
 import {
   CORE_REGION_KEYS,
   MORE_DESTINATION_NOTES,
@@ -24,19 +24,26 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-80';
+} from './travel.js?v=wedding-features-81';
 import {
   isPackingExpanded,
   setPackingExpanded,
   renderCoreDestinationGuide,
+  openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
   renderRegionMatrixSection,
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-80';
+} from './travel-tools-ui.js?v=wedding-features-81';
 
 export { tripFlightBadge };
+
+export async function openDestinationDeepGuide(ctx, regionKey = 'cebu') {
+  const targetKey = CORE_REGION_KEYS.includes(regionKey) ? regionKey : 'cebu';
+  if (tripRegionFilter !== 'all' && tripRegionFilter !== targetKey) tripRegionFilter = 'all';
+  return openCoreDestinationDeepGuide(ctx, targetKey);
+}
 
 let tripSort = 'recommended';
 let tripFavoritesOnly = false;
@@ -1387,7 +1394,7 @@ export function renderHoneymoon(ctx) {
           }],
           ['🧳 출국·짐 싸기 체크리스트 ↓', () => {
             const det = $('.honeymoon-packing');
-            if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (det) { setPackingExpanded(true); det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
           }],
           ['🖨️ 선택·비교 요약 인쇄', printHoneymoonSummary]
         ], { ariaLabel: '신혼여행 추가 도구' })),

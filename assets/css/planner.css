@@ -306,7 +306,8 @@
 .trip-quick-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .trip-region-filters { padding-bottom: 4px; border-bottom: 1px dashed var(--line); }
 .trip-filter-chip { padding: 7px 14px; min-height: 36px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
-.trip-filter-chip[aria-pressed="true"] {
+.trip-filter-chip[aria-pressed="true"],
+.trip-filter-chip[aria-selected="true"] {
   background: var(--green);
   color: #ffffff;
   border-color: var(--green);
@@ -2944,6 +2945,7 @@ body.is-dark-theme:not(.is-guest-mode) {
   color: var(--ink);
 }
 body.is-dark-theme:not(.is-guest-mode) .trip-filter-chip[aria-pressed="true"],
+body.is-dark-theme:not(.is-guest-mode) .trip-filter-chip[aria-selected="true"],
 body.is-dark-theme:not(.is-guest-mode) .trip-filter-chip.active,
 body.is-dark-theme:not(.is-guest-mode) .tip-categories .button[aria-pressed="true"],
 body.is-dark-theme:not(.is-guest-mode) .subtab-btn.is-active .subtab-badge,
@@ -3197,13 +3199,15 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
   body.print-guest-sheet > *:not(.print-only-sheet),
   body.print-gift-sheet > *:not(.print-only-sheet),
   body.print-dayops-sheet > *:not(.print-only-sheet),
-  body.print-shoot-sheet > *:not(.print-only-sheet) {
+  body.print-shoot-sheet > *:not(.print-only-sheet),
+  body.print-dest-guide-sheet > *:not(.print-only-sheet) {
     display: none !important;
   }
   body.print-guest-sheet .print-only-sheet,
   body.print-gift-sheet .print-only-sheet,
   body.print-dayops-sheet .print-only-sheet,
-  body.print-shoot-sheet .print-only-sheet {
+  body.print-shoot-sheet .print-only-sheet,
+  body.print-dest-guide-sheet .print-only-sheet {
     display: block !important;
     width: 100% !important;
     padding: 4px 0 !important;
@@ -5333,12 +5337,14 @@ body.has-compare-tray .scroll-top-btn {
   }
 }
 
-/* ===== Cebu Honeymoon Deep Guide ===== */
+/* ===== Core Destination Deep Guides (Cebu, Bali, Hawaii, Guam) ===== */
+.dest-deep-guide,
 .cebu-deep-guide {
   margin-top: 6px;
   background: var(--surface);
   border-radius: 14px;
 }
+.dest-deep-guide > summary,
 .cebu-deep-guide > summary {
   font-weight: 700;
   color: var(--green-dark);
@@ -5433,7 +5439,9 @@ body.has-compare-tray .scroll-top-btn {
   word-break: keep-all;
 }
 .cebu-resort-actions,
-.cebu-official-links {
+.cebu-official-links,
+.cebu-itinerary-actions,
+.cebu-deep-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5505,6 +5513,8 @@ body.has-compare-tray .scroll-top-btn {
 }
 
 @media screen {
+  html.is-dark-theme:not(.is-guest-mode) .dest-deep-guide,
+  body.is-dark-theme:not(.is-guest-mode) .dest-deep-guide,
   html.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide,
   body.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide,
   html.is-dark-theme:not(.is-guest-mode) .cebu-day-row,
@@ -5536,6 +5546,8 @@ body.has-compare-tray .scroll-top-btn {
     border-color: #3d5d48;
     color: #e8efe9;
   }
+  html.is-dark-theme:not(.is-guest-mode) .dest-deep-guide > summary,
+  body.is-dark-theme:not(.is-guest-mode) .dest-deep-guide > summary,
   html.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide > summary,
   body.is-dark-theme:not(.is-guest-mode) .cebu-deep-guide > summary,
   html.is-dark-theme:not(.is-guest-mode) .cebu-deep-tab.is-active,

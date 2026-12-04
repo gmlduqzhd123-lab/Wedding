@@ -1,4 +1,4 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-80';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-81';
 
 export const CEBU_RESORT_CATALOG = [
   {
@@ -307,16 +307,81 @@ export function buildCebuQuestionsText() {
   ].join('\n');
 }
 
+const CEBU_PRINT_CONFIG = {
+  title: '🇵🇭 세부 허니문 완전정복 딥가이드',
+  subtitle: '2027-06-06(일) 출발 ~ 2027-06-13(일) 도착 목표 · 성인 2인 · 막탄 6박(보홀·시티·남부 콤보 포함)',
+  itineraries: CEBU_SAMPLE_ITINERARIES,
+  lastDayTitle: '마지막 날(6/12) 심야 귀국 타임라인 (짐 보관 · 마사지 0.5박)',
+  lastDayTimeline: CEBU_PRACTICAL_GUIDE.lastDayTimeline,
+  essentials: CEBU_PRACTICAL_GUIDE.essentials,
+  questions: CEBU_AGENCY_QUESTIONS,
+  footerNote: '※ 2026-12-04 기준 조사 자료이며 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
+};
+
+export function buildDestinationPrintSheetData(guide, itineraryKey = '') {
+  const itineraries = Array.isArray(guide?.itineraries) ? guide.itineraries : [];
+  const itinerary = itineraries.find(it => it.key === itineraryKey) || itineraries[0] || { key: 'default', title: '추천 일정', summary: '', days: [] };
+  return {
+    title: guide?.title || '허니문 딥가이드',
+    subtitle: guide?.subtitle || '',
+    itinerary,
+    lastDayTitle: guide?.lastDayTitle || '마지막 날 귀국 동선',
+    lastDayTimeline: Array.isArray(guide?.lastDayTimeline) ? guide.lastDayTimeline : [],
+    essentials: Array.isArray(guide?.essentials) ? guide.essentials : [],
+    questions: Array.isArray(guide?.questions) ? guide.questions : [],
+    footerNote: guide?.footerNote || '※ 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
+  };
+}
+
+export function buildCebuPrintSheetData(itineraryKey = 'relax') {
+  return buildDestinationPrintSheetData(CEBU_PRINT_CONFIG, itineraryKey);
+}
+
+export function printDestinationDeepGuide(guide, itineraryKey = '') {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const data = buildDestinationPrintSheetData(guide, itineraryKey);
+  document.querySelectorAll('.print-only-sheet').forEach(el => el.remove());
+  document.body.classList.remove('print-guest-sheet', 'print-gift-sheet', 'print-dayops-sheet', 'print-shoot-sheet', 'print-dest-guide-sheet');
+
+  const sheet = E('section', { class: 'print-only-sheet print-dayops-root', 'aria-label': `${data.title} A4 인쇄본` },
+    E('h1', {}, data.title),
+    data.subtitle ? E('p', { class: 'small' }, data.subtitle) : null,
+    E('h2', {}, `1. 선택한 일정표 — ${data.itinerary.title}`),
+    data.itinerary.summary ? E('p', { class: 'small' }, data.itinerary.summary) : null,
+    E('ol', {}, (data.itinerary.days || []).map(d => E('li', {},
+      E('strong', {}, `${d.day} — ${d.title}`),
+      E('div', { class: 'small' }, d.detail)))),
+    E('h2', {}, `2. ${data.lastDayTitle}`),
+    E('ol', {}, data.lastDayTimeline.map(step => E('li', {}, step))),
+    E('h2', {}, '3. 입국 · 현지 핵심 체크'),
+    E('ul', {}, data.essentials.map(item => E('li', {}, E('strong', {}, `${item.title}: `), item.body))),
+    E('h2', {}, `4. 전용 상담 필수 질문 (${data.questions.length}가지)`),
+    E('ol', {}, data.questions.map(q => E('li', {}, q))),
+    E('p', { class: 'print-sheet-foot' }, data.footerNote));
+
+  document.body.append(sheet);
+  document.body.classList.add('print-dest-guide-sheet');
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    document.body.classList.remove('print-dest-guide-sheet');
+    sheet.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+  window.print();
+  setTimeout(cleanup, 1500);
+}
+
 let deepOpen = false;
 let lastAutoOpenState = false;
 let activeTab = 'resorts';
 let resortZoneFilter = 'all';
 let selectedItineraryKey = 'relax';
 
-export function renderCebuDeepGuide(ctx, { autoOpen = false, onFocusTrip, onOpenPacking } = {}) {
+export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}) {
   if (ctx.isGuestMode()) return null;
-  if (autoOpen && !lastAutoOpenState) deepOpen = true;
-  lastAutoOpenState = Boolean(autoOpen);
 
   const tabs = [
     ['resorts', `🏨 막탄·시티 리조트 ${CEBU_RESORT_CATALOG.length}선`],
@@ -376,7 +441,9 @@ export function renderCebuDeepGuide(ctx, { autoOpen = false, onFocusTrip, onOpen
             'aria-pressed': String(it.key === activePlan.key),
             onclick: () => { selectedItineraryKey = it.key; deepOpen = true; ctx.render(); }
           }, it.tabLabel))),
-        button('📋 이 세부 일정표 복사', () => ctx.copyTextToClipboard(buildCebuItineraryText(activePlan.key), `${activePlan.tabLabel} 일정표를 복사했습니다.`, '세부 일정표 복사'), 'button quiet small-copy-btn')),
+        E('div', { class: 'cebu-itinerary-actions' },
+          button('📋 이 세부 일정표 복사', () => ctx.copyTextToClipboard(buildCebuItineraryText(activePlan.key), `${activePlan.tabLabel} 일정표를 복사했습니다.`, '세부 일정표 복사'), 'button quiet small-copy-btn'),
+          button('🖨️ 세부 가이드 A4 인쇄 / PDF', () => printDestinationDeepGuide(CEBU_PRINT_CONFIG, activePlan.key), 'button quiet small-copy-btn'))),
       E('div', { class: 'cebu-itinerary-box' },
         E('strong', { class: 'cebu-itinerary-title' }, activePlan.title),
         E('p', { class: 'small muted' }, activePlan.summary),
@@ -417,13 +484,17 @@ export function renderCebuDeepGuide(ctx, { autoOpen = false, onFocusTrip, onOpen
       E('p', { class: 'small' }, item.body)))),
     E('div', { class: 'cebu-official-links' },
       E('span', { class: 'small muted' }, '공식 확인 링크: '),
-      ...CEBU_PRACTICAL_GUIDE.officialLinks.map(([label, href]) => externalLink(`${label} ↗`, href, 'button quiet small-copy-btn'))));
+      ...CEBU_PRACTICAL_GUIDE.officialLinks.map(([label, href]) => externalLink(`${label} ↗`, href, 'button quiet small-copy-btn'))),
+    E('div', { class: 'cebu-deep-toolbar' },
+      button('🖨️ 세부 가이드 A4 인쇄 / PDF', () => printDestinationDeepGuide(CEBU_PRINT_CONFIG, selectedItineraryKey), 'button quiet small-copy-btn'),
+      onOpenPacking ? button('🧳 세부 맞춤 준비물 8건 추가·확인 ↓', onOpenPacking, 'button quiet small-copy-btn') : null));
 
   const renderQuestionsTab = () => E('div', { class: 'cebu-deep-pane' },
     E('p', { class: 'small muted' }, '막탄 심야 귀국편·호핑투어·리조트 동 배정·6월 기상 환불 규정 등 세부 예약 전 반드시 확인해야 할 8가지 질문입니다.'),
     E('ol', { class: 'cebu-questions-list' }, CEBU_AGENCY_QUESTIONS.map(q => E('li', { class: 'small' }, q))),
     E('div', { class: 'page-actions' },
       button('📋 세부 상담 질문 8가지 복사', () => ctx.copyTextToClipboard(buildCebuQuestionsText(), '세부 상담 질문 8가지를 복사했습니다.', '세부 상담 질문 복사'), 'button small-copy-btn'),
+      button('🖨️ 세부 가이드 A4 인쇄 / PDF', () => printDestinationDeepGuide(CEBU_PRINT_CONFIG, selectedItineraryKey), 'button quiet small-copy-btn'),
       onOpenPacking ? button('🧳 세부 맞춤 준비물 8건 추가·확인 ↓', onOpenPacking, 'button quiet small-copy-btn') : null));
 
   const tabContent = activeTab === 'resorts'
@@ -449,12 +520,23 @@ export function renderCebuDeepGuide(ctx, { autoOpen = false, onFocusTrip, onOpen
       }, label);
     })));
 
+  return E('div', { class: 'cebu-deep-body' }, tabBar, tabContent);
+}
+
+export function renderCebuDeepGuide(ctx, { autoOpen = false, onFocusTrip, onOpenPacking } = {}) {
+  if (ctx.isGuestMode()) return null;
+  if (autoOpen && !lastAutoOpenState) deepOpen = true;
+  lastAutoOpenState = Boolean(autoOpen);
+
   return E('details', {
-    class: 'disclosure cebu-deep-guide',
+    class: 'disclosure dest-deep-guide cebu-deep-guide',
+    'data-deep-guide': 'cebu',
     'data-view-key': 'cebu-deep-guide',
+    'data-managed-open': 'true',
     open: deepOpen,
     ontoggle: ev => { if (ev.currentTarget.isConnected) deepOpen = ev.currentTarget.open; }
   },
-    E('summary', {}, '📖 세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국·심야귀국)'),
-    E('div', { class: 'cebu-deep-body' }, tabBar, tabContent));
+    E('summary', {}, '📖 세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국·심야귀국 · A4 인쇄)'),
+    renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking }));
 }
+

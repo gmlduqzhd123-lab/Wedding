@@ -1,5 +1,5 @@
-import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-80';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown } from './dom.js?v=wedding-features-80';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-81';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown } from './dom.js?v=wedding-features-81';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,10 +11,10 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-80';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-80';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-80';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-80';
+} from './ui-shell.js?v=wedding-features-81';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-81';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-81';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-81';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -41,25 +41,25 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  content: () => import('./content.js?v=wedding-features-80'),
-  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-80'),
-  bgm: () => import('./bgm.js?v=wedding-features-80'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-80'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-80'),
-  preferences: () => import('./preferences.js?v=wedding-features-80'),
-  storage: () => import('./storage.js?v=wedding-features-80'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-80'),
-  manager: () => import('./manager-ui.js?v=wedding-features-80'),
-  studios: () => import('./studio-ui.js?v=wedding-features-80'),
-  honeymoon: () => import('./travel-ui.js?v=wedding-features-80'),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-80'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-80'),
-  tips: () => import('./planning-ui.js?v=wedding-features-80'),
-  editor: () => import('./editor-ui.js?v=wedding-features-80'),
-  search: () => import('./search-ui.js?v=wedding-features-80'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-80'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-80'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-80')
+  content: () => import('./content.js?v=wedding-features-81'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-81'),
+  bgm: () => import('./bgm.js?v=wedding-features-81'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-81'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-81'),
+  preferences: () => import('./preferences.js?v=wedding-features-81'),
+  storage: () => import('./storage.js?v=wedding-features-81'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-81'),
+  manager: () => import('./manager-ui.js?v=wedding-features-81'),
+  studios: () => import('./studio-ui.js?v=wedding-features-81'),
+  honeymoon: () => import('./travel-ui.js?v=wedding-features-81'),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-81'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-81'),
+  tips: () => import('./planning-ui.js?v=wedding-features-81'),
+  editor: () => import('./editor-ui.js?v=wedding-features-81'),
+  search: () => import('./search-ui.js?v=wedding-features-81'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-81'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-81'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-81')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -187,6 +187,11 @@ function navigateToRoute(route, subTab = '', action = '') {
     openShootDayMode();
   } else if (action === 'wedding-day' && !guestMode) {
     openWeddingDayHub();
+  } else if ((action === 'cebu-guide' || action.startsWith('dest-guide:')) && !guestMode) {
+    const regionKey = action === 'cebu-guide' ? 'cebu' : action.slice('dest-guide:'.length);
+    loadModule('honeymoon')
+      .then(mod => mod.openDestinationDeepGuide?.(moduleCtx(), regionKey))
+      .catch(error => toast(error.message || '여행지 딥가이드를 열지 못했습니다.', true));
   }
 }
 
@@ -935,8 +940,11 @@ function render() {
   if (route !== 'invitation') { stopInvitationBgm(); clearCountdownSlot(); revealObserver?.disconnect(); revealObserver = null; dockSpyObserver?.disconnect(); dockSpyObserver = null; }
   const renderers = { home: renderHome, invitation: renderInvitation, story: renderStories, albums: renderAlbums, studios: renderStudios, honeymoon: renderHoneymoon, ceremony: renderCeremony, prenatal: renderPrenatal, tips: renderTips };
   const keepView = route === 'honeymoon' && main.dataset.renderedRoute === route;
-  const keepTabFocus = Boolean(document.activeElement?.closest?.('#main [role="tablist"]') && document.activeElement.getAttribute('role') === 'tab');
-  const opened = keepView ? [...main.querySelectorAll('details[open][data-view-key]')].map(node => node.dataset.viewKey) : [];
+  const activeTabEl = document.activeElement?.closest?.('#main [role="tablist"]') && document.activeElement.getAttribute('role') === 'tab'
+    ? document.activeElement
+    : null;
+  const activeTablistLabel = activeTabEl?.closest('[role="tablist"]')?.getAttribute('aria-label') || '';
+  const opened = keepView ? [...main.querySelectorAll('details[open][data-view-key]:not([data-managed-open="true"])')].map(node => node.dataset.viewKey) : [];
   const active = keepView && main.contains(document.activeElement) ? document.activeElement : null;
   const anchor = active?.closest('[data-trip-id]') || (keepView ? [...main.querySelectorAll('[data-trip-id]')].find(node => node.getBoundingClientRect().bottom > 0) : null);
   const anchorId = anchor?.dataset.tripId, anchorTop = anchor?.getBoundingClientRect().top, focusAction = active?.dataset.tripAction;
@@ -947,7 +955,12 @@ function render() {
       button('편집 화면으로 돌아가기', () => toggleGuestPreview(false), 'button quiet')));
   }
   main.replaceChildren(...nodes); main.setAttribute('aria-busy', 'false'); main.dataset.renderedRoute = route;
-  if (keepTabFocus) main.querySelector('[role="tablist"] [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  if (activeTabEl) {
+    const scopedList = activeTablistLabel
+      ? [...main.querySelectorAll('[role="tablist"]')].find(el => el.getAttribute('aria-label') === activeTablistLabel)
+      : null;
+    (scopedList || main.querySelector('[role="tablist"]'))?.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  }
   syncLargeTextUi();
   if (route === 'invitation') {
     const cdSlot = main.querySelector('.invitation-live-countdown');
@@ -957,7 +970,7 @@ function render() {
     observeGuestDockSpy();
   }
   if (keepView) {
-    for (const node of main.querySelectorAll('details[data-view-key]')) node.open = opened.includes(node.dataset.viewKey);
+    for (const node of main.querySelectorAll('details[data-view-key]:not([data-managed-open="true"])')) node.open = opened.includes(node.dataset.viewKey);
     const nextAnchor = [...main.querySelectorAll('[data-trip-id]')].find(node => node.dataset.tripId === anchorId);
     if (focusAction) nextAnchor?.querySelector(`[data-trip-action="${focusAction}"]`)?.focus({ preventScroll: true });
     if (nextAnchor) window.scrollBy(0, nextAnchor.getBoundingClientRect().top - anchorTop);
@@ -1294,7 +1307,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-80')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-81')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

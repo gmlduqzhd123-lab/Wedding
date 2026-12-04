@@ -1,8 +1,8 @@
-import { E, button, externalLink } from './dom.js?v=wedding-features-80';
-import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-80';
-import { computeCashDenominations } from './planning.js?v=wedding-features-80';
-import { DEFAULT_PHOTO_ORDER, readPhotoCallChecked, writePhotoCallChecked } from './wedding-day-ui.js?v=wedding-features-80';
-import { CEREMONY_BGM_SLOTS, buildBgmCueSheetText } from './ceremony-ui.js?v=wedding-features-80';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-81';
+import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-81';
+import { computeCashDenominations } from './planning.js?v=wedding-features-81';
+import { DEFAULT_PHOTO_ORDER, readPhotoCallChecked, writePhotoCallChecked } from './wedding-day-ui.js?v=wedding-features-81';
+import { CEREMONY_BGM_SLOTS, buildBgmCueSheetText } from './ceremony-ui.js?v=wedding-features-81';
 
 const DEFAULT_PHOTO_LINES = DEFAULT_PHOTO_ORDER.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
@@ -226,6 +226,7 @@ export function openWeddingDayHub(ctx) {
   const wake = createWakeLockController(() => { if (root.isConnected) renderHub(); });
 
   const renderHub = () => {
+    const keepTabFocus = Boolean(typeof document !== 'undefined' && document.activeElement?.closest?.('.field-ops-tabs [role="tab"]'));
     const content = ctx.getContent();
     const prefs = ctx.getPrefs();
     const inv = content.invitation || {};
@@ -248,16 +249,15 @@ export function openWeddingDayHub(ctx) {
       ['bgm', `🎼 본식 BGM (${bgmReadyCount}/${CEREMONY_BGM_SLOTS.length})`]
     ];
 
-    const tabBar = E('div', { class: 'trip-quick-filters field-ops-tabs', role: 'tablist', 'aria-label': '본식 현장 모드 전환' },
+    const tabBar = enhanceTablistKeyboard(E('div', { class: 'trip-quick-filters field-ops-tabs', role: 'tablist', 'aria-label': '본식 현장 모드 전환' },
       tabs.map(([key, label]) => E('button', {
         type: 'button',
         role: 'tab',
         class: 'button quiet trip-filter-chip',
         'data-wedding-hub-tab': key,
         'aria-selected': String(activeTab === key),
-        'aria-pressed': String(activeTab === key),
         onclick: () => { activeTab = key; renderHub(); }
-      }, label)));
+      }, label))));
 
     let panel;
     if (activeTab === 'ops') {
@@ -395,6 +395,9 @@ export function openWeddingDayHub(ctx) {
         wakeBtn),
       tabBar,
       panel);
+    if (keepTabFocus) {
+      root.querySelector('.field-ops-tabs [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+    }
   };
 
   renderHub();
