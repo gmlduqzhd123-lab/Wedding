@@ -287,15 +287,30 @@ try {
   const mobHomeGuard = await cdp.eval(`(() => {
     const hdrH = Math.round(document.querySelector('.site-header').getBoundingClientRect().height);
     const m = document.querySelector('.action-more-menu');
-    m.querySelector('summary').click();
-    return new Promise(resolve => requestAnimationFrame(() => {
-      const pr = m.querySelector('.action-more-panel').getBoundingClientRect();
-      m.open = false;
-      resolve({ hdrH, clipped: pr.left < 0 || pr.right > window.innerWidth });
-    }));
+    return new Promise(resolve => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        requestAnimationFrame(() => {
+          const pr = m.querySelector('.action-more-panel').getBoundingClientRect();
+          m.open = false;
+          resolve({
+            hdrH,
+            clipped: pr.left < 0 || pr.right > window.innerWidth,
+            left: Math.round(pr.left),
+            right: Math.round(pr.right),
+            innerWidth: window.innerWidth
+          });
+        });
+      };
+      m.addEventListener('toggle', done, { once: true });
+      setTimeout(done, 500);
+      m.querySelector('summary').click();
+    });
   })()`);
   assert(mobHomeGuard.hdrH <= 105, `Mobile sticky header must stay <=105px (2 rows), got: ${mobHomeGuard.hdrH}`);
-  assert.equal(mobHomeGuard.clipped, false, 'Mobile overflow menu dropdown must never clip off-screen');
+  assert.equal(mobHomeGuard.clipped, false, `Mobile overflow menu dropdown must never clip off-screen (left=${mobHomeGuard.left}, right=${mobHomeGuard.right}, vw=${mobHomeGuard.innerWidth})`);
   const mobMenuTrap = await cdp.eval(`(() => {
     const btn = document.querySelector('#mobile-menu-btn');
     const sheet = document.querySelector('#mobile-menu-sheet');
