@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-86';
-import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-86';
-import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-86';
-import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-86';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-86';
+import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-87';
+import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-87';
+import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-87';
+import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-87';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-87';
 
 function describeValue(value, path = '') {
   if (value === undefined) return '삭제됨';

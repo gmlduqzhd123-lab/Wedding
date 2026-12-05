@@ -18,6 +18,8 @@ import {
   CEBU_AGENCY_QUESTIONS,
   setCebuActiveTab,
   getCebuActiveTab,
+  filterAndSortCebuResorts,
+  buildCebuDDayProgress,
   searchCebuEncyclopedia,
   buildCebuItineraryText,
   buildCebuQuestionsText,
@@ -30,7 +32,12 @@ import {
   isConfirmedHoneymoonTrip,
   REGION_PACKING_SUGGESTIONS
 } from '../assets/js/travel.js';
-import { getHoneymoonWorkspaceTab, setHoneymoonWorkspaceTab } from '../assets/js/travel-ui.js';
+import {
+  getHoneymoonWorkspaceTab,
+  setHoneymoonWorkspaceTab,
+  getTripViewMode,
+  setTripViewMode
+} from '../assets/js/travel-ui.js';
 import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
 import { collectMasterTimeline, weddingPhaseInfo } from '../assets/js/planning.js';
 
@@ -49,6 +56,13 @@ test('v84: Confirmed Cebu destination identifies all 10 Cebu plans and separates
   setHoneymoonWorkspaceTab('invalid-mode');
   assert.equal(getHoneymoonWorkspaceTab(), 'plans');
   setHoneymoonWorkspaceTab('guide');
+
+  assert.equal(getTripViewMode(), 'table');
+  setTripViewMode('compact');
+  assert.equal(getTripViewMode(), 'compact');
+  setTripViewMode('invalid-view');
+  assert.equal(getTripViewMode(), 'compact');
+  setTripViewMode('table');
 });
 
 test('v84: Exhaustive 7-tab Cebu encyclopedia covers route map hubs, resorts matrix, 5 courses compare, 6 hopping islands, 10 attractions, 14 dining, food dictionary, airport/OceanJet/eSIM/prices, Korea customs, emergency/cheat-sheet, and in-guide search', () => {
@@ -60,6 +74,15 @@ test('v84: Exhaustive 7-tab Cebu encyclopedia covers route map hubs, resorts mat
     assert.ok(r.checkInOut && r.beachPool && r.hasVilla, `Resort ${r.id} must include comparison matrix fields`);
     assert.ok(r.budgetBand.includes('확정가 아님'), `Resort ${r.id} budget band must disclaim provisional rate`);
   }
+  assert.equal(filterAndSortCebuResorts({ attr: 'villa' }).length, 4, '4 verified resorts offer pool villas');
+  assert.equal(filterAndSortCebuResorts({ attr: 'near30' }).length, 7, '7 Mactan resorts are within 30 min of MCIA T2');
+  assert.equal(filterAndSortCebuResorts({ sort: 'budget' })[0].id, 'solea-mactan', 'Budget ascending sort starts with Solea (430만대)');
+  const ddayFar = buildCebuDDayProgress('2026-12-05');
+  assert.equal(ddayFar.steps.length, 6);
+  assert.equal(ddayFar.current.stage, 'D-180');
+  const ddayNear = buildCebuDDayProgress('2027-06-04');
+  assert.equal(ddayNear.daysLeft, 2);
+  assert.equal(ddayNear.current.stage, 'D-3');
 
   assert.equal(CEBU_SAMPLE_ITINERARIES.length, 5);
   assert.deepEqual(CEBU_SAMPLE_ITINERARIES.map(i => i.key), ['relax', 'bohol', 'adventure', 'city-luxury', 'private-villa']);

@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-86';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-86';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-86';
+import { E, button } from './dom.js?v=wedding-features-87';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-87';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-87';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-86';
+} from './travel.js?v=wedding-features-87';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-86').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-86').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-87').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-87').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -80,7 +80,7 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu', tabK
   ctx.render();
   const el = document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
   if (el) {
-    el.open = true;
+    if (el.tagName === 'DETAILS') el.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
@@ -144,14 +144,15 @@ export async function printCebuQuickGuide(ctx) {
   }
 }
 
-export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion = 'all', onFocusTrip, onOpenPacking } = {}) {
+export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion = 'all', onFocusTrip, onOpenPacking, onToggleCompareTrip } = {}) {
   if (ctx?.isGuestMode?.()) return null;
   const summaryText = DEEP_GUIDE_SUMMARIES[regKey];
   if (!summaryText) return null;
-  const autoOpen = regKey === 'cebu' || activeRegion === regKey;
+  const isFlatCebu = regKey === 'cebu';
+  const autoOpen = isFlatCebu || activeRegion === regKey;
   if (autoOpen && !deepAutoOpenSeen[regKey]) deepOpenByRegion[regKey] = true;
   deepAutoOpenSeen[regKey] = Boolean(autoOpen);
-  const isOpen = Boolean(deepOpenByRegion[regKey]);
+  const isOpen = isFlatCebu ? true : Boolean(deepOpenByRegion[regKey]);
   const entry = deepGuideMods[regKey];
   const err = deepGuideErrors[regKey];
   if (isOpen && !entry && !err) ensureDeepGuideLoaded(regKey, ctx);
@@ -161,7 +162,7 @@ export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion
   if (isOpen) {
     if (entry) {
       bodyNode = regKey === 'cebu'
-        ? entry.mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking: openPackingForGuide })
+        ? entry.mod.renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking: openPackingForGuide, onToggleCompareTrip })
         : entry.mod.renderExtraDeepGuideBody(ctx, regKey, { onFocusTrip, onOpenPacking: openPackingForGuide, guide: entry.guide });
     } else if (err) {
       bodyNode = E('div', { class: 'cebu-deep-body' },
@@ -177,8 +178,17 @@ export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion
     }
   }
 
+  if (isFlatCebu) {
+    return E('section', {
+      class: 'dest-deep-guide cebu-deep-guide is-flat',
+      'data-deep-guide': 'cebu',
+      'data-view-key': 'cebu-deep-guide',
+      'aria-label': '필리핀 세부 신혼여행 완전정복 백과'
+    }, bodyNode);
+  }
+
   return E('details', {
-    class: 'disclosure dest-deep-guide' + (regKey === 'cebu' ? ' cebu-deep-guide' : ''),
+    class: 'disclosure dest-deep-guide',
     'data-deep-guide': regKey,
     'data-view-key': `${regKey}-deep-guide`,
     'data-managed-open': 'true',
@@ -233,26 +243,26 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
     E('div', { class: 'cebu-kpi-grid' },
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '📅 확정 일정 · 항공'),
-        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06 ~ 06.13 (6박 7일)'),
-        E('p', { class: 'small muted' }, '인천↔막탄 직항 4h30m · 시차 -1h · 6월 일몰 18:05')),
+        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06~06.13 (6박7일)'),
+        E('p', { class: 'small muted' }, '인천↔막탄 직항 4h30m · 시차 -1h · 일몰 18:05')),
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '🏨 선택 플랜 · 예산'),
-        E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부 ${cebuTrips.length}개 플랜 (${man(minBudget)}~${man(maxBudget)}원)`),
+        E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부 ${cebuTrips.length}플랜 (${man(minBudget)}~${man(maxBudget)}원)`),
         E('div', { class: 'cebu-kpi-foot' },
           E('span', { class: 'small muted' }, selectedTrip
-            ? (selQuoteAmt != null ? `실견적 ${man(selQuoteAmt)}원 기록` : `계획예산 ${man(selectedTrip.budget)}원`)
-            : '자유여행·풀빌라·보홀·5대 여행사'),
-          onSwitchMode ? button(selectedTrip ? '플랜 보기 →' : '10개 비교 →', () => onSwitchMode('plans'), 'text-button') : null)),
+            ? (selQuoteAmt != null ? `실견적 ${man(selQuoteAmt)}원` : `예산 ${man(selectedTrip.budget)}원`)
+            : '자유·풀빌라·보홀·5대사'),
+          onSwitchMode ? button(selectedTrip ? '플랜 →' : '10개 비교 →', () => onSwitchMode('plans'), 'text-button') : null)),
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '🛂 입국 · 한국 면세'),
         E('strong', { class: 'cebu-kpi-value' }, '30일 무비자 · 무료 eTravel'),
-        E('p', { class: 'small muted' }, '입국 72h 전 QR · 귀국 주류 2L·$400(병수 무관) · PHP')),
+        E('p', { class: 'small muted' }, '입국 72h전 QR · 주류 2L·$400(병수 무관) · PHP')),
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '🧳 준비 · 짐 싸기'),
         E('strong', { class: 'cebu-kpi-value' }, `${packDone}/${packTotal} 완료 (${packPct}%)`),
         E('div', { class: 'cebu-kpi-foot' },
-          E('span', { class: 'small muted' }, missingCebuPack ? `세부 맞춤 ${missingCebuPack}건 추천` : '세부 맞춤 준비물 반영됨'),
-          onSwitchMode ? button('경비·짐 열기 →', () => onSwitchMode('tools'), 'text-button') : null))),
+          E('span', { class: 'small muted' }, missingCebuPack ? `세부 맞춤 ${missingCebuPack}건 추천` : '세부 준비물 반영됨'),
+          onSwitchMode ? button('경비·짐 →', () => onSwitchMode('tools'), 'text-button') : null))),
     E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부 핵심 퀵 도구' },
       button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
       button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
@@ -264,14 +274,15 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
       }, 'button quiet small-copy-btn') : null));
 }
 
-export function renderConfirmedCebuHub(ctx, { onFocusTrip, onOpenPacking } = {}) {
+export function renderConfirmedCebuHub(ctx, { onFocusTrip, onOpenPacking, onToggleCompareTrip } = {}) {
   if (ctx.isGuestMode()) return null;
   const g = CORE_DESTINATION_GUIDES.cebu;
   return E('section', { class: 'confirmed-cebu-hub', 'aria-label': '필리핀 세부 신혼여행 올인원 백과' },
     renderDestinationDeepGuideDisclosure(ctx, 'cebu', {
       activeRegion: 'cebu',
       onFocusTrip,
-      onOpenPacking
+      onOpenPacking,
+      onToggleCompareTrip
     }),
     E('details', { class: 'cebu-brief-drawer' },
       E('summary', { class: 'cebu-brief-summary' }, '📌 세부 10초 핵심 브리핑 (4대 권역 · 6월 날씨 · 입국 · 출발 전 체크)'),
@@ -444,6 +455,19 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
     ctx.copyTextToClipboard(lines.join('\n'), '세부 2인 현지 경비 요약을 복사했습니다.', '세부 현지 경비 요약 복사');
   };
 
+  const spendParts = [
+    { label: '식비·카페', val: calc.foodTotal, cls: 'is-food' },
+    { label: '호핑·투어', val: Number(localSpendState.activities) || 0, cls: 'is-act' },
+    { label: '스파·0.5박', val: Number(localSpendState.spa) || 0, cls: 'is-spa' },
+    { label: '교통·페리', val: Number(localSpendState.transport) || 0, cls: 'is-trans' },
+    { label: '팁·입장료', val: Number(localSpendState.tips) || 0, cls: 'is-tips' },
+    { label: '쇼핑', val: Number(localSpendState.shopping) || 0, cls: 'is-shop' }
+  ];
+  const parsedFx = Number(String(localSpendState.fxRate || '').replace(/,/g, ''));
+  const hasCustomFx = Number.isFinite(parsedFx) && parsedFx > 0;
+  const displayFx = hasCustomFx ? parsedFx : 25;
+  const quickPhpAmounts = [100, 500, 1000, 3000, 5000];
+
   return E('details', {
     class: 'disclosure honeymoon-local-calc',
     open: localCalcExpanded,
@@ -452,6 +476,19 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
     E('summary', {}, `💱 세부 2인 현지 경비 쪼개기 · PHP 환율 계산기 (현재 합계 ${won(calc.totalKrw)})`),
     E('div', { class: 'local-calc-body' },
       E('p', { class: 'small muted' }, '항공·숙박을 제외한 세부 2인 현지 식비·호핑투어·스파·Grab/CCLEX·팁·쇼핑 경비를 시뮬레이션합니다. 1 PHP당 최신 원화 환율을 직접 입력하면 페소 총액을 자동 환산합니다.'),
+      E('div', { class: 'cebu-php-quick-bar', role: 'region', 'aria-label': '자주 쓰는 필리핀 페소 퀵 환산' },
+        E('div', { class: 'cebu-php-quick-head' },
+          E('span', { class: 'small' }, hasCustomFx
+            ? `⚡ 입력 환율 (1 PHP = ${displayFx}원) 빠른 감각표`
+            : '⚡ 자주 쓰는 PHP 빠른 감각표 (참고 1 PHP ≈ 25원 · 확정 환율 아님)'),
+          !hasCustomFx ? button('25원 바로 적용', () => {
+            localSpendState.fxRate = '25';
+            localCalcExpanded = true;
+            ctx.render();
+          }, 'text-button small') : null),
+        E('div', { class: 'cebu-php-quick-chips' }, quickPhpAmounts.map(php => E('span', { class: 'cebu-php-chip' },
+          E('strong', {}, `${php.toLocaleString('ko-KR')} PHP`),
+          E('span', { class: 'small muted' }, `≈ ${Math.round(php * displayFx).toLocaleString('ko-KR')}원`))))),
       E('div', { class: 'local-calc-grid' },
         numField('lc-nights', '세부 체류 박 수', 'nights', 1),
         numField('lc-food', '1일 식비 · 카페 (2인, 원)', 'dailyFood', 10000),
@@ -464,6 +501,15 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
           E('span', { class: 'small muted' }, '확정 현지 통화'),
           E('strong', {}, `${regionDef.flag} 필리핀 세부 (${regionDef.currencyCode})`)),
         E('label', { class: 'local-calc-field', for: 'local-calc-fx' }, E('span', { class: 'small muted' }, `직접 환율 (${regionDef.currencyUnit} ${regionDef.currencyCode}당 원)`), fxInput)),
+      calc.totalKrw > 0 ? E('div', { class: 'cebu-spend-bar-wrap', 'aria-label': '현지 경비 항목별 비중 막대' },
+        E('div', { class: 'cebu-spend-bar-track', 'aria-hidden': 'true' },
+          spendParts.filter(p => p.val > 0).map(p => {
+            const pct = Math.max(4, Math.round((p.val / calc.totalKrw) * 100));
+            return E('span', { class: `cebu-spend-seg ${p.cls}`, style: `width:${pct}%`, title: `${p.label}: ${won(p.val)} (${Math.round((p.val / calc.totalKrw) * 100)}%)` });
+          })),
+        E('div', { class: 'cebu-spend-legend' }, spendParts.filter(p => p.val > 0).map(p => E('span', { class: 'cebu-spend-legend-item' },
+          E('span', { class: `cebu-spend-dot ${p.cls}`, 'aria-hidden': 'true' }),
+          E('span', { class: 'small muted' }, `${p.label} ${Math.round((p.val / calc.totalKrw) * 100)}%`))))) : null,
       E('div', { class: 'local-calc-summary' },
         E('div', { class: 'local-calc-stat' }, E('span', { class: 'small muted' }, `세부 2인 현지 경비 (${calc.stayNights}박)`), E('strong', {}, won(calc.totalKrw))),
         E('div', { class: 'local-calc-stat' }, E('span', { class: 'small muted' }, '1일 평균 / 1인당'), E('strong', {}, `${man(calc.perDayKrw)}원 / ${man(calc.perPersonKrw)}원`)),

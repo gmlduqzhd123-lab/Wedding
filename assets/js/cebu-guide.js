@@ -1,5 +1,5 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-86';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-86';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-87';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-87';
 export { buildDestinationPrintSheetData, printDestinationDeepGuide };
 
 export const CEBU_ZONE_OVERVIEW = [
@@ -1013,7 +1013,10 @@ const VALID_TABS = ['resorts', 'itineraries', 'tours', 'dining', 'transport', 's
 
 let activeTab = 'resorts';
 let resortZoneFilter = 'all';
+let resortAttrFilter = 'all';
+let resortSortBy = 'recommended';
 let resortViewMode = 'table';
+let routeMapExpanded = true;
 let diningCategoryFilter = 'all';
 let selectedItineraryKey = 'relax';
 let guideSearchQuery = '';
@@ -1033,6 +1036,52 @@ const subDrawerOpenState = {
   weather: false,
   phrases: false
 };
+
+function parseResortMinBudgetMan(r) {
+  const m = String(r?.budgetBand || '').match(/(\d+)만/);
+  return m ? Number(m[1]) : 9999;
+}
+
+function parseResortMaxAirportMin(r) {
+  const txt = String(r?.airportTime || '');
+  if (txt.includes('오션젯')) return 150;
+  const nums = txt.match(/\d+/g);
+  return nums && nums.length ? Math.max(...nums.map(Number)) : 99;
+}
+
+export function filterAndSortCebuResorts({ zone = 'all', attr = 'all', sort = 'recommended' } = {}) {
+  let list = zone === 'all' ? [...CEBU_RESORT_CATALOG] : CEBU_RESORT_CATALOG.filter(r => r.zone === zone);
+  if (attr === 'villa') list = list.filter(r => /풀빌라/.test(r.hasVilla || ''));
+  else if (attr === 'beach') list = list.filter(r => /비치|해변/.test(r.beachPool || '') && !/전용 비치 없음/.test(r.hasVilla || ''));
+  else if (attr === 'near30') list = list.filter(r => parseResortMaxAirportMin(r) <= 30);
+  if (sort === 'budget') list.sort((a, b) => parseResortMinBudgetMan(a) - parseResortMinBudgetMan(b));
+  else if (sort === 'airport') list.sort((a, b) => parseResortMaxAirportMin(a) - parseResortMaxAirportMin(b));
+  return list;
+}
+
+export function buildCebuDDayProgress(todayIso = '') {
+  const departIso = '2027-06-06';
+  const baseIso = todayIso || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const departMs = Date.parse(`${departIso}T00:00:00+09:00`);
+  const todayMs = Date.parse(`${baseIso}T00:00:00+09:00`);
+  const daysLeft = Number.isFinite(todayMs) ? Math.ceil((departMs - todayMs) / 86400000) : 180;
+  const milestones = [
+    { stage: 'D-180', label: '항공·핵심객실', maxDays: 9999, minDays: 91 },
+    { stage: 'D-90', label: '호핑·투어·스냅', maxDays: 90, minDays: 31 },
+    { stage: 'D-30', label: '여권·eSIM·Grab', maxDays: 30, minDays: 15 },
+    { stage: 'D-14', label: '스파·0.5박·미쉐린', maxDays: 14, minDays: 4 },
+    { stage: 'D-3', label: '무료 eTravel QR', maxDays: 3, minDays: 1 },
+    { stage: '6/6 출발', label: '인천→막탄 T2', maxDays: 0, minDays: -999 }
+  ];
+  const steps = milestones.map(m => {
+    let status = 'upcoming';
+    if (daysLeft < m.minDays) status = 'done';
+    else if (daysLeft <= m.maxDays) status = 'current';
+    return { ...m, status };
+  });
+  const current = steps.find(s => s.status === 'current') || steps[0];
+  return { departIso, daysLeft, current, steps };
+}
 
 export function setCebuActiveTab(tabKey = 'resorts') {
   if (VALID_TABS.includes(tabKey)) activeTab = tabKey;
@@ -1237,103 +1286,181 @@ function svgEl(tag, attrs = {}, text = '') {
   return el;
 }
 
+function renderCebuGoldenClockBar() {
+  const slots = [
+    { cls: 'is-dawn', time: '05:22', label: '일출·조식', flex: 12 },
+    { cls: 'is-sea', time: '08~13시', label: '맑은 오전 · 호핑·해양투어', flex: 34 },
+    { cls: 'is-squall', time: '14~16시', label: '스콜 · 스파·휴식·몰', flex: 20 },
+    { cls: 'is-sunset', time: '17~18시', label: '18:05 선셋·스냅', flex: 14 },
+    { cls: 'is-night', time: '19~21시', label: '미쉐린·TOPS 야경', flex: 20 }
+  ];
+  return E('div', { class: 'cebu-visual-strip cebu-clock-strip', 'aria-label': '6월 세부 하루 골든타임 리듬' },
+    E('div', { class: 'cebu-strip-head' },
+      E('strong', { class: 'small' }, '☀️ 6월 세부 하루 골든타임 시계 (낮 12.7시간 · 오후 스콜 회피)'),
+      E('span', { class: 'small muted' }, '해양은 오전 · 스파/쇼핑은 14~16시')),
+    E('div', { class: 'cebu-clock-bar' },
+      slots.map(s => E('div', { class: `cebu-clock-seg ${s.cls}`, style: `flex:${s.flex}` },
+        E('span', { class: 'cebu-clock-time' }, s.time),
+        E('span', { class: 'cebu-clock-label' }, s.label)))));
+}
+
+function renderCebu6n7dStrip(activePlan) {
+  return E('div', { class: 'cebu-visual-strip cebu-6n7d-strip', 'aria-label': `${activePlan.tabLabel} 6박 7일 한눈에 흐름` },
+    E('div', { class: 'cebu-strip-head' },
+      E('strong', { class: 'small' }, `🗓️ ${activePlan.tabLabel} · 6박 7일 한눈에 흐름`),
+      E('span', { class: 'spec-chip highlight' }, `${activePlan.staySplit} · ${activePlan.ratio}`)),
+    E('ol', { class: 'cebu-6n7d-track' }, activePlan.days.map((d, idx) => {
+      const shortDay = d.day.split(' ')[0];
+      const shortTitle = d.title.split('·')[0].trim();
+      const tone = idx === 0 || idx === 6 ? 'is-flight' : idx === 5 ? 'is-lastday' : 'is-stay';
+      return E('li', { class: `cebu-6n7d-cell ${tone}` },
+        E('span', { class: 'cebu-6n7d-day' }, shortDay),
+        E('strong', { class: 'cebu-6n7d-title' }, shortTitle));
+    })));
+}
+
+function renderCebuDDayBar() {
+  const prog = buildCebuDDayProgress();
+  const dLabel = prog.daysLeft > 0 ? `D-${prog.daysLeft}` : prog.daysLeft === 0 ? 'D-DAY' : `D+${Math.abs(prog.daysLeft)}`;
+  return E('div', { class: 'cebu-visual-strip cebu-dday-strip', 'aria-label': '세부 출발 D-Day 6단계 진행 바' },
+    E('div', { class: 'cebu-strip-head' },
+      E('strong', { class: 'small' }, `⏱️ 2027-06-06 출발 준비 로드맵 (${dLabel})`),
+      E('span', { class: 'spec-chip highlight' }, `지금 단계: ${prog.current.stage} · ${prog.current.label}`)),
+    E('ol', { class: 'cebu-dday-track' }, prog.steps.map(step => E('li', { class: `cebu-dday-step is-${step.status}` },
+      E('span', { class: 'cebu-dday-stage' }, step.stage),
+      E('span', { class: 'cebu-dday-label' }, step.label)))));
+}
+
 export function renderCebuRouteMap(ctx, { onSelectHub } = {}) {
+  const activateHub = hub => {
+    if (!hub) return;
+    if (hub.zone) {
+      activeTab = 'resorts';
+      resortZoneFilter = resortZoneFilter === hub.zone ? 'all' : hub.zone;
+    } else if (hub.course) {
+      activeTab = 'itineraries';
+      selectedItineraryKey = hub.course;
+    }
+    deepOpen = true;
+    onSelectHub?.(hub);
+    ctx.render();
+    document.querySelector('.cebu-sticky-nav')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
   const svg = svgEl('svg', {
     class: 'cebu-route-svg',
-    viewBox: '0 0 760 250',
+    viewBox: '0 0 760 232',
     role: 'img',
-    'aria-label': '세부 막탄 공항 중심 5대 핵심 권역 소요시간 동선 요약 지도'
+    'aria-label': '세부 막탄 공항 중심 5대 핵심 권역 소요시간 동선 요약 지도 (권역 핀 클릭 가능)'
   });
 
-  // Soft sea backdrop & stylized islands (Cebu mainland, Mactan, Bohol)
   svg.append(
-    svgEl('rect', { x: 0, y: 0, width: 760, height: 250, rx: 14, class: 'cebu-map-sea' }),
-    // Cebu Mainland silhouette
-    svgEl('path', { d: 'M150,24 C215,24 252,66 250,124 C248,176 218,224 148,232 C108,236 86,210 92,170 C98,128 112,72 150,24 Z', class: 'cebu-map-land' }),
-    // Mactan Island silhouette
-    svgEl('path', { d: 'M338,68 C392,50 468,54 494,90 C514,118 486,154 426,154 C368,154 320,128 338,68 Z', class: 'cebu-map-land is-mactan' }),
-    // Bohol Island silhouette
-    svgEl('path', { d: 'M576,126 C628,108 712,118 726,162 C738,200 688,234 624,228 C572,222 544,166 576,126 Z', class: 'cebu-map-land is-bohol' }),
-    // Route lines from MCIA T2 (398, 108)
-    svgEl('line', { x1: 398, y1: 108, x2: 472, y2: 76, class: 'cebu-map-route' }),
-    svgEl('line', { x1: 398, y1: 108, x2: 454, y2: 138, class: 'cebu-map-route' }),
-    svgEl('line', { x1: 398, y1: 108, x2: 222, y2: 96, class: 'cebu-map-route is-bridge' }),
-    svgEl('path', { d: 'M234,114 Q415,176 594,174', fill: 'none', class: 'cebu-map-route is-ferry' }),
-    svgEl('path', { d: 'M398,108 Q282,190 154,204', fill: 'none', class: 'cebu-map-route is-long' })
+    svgEl('rect', { x: 0, y: 0, width: 760, height: 232, rx: 14, class: 'cebu-map-sea' }),
+    svgEl('path', { d: 'M150,20 C215,20 252,60 250,114 C248,162 218,208 148,216 C108,220 86,196 92,158 C98,118 112,66 150,20 Z', class: 'cebu-map-land' }),
+    svgEl('path', { d: 'M338,62 C392,46 468,50 494,84 C514,110 486,144 426,144 C368,144 320,120 338,62 Z', class: 'cebu-map-land is-mactan' }),
+    svgEl('path', { d: 'M576,118 C628,100 712,110 726,152 C738,188 688,218 624,212 C572,206 544,154 576,118 Z', class: 'cebu-map-land is-bohol' }),
+    svgEl('line', { x1: 398, y1: 100, x2: 472, y2: 70, class: 'cebu-map-route' }),
+    svgEl('line', { x1: 398, y1: 100, x2: 454, y2: 130, class: 'cebu-map-route' }),
+    svgEl('line', { x1: 398, y1: 100, x2: 222, y2: 88, class: 'cebu-map-route is-bridge' }),
+    svgEl('path', { d: 'M234,106 Q415,164 594,162', fill: 'none', class: 'cebu-map-route is-ferry' }),
+    svgEl('path', { d: 'M398,100 Q282,178 154,190', fill: 'none', class: 'cebu-map-route is-long' })
   );
 
-  // Route duration pills on SVG
   const routeBadges = [
-    [306, 92, 'CCLEX 30~45분'],
-    [438, 174, '오션젯 페리 2시간'],
-    [256, 188, '전용밴 3~4시간']
+    [306, 86, 'CCLEX 30~45분'],
+    [438, 162, '오션젯 페리 2시간'],
+    [258, 176, '전용밴 3~4시간']
   ];
   for (const [bx, by, label] of routeBadges) {
     svg.append(
-      svgEl('rect', { x: bx - 52, y: by - 11, width: 104, height: 20, rx: 10, class: 'cebu-map-pill-bg' }),
+      svgEl('rect', { x: bx - 52, y: by - 10, width: 104, height: 19, rx: 9.5, class: 'cebu-map-pill-bg' }),
       svgEl('text', { x: bx, y: by + 3, 'text-anchor': 'middle', class: 'cebu-map-pill-txt' }, label)
     );
   }
 
-  // Airport hub pin
   svg.append(
-    svgEl('circle', { cx: 398, cy: 108, r: 10, class: 'cebu-map-pin is-airport' }),
-    svgEl('text', { x: 398, y: 112, 'text-anchor': 'middle', class: 'cebu-map-pin-icon' }, '✈'),
-    svgEl('text', { x: 398, y: 88, 'text-anchor': 'middle', class: 'cebu-map-hub-title' }, 'MCIA 공항(T2)')
+    svgEl('circle', { cx: 398, cy: 100, r: 10, class: 'cebu-map-pin is-airport' }),
+    svgEl('text', { x: 398, y: 104, 'text-anchor': 'middle', class: 'cebu-map-pin-icon' }, '✈'),
+    svgEl('text', { x: 398, y: 80, 'text-anchor': 'middle', class: 'cebu-map-hub-title' }, 'MCIA 공항(T2)')
   );
 
-  // 5 Hub pins
   const pins = [
-    { id: 'punta', x: 474, y: 76, lx: 562, ly: 66, title: '푼타엔가뇨', sub: '20~25분 · 샹그릴라/쉐라톤' },
-    { id: 'maribago', x: 456, y: 138, lx: 526, ly: 132, title: '마리바고', sub: '20~30분 · 풀빌라/맛집/호핑' },
-    { id: 'city', x: 214, y: 96, lx: 118, ly: 76, title: '세부시티·TOPS', sub: '누스타·미쉐린·아얄라' },
-    { id: 'bohol', x: 610, y: 174, lx: 644, ly: 158, title: '보홀 팡라오', sub: '발리카삭·초콜릿힐' },
-    { id: 'south', x: 152, y: 204, lx: 152, ly: 236, title: '남부 오슬롭·모알보알', sub: '고래상어·정어리떼' }
+    { id: 'punta', x: 474, y: 70, lx: 570, ly: 58, title: '푼타엔가뇨', sub: '20~25분 · 샹그릴라/쉐라톤' },
+    { id: 'maribago', x: 456, y: 130, lx: 536, ly: 120, title: '마리바고', sub: '20~30분 · 풀빌라/맛집/호핑' },
+    { id: 'city', x: 214, y: 88, lx: 118, ly: 68, title: '세부시티·TOPS', sub: '누스타·미쉐린·아얄라' },
+    { id: 'bohol', x: 610, y: 162, lx: 650, ly: 150, title: '보홀 팡라오', sub: '발리카삭·초콜릿힐' },
+    { id: 'south', x: 152, y: 190, lx: 152, ly: 212, title: '남부 오슬롭·모알보알', sub: '고래상어·정어리떼' }
   ];
   for (const p of pins) {
+    const hub = CEBU_ROUTE_MAP_HUBS.find(h => h.id === p.id);
     const isActive = (activeTab === 'resorts' && resortZoneFilter === p.id) || (activeTab === 'itineraries' && p.id === 'south' && selectedItineraryKey === 'adventure');
-    svg.append(
-      svgEl('circle', { cx: p.x, cy: p.y, r: isActive ? 8 : 6, class: 'cebu-map-pin' + (isActive ? ' is-active' : '') }),
+    const g = svgEl('g', {
+      class: 'cebu-map-node' + (isActive ? ' is-active' : ''),
+      role: 'button',
+      tabindex: '0',
+      'data-cebu-svg-hub': p.id,
+      'aria-label': `${p.title} (${p.sub}) 필터 적용`
+    });
+    g.append(
+      svgEl('circle', { cx: p.x, cy: p.y, r: 15, class: 'cebu-map-hit' }),
+      svgEl('circle', { cx: p.x, cy: p.y, r: isActive ? 8 : 6.5, class: 'cebu-map-pin' + (isActive ? ' is-active' : '') }),
       svgEl('text', { x: p.lx, y: p.ly, 'text-anchor': 'middle', class: 'cebu-map-node-title' }, p.title),
-      svgEl('text', { x: p.lx, y: p.ly + 14, 'text-anchor': 'middle', class: 'cebu-map-node-sub' }, p.sub)
+      svgEl('text', { x: p.lx, y: p.ly + 13, 'text-anchor': 'middle', class: 'cebu-map-node-sub' }, p.sub)
     );
+    g.addEventListener('click', () => activateHub(hub));
+    g.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        activateHub(hub);
+      }
+    });
+    svg.append(g);
   }
 
-  return E('section', { class: 'cebu-route-map-card', 'aria-label': '세부 5대 권역 동선 한눈에 지도' },
+  const dday = buildCebuDDayProgress();
+  const dTag = dday.daysLeft > 0 ? `D-${dday.daysLeft}` : 'D-DAY';
+
+  return E('section', { class: 'cebu-route-map-card' + (routeMapExpanded ? '' : ' is-collapsed'), 'aria-label': '세부 5대 권역 동선 한눈에 지도' },
     E('div', { class: 'cebu-route-map-head' },
-      E('div', {},
-        E('strong', { class: 'cebu-route-map-title' }, '🗺️ 세부 · 막탄 · 보홀 · 남부 한눈에 동선 지도'),
-        E('p', { class: 'small muted' }, 'MCIA 공항(T2) 기준 소요시간입니다. 아래 권역 버튼을 누르면 해당 리조트·일정으로 바로 필터됩니다.')),
-      E('span', { class: 'spec-chip highlight' }, '6월 일출 05:22 · 일몰 18:05')),
-    E('div', { class: 'cebu-route-svg-wrap' }, svg),
-    E('div', { class: 'cebu-route-hub-chips', role: 'group', 'aria-label': '세부 권역 바로 이동' },
-      CEBU_ROUTE_MAP_HUBS.map(h => {
-        const pressed = (h.zone && activeTab === 'resorts' && resortZoneFilter === h.zone)
-          || (h.course && activeTab === 'itineraries' && selectedItineraryKey === h.course);
-        return E('button', {
-          type: 'button',
-          class: 'cebu-route-hub-btn' + (pressed ? ' is-active' : ''),
-          'data-cebu-map-hub': h.id,
-          'aria-pressed': String(Boolean(pressed)),
-          onclick: () => {
-            if (h.zone) {
-              activeTab = 'resorts';
-              resortZoneFilter = resortZoneFilter === h.zone ? 'all' : h.zone;
-            } else if (h.course) {
-              activeTab = 'itineraries';
-              selectedItineraryKey = h.course;
-            }
-            deepOpen = true;
-            onSelectHub?.(h);
-            ctx.render();
-          }
-        },
-          E('strong', {}, h.label),
-          E('span', { class: 'small' }, `${h.time} · ${h.spots}`));
-      })));
+      E('div', { class: 'cebu-route-map-head-left' },
+        E('strong', { class: 'cebu-route-map-title' }, '🗺️ 세부 5대 권역 한눈에 동선 지도'),
+        E('span', { class: 'small muted' }, '핀·권역 클릭 시 해당 리조트·일정으로 즉시 필터')),
+      E('div', { class: 'cebu-route-map-head-right' },
+        E('span', { class: 'spec-chip highlight' }, `${dTag} · ${dday.current.stage} ${dday.current.label}`),
+        button(routeMapExpanded ? '지도 접기 ▲' : '동선 지도 펼치기 ▼', () => {
+          routeMapExpanded = !routeMapExpanded;
+          ctx.render();
+        }, 'text-button small cebu-map-toggle-btn'))),
+    routeMapExpanded
+      ? E('div', { class: 'cebu-route-map-layout' },
+        E('div', { class: 'cebu-route-svg-wrap' }, svg),
+        E('div', { class: 'cebu-route-hub-chips', role: 'group', 'aria-label': '세부 권역 바로 이동' },
+          CEBU_ROUTE_MAP_HUBS.map(h => {
+            const pressed = (h.zone && activeTab === 'resorts' && resortZoneFilter === h.zone)
+              || (h.course && activeTab === 'itineraries' && selectedItineraryKey === h.course);
+            return E('button', {
+              type: 'button',
+              class: 'cebu-route-hub-btn' + (pressed ? ' is-active' : ''),
+              'data-cebu-map-hub': h.id,
+              'aria-pressed': String(Boolean(pressed)),
+              onclick: () => activateHub(h)
+            },
+              E('div', { class: 'cebu-route-hub-top' },
+                E('strong', {}, h.label),
+                E('span', { class: 'cebu-route-hub-time' }, h.time)),
+              E('span', { class: 'small' }, h.spots));
+          })))
+      : null,
+    E('div', { class: 'cebu-mini-rhythm-strip' },
+      E('span', { class: 'small' }, '☀️ ', E('strong', {}, '6월 하루 리듬'), ' · 05:22 일출 → 08~13시 해양(맑음) → 14~16시 스콜(스파·몰) → 18:05 선셋 → 19~21시 야경'),
+      button('🗓️ 6박7일 타임라인 →', () => {
+        activeTab = 'itineraries';
+        ctx.render();
+        document.querySelector('.cebu-sticky-nav')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 'text-button small')));
 }
 
-export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}) {
+export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onToggleCompareTrip } = {}) {
   const tabs = [
     ['resorts', `🏨 리조트 (${CEBU_RESORT_CATALOG.length})`],
     ['itineraries', `🗓️ 6박7일 (${CEBU_SAMPLE_ITINERARIES.length})`],
@@ -1352,6 +1479,13 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
     ['bohol', `보홀 팡라오 (${CEBU_RESORT_CATALOG.filter(r => r.zone === 'bohol').length})`]
   ];
 
+  const attrButtons = [
+    ['all', '속성 전체'],
+    ['villa', `🏡 풀빌라 (${filterAndSortCebuResorts({ zone: resortZoneFilter, attr: 'villa' }).length})`],
+    ['beach', `🏖️ 전용 비치 (${filterAndSortCebuResorts({ zone: resortZoneFilter, attr: 'beach' }).length})`],
+    ['near30', `🚐 공항 30분 내 (${filterAndSortCebuResorts({ zone: resortZoneFilter, attr: 'near30' }).length})`]
+  ];
+
   const subDrawer = (key, title, badgeText, ...children) => E('details', {
     class: 'cebu-sub-drawer',
     'data-cebu-drawer': key,
@@ -1367,73 +1501,121 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
     E('div', { class: 'cebu-sub-drawer-body' }, ...children));
 
   const renderResortsTab = () => {
-    const filtered = resortZoneFilter === 'all'
-      ? CEBU_RESORT_CATALOG
-      : CEBU_RESORT_CATALOG.filter(r => r.zone === resortZoneFilter);
+    const filtered = filterAndSortCebuResorts({ zone: resortZoneFilter, attr: resortAttrFilter, sort: resortSortBy });
+    const comparedIds = new Set(ctx.getPrefs?.()?.tripCompare || []);
+    const sortSelect = E('select', {
+      id: 'cebu-resort-sort',
+      class: 'cebu-inline-select',
+      'aria-label': '세부 리조트 정렬'
+    }, [
+      ['recommended', '추천순'],
+      ['budget', '예산 낮은순'],
+      ['airport', '공항 가까운순']
+    ].map(([val, label]) => E('option', { value: val }, label)));
+    sortSelect.value = resortSortBy;
+    sortSelect.addEventListener('change', () => {
+      resortSortBy = sortSelect.value;
+      ctx.render();
+    });
+
+    const compareBtn = r => {
+      if (!onToggleCompareTrip || !r.linkedTripId) return null;
+      const inCmp = comparedIds.has(r.linkedTripId);
+      return E('button', {
+        type: 'button',
+        class: 'text-button cebu-table-cmp-btn' + (inCmp ? ' is-compared' : ''),
+        'data-cebu-resort-compare': r.linkedTripId,
+        'aria-pressed': String(inCmp),
+        onclick: () => onToggleCompareTrip(r.linkedTripId, r.name)
+      }, inCmp ? '✓ 비교중' : '⚖️ 비교담기');
+    };
+
     return E('div', { class: 'cebu-deep-pane' },
       E('div', { class: 'cebu-itinerary-head cebu-section-bar' },
-        E('h4', { class: 'cebu-subhead' }, `🏨 세부 · 보홀 검증 리조트 ${CEBU_RESORT_CATALOG.length}선 한눈에 비교`),
-        E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부 리조트 보기 방식' },
-          E('button', {
+        E('h4', { class: 'cebu-subhead' }, `🏨 세부 · 보홀 검증 리조트 (${filtered.length}/${CEBU_RESORT_CATALOG.length}곳)`),
+        E('div', { class: 'cebu-resort-toolbar-right' },
+          sortSelect,
+          E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부 리조트 보기 방식' },
+            E('button', {
+              type: 'button',
+              class: 'density-btn' + (resortViewMode === 'table' ? ' is-active' : ''),
+              'data-cebu-resort-view': 'table',
+              'aria-pressed': String(resortViewMode === 'table'),
+              onclick: () => { resortViewMode = 'table'; ctx.render(); }
+            }, '📊 비교표'),
+            E('button', {
+              type: 'button',
+              class: 'density-btn' + (resortViewMode === 'cards' ? ' is-active' : ''),
+              'data-cebu-resort-view': 'cards',
+              'aria-pressed': String(resortViewMode === 'cards'),
+              onclick: () => { resortViewMode = 'cards'; ctx.render(); }
+            }, '🃏 카드')))),
+      E('div', { class: 'cebu-resort-filter-stack' },
+        E('div', { class: 'trip-quick-filters cebu-zone-filters', role: 'group', 'aria-label': '세부 리조트 권역 필터' },
+          zoneButtons.map(([key, label]) => E('button', {
             type: 'button',
-            class: 'density-btn' + (resortViewMode === 'table' ? ' is-active' : ''),
-            'data-cebu-resort-view': 'table',
-            'aria-pressed': String(resortViewMode === 'table'),
-            onclick: () => { resortViewMode = 'table'; ctx.render(); }
-          }, '📊 12곳 비교표'),
-          E('button', {
+            class: 'button quiet trip-filter-chip',
+            'data-cebu-zone': key,
+            'aria-pressed': String(resortZoneFilter === key),
+            onclick: () => { resortZoneFilter = key; deepOpen = true; ctx.render(); }
+          }, label))),
+        E('div', { class: 'trip-quick-filters cebu-attr-filters', role: 'group', 'aria-label': '세부 리조트 조건 필터' },
+          attrButtons.map(([key, label]) => E('button', {
             type: 'button',
-            class: 'density-btn' + (resortViewMode === 'cards' ? ' is-active' : ''),
-            'data-cebu-resort-view': 'cards',
-            'aria-pressed': String(resortViewMode === 'cards'),
-            onclick: () => { resortViewMode = 'cards'; ctx.render(); }
-          }, '🃏 카드 상세'))),
-      E('div', { class: 'trip-quick-filters cebu-zone-filters', role: 'group', 'aria-label': '세부 리조트 권역 필터' },
-        zoneButtons.map(([key, label]) => E('button', {
-          type: 'button',
-          class: 'button quiet trip-filter-chip',
-          'data-cebu-zone': key,
-          'aria-pressed': String(resortZoneFilter === key),
-          onclick: () => { resortZoneFilter = key; deepOpen = true; ctx.render(); }
-        }, label))),
-      resortViewMode === 'table'
-        ? E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 검증 리조트 12선 비교표' },
-          E('table', { class: 'cebu-data-table cebu-resort-table' },
-            E('thead', {}, E('tr', {},
-              E('th', { scope: 'col' }, '리조트명'),
-              E('th', { scope: 'col' }, '권역 · 이동'),
-              E('th', { scope: 'col' }, '비치 · 수영장'),
-              E('th', { scope: 'col' }, '객실 · 풀빌라'),
-              E('th', { scope: 'col' }, '체크인/아웃'),
-              E('th', { scope: 'col' }, '참고 예산 (2인 6박)'))),
-            E('tbody', {}, filtered.map(r => E('tr', { 'data-cebu-resort': r.id },
-              E('th', { scope: 'row' },
-                E('div', {}, r.name),
-                E('div', { class: 'cebu-table-links' },
-                  externalLink('공식 ↗', r.url, 'text-button'),
-                  onFocusTrip && r.linkedTripId ? button('연결 플랜 →', () => onFocusTrip(r.linkedTripId), 'text-button') : null)),
-              E('td', {}, `${r.zoneLabel} (${r.airportTime})`),
-              E('td', {}, r.beachPool),
-              E('td', {}, r.hasVilla),
-              E('td', {}, r.checkInOut),
-              E('td', {}, r.budgetBand.replace(' (확정가 아님)', '')))))))
-        : E('div', { class: 'cebu-resort-grid' }, filtered.map(r => E('article', { class: 'cebu-resort-card', 'data-cebu-resort': r.id },
-          E('div', { class: 'cebu-resort-head' },
-            E('div', {},
-              E('strong', { class: 'cebu-resort-name' }, r.name),
-              E('span', { class: 'small muted cebu-resort-sub' }, `${r.zoneLabel} · ${r.airportTime} · 체크인/아웃 ${r.checkInOut}`)),
-            E('div', { class: 'region-matrix-tags' }, r.tags.map(t => E('span', { class: 'spec-chip' }, t)))),
-          E('p', { class: 'small cebu-resort-budget' }, r.budgetBand),
-          E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '규모·시설: '), `${r.beachPool} · ${r.hasVilla}`),
-          E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '추천 객실: '), r.roomPick),
-          E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '식음·스파: '), r.diningSpa),
-          E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '강점: '), r.strength),
-          E('p', { class: 'small muted cebu-resort-line' }, E('strong', {}, '체크: '), r.caution),
-          E('div', { class: 'cebu-resort-actions' },
-            externalLink('공식 홈페이지 ↗', r.url, 'button quiet small-copy-btn'),
-            onFocusTrip && r.linkedTripId
-              ? button('연결 세부 플랜 보기 →', () => onFocusTrip(r.linkedTripId), 'button quiet small-copy-btn')
-              : null)))),
+            class: 'button quiet trip-filter-chip',
+            'data-cebu-attr': key,
+            'aria-pressed': String(resortAttrFilter === key),
+            onclick: () => { resortAttrFilter = resortAttrFilter === key && key !== 'all' ? 'all' : key; deepOpen = true; ctx.render(); }
+          }, label)),
+          (resortZoneFilter !== 'all' || resortAttrFilter !== 'all' || resortSortBy !== 'recommended')
+            ? button('✕ 초기화', () => { resortZoneFilter = 'all'; resortAttrFilter = 'all'; resortSortBy = 'recommended'; ctx.render(); }, 'filter-reset-chip')
+            : null)),
+      filtered.length
+        ? (resortViewMode === 'table'
+          ? E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 검증 리조트 12선 비교표' },
+            E('table', { class: 'cebu-data-table cebu-resort-table' },
+              E('thead', {}, E('tr', {},
+                E('th', { scope: 'col' }, '리조트명'),
+                E('th', { scope: 'col' }, '권역 · 이동'),
+                E('th', { scope: 'col' }, '비치 · 수영장'),
+                E('th', { scope: 'col' }, '객실 · 풀빌라'),
+                E('th', { scope: 'col' }, '체크인/아웃'),
+                E('th', { scope: 'col' }, '참고 예산 (2인 6박)'))),
+              E('tbody', {}, filtered.map(r => E('tr', { 'data-cebu-resort': r.id },
+                E('th', { scope: 'row' },
+                  E('div', { class: 'cebu-resort-row-name' }, r.name),
+                  E('div', { class: 'cebu-table-links' },
+                    externalLink('공식 ↗', r.url, 'text-button'),
+                    onFocusTrip && r.linkedTripId ? button('플랜 →', () => onFocusTrip(r.linkedTripId), 'text-button') : null,
+                    compareBtn(r))),
+                E('td', {}, `${r.zoneLabel} (${r.airportTime})`),
+                E('td', {}, r.beachPool),
+                E('td', {}, r.hasVilla),
+                E('td', {}, r.checkInOut),
+                E('td', {}, r.budgetBand.replace(' (확정가 아님)', '')))))))
+          : E('div', { class: 'cebu-resort-grid' }, filtered.map(r => E('article', { class: 'cebu-resort-card', 'data-cebu-resort': r.id },
+            E('div', { class: 'cebu-resort-head' },
+              E('div', {},
+                E('strong', { class: 'cebu-resort-name' }, r.name),
+                E('span', { class: 'small muted cebu-resort-sub' }, `${r.zoneLabel} · ${r.airportTime} · 체크인/아웃 ${r.checkInOut}`)),
+              E('div', { class: 'region-matrix-tags' }, r.tags.map(t => E('span', { class: 'spec-chip' }, t)))),
+            E('p', { class: 'small cebu-resort-budget' }, r.budgetBand),
+            E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '규모·시설: '), `${r.beachPool} · ${r.hasVilla}`),
+            E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '추천 객실: '), r.roomPick),
+            E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '식음·스파: '), r.diningSpa),
+            E('p', { class: 'small cebu-resort-line' }, E('strong', {}, '강점: '), r.strength),
+            E('p', { class: 'small muted cebu-resort-line' }, E('strong', {}, '체크: '), r.caution),
+            E('div', { class: 'cebu-resort-actions' },
+              externalLink('공식 홈페이지 ↗', r.url, 'button quiet small-copy-btn'),
+              onFocusTrip && r.linkedTripId
+                ? button('연결 세부 플랜 보기 →', () => onFocusTrip(r.linkedTripId), 'button quiet small-copy-btn')
+                : null,
+              onToggleCompareTrip && r.linkedTripId
+                ? button(comparedIds.has(r.linkedTripId) ? '✓ 비교함에 담김' : '⚖️ 비교함에 담기', () => onToggleCompareTrip(r.linkedTripId, r.name), 'button quiet small-copy-btn')
+                : null)))))
+        : E('div', { class: 'no-results-box' },
+          E('p', { class: 'no-results' }, '선택한 권역·속성 조건에 맞는 리조트가 없습니다.'),
+          button('필터 초기화', () => { resortZoneFilter = 'all'; resortAttrFilter = 'all'; ctx.render(); }, 'button quiet')),
       subDrawer('zones', '🗺️ 세부 · 보홀 4대 권역 특징 & 허니문 특전·데이유즈 팁', '4대 권역',
         E('div', { class: 'cebu-zone-overview-grid' }, CEBU_ZONE_OVERVIEW.map(z => E('article', { class: 'cebu-info-card cebu-zone-card' },
           E('div', { class: 'cebu-info-card-head' },
@@ -1447,10 +1629,9 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
   const renderItinerariesTab = () => {
     const activePlan = CEBU_SAMPLE_ITINERARIES.find(it => it.key === selectedItineraryKey) || CEBU_SAMPLE_ITINERARIES[0];
     return E('div', { class: 'cebu-deep-pane' },
-      E('div', { class: 'cebu-flight-callout cebu-rhythm-callout' },
-        E('strong', {}, '☀️ 6월 세부 하루 황금 리듬 (일출 05:22 · 일몰 18:05 · 낮 12.7시간)'),
-        E('p', { class: 'small' }, '08:00~13:30 맑은 오전(호핑·해양투어) → 14:00~16:30 스콜·강한 햇볕(스파·휴식·쇼핑몰) → 17:00~18:10 골든아워(선셋 바·스냅) → 18:30~21:30 디너·TOPS 야경')),
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 6박 7일 5코스 한눈에 비교' },
+      renderCebuGoldenClockBar(),
+      renderCebu6n7dStrip(activePlan),
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 6박 7일 5코스 한눈에 비교' },
         E('table', { class: 'cebu-data-table cebu-course-compare-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '코스 (행 클릭 시 일정 선택)'),
@@ -1500,7 +1681,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
       E('p', { class: 'small' }, E('strong', {}, '스콜·기상 대비: '), t.squallBackup),
       E('p', { class: 'small' }, E('strong', {}, '허니문 팁: '), t.tip)))),
     subDrawer('hopping', '🏝️ 세부 · 보홀 6대 호핑 섬 비교표 (거리 · 수중특징 · 추천 대상)', `${CEBU_HOPPING_ISLANDS.length}개 섬`,
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 호핑 섬 6곳 비교표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 호핑 섬 6곳 비교표' },
         E('table', { class: 'cebu-data-table cebu-hopping-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '섬 이름'),
@@ -1515,7 +1696,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
             E('td', {}, isl.bestFor),
             E('td', {}, isl.note))))))),
     subDrawer('attractions', '🎟️ 세부 · 보홀 주요 관광지 10곳 입장료 & 운영시간표 (2026 검증 · 참고가)', `${CEBU_ATTRACTIONS_INFO.length}곳`,
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 보홀 주요 관광지 입장료 및 운영시간표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 보홀 주요 관광지 입장료 및 운영시간표' },
         E('table', { class: 'cebu-data-table cebu-attractions-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '관광지 · 명소'),
@@ -1586,7 +1767,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
       E('p', { class: 'small cebu-resort-budget' }, a.pattern),
       E('p', { class: 'small' }, a.note)))),
     subDrawer('routes', '🚕 주요 구간 이동수단 · 오션젯 보홀 시간표 · eSIM 통신 가이드', '교통·통신',
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 주요 이동 구간 표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 주요 이동 구간 표' },
         E('table', { class: 'cebu-data-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '이동 구간'),
@@ -1617,7 +1798,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
       E('div', { class: 'cebu-practical-grid' }, CEBU_TRANSPORT_AND_COSTS.currencyGuide.map(c => E('article', { class: 'cebu-info-card' },
         E('strong', {}, c.title),
         E('p', { class: 'small' }, c.body)))),
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 현지 체감 물가표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 현지 체감 물가표' },
         E('table', { class: 'cebu-data-table cebu-prices-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '현지 품목 · 서비스'),
@@ -1627,7 +1808,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
             E('th', { scope: 'row' }, p.item),
             E('td', {}, E('strong', {}, p.price)),
             E('td', {}, p.note)))))),
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '세부 항목별 적정 팁 표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '세부 항목별 적정 팁 표' },
         E('table', { class: 'cebu-data-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '상황 · 항목'),
@@ -1656,7 +1837,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
       E('strong', {}, item.title),
       E('p', { class: 'small' }, item.body)))),
     subDrawer('customs', '🛃 한국 귀국 시 관세청 면세 한도 & 검역 주의표 (2026 최신)', '주류 2병 제한 폐지',
-      E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '한국 귀국 면세 한도 및 검역 표' },
+      E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '한국 귀국 면세 한도 및 검역 표' },
         E('table', { class: 'cebu-data-table cebu-customs-table' },
           E('thead', {}, E('tr', {},
             E('th', { scope: 'col' }, '구분'),
@@ -1683,6 +1864,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
       onOpenPacking ? button('🧳 세부 맞춤 준비물 12건 추가·확인 ↓', onOpenPacking, 'button quiet small-copy-btn') : null));
 
   const renderChecklistTab = () => E('div', { class: 'cebu-deep-pane' },
+    renderCebuDDayBar(),
     E('h4', { class: 'cebu-subhead' }, '📅 출발 D-180 → 당일 세부 예약 로드맵'),
     E('ol', { class: 'cebu-itinerary-days cebu-roadmap-list' }, CEBU_BOOKING_TIMELINE.map(step => E('li', { class: 'cebu-day-row' },
       E('div', { class: 'cebu-day-head' },
@@ -1731,7 +1913,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
     id: 'cebu-guide-search',
     class: 'cebu-guide-search-input',
     value: guideSearchQuery,
-    placeholder: '세부 백과 빠른 검색 (예: 오슬롭, 초콜릿힐, 미쉐린, 오션젯, 주류 면세, 영사관)',
+    placeholder: '세부 백과 빠른 검색 (오슬롭, 초콜릿힐, 미쉐린, 오션젯, 주류 면세, 영사관)',
     'aria-label': '세부 백과 내 빠른 검색'
   });
   searchInput.addEventListener('input', () => {
@@ -1746,18 +1928,19 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
   });
 
   const hits = searchCebuEncyclopedia(guideSearchQuery);
-  const searchBoxWrap = E('div', { class: 'cebu-guide-search-bar' },
-    E('div', { class: 'cebu-guide-search-row' },
-      searchInput,
-      guideSearchQuery.trim()
-        ? button('✕ 지우기', () => { guideSearchQuery = ''; ctx.render(); document.getElementById('cebu-guide-search')?.focus({ preventScroll: true }); }, 'button quiet small-copy-btn')
-        : null),
-    E('div', { class: 'cebu-guide-search-chips', role: 'group', 'aria-label': '세부 백과 추천 키워드' },
-      quickSearchChips.map(word => E('button', {
-        type: 'button',
-        class: 'cebu-quick-chip' + (guideSearchQuery.trim() === word ? ' is-active' : ''),
-        onclick: () => { guideSearchQuery = guideSearchQuery.trim() === word ? '' : word; ctx.render(); }
-      }, `#${word}`))),
+  const searchBoxWrap = E('div', { class: 'cebu-guide-search-bar is-compact' },
+    E('div', { class: 'cebu-guide-search-inline' },
+      E('div', { class: 'cebu-guide-search-row' },
+        searchInput,
+        guideSearchQuery.trim()
+          ? button('✕ 지우기', () => { guideSearchQuery = ''; ctx.render(); document.getElementById('cebu-guide-search')?.focus({ preventScroll: true }); }, 'button quiet small-copy-btn')
+          : null),
+      E('div', { class: 'cebu-guide-search-chips', role: 'group', 'aria-label': '세부 백과 추천 키워드' },
+        quickSearchChips.map(word => E('button', {
+          type: 'button',
+          class: 'cebu-quick-chip' + (guideSearchQuery.trim() === word ? ' is-active' : ''),
+          onclick: () => { guideSearchQuery = guideSearchQuery.trim() === word ? '' : word; ctx.render(); }
+        }, `#${word}`)))),
     guideSearchQuery.trim()
       ? E('div', { class: 'cebu-guide-search-results', role: 'region', 'aria-label': '세부 백과 검색 결과' },
         hits.length
@@ -1785,12 +1968,13 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking } = {}
 
   return E('div', { class: 'cebu-deep-body' },
     renderCebuRouteMap(ctx),
-    searchBoxWrap,
-    tabBar,
+    E('div', { class: 'cebu-sticky-nav' },
+      searchBoxWrap,
+      tabBar),
     tabContent);
 }
 
-export function renderCebuDeepGuide(ctx, { autoOpen = true, onFocusTrip, onOpenPacking } = {}) {
+export function renderCebuDeepGuide(ctx, { autoOpen = true, onFocusTrip, onOpenPacking, onToggleCompareTrip } = {}) {
   if (ctx.isGuestMode()) return null;
   if (autoOpen && !lastAutoOpenState) deepOpen = true;
   lastAutoOpenState = Boolean(autoOpen);
@@ -1804,5 +1988,5 @@ export function renderCebuDeepGuide(ctx, { autoOpen = true, onFocusTrip, onOpenP
     ontoggle: ev => { if (ev.currentTarget.isConnected) deepOpen = ev.currentTarget.open; }
   },
     E('summary', {}, '📖 세부 신혼여행 완전정복 올인원 백과 (동선 지도 · 리조트 비교표 · 5코스 · 호핑섬·입장료 · 미쉐린 8 · 공항·오션젯 · 입국·면세·긴급)'),
-    renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking }));
+    renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onToggleCompareTrip }));
 }

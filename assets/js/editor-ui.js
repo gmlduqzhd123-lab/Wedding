@@ -1,8 +1,8 @@
-import { E, button, externalLink, image } from './dom.js?v=wedding-features-86';
-import { safeUrl, formatDate } from './content.js?v=wedding-features-86';
-import { StorageConflict } from './storage.js?v=wedding-features-86';
-import { COST_LABELS, stayReview, dateSpan, emptyQuote, quoteBasis, CLIMATE_CATEGORIES } from './travel.js?v=wedding-features-86';
-import { hasActiveTripFilters, matchesAllTripFilters, resetTripFilters } from './travel-ui.js?v=wedding-features-86';
+import { E, button, externalLink, image } from './dom.js?v=wedding-features-87';
+import { safeUrl, formatDate } from './content.js?v=wedding-features-87';
+import { StorageConflict } from './storage.js?v=wedding-features-87';
+import { COST_LABELS, stayReview, dateSpan, emptyQuote, quoteBasis, CLIMATE_CATEGORIES } from './travel.js?v=wedding-features-87';
+import { hasActiveTripFilters, matchesAllTripFilters, resetTripFilters } from './travel-ui.js?v=wedding-features-87';
 
 const fieldSpecs = {
   invitation: [
