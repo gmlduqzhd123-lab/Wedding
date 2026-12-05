@@ -15,19 +15,13 @@
 @font-face {
   font-family: 'SUITE';
   font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/SUITE-SemiBold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'SUITE';
-  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url('../fonts/SUITE-Bold.woff2') format('woff2');
 }
 
 :root {
+  --site-header-h: 0px;
   --paper: #faf9f5;
   --paper-warm: #f3f2eb;
   --surface: #ffffff;

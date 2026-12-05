@@ -1,4 +1,4 @@
-import { safeUrl } from './content-core.js?v=wedding-features-87';
+import { safeUrl } from './content-core.js?v=wedding-features-88';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -39,6 +39,62 @@ export const linkButton = (label, href, quiet = false) => E('a', { class: 'butto
 export function externalLink(label, url, className = 'text-button') {
   const href = safeUrl(url);
   return href ? E('a', { href, class: className, target: '_blank', rel: 'noopener noreferrer' }, label) : null;
+}
+
+const lazyStylesheets = new Map();
+export function ensureStylesheet(href) {
+  if (typeof document === 'undefined') return Promise.resolve();
+  if (lazyStylesheets.has(href)) return lazyStylesheets.get(href);
+  const ready = new Promise(resolve => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.lazyCss = 'true';
+    const done = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(done, 4000);
+    link.addEventListener('load', done, { once: true });
+    link.addEventListener('error', done, { once: true });
+    document.head.appendChild(link);
+  });
+  lazyStylesheets.set(href, ready);
+  return ready;
+}
+
+export const COMPACT_FOLD_QUERY = '(max-width: 720px)';
+const foldMemory = new Map();
+let foldPrintHooked = false;
+
+export function isCompactViewport() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(COMPACT_FOLD_QUERY).matches;
+}
+
+function hookFoldPrinting() {
+  if (foldPrintHooked || typeof window === 'undefined') return;
+  foldPrintHooked = true;
+  let reopened = [];
+  window.addEventListener('beforeprint', () => {
+    reopened = [...document.querySelectorAll('details.mobile-fold:not([open])')];
+    for (const node of reopened) { node.dataset.printOpened = 'true'; node.open = true; }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const node of reopened) { node.open = false; delete node.dataset.printOpened; }
+    reopened = [];
+  });
+}
+
+// 모바일(≤720px)에서는 접힌 상태로, 데스크톱에서는 펼친 상태로 시작하는 접이식 블록.
+// 사용자가 직접 펼치거나 접은 상태는 이 세션 동안 key별로 기억해 재렌더 후에도 유지한다.
+export function mobileFold(key, summary, children, { className = '', summaryClass = '' } = {}) {
+  hookFoldPrinting();
+  const node = E('details', { class: 'mobile-fold' + (className ? ` ${className}` : ''), 'data-fold-key': key });
+  node.open = foldMemory.has(key) ? foldMemory.get(key) : !isCompactViewport();
+  node.append(
+    E('summary', { class: 'mobile-fold-summary' + (summaryClass ? ` ${summaryClass}` : '') }, summary),
+    E('div', { class: 'mobile-fold-body' }, children));
+  node.addEventListener('toggle', () => {
+    if (node.dataset.printOpened !== 'true') foldMemory.set(key, node.open);
+  });
+  return node;
 }
 
 export function image(src, alt, attrs = {}) {

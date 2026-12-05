@@ -1,6 +1,6 @@
-import { E, button, externalLink, downloadText, enhanceTablistKeyboard } from './dom.js?v=wedding-features-87';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-87';
-import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-87';
+import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-88';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-88';
+import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-88';
 
 export { PRENATAL_CHECK_ITEMS };
 
@@ -183,12 +183,12 @@ export function renderPrenatal(ctx) {
         E('div', { class: 'prenatal-quick-actions' },
           E('a', { href: `tel:${HOSPITAL_INFO.mainPhone.replace(/-/g, '')}`, class: 'button' }, `📞 전화 ${HOSPITAL_INFO.mainPhone}`),
           button('📋 주소 복사', () => ctx.copyVenueAddress(HOSPITAL_INFO.address, '현대여성아동병원 주소'), 'button quiet'))),
-      E('div', { class: 'spec-chips prenatal-badges' },
+      mobileFold('prenatal-hospital-badges', E('span', { class: 'mobile-fold-hint' }, '✓ 인증·진료과목·시설 5가지 보기'), [E('div', { class: 'spec-chips prenatal-badges' },
         E('span', { class: 'spec-chip direct' }, '✓ 보건복지부 인증의료기관'),
         E('span', { class: 'spec-chip direct' }, '✓ 난임 시술 지정 의료기관 (체외수정·인공수정)'),
         E('span', { class: 'spec-chip' }, '🩺 산부인과 · 소아청소년과 · 유방갑상선외과'),
         E('span', { class: 'spec-chip' }, '👩‍⚕️ 여의사 진료 · 24시간 분만 · 신생아 중환자실'),
-        E('span', { class: 'spec-chip' }, '🚗 주차 가능 (방문 시 주차 안내 확인)')),
+        E('span', { class: 'spec-chip' }, '🚗 주차 가능 (방문 시 주차 안내 확인)'))], { className: 'prenatal-badges-fold' }),
       E('dl', { class: 'prenatal-info-grid' },
         E('div', { class: 'prenatal-info-item' },
           E('dt', {}, '📍 위치 · 도로명 주소'),
@@ -202,13 +202,13 @@ export function renderPrenatal(ctx) {
             E('span', { class: 'small muted' }, `공공데이터·응급의료포털 등록번호: ${HOSPITAL_INFO.altPhone} · 산전검사·정액검사 예약은 대표전화 문의`))),
         E('div', { class: 'prenatal-info-item is-wide' },
           E('dt', {}, '⏰ 진료시간 안내 (2026 공공데이터 신고 기준)'),
-          E('dd', {},
+          E('dd', {}, mobileFold('prenatal-hospital-hours', E('span', { class: 'mobile-fold-hint' }, '평일 09:00~18:00 · 토 09:00~16:00 · 요일별 상세 보기'), [
             E('div', { class: 'prenatal-hours-grid' },
               E('div', { class: 'prenatal-hour-pill' }, E('span', { class: 'small muted' }, '평일 (월~금)'), E('strong', {}, '09:00 ~ 18:00'), E('span', { class: 'small muted' }, '일부 산부인과·소아과 19:00 연장 안내 사례')),
               E('div', { class: 'prenatal-hour-pill' }, E('span', { class: 'small muted' }, '점심시간'), E('strong', {}, '13:00 ~ 14:00'), E('span', { class: 'small muted' }, '접수 마감은 진료 종료 30분~1시간 전')),
               E('div', { class: 'prenatal-hour-pill' }, E('span', { class: 'small muted' }, '토요일'), E('strong', {}, '09:00 ~ 16:00'), E('span', { class: 'small muted' }, '산부인과·난임센터 일정 사전 확인')),
               E('div', { class: 'prenatal-hour-pill' }, E('span', { class: 'small muted' }, '일요일 · 공휴일'), E('strong', {}, '일 휴진 · 공휴일 09:00~13:00'), E('span', { class: 'small muted' }, '분만·응급 제외 / 과목별 상이'))),
-            E('p', { class: 'small muted prenatal-hour-note' }, '※ 과목별(산부인과·난임센터·소아과) 실제 접수 마감과 휴진 일정이 다를 수 있으므로 방문 전 061-720-1111로 꼭 확인하세요.')))),
+            E('p', { class: 'small muted prenatal-hour-note' }, '※ 과목별(산부인과·난임센터·소아과) 실제 접수 마감과 휴진 일정이 다를 수 있으므로 방문 전 061-720-1111로 꼭 확인하세요.')], { className: 'prenatal-hours-fold' })))),
       E('div', { class: 'page-actions prenatal-link-row' },
         externalLink('🗺️ 네이버 지도 ↗', HOSPITAL_INFO.naverMapUrl, 'button quiet'),
         externalLink('🗺️ 카카오맵 ↗', HOSPITAL_INFO.kakaoMapUrl, 'button quiet'),
@@ -223,21 +223,21 @@ export function renderPrenatal(ctx) {
           E('h3', { id: 'prenatal-visit-tips-title' }, '순천 현대여성아동병원 방문 전 꼭 확인할 4가지'))),
       E('div', { class: 'prenatal-callout-grid' },
         E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'lachma-step-badge' }, 'CHECK 01'),
-          E('h4', {}, '지원사업 참여·지정 여부 사전 확인'),
-          E('p', { class: 'small' }, '보건복지부 지정 난임시술 의료기관이지만, 국가 「임신 사전건강관리 지원사업」 참여 등록과 「순천시 신혼(예비)부부 건강검진」 지정 병원 명단은 연도별로 바뀔 수 있습니다. 예약 전화 시 “보건소 검사의뢰서 사용 가능 여부”를 먼저 확인하세요.')),
+          mobileFold('prenatal-callout-01', [E('span', { class: 'lachma-step-badge' }, 'CHECK 01'), E('h4', {}, '지원사업 참여·지정 여부 사전 확인')], [
+            E('p', { class: 'small' }, '보건복지부 지정 난임시술 의료기관이지만, 국가 「임신 사전건강관리 지원사업」 참여 등록과 「순천시 신혼(예비)부부 건강검진」 지정 병원 명단은 연도별로 바뀔 수 있습니다. 예약 전화 시 “보건소 검사의뢰서 사용 가능 여부”를 먼저 확인하세요.')
+          ], { className: 'prenatal-callout-fold' })),
         E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'lachma-step-badge' }, 'CHECK 02'),
-          E('h4', {}, '의뢰서 발급 후 산부인과·난임센터 예약'),
-          E('p', { class: 'small' }, '반드시 보건소 승인(검사의뢰서 발급)을 먼저 마친 뒤 일정을 잡으세요. 여성은 산부인과(AMH·부인과 초음파 등), 남성은 난임센터 정액검사 가능 요일·채취실 예약 시간과 2~5일 금욕 안내를 함께 문의하면 한 번에 준비할 수 있습니다.')),
+          mobileFold('prenatal-callout-02', [E('span', { class: 'lachma-step-badge' }, 'CHECK 02'), E('h4', {}, '의뢰서 발급 후 산부인과·난임센터 예약')], [
+            E('p', { class: 'small' }, '반드시 보건소 승인(검사의뢰서 발급)을 먼저 마친 뒤 일정을 잡으세요. 여성은 산부인과(AMH·부인과 초음파 등), 남성은 난임센터 정액검사 가능 요일·채취실 예약 시간과 2~5일 금욕 안내를 함께 문의하면 한 번에 준비할 수 있습니다.')
+          ], { className: 'prenatal-callout-fold' })),
         E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'lachma-step-badge' }, 'CHECK 03'),
-          E('h4', {}, '수납 시 청구 서류 2종 + 결과지 체크'),
-          E('p', { class: 'small' }, '검사 후 원무과 수납 창구에서 사후 청구용 「① 진료비 영수증」과 「② 진료비 세부내역서」를 꼭 함께 발급받으세요. 남성 정액검사는 결과지에 정자정밀형태검사(Strict Morphology) 항목이 포함되는지도 확인하는 것이 안전합니다.')),
+          mobileFold('prenatal-callout-03', [E('span', { class: 'lachma-step-badge' }, 'CHECK 03'), E('h4', {}, '수납 시 청구 서류 2종 + 결과지 체크')], [
+            E('p', { class: 'small' }, '검사 후 원무과 수납 창구에서 사후 청구용 「① 진료비 영수증」과 「② 진료비 세부내역서」를 꼭 함께 발급받으세요. 남성 정액검사는 결과지에 정자정밀형태검사(Strict Morphology) 항목이 포함되는지도 확인하는 것이 안전합니다.')
+          ], { className: 'prenatal-callout-fold' })),
         E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'lachma-step-badge' }, 'CHECK 04'),
-          E('h4', {}, '참고용 비급여 고지 범위 (변동 가능)'),
-          E('p', { class: 'small' }, '2026년 심평원·의료정보 포털 고지 참고 범위: 항뮬러관호르몬(AMH) 약 70,000원, 부인과 초음파 약 10,000~50,000원, 자궁경부세포검사(PAP) 약 15,000원 / 씬프랩 약 40,000원 수준. 실제 본인부담금·정액검사·항체검사 비용은 급여 여부와 시점에 따라 달라집니다.')))),
+          mobileFold('prenatal-callout-04', [E('span', { class: 'lachma-step-badge' }, 'CHECK 04'), E('h4', {}, '참고용 비급여 고지 범위 (변동 가능)')], [
+            E('p', { class: 'small' }, '2026년 심평원·의료정보 포털 고지 참고 범위: 항뮬러관호르몬(AMH) 약 70,000원, 부인과 초음파 약 10,000~50,000원, 자궁경부세포검사(PAP) 약 15,000원 / 씬프랩 약 40,000원 수준. 실제 본인부담금·정액검사·항체검사 비용은 급여 여부와 시점에 따라 달라집니다.')
+          ], { className: 'prenatal-callout-fold' })))),
 
     E('article', { class: 'prenatal-card prenatal-health-center' },
       E('div', { class: 'prenatal-card-head' },

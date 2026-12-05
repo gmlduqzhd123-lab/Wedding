@@ -127,7 +127,8 @@ test('v81: Global search exposes Cebu encyclopedia shortcuts, hides non-Cebu sho
   const coreBlock = sw.match(/const CORE_PRECACHE_URLS = \[([\s\S]*?)\];/)?.[1] || '';
   const plannerBlock = sw.match(/const PLANNER_PRECACHE_URLS = \[([\s\S]*?)\];/)?.[1] || '';
   assert.equal(coreBlock.includes('dest-deep-guides.js'), false, 'CORE_PRECACHE_URLS must exclude dest-deep-guides.js');
-  assert.equal(plannerBlock.includes('dest-deep-guides.js'), true, 'PLANNER_PRECACHE_URLS must include dest-deep-guides.js');
+  // v88: the non-Cebu guides only serve the hidden 30-trip archive, so they are runtime-cached on demand instead of warmed.
+  assert.equal(plannerBlock.includes('dest-deep-guides.js'), false, 'PLANNER_PRECACHE_URLS must not warm archive-only dest-deep-guides.js');
 });
 
 test('v81: field-ops-ui tablist uses enhanceTablistKeyboard without duplicate aria-pressed and app.js protects data-managed-open disclosures', () => {

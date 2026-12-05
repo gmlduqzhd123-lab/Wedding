@@ -54,7 +54,7 @@ export async function buildSite() {
     await cp(new URL(rootFile, root), new URL(rootFile, dist));
   }
   await cp(new URL('assets/', root), new URL('assets/', dist), { recursive: true });
-  for (const cssFile of ['assets/css/app.css', 'assets/css/planner.css']) {
+  for (const cssFile of ['assets/css/app.css', 'assets/css/planner.css', 'assets/css/travel.css']) {
     const rawCss = await readFile(new URL(cssFile, root), 'utf8');
     await writeFile(new URL(cssFile, dist), minifyCss(rawCss));
   }

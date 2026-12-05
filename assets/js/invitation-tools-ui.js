@@ -1,5 +1,5 @@
-import { E, button, externalLink, downloadText, triggerBlobDownload } from './dom.js?v=wedding-features-87';
-import { buildInvitationShareMessages, isKakaoInApp } from './invitation-card.js?v=wedding-features-87';
+import { E, button, externalLink, downloadText, triggerBlobDownload } from './dom.js?v=wedding-features-88';
+import { buildInvitationShareMessages, isKakaoInApp } from './invitation-card.js?v=wedding-features-88';
 
 export function openInvitationCardPreviewModal(ctx, { blob, dataUrl, filename, title = '🖼️ 모바일 청첩장 이미지 저장', alt = '모바일 청첩장 카드 이미지', shareTitle = '모바일 청첩장 이미지' }) {
   const shareImgBtn = ctx.canShareBackupFiles() ? button('📤 이미지 공유', async () => {

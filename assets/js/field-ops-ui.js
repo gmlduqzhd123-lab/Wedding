@@ -1,8 +1,8 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-87';
-import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-87';
-import { computeCashDenominations } from './planning.js?v=wedding-features-87';
-import { DEFAULT_PHOTO_ORDER, readPhotoCallChecked, writePhotoCallChecked } from './wedding-day-ui.js?v=wedding-features-87';
-import { CEREMONY_BGM_SLOTS, buildBgmCueSheetText } from './ceremony-ui.js?v=wedding-features-87';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-88';
+import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-88';
+import { computeCashDenominations } from './planning.js?v=wedding-features-88';
+import { DEFAULT_PHOTO_ORDER, readPhotoCallChecked, writePhotoCallChecked } from './wedding-day-ui.js?v=wedding-features-88';
+import { CEREMONY_BGM_SLOTS, buildBgmCueSheetText } from './ceremony-ui.js?v=wedding-features-88';
 
 const DEFAULT_PHOTO_LINES = DEFAULT_PHOTO_ORDER.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 

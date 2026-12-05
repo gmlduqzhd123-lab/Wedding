@@ -95,9 +95,16 @@ async function launchChromeAndWaitForCdp() {
           throw new Error(`Chrome exited early (code=${exitInfo.code}, signal=${exitInfo.signal})`);
         }
         try {
-          const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`);
+          const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
           if (res.ok) {
-            const list = await res.json();
+            // Open a dedicated tab rather than attaching to the startup about:blank target,
+            // which Chrome may replace while it finishes booting.
+            const created = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' }).catch(() => null);
+            if (created?.ok) {
+              const target = await created.json();
+              if (target?.webSocketDebuggerUrl) return target.webSocketDebuggerUrl;
+            }
+            const list = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();
             const target = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
             if (target) return target.webSocketDebuggerUrl;
           }
@@ -126,11 +133,20 @@ class CDP {
       this.ws.addEventListener('open', resolve);
       this.ws.addEventListener('error', reject);
     });
+    this.ws.addEventListener('close', () => {
+      for (const [id, p] of this.pending) {
+        clearTimeout(p.timer);
+        p.reject(new Error(`CDP socket closed before reply to ${p.method} (#${id})`));
+      }
+      this.pending.clear();
+    });
     this.ws.addEventListener('message', ev => {
       const msg = JSON.parse(String(ev.data));
       if (msg.id) {
         const p = this.pending.get(msg.id);
+        if (!p) return;
         this.pending.delete(msg.id);
+        clearTimeout(p.timer);
         if (msg.error) p.reject(new Error(msg.error.message));
         else p.resolve(msg.result);
       } else if (msg.method) {
@@ -142,11 +158,15 @@ class CDP {
     if (!this.listeners.has(method)) this.listeners.set(method, []);
     this.listeners.get(method).push(fn);
   }
-  async send(method, params = {}) {
+  async send(method, params = {}, timeoutMs = 20000) {
     await this.ready;
     const id = ++this.id;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`CDP command timeout after ${timeoutMs}ms: ${method}`));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer, method });
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -176,13 +196,32 @@ class CDP {
   }
 }
 
+async function connectCdpWithRetry() {
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const wsUrl = await launchChromeAndWaitForCdp();
+    const client = new CDP(wsUrl);
+    try {
+      await client.send('Page.enable', {}, 10000);
+      await client.send('Runtime.enable', {}, 10000);
+      await client.send('Network.enable', {}, 10000);
+      const probe = await client.eval('1 + 1');
+      if (probe !== 2) throw new Error(`CDP probe returned ${probe}`);
+      return client;
+    } catch (err) {
+      lastError = new Error(`CDP attach failed (attempt ${attempt}/2): ${err.message}`);
+      await client.close();
+      try { activeChrome?.kill('SIGKILL'); } catch {}
+      activeChrome = null;
+      await new Promise(r => setTimeout(r, 600));
+    }
+  }
+  throw lastError;
+}
+
 let cdp;
 try {
-  const wsUrl = await launchChromeAndWaitForCdp();
-  cdp = new CDP(wsUrl);
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
-  await cdp.send('Network.enable');
+  cdp = await connectCdpWithRetry();
 
   const consoleErrors = [];
   const requestedUrls = [];
@@ -198,36 +237,38 @@ try {
   const setViewport = async (width, height) => {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
   };
+  const waitForLoadEvent = (timeoutMs = 8000) => new Promise(resolve => {
+    const once = () => {
+      clearTimeout(timer);
+      const list = cdp.listeners.get('Page.loadEventFired') || [];
+      const i = list.indexOf(once);
+      if (i >= 0) list.splice(i, 1);
+      resolve();
+    };
+    const timer = setTimeout(once, timeoutMs);
+    cdp.on('Page.loadEventFired', once);
+  });
+  const appReadyExpr = `() => document.querySelector('#main')?.getAttribute('aria-busy') === 'false' && !document.querySelector('.loading-state')`;
   const goto = async url => {
-    const loaded = new Promise(resolve => {
-      const timer = setTimeout(resolve, 6000);
-      const once = () => {
-        clearTimeout(timer);
-        const list = cdp.listeners.get('Page.loadEventFired') || [];
-        const i = list.indexOf(once);
-        if (i >= 0) list.splice(i, 1);
-        resolve();
-      };
-      cdp.on('Page.loadEventFired', once);
-    });
-    await cdp.send('Page.navigate', { url });
-    await loaded;
-    await cdp.waitFor(`() => document.querySelector('#main')?.getAttribute('aria-busy') === 'false' && !document.querySelector('.loading-state')`);
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const loaded = waitForLoadEvent(6000);
+      await cdp.send('Page.navigate', { url });
+      await loaded;
+      try {
+        await cdp.waitFor(appReadyExpr);
+        break;
+      } catch (err) {
+        // A cold Chrome profile occasionally misses the first app boot; navigate once more before failing.
+        if (attempt === 2 || !/waitFor timeout/.test(String(err?.message))) throw err;
+      }
+    }
     await new Promise(r => setTimeout(r, 150));
   };
   const reload = async () => {
-    const loaded = new Promise(resolve => {
-      const once = () => {
-        const list = cdp.listeners.get('Page.loadEventFired') || [];
-        const i = list.indexOf(once);
-        if (i >= 0) list.splice(i, 1);
-        resolve();
-      };
-      cdp.on('Page.loadEventFired', once);
-    });
+    const loaded = waitForLoadEvent(10000);
     await cdp.send('Page.reload');
     await loaded;
-    await cdp.waitFor(`() => document.querySelector('#main')?.getAttribute('aria-busy') === 'false' && !document.querySelector('.loading-state')`);
+    await cdp.waitFor(appReadyExpr);
     await new Promise(r => setTimeout(r, 150));
   };
 
@@ -248,6 +289,8 @@ try {
   assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
+  assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
+  assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
   assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
@@ -290,6 +333,8 @@ try {
   requestedUrls.length = 0;
   await goto(BASE + '#/home');
   assert(requestedUrls.some(u => u.includes('planner.css')), 'Planner mode must load planner.css');
+  assert(!requestedUrls.some(u => u.includes('travel.css')), 'Planner home must NOT load honeymoon-only travel.css');
+  assert(/^\d+px$/.test(await cdp.eval(`document.documentElement.style.getPropertyValue('--site-header-h')`)), 'app.js must publish --site-header-h for sticky offsets');
   const mobHomeGuard = await cdp.eval(`(() => {
     const hdrH = Math.round(document.querySelector('.site-header').getBoundingClientRect().height);
     const m = document.querySelector('.action-more-menu');
@@ -498,6 +543,13 @@ try {
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-sticky-nav'))`), true, 'Combined sticky search + tab nav must render');
   assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu encyclopedia must render all 7 tabs');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('link[data-lazy-css][href*="travel.css"]')?.sheet)`), true, 'Honeymoon route must lazy-load travel.css');
+  // v88: sticky search/tab bar must dock BELOW the sticky site header (it used to slide 93px underneath it)
+  await cdp.eval(`(() => { const n = document.querySelector('.cebu-sticky-nav'); window.scrollTo(0, n.getBoundingClientRect().top + window.scrollY + 900); })()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-sticky-nav')?.classList.contains('is-stuck')`);
+  const stickyGap = await cdp.eval(`Math.round(document.querySelector('.cebu-sticky-nav').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom)`);
+  assert(stickyGap >= 0, `Docked .cebu-sticky-nav must sit below .site-header (gap ${stickyGap}px)`);
+  await cdp.eval(`window.scrollTo(0, 0)`);
 
   // Clicking SVG pin directly filters resorts to 2 Bohol resorts; collapse/expand map toggle works cleanly
   await cdp.eval(`document.querySelector('[data-cebu-svg-hub="bohol"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
@@ -563,8 +615,19 @@ try {
   // Tab 6: Safety (6 emergency cards open by default) & Tab 7: Checklist (D-Day 6-stage progress bar + 10 questions)
   await cdp.eval(`document.querySelector('[data-cebu-tab="safety"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-official-links a').length === 8`);
+  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-emergency-card a[href^="tel:"]').length`), 11, 'Emergency cards must expose 11 click-to-call tel: links (7 primary + 4 secondary)');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-emergency-card a[href^="https://www.google.com/maps/search/"]').length`), 4, 'Consulate + 3 hospitals must expose Google Maps links');
+  assert.equal(await cdp.eval(`document.querySelector('.cebu-emergency-card a[href^="tel:"]').getAttribute('href')`), 'tel:+63322311516', 'tel: links must strip dashes');
   await cdp.eval(`document.querySelector('[data-cebu-tab="checklist"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-dday-step').length === 6 && document.querySelectorAll('.cebu-roadmap-list li').length === 6 && document.querySelectorAll('.cebu-questions-list li').length === 10`);
+  // v88: roadmap steps are checkable and persisted in wedding:v1:preferences
+  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-roadmap-checkbox').length`), 6, 'Each roadmap step must have a checkbox');
+  await cdp.eval(`document.querySelector('[data-cebu-roadmap="cebu-rm-d180"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-dday-count')?.textContent.includes('1/6') && document.querySelector('[data-cebu-roadmap="cebu-rm-d180"]')?.checked === true`);
+  assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').cebuRoadmapChecks`), ['cebu-rm-d180'], 'Roadmap check must persist to wedding:v1:preferences');
+  assert.equal(await cdp.eval(`document.querySelector('.cebu-dday-step.is-checked .cebu-dday-stage')?.textContent`), '✓ D-180', 'Checked step must show ✓ in the D-Day bar');
+  await cdp.eval(`document.querySelector('[data-cebu-roadmap="cebu-rm-d180"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-dday-count')?.textContent.includes('0/6')`);
 
   // Global Search direct shortcut into Cebu Safety/Emergency tab switches automatically to 'guide' mode
   await cdp.eval(`document.querySelector('#global-search-btn').click()`);

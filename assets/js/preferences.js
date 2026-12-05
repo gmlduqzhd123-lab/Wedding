@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-87';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-88';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -53,6 +53,7 @@ export function validatePreferences(input) {
     result.prenatalSchedule = ps;
   }
   if (input.benefitChecks !== undefined) result.benefitChecks = ids(input.benefitChecks);
+  if (input.cebuRoadmapChecks !== undefined) result.cebuRoadmapChecks = ids(input.cebuRoadmapChecks);
   if (input.benefitNote !== undefined) {
     if (typeof input.benefitNote !== 'string' || input.benefitNote.length > 1000) throw new Error('혼인신고·혜택 개인 메모는 1,000자 이하로 입력해 주세요.');
     if (input.benefitNote.trim()) result.benefitNote = input.benefitNote.trim();
@@ -528,7 +529,7 @@ export function mergePreferences(currentInput, incomingInput) {
     tripCompare: mergeIdList(cur.tripCompare, inc.tripCompare, 3) || []
   };
 
-  for (const key of ['tipFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks']) {
+  for (const key of ['tipFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks', 'cebuRoadmapChecks']) {
     const list = mergeIdList(cur[key], inc[key], 1000);
     if (list !== undefined) merged[key] = list;
   }

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-87';
+const CACHE_VERSION = 'wedding-features-88';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -23,8 +23,11 @@ const CORE_PRECACHE_URLS = [
   './data/guest-site.json'
 ];
 
+// Archive-only travel guides (dest-deep-guides.js, deep-guide-*.js) for the 30 hidden non-Cebu trips are
+// not warmed; the cache-first fetch handler stores them the first time the archive is opened.
 const PLANNER_PRECACHE_URLS = [
   `./assets/css/planner.css?v=${CACHE_VERSION}`,
+  `./assets/css/travel.css?v=${CACHE_VERSION}`,
   './assets/fonts/SUITE-SemiBold.woff2',
   './assets/fonts/SUITE-Bold.woff2',
   `./assets/js/content.js?v=${CACHE_VERSION}`,
@@ -45,12 +48,6 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/travel-tools-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guide-print.js?v=${CACHE_VERSION}`,
   `./assets/js/cebu-guide.js?v=${CACHE_VERSION}`,
-  `./assets/js/dest-deep-guides.js?v=${CACHE_VERSION}`,
-  `./assets/js/deep-guide-bali.js?v=${CACHE_VERSION}`,
-  `./assets/js/deep-guide-hawaii.js?v=${CACHE_VERSION}`,
-  `./assets/js/deep-guide-guam.js?v=${CACHE_VERSION}`,
-  `./assets/js/deep-guide-nhatrang.js?v=${CACHE_VERSION}`,
-  `./assets/js/deep-guide-danang.js?v=${CACHE_VERSION}`,
   `./assets/js/ceremony-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guest-ledger-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/gift-ledger-ui.js?v=${CACHE_VERSION}`,

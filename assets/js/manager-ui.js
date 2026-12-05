@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-87';
-import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-87';
-import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-87';
-import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-87';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-87';
+import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-88';
+import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-88';
+import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-88';
+import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-88';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-88';
 
 function describeValue(value, path = '') {
   if (value === undefined) return '삭제됨';
@@ -26,7 +26,7 @@ function conflictLabel(ctx, path) {
     notes: '스튜디오 메모', tripNotes: '여행지 개인 메모', tipNotes: '꿀팁 영상 개인 메모', favorites: '관심 스튜디오', studioSelected: '최종 선택 스튜디오',
     tripFavorites: '관심 여행지', tipFavorites: '관심 꿀팁', checklist: '결혼 준비 체크리스트', shootChecklist: '촬영 준비 체크리스트',
     shootBrief: '라크마 촬영 시안·착장 보드', ceremonyBgm: '본식 BGM 큐시트', tripQuotes: '신혼여행 개인 실견적',
-    ceremonyChecks: '본식 식순 체크리스트', prenatalChecks: '산전검사 진행 체크리스트', prenatalNote: '산전검사 개인 메모', prenatalSchedule: '산전검사 일정·지원금 기한',
+    ceremonyChecks: '본식 식순 체크리스트', prenatalChecks: '산전검사 진행 체크리스트', cebuRoadmapChecks: '세부 예약 로드맵 체크', prenatalNote: '산전검사 개인 메모', prenatalSchedule: '산전검사 일정·지원금 기한',
     marriageRegDate: '혼인신고(예정)일', benefitChecks: '신혼부부 혜택 체크리스트', benefitNote: '혼인신고·혜택 메모', homeItems: '신혼집·혼수 품목 목록',
     weddingDayRoles: '본식 당일 역할 분담', weddingDayEnvelopes: '본식 현금 봉투 리스트', photoOrderNote: '본식 원판 촬영 순서표', checklistNotes: '체크리스트 메모',
     customChecklist: '직접 추가한 할 일', customPackingList: '직접 추가한 준비물', vendorSchedules: '주요 업체 일정', ceremonyPlan: '본식 식순 플래너',

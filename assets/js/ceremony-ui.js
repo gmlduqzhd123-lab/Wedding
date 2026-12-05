@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu } from './dom.js?v=wedding-features-87';
-import { formatDate } from './content.js?v=wedding-features-87';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-87';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-87';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-87';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-88';
+import { formatDate } from './content.js?v=wedding-features-88';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-88';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-88';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-88';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -956,19 +956,27 @@ export function renderCeremony(ctx) {
         E('p', { class: 'small muted' }, '폐회식 직후 가족·친지·친구 원판 촬영 안내와 함께 연회홀 층수를 멘트로 안내합니다.'))),
     E('div', { class: 'ceremony-grid' },
       E('article', { class: 'ceremony-box' },
-        E('h3', {}, `⏰ ${baseTime} 본식 기준 당일 타임테이블`),
-        E('ol', { class: 'timetable-list' }, timeline.map(([t, title, desc]) => E('li', { class: 'timetable-row' + (t === baseTime ? ' highlight' : '') },
-          E('strong', { class: 'timetable-time' }, t),
-          E('div', { class: 'timetable-detail' },
-            E('strong', {}, title),
-            E('p', { class: 'small muted' }, desc)))))),
+        mobileFold('ceremony-timetable', [
+          E('h3', {}, `⏰ ${baseTime} 본식 기준 당일 타임테이블`),
+          E('span', { class: 'mobile-fold-hint small muted' }, `${timeline.length}개 일정 · ${timeline[0]?.[0] || ''}~${timeline[timeline.length - 1]?.[0] || ''}`)
+        ], [
+          E('ol', { class: 'timetable-list' }, timeline.map(([t, title, desc]) => E('li', { class: 'timetable-row' + (t === baseTime ? ' highlight' : '') },
+            E('strong', { class: 'timetable-time' }, t),
+            E('div', { class: 'timetable-detail' },
+              E('strong', {}, title),
+              E('p', { class: 'small muted' }, desc)))))
+        ], { className: 'ceremony-box-fold' })),
       E('article', { class: 'ceremony-box' },
-        E('h3', {}, `📋 ${isNoOfficiant ? '순천아모르 주례 없는 예식 12단계 식순' : '일반 예식 식순 가이드'}`),
-        E('ol', { class: 'ceremony-order-list' }, orderSteps.map(step => E('li', {}, step))),
-        cPlan.note ? E('div', { class: 'ceremony-note-box' },
-          E('strong', { class: 'small' }, '🎼 식순·BGM·진행 메모'),
-          E('p', { class: 'small record-body' }, cPlan.note)) :
-          E('p', { class: 'small muted' }, '‘식순·사회·낭독문 편집’ 버튼에서 사회자·축가·성혼선언·축사 세부 성함, 연회홀 층수, BGM과 서약서 문구를 다듬을 수 있어요.'))),
+        mobileFold('ceremony-order', [
+          E('h3', {}, `📋 ${isNoOfficiant ? '순천아모르 주례 없는 예식 12단계 식순' : '일반 예식 식순 가이드'}`),
+          E('span', { class: 'mobile-fold-hint small muted' }, `${orderSteps.length}단계${cPlan.note ? ' · 진행 메모 있음' : ''}`)
+        ], [
+          E('ol', { class: 'ceremony-order-list' }, orderSteps.map(step => E('li', {}, step))),
+          cPlan.note ? E('div', { class: 'ceremony-note-box' },
+            E('strong', { class: 'small' }, '🎼 식순·BGM·진행 메모'),
+            E('p', { class: 'small record-body' }, cPlan.note)) :
+            E('p', { class: 'small muted' }, '‘식순·사회·낭독문 편집’ 버튼에서 사회자·축가·성혼선언·축사 세부 성함, 연회홀 층수, BGM과 서약서 문구를 다듬을 수 있어요.')
+        ], { className: 'ceremony-box-fold' }))),
     E('div', { class: 'ceremony-docs-stack' },
       E('details', { class: 'disclosure ceremony-doc-details ceremony-bgm-details' },
         E('summary', {}, `🎼 [본식 BGM · 음향 큐시트] 9개 핵심 구간 선곡·재생 타이밍 (선곡 ${bgmStats.assigned}/${bgmStats.total} · 음원 확보 ${bgmStats.ready}/${bgmStats.total})`),
@@ -1014,7 +1022,9 @@ export function renderCeremony(ctx) {
             E('div', { class: 'lachma-official-links' },
               button('📋 복사', () => ctx.copyTextToClipboard(vowsText, '혼인서약서 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
               button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'vows'), 'button quiet small-copy-btn'))),
-          E('pre', { class: 'ceremony-paper-text' }, vowsText)),
+          mobileFold('ceremony-paper-vows', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${vowsText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${vowsDuration.label}`), [
+            E('pre', { class: 'ceremony-paper-text' }, vowsText)
+          ], { className: 'ceremony-paper-fold' })),
         E('article', { class: 'ceremony-paper-card' },
           E('div', { class: 'ceremony-paper-head' },
             E('div', {},
@@ -1025,7 +1035,9 @@ export function renderCeremony(ctx) {
             E('div', { class: 'lachma-official-links' },
               button('📋 복사', () => ctx.copyTextToClipboard(declText, '성혼선언문 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
               button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'declaration'), 'button quiet small-copy-btn'))),
-          E('pre', { class: 'ceremony-paper-text' }, declText)))),
+          mobileFold('ceremony-paper-declaration', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${declText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${declDuration.label}`), [
+            E('pre', { class: 'ceremony-paper-text' }, declText)
+          ], { className: 'ceremony-paper-fold' })))),
     E('div', { class: 'ceremony-prep-box' },
       E('div', { class: 'lachma-prep-head' },
         E('strong', {}, `✅ 본식 식순 · 낭독문 사전 준비 체크 (${prepDone}/${CEREMONY_PREP_ITEMS.length} 완료)`),

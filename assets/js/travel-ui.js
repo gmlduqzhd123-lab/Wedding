@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-87';
-import { safeUrl, validDate } from './content.js?v=wedding-features-87';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-87';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-87';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-88';
+import { safeUrl, validDate } from './content.js?v=wedding-features-88';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-88';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-88';
 import {
   COST_LABELS,
   budgetSummary,
@@ -22,7 +22,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-87';
+} from './travel.js?v=wedding-features-88';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-87';
+} from './travel-tools-ui.js?v=wedding-features-88';
 
 export { tripFlightBadge };
 

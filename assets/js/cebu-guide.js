@@ -1,5 +1,5 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-87';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-87';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-88';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-88';
 export { buildDestinationPrintSheetData, printDestinationDeepGuide };
 
 export const CEBU_ZONE_OVERVIEW = [
@@ -854,7 +854,8 @@ export const CEBU_SAFETY_AND_EMERGENCY = {
     {
       name: '🇰🇷 주세부 대한민국 분관 (평일 08:30~17:00)',
       phone: '+63-32-231-1516',
-      detail: '12F Chinabank Corporate Center, Samar Loop, Cebu Business Park, Cebu City (아얄라몰 인근) · 여권 분실·영사 조력'
+      detail: '12F Chinabank Corporate Center, Samar Loop, Cebu Business Park, Cebu City (아얄라몰 인근) · 여권 분실·영사 조력',
+      mapQuery: 'Chinabank Corporate Center, Samar Loop, Cebu Business Park, Cebu City'
     },
     {
       name: '🚨 주세부 분관 24시간 긴급전화 (근무시간 외)',
@@ -869,17 +870,20 @@ export const CEBU_SAFETY_AND_EMERGENCY = {
     {
       name: '🏥 막탄 최인접 24시간 응급실 · ARC Hospitals',
       phone: '+63-32-260-9189',
-      detail: 'Agus / Sitio Malinao Rd, Lapu-Lapu City, Mactan (마리바고·크림슨 인근 24시간 ER)'
+      detail: 'Agus / Sitio Malinao Rd, Lapu-Lapu City, Mactan (마리바고·크림슨 인근 24시간 ER)',
+      mapQuery: 'ARC Hospitals, Lapu-Lapu City, Mactan'
     },
     {
       name: '🏥 세부 최대급 종합병원 · Chong Hua Hospital Mandaue',
       phone: '+63-32-233-8000',
-      detail: 'Mantawi Int’l Drive, Mandaue City (24시간 ER · Fuente 본원 +63-32-255-8000 · 영문 보험청구용 진단서/영수증 발급)'
+      detail: 'Mantawi Int’l Drive, Mandaue City (24시간 ER · Fuente 본원 +63-32-255-8000 · 영문 보험청구용 진단서/영수증 발급)',
+      mapQuery: 'Chong Hua Hospital Mandaue, Mantawi International Drive, Mandaue City'
     },
     {
       name: '🏥 세부시티 대학병원 · Cebu Doctors’ University Hospital',
       phone: '+63-32-255-5555',
-      detail: 'Osmeña Blvd, Cebu City (24시간 ER · 대표 +63-32-253-7511 · 막탄 Mactan Doctors’ +63-32-236-0000)'
+      detail: 'Osmeña Blvd, Cebu City (24시간 ER · 대표 +63-32-253-7511 · 막탄 Mactan Doctors’ +63-32-236-0000)',
+      mapQuery: 'Cebu Doctors University Hospital, Osmena Blvd, Cebu City'
     }
   ],
   phrases: [
@@ -900,31 +904,37 @@ export const CEBU_SAFETY_AND_EMERGENCY = {
 
 export const CEBU_BOOKING_TIMELINE = [
   {
+    id: 'cebu-rm-d180',
     stage: 'D-180 ~ D-120',
     title: '항공편 & 핵심 리조트(오션윙·풀빌라) 선점',
     detail: '2027년 6/6~6/13 인천↔세부 직항 스케줄 오픈 확인. 샹그릴라 오션윙·크림슨 풀빌라·아모리타 풀빌라는 객실 수가 적어 조기 예약이 가장 중요합니다.'
   },
   {
+    id: 'cebu-rm-d90',
     stage: 'D-90 ~ D-60',
     title: '프라이빗 호핑 · 보홀/남부 투어 · 커플 스냅 예약',
     detail: '단독 방카 호핑, 보홀 발리카삭(다이버 일 150명 제한), 오슬롭/모알보알 전용차량, 커플 스냅 작가(리조트 외부 반입 규정 확인)를 확정하세요.'
   },
   {
+    id: 'cebu-rm-d30',
     stage: 'D-30',
     title: '여권 유효기간 · 여행자보험 · 통신(eSIM) · Grab 준비',
     detail: '여권 잔여 유효기간 6개월+ 재확인, 영문 여행자보험 가입, Globe/Smart 로밍형 eSIM 구매, 한국에서 Grab 앱 본인인증+트래블카드 사전 등록 완료.'
   },
   {
+    id: 'cebu-rm-d14',
     stage: 'D-14 ~ D-7',
     title: '5성 스파 · 미쉐린 디너 · 0.5박 심야 귀국팩 예약',
     detail: 'CHI/AUM 스파, The Pig & Palm·Enye·Sialo·Cowrie Cove 디너, 6/12 마지막 날 마사지 0.5박+공항 무료 드롭 팩을 확정하고 바우처를 오프라인 저장하세요.'
   },
   {
+    id: 'cebu-rm-d3',
     stage: 'D-3 (출발 72시간 이내)',
     title: '무료 공식 eTravel 등록 · 환전 · 짐 싸기 최종 점검',
     detail: '반드시 무료 공식 사이트(etravel.gov.ph)에서 입국·세관 통합 QR 발급 후 스크린샷 저장(외국인 출국 시 불필요)! USD 100달러 신권·소액 페소·샤워기 필터·멀티어댑터 점검.'
   },
   {
+    id: 'cebu-rm-depart',
     stage: '출발 당일 · 6/6(일)',
     title: '인천공항 저녁 출국 → 막탄 T2 도착 픽업',
     detail: '보조배터리·여권·eTravel QR·바우처·가벼운 겉옷은 기내 반입. MCIA T2 도착 후 익스프레스 레인 QR 스캔→출구 예약 피켓 확인 후 리조트 직행.'
@@ -1037,6 +1047,28 @@ const subDrawerOpenState = {
   phrases: false
 };
 
+let stickyNavWatchInstalled = false;
+let stickyNavRaf = 0;
+function syncCebuStickyNavState() {
+  stickyNavRaf = 0;
+  if (typeof document === 'undefined') return;
+  const nav = document.querySelector('.cebu-sticky-nav');
+  if (!nav) return;
+  const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')) || 0;
+  const stuck = window.scrollY > 0 && nav.getBoundingClientRect().top <= headerH + 10;
+  nav.classList.toggle('is-stuck', stuck);
+}
+function scheduleCebuStickyNavSync() {
+  if (typeof window === 'undefined' || stickyNavRaf) return;
+  stickyNavRaf = window.requestAnimationFrame(syncCebuStickyNavState);
+}
+function installCebuStickyNavWatch() {
+  if (stickyNavWatchInstalled || typeof window === 'undefined') return;
+  stickyNavWatchInstalled = true;
+  window.addEventListener('scroll', scheduleCebuStickyNavSync, { passive: true });
+  window.addEventListener('resize', scheduleCebuStickyNavSync, { passive: true });
+}
+
 function parseResortMinBudgetMan(r) {
   const m = String(r?.budgetBand || '').match(/(\d+)만/);
   return m ? Number(m[1]) : 9999;
@@ -1059,28 +1091,37 @@ export function filterAndSortCebuResorts({ zone = 'all', attr = 'all', sort = 'r
   return list;
 }
 
-export function buildCebuDDayProgress(todayIso = '') {
+export function buildCebuDDayProgress(todayIso = '', checkedIds) {
   const departIso = '2027-06-06';
   const baseIso = todayIso || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
   const departMs = Date.parse(`${departIso}T00:00:00+09:00`);
   const todayMs = Date.parse(`${baseIso}T00:00:00+09:00`);
   const daysLeft = Number.isFinite(todayMs) ? Math.ceil((departMs - todayMs) / 86400000) : 180;
   const milestones = [
-    { stage: 'D-180', label: '항공·핵심객실', maxDays: 9999, minDays: 91 },
-    { stage: 'D-90', label: '호핑·투어·스냅', maxDays: 90, minDays: 31 },
-    { stage: 'D-30', label: '여권·eSIM·Grab', maxDays: 30, minDays: 15 },
-    { stage: 'D-14', label: '스파·0.5박·미쉐린', maxDays: 14, minDays: 4 },
-    { stage: 'D-3', label: '무료 eTravel QR', maxDays: 3, minDays: 1 },
-    { stage: '6/6 출발', label: '인천→막탄 T2', maxDays: 0, minDays: -999 }
+    { id: 'cebu-rm-d180', stage: 'D-180', label: '항공·핵심객실', maxDays: 9999, minDays: 91 },
+    { id: 'cebu-rm-d90', stage: 'D-90', label: '호핑·투어·스냅', maxDays: 90, minDays: 31 },
+    { id: 'cebu-rm-d30', stage: 'D-30', label: '여권·eSIM·Grab', maxDays: 30, minDays: 15 },
+    { id: 'cebu-rm-d14', stage: 'D-14', label: '스파·0.5박·미쉐린', maxDays: 14, minDays: 4 },
+    { id: 'cebu-rm-d3', stage: 'D-3', label: '무료 eTravel QR', maxDays: 3, minDays: 1 },
+    { id: 'cebu-rm-depart', stage: '6/6 출발', label: '인천→막탄 T2', maxDays: 0, minDays: -999 }
   ];
+  const tracking = Array.isArray(checkedIds);
+  const checked = new Set(tracking ? checkedIds : []);
   const steps = milestones.map(m => {
-    let status = 'upcoming';
-    if (daysLeft < m.minDays) status = 'done';
-    else if (daysLeft <= m.maxDays) status = 'current';
-    return { ...m, status };
+    let dateStatus = 'upcoming';
+    if (daysLeft < m.minDays) dateStatus = 'done';
+    else if (daysLeft <= m.maxDays) dateStatus = 'current';
+    let status = dateStatus;
+    if (tracking) {
+      if (checked.has(m.id)) status = 'checked';
+      else if (dateStatus === 'done') status = 'overdue';
+    }
+    return { ...m, status, dateStatus };
   });
-  const current = steps.find(s => s.status === 'current') || steps[0];
-  return { departIso, daysLeft, current, steps };
+  const current = steps.find(s => s.dateStatus === 'current') || steps[0];
+  const doneCount = steps.filter(s => checked.has(s.id)).length;
+  const overdueCount = steps.filter(s => s.status === 'overdue').length;
+  return { departIso, daysLeft, current, steps, doneCount, overdueCount, total: steps.length };
 }
 
 export function setCebuActiveTab(tabKey = 'resorts') {
@@ -1217,6 +1258,38 @@ export function buildCebuQuestionsText() {
   ].join('\n');
 }
 
+export function extractCebuDialNumbers(text = '') {
+  const out = [];
+  const src = String(text || '');
+  for (const m of src.matchAll(/\+\d[\d-]{6,}\d/g)) out.push({ label: m[0], tel: m[0].replace(/-/g, '') });
+  if (!out.length) {
+    for (const m of src.matchAll(/(?<![\d+])(\d{3})(?!\d)/g)) out.push({ label: m[1], tel: m[1] });
+  }
+  return out;
+}
+
+export function cebuMapSearchUrl(query = '') {
+  const q = String(query || '').trim();
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : '';
+}
+
+function renderCebuEmergencyCard(c) {
+  const primary = extractCebuDialNumbers(c.phone);
+  const secondary = extractCebuDialNumbers(c.detail).filter(n => n.tel.startsWith('+'));
+  return E('article', { class: 'cebu-info-card cebu-emergency-card' },
+    E('strong', {}, c.name),
+    E('p', { class: 'cebu-emergency-phone' },
+      primary.length
+        ? primary.map(n => E('a', { class: 'cebu-tel-link', href: `tel:${n.tel}`, 'aria-label': `${c.name} ${n.label} 전화 걸기` }, `📞 ${n.label}`))
+        : c.phone),
+    E('p', { class: 'small muted' }, c.detail),
+    secondary.length || c.mapQuery
+      ? E('div', { class: 'cebu-emergency-actions' },
+        secondary.map(n => E('a', { class: 'cebu-tel-chip', href: `tel:${n.tel}`, 'aria-label': `${n.label} 전화 걸기` }, `📞 ${n.label}`)),
+        c.mapQuery ? externalLink('🗺️ 지도·길찾기 ↗', cebuMapSearchUrl(c.mapQuery), 'cebu-tel-chip is-map') : null)
+      : null);
+}
+
 export function buildCebuEmergencyCardText() {
   return [
     '[🚨 필리핀 세부 신혼여행 긴급 연락처 · 24시간 병원]',
@@ -1242,10 +1315,7 @@ export function openCebuEmergencyModal(ctx) {
   if (!ctx?.showDialog) return;
   const body = E('div', { class: 'cebu-modal-stack' },
     E('p', { class: 'small muted' }, '현지에서 위급 상황이나 병원 방문이 필요할 때 바로 확인할 수 있는 검증된 세부 연락처입니다. 출국 전 카톡 나에게 보내기로 복사해 두세요.'),
-    E('div', { class: 'cebu-emergency-grid' }, CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.map(c => E('article', { class: 'cebu-info-card cebu-emergency-card' },
-      E('strong', {}, c.name),
-      E('p', { class: 'cebu-emergency-phone' }, c.phone),
-      E('p', { class: 'small muted' }, c.detail)))),
+    E('div', { class: 'cebu-emergency-grid' }, CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.map(renderCebuEmergencyCard)),
     E('div', { class: 'page-actions' },
       button('📋 긴급 연락처 6곳 복사', () => ctx.copyTextToClipboard(buildCebuEmergencyCardText(), '세부 긴급 연락처·병원 6곳을 복사했습니다.', '세부 긴급 연락처 복사'), 'button small-copy-btn'),
       externalLink('무료 공식 eTravel ↗', 'https://etravel.gov.ph/', 'button quiet small-copy-btn'),
@@ -1319,15 +1389,41 @@ function renderCebu6n7dStrip(activePlan) {
     })));
 }
 
-function renderCebuDDayBar() {
-  const prog = buildCebuDDayProgress();
+function getCebuRoadmapChecks(ctx) {
+  const list = ctx?.getPrefs?.()?.cebuRoadmapChecks;
+  return Array.isArray(list) ? list : [];
+}
+
+async function toggleCebuRoadmapCheck(ctx, stepId) {
+  if (!ctx?.savePrefs || !ctx?.getPrefs) return;
+  const prefs = ctx.getPrefs();
+  const next = new Set(getCebuRoadmapChecks(ctx));
+  if (next.has(stepId)) next.delete(stepId);
+  else next.add(stepId);
+  const ok = await ctx.savePrefs({ ...prefs, cebuRoadmapChecks: [...next] });
+  ctx.render();
+  if (ok) {
+    requestAnimationFrame(() => document.querySelector(`[data-cebu-roadmap="${stepId}"]`)?.focus({ preventScroll: true }));
+  } else {
+    ctx.toast?.('예약 진행 체크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', true);
+  }
+}
+
+function renderCebuDDayBar(ctx) {
+  const prog = buildCebuDDayProgress('', getCebuRoadmapChecks(ctx));
   const dLabel = prog.daysLeft > 0 ? `D-${prog.daysLeft}` : prog.daysLeft === 0 ? 'D-DAY' : `D+${Math.abs(prog.daysLeft)}`;
+  const statusText = { checked: '완료', overdue: '시기 지남 · 미완료', current: '지금 할 단계', upcoming: '예정', done: '지난 단계' };
   return E('div', { class: 'cebu-visual-strip cebu-dday-strip', 'aria-label': '세부 출발 D-Day 6단계 진행 바' },
     E('div', { class: 'cebu-strip-head' },
       E('strong', { class: 'small' }, `⏱️ 2027-06-06 출발 준비 로드맵 (${dLabel})`),
-      E('span', { class: 'spec-chip highlight' }, `지금 단계: ${prog.current.stage} · ${prog.current.label}`)),
-    E('ol', { class: 'cebu-dday-track' }, prog.steps.map(step => E('li', { class: `cebu-dday-step is-${step.status}` },
-      E('span', { class: 'cebu-dday-stage' }, step.stage),
+      E('span', { class: 'spec-chip highlight' }, `지금 단계: ${prog.current.stage} · ${prog.current.label}`),
+      E('span', { class: 'spec-chip cebu-dday-count' + (prog.doneCount === prog.total ? ' is-complete' : '') }, `✅ 예약 완료 ${prog.doneCount}/${prog.total}`),
+      prog.overdueCount ? E('span', { class: 'spec-chip cebu-dday-overdue-chip' }, `⚠️ 놓친 단계 ${prog.overdueCount}`) : null),
+    E('ol', { class: 'cebu-dday-track' }, prog.steps.map(step => E('li', {
+      class: `cebu-dday-step is-${step.status}${step.dateStatus === 'current' ? ' is-now' : ''}`,
+      title: `${step.stage} · ${step.label} — ${statusText[step.status] || ''}`
+    },
+      E('span', { class: 'cebu-dday-stage' }, step.status === 'checked' ? `✓ ${step.stage}` : step.status === 'overdue' ? `⚠️ ${step.stage}` : step.stage),
       E('span', { class: 'cebu-dday-label' }, step.label)))));
 }
 
@@ -1828,10 +1924,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
       E('div', { class: 'cebu-itinerary-head' },
         E('strong', { class: 'cebu-itinerary-title' }, '🚨 세부 긴급 연락처 · 주세부 대한민국 분관 · 24시간 대형병원'),
         button('📋 긴급 연락처 6곳 복사', () => ctx.copyTextToClipboard(buildCebuEmergencyCardText(), '세부 긴급 연락처·병원 정보를 복사했습니다.', '세부 긴급 연락처 복사'), 'button quiet small-copy-btn')),
-      E('div', { class: 'cebu-emergency-grid' }, CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.map(c => E('article', { class: 'cebu-info-card cebu-emergency-card' },
-        E('strong', {}, c.name),
-        E('p', { class: 'cebu-emergency-phone' }, c.phone),
-        E('p', { class: 'small muted' }, c.detail))))),
+      E('div', { class: 'cebu-emergency-grid' }, CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.map(renderCebuEmergencyCard))),
     E('h4', { class: 'cebu-subhead' }, '🛂 필리핀 입국 · eTravel · 세관 필수 수칙'),
     E('div', { class: 'cebu-practical-grid' }, CEBU_PRACTICAL_GUIDE.essentials.map(item => E('article', { class: 'cebu-info-card' },
       E('strong', {}, item.title),
@@ -1864,13 +1957,35 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
       onOpenPacking ? button('🧳 세부 맞춤 준비물 12건 추가·확인 ↓', onOpenPacking, 'button quiet small-copy-btn') : null));
 
   const renderChecklistTab = () => E('div', { class: 'cebu-deep-pane' },
-    renderCebuDDayBar(),
+    renderCebuDDayBar(ctx),
     E('h4', { class: 'cebu-subhead' }, '📅 출발 D-180 → 당일 세부 예약 로드맵'),
-    E('ol', { class: 'cebu-itinerary-days cebu-roadmap-list' }, CEBU_BOOKING_TIMELINE.map(step => E('li', { class: 'cebu-day-row' },
-      E('div', { class: 'cebu-day-head' },
-        E('span', { class: 'spec-chip highlight' }, step.stage),
-        E('strong', {}, step.title)),
-      E('p', { class: 'small' }, step.detail)))),
+    E('p', { class: 'small muted' }, '단계를 마치면 체크하세요. 이 브라우저의 개인 설정(wedding:v1:preferences)에만 저장되고 공개 사이트에는 올라가지 않습니다.'),
+    (() => {
+      const prog = buildCebuDDayProgress('', getCebuRoadmapChecks(ctx));
+      const statusById = Object.fromEntries(prog.steps.map(s => [s.id, s]));
+      return E('ol', { class: 'cebu-itinerary-days cebu-roadmap-list' }, CEBU_BOOKING_TIMELINE.map(step => {
+        const st = statusById[step.id] || {};
+        const isChecked = st.status === 'checked';
+        const isOverdue = st.status === 'overdue';
+        const inputId = `cebu-roadmap-${step.id}`;
+        return E('li', { class: 'cebu-day-row cebu-roadmap-row' + (isChecked ? ' is-checked' : '') + (isOverdue ? ' is-overdue' : '') + (st.dateStatus === 'current' ? ' is-now' : '') },
+          E('div', { class: 'cebu-day-head' },
+            E('input', {
+              type: 'checkbox',
+              id: inputId,
+              class: 'cebu-roadmap-checkbox',
+              checked: isChecked,
+              'data-cebu-roadmap': step.id,
+              onchange: () => toggleCebuRoadmapCheck(ctx, step.id)
+            }),
+            E('label', { for: inputId, class: 'cebu-roadmap-label' },
+              E('span', { class: 'spec-chip highlight' }, step.stage),
+              E('strong', {}, step.title)),
+            isOverdue ? E('span', { class: 'spec-chip cebu-dday-overdue-chip' }, '⚠️ 시기 지남') : null,
+            st.dateStatus === 'current' && !isChecked ? E('span', { class: 'spec-chip cebu-dday-count' }, '지금 할 단계') : null),
+          E('p', { class: 'small' }, step.detail));
+      }));
+    })(),
     E('h4', { class: 'cebu-subhead' }, `💬 세부 예약 전 필수 상담 질문 ${CEBU_AGENCY_QUESTIONS.length}가지`),
     E('p', { class: 'small muted' }, '심야 귀국 0.5박 동선·단독 픽업·호핑/보홀 기상 환불·허니문 특전·스냅 반입비까지 빠짐없이 확인하세요.'),
     E('ol', { class: 'cebu-questions-list' }, CEBU_AGENCY_QUESTIONS.map(q => E('li', { class: 'small' }, q))),
@@ -1966,6 +2081,8 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
           : E('p', { class: 'small muted' }, `‘${guideSearchQuery.trim()}’에 해당하는 항목이 없습니다. 다른 키워드(예: 리조트명, 입장료, 미쉐린, 오션젯, 면세)로 검색해 보세요.`))
       : null);
 
+  installCebuStickyNavWatch();
+  scheduleCebuStickyNavSync();
   return E('div', { class: 'cebu-deep-body' },
     renderCebuRouteMap(ctx),
     E('div', { class: 'cebu-sticky-nav' },

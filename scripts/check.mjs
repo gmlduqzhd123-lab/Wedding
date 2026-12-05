@@ -56,11 +56,17 @@ const swSource=await readFile(swUrl,'utf8');
 const swVerMatch=swSource.match(/const\s+CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
 assert(swVerMatch,'sw.js must define CACHE_VERSION');
 versions.add(swVerMatch[1]);
+const ON_DEMAND_ARCHIVE_JS=new Set(['dest-deep-guides.js','deep-guide-bali.js','deep-guide-hawaii.js','deep-guide-guam.js','deep-guide-nhatrang.js','deep-guide-danang.js']);
 for(const name of jsEntries){
   if(name==='sharing.js')continue;
+  if(ON_DEMAND_ARCHIVE_JS.has(name)){
+    assert(!swSource.includes(`./assets/js/${name}`),`sw.js must not warm archive-only ${name}; it is runtime-cached when the hidden-trip archive is opened.`);
+    continue;
+  }
   assert(swSource.includes(`./assets/js/${name}`),`sw.js must list ./assets/js/${name} in precache lists for full offline support.`);
 }
 assert(swSource.includes('./assets/css/planner.css'),'sw.js must cache planner.css for offline planner mode.');
+assert(swSource.includes('./assets/css/travel.css'),'sw.js must cache the lazy travel.css for offline honeymoon mode.');
 for(const [,imgUrl]of html.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]+)"/g)){
   const ver=new URL(imgUrl).searchParams.get('v');
   assert(ver,`Missing ?v= cache version on share image ${imgUrl} in index.html`);
@@ -73,13 +79,14 @@ versions.add(new URL(shareConstMatch[1]).searchParams.get('v'));
 assert.equal(versions.size,1,`Expected a single uniform asset ?v= version across index.html, sw.js, share-card, and assets/js/*.js, found: ${[...versions].join(', ')}`);
 const appCss=await readFile(new URL('assets/css/app.css',root),'utf8');
 const plannerCss=await readFile(new URL('assets/css/planner.css',root),'utf8');
-const combinedCss=appCss+'\n'+plannerCss;
+const travelCss=await readFile(new URL('assets/css/travel.css',root),'utf8');
+const combinedCss=appCss+'\n'+plannerCss+'\n'+travelCss;
 const definedCssVars=new Set([...combinedCss.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map(m=>m[1]));
 const undefinedCssVars=[...new Set([...combinedCss.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map(m=>m[1]))].filter(v=>!definedCssVars.has(v));
 assert.deepEqual(undefinedCssVars,[],`Undefined CSS custom properties in stylesheets: ${undefinedCssVars.join(', ')}`);
-const declaredFonts=[...new Set([...appCss.matchAll(/url\(['"]\.\.\/fonts\/([^'"]+\.woff2)['"]\)/g)].map(m=>m[1]))].sort();
+const declaredFonts=[...new Set([...combinedCss.matchAll(/url\(['"]\.\.\/fonts\/([^'"]+\.woff2)['"]\)/g)].map(m=>m[1]))].sort();
 const diskFonts=(await readdir(new URL('assets/fonts/',root))).filter(name=>name.endsWith('.woff2')).sort();
-assert.deepEqual(diskFonts,declaredFonts,`Font directory assets/fonts/ must match @font-face declarations in app.css (disk: ${diskFonts.join(', ')} vs css: ${declaredFonts.join(', ')})`);
+assert.deepEqual(diskFonts,declaredFonts,`Font directory assets/fonts/ must match @font-face declarations in app.css/planner.css (disk: ${diskFonts.join(', ')} vs css: ${declaredFonts.join(', ')})`);
 for(const font of declaredFonts){
   assert(swSource.includes(`./assets/fonts/${font}`),`sw.js must precache active webfont ./assets/fonts/${font} for offline rendering.`);
 }

@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-87';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-87';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-87';
+import { E, button } from './dom.js?v=wedding-features-88';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-88';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-88';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-87';
+} from './travel.js?v=wedding-features-88';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-87').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-87').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-88').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-88').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;

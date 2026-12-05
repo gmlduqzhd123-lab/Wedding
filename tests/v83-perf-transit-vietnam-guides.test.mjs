@@ -75,7 +75,7 @@ test('v83: guest static boot excludes invitation-tools-ui.js & deep-guide-*.js a
   assert.equal(plannerBlock.includes('invitation-tools-ui.js'), true);
   for (const key of EXTRA_DEEP_GUIDE_KEYS) {
     assert.equal(coreBlock.includes(`deep-guide-${key}.js`), false, `CORE_PRECACHE_URLS must exclude deep-guide-${key}.js`);
-    assert.equal(plannerBlock.includes(`deep-guide-${key}.js`), true, `PLANNER_PRECACHE_URLS must include deep-guide-${key}.js`);
+    assert.equal(plannerBlock.includes(`deep-guide-${key}.js`), false, `PLANNER_PRECACHE_URLS must not warm archive-only deep-guide-${key}.js (v88 runtime-cached on demand)`);
   }
 });
 
