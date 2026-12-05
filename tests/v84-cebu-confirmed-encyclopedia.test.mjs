@@ -5,7 +5,10 @@ import {
   CEBU_ZONE_OVERVIEW,
   CEBU_RESORT_CATALOG,
   CEBU_SAMPLE_ITINERARIES,
+  CEBU_HOPPING_ISLANDS,
+  CEBU_ATTRACTIONS_INFO,
   CEBU_TOURS_AND_DINING,
+  CEBU_FOOD_DICTIONARY,
   CEBU_SHOPPING_AND_SPA,
   CEBU_TRANSPORT_AND_COSTS,
   CEBU_SAFETY_AND_EMERGENCY,
@@ -14,6 +17,7 @@ import {
   CEBU_AGENCY_QUESTIONS,
   setCebuActiveTab,
   getCebuActiveTab,
+  searchCebuEncyclopedia,
   buildCebuItineraryText,
   buildCebuQuestionsText,
   buildCebuEmergencyCardText,
@@ -37,11 +41,12 @@ test('v84: Confirmed Cebu destination identifies all 10 Cebu plans and separates
   assert.equal(hiddenTrips.length, 30, 'site.json must preserve 30 hidden non-Cebu trips for archive safety');
 });
 
-test('v84: Exhaustive 7-tab Cebu encyclopedia covers zones, 12 resorts, 5 courses, 8 tours, 12 dining, spa/shopping, transport/tipping, safety/emergency/phrases, and booking roadmap', () => {
+test('v84: Exhaustive 7-tab Cebu encyclopedia covers resorts matrix, 5 courses, 6 hopping islands, 10 attractions, 14 dining, food dictionary, airport/OceanJet/eSIM/prices, Korea customs, emergency/phrases, and in-guide search', () => {
   assert.equal(CEBU_ZONE_OVERVIEW.length, 4);
   assert.equal(CEBU_RESORT_CATALOG.length, 12);
   for (const r of CEBU_RESORT_CATALOG) {
     assert.match(r.url, /^https:\/\//);
+    assert.ok(r.checkInOut && r.beachPool && r.hasVilla, `Resort ${r.id} must include comparison matrix fields`);
     assert.ok(r.budgetBand.includes('확정가 아님'), `Resort ${r.id} budget band must disclaim provisional rate`);
   }
 
@@ -53,34 +58,55 @@ test('v84: Exhaustive 7-tab Cebu encyclopedia covers zones, 12 resorts, 5 course
   }
 
   assert.equal(CEBU_TOURS_AND_DINING.tours.length, 8);
-  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 12);
-  assert.equal(CEBU_TOURS_AND_DINING.dining.filter(d => d.category === 'michelin').length, 6, 'Must list 6 verified Michelin Guide 2026 Cebu spots');
+  assert.equal(CEBU_HOPPING_ISLANDS.length, 6);
+  assert.equal(CEBU_ATTRACTIONS_INFO.length, 10);
+  assert.ok(CEBU_ATTRACTIONS_INFO.some(a => a.name.includes('TOPS') && a.fee.includes('200 PHP')));
+  assert.ok(CEBU_ATTRACTIONS_INFO.some(a => a.name.includes('오슬롭') && a.fee.includes('1,000 PHP')));
+  assert.ok(CEBU_ATTRACTIONS_INFO.some(a => a.name.includes('초콜릿힐') && a.fee.includes('150 PHP')));
+
+  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 14);
+  const michelinSpots = CEBU_TOURS_AND_DINING.dining.filter(d => d.category === 'michelin');
+  assert.equal(michelinSpots.length, 8, 'Must list 8 active Michelin Guide Cebu spots (3 Bib Gourmand + 5 Selected)');
+  assert.equal(michelinSpots.filter(d => d.badge?.includes('빕구르망')).length, 3);
+  assert.equal(CEBU_FOOD_DICTIONARY.length, 8);
 
   assert.equal(CEBU_SHOPPING_AND_SPA.spaCompare.length, 2);
   assert.equal(CEBU_SHOPPING_AND_SPA.malls.length, 5);
   assert.equal(CEBU_SHOPPING_AND_SPA.souvenirs.length, 8);
 
   assert.equal(CEBU_TRANSPORT_AND_COSTS.airlines.length, 3);
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.airportFlow.length, 6);
+  assert.ok(CEBU_TRANSPORT_AND_COSTS.oceanJet.schedule.includes('09:20') && CEBU_TRANSPORT_AND_COSTS.oceanJet.classes.includes('1,200 PHP'));
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.telecom.length, 2);
   assert.equal(CEBU_TRANSPORT_AND_COSTS.routes.length, 6);
   assert.ok(CEBU_TRANSPORT_AND_COSTS.routes.some(r => r.cost.includes('107 PHP')), 'Must include verified CCLEX 107 PHP Class 1 toll');
-  assert.ok(CEBU_TRANSPORT_AND_COSTS.routes.some(r => r.cost.includes('25 PHP') && r.cost.includes('30 PHP')), 'Must include verified OceanJet Pier 1 / Bohol terminal fees');
+  assert.ok(CEBU_TRANSPORT_AND_COSTS.routes.some(r => r.cost.includes('25/30 PHP')), 'Must include verified OceanJet Pier 1 / Bohol terminal fees');
   assert.equal(CEBU_TRANSPORT_AND_COSTS.currencyGuide.length, 2);
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.localPrices.length, 8);
   assert.equal(CEBU_TRANSPORT_AND_COSTS.tippingTable.length, 6);
   assert.equal(CEBU_TRANSPORT_AND_COSTS.dailyBudgetGuide.length, 3);
 
   assert.equal(CEBU_SAFETY_AND_EMERGENCY.weatherCloth.length, 2);
   assert.equal(CEBU_SAFETY_AND_EMERGENCY.safetyRules.length, 3);
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.koreaCustoms.length, 4);
+  assert.ok(CEBU_SAFETY_AND_EMERGENCY.koreaCustoms.some(k => k.rule.includes('병 수 제한 폐지') && k.rule.includes('2L')));
   assert.equal(CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.length, 6);
   const emergencyText = buildCebuEmergencyCardText();
   assert.ok(emergencyText.includes('+63-32-231-1516') && emergencyText.includes('+63-917-808-3907'), 'Must include verified Korean Consulate in Cebu contacts');
   assert.ok(emergencyText.includes('ARC Hospitals') && emergencyText.includes('Chong Hua Hospital'), 'Must include verified Mactan/Cebu 24h hospitals');
-  assert.equal(CEBU_SAFETY_AND_EMERGENCY.phrases.length, 10);
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.phrases.length, 12);
 
   assert.equal(CEBU_BOOKING_TIMELINE.length, 6);
   assert.equal(CEBU_AGENCY_QUESTIONS.length, 10);
   assert.ok(buildCebuQuestionsText().includes('10. '));
-  assert.equal(CEBU_PRACTICAL_GUIDE.officialLinks.length, 7);
+  assert.equal(CEBU_PRACTICAL_GUIDE.officialLinks.length, 8);
   for (const [, href] of CEBU_PRACTICAL_GUIDE.officialLinks) assert.match(href, /^https:\/\//);
+
+  // In-guide encyclopedia search works across all tabs
+  assert.ok(searchCebuEncyclopedia('초콜릿힐').some(h => h.tab === 'tours'));
+  assert.ok(searchCebuEncyclopedia('빕구르망').some(h => h.tab === 'dining'));
+  assert.ok(searchCebuEncyclopedia('eSIM').some(h => h.tab === 'transport'));
+  assert.ok(searchCebuEncyclopedia('주류').some(h => h.tab === 'safety'));
 
   const printSheet = buildCebuPrintSheetData('city-luxury');
   assert.equal(printSheet.itinerary.key, 'city-luxury');
@@ -109,6 +135,8 @@ test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focu
   assert.ok(emergencyHits.some(h => h.action === 'cebu-tab:safety'));
   const michelinHits = searchWeddingWorkspace('하우스오브레촌', { content: site });
   assert.ok(michelinHits.some(h => h.action === 'cebu-tab:dining'));
+  const esimHits = searchWeddingWorkspace('eSIM', { content: site });
+  assert.ok(esimHits.some(h => h.action === 'cebu-tab:transport'));
   const cebuTripHits = searchWeddingWorkspace('크림슨', { content: site });
   assert.ok(cebuTripHits.some(h => h.focusTripId === 'cebu-crimson-villa'));
 

@@ -39,7 +39,7 @@ test('v80: CEBU_SAMPLE_ITINERARIES defines 5 full 7-day schedules and buildCebuI
 
 test('v80: Cebu tours, dining, practical guide, 10 agency questions, and 12 packing items are complete', () => {
   assert.equal(CEBU_TOURS_AND_DINING.tours.length, 8);
-  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 12);
+  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 14);
   assert.equal(CEBU_PRACTICAL_GUIDE.lastDayTimeline.length, 6);
   assert.equal(CEBU_PRACTICAL_GUIDE.essentials.length, 6);
   assert.equal(CEBU_AGENCY_QUESTIONS.length, 10);

@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-84';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-84';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-84';
+import { E, button } from './dom.js?v=wedding-features-85';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-85';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-85';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-84';
+} from './travel.js?v=wedding-features-85';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -27,7 +27,7 @@ const deepGuidePromises = {};
 const deepGuideErrors = {};
 
 const DEEP_GUIDE_SUMMARIES = {
-  cebu: '📖 세부 신혼여행 완전정복 올인원 백과 (리조트 12 · 6박7일 5코스 · 투어 8 · 맛집·스파·쇼핑 · 항공·교통·팁 · 입국·안전·긴급·회화 · A4 인쇄)',
+  cebu: '📖 세부 신혼여행 완전정복 올인원 백과 (리조트 12·비교표 · 5코스 · 호핑섬·입장료 · 미쉐린 8·음식 · 공항·오션젯·물가 · 입국·면세·긴급 · A4 인쇄)',
   bali: '📖 발리 참고 딥가이드',
   hawaii: '📖 하와이 참고 딥가이드',
   guam: '📖 괌 참고 딥가이드',
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-84').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-84').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-85').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-85').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -208,25 +208,27 @@ export function renderConfirmedCebuHub(ctx, { onCompareTrips, onFocusTrip, onOpe
         E('span', { class: 'spec-chip direct' }, '✈️ 인천↔막탄 직항 4시간 30분 (시차 -1h)'),
         minBudget !== null && maxBudget !== null ? E('span', { class: 'spec-chip' }, `💰 세부 ${cebuTrips.length}개 플랜 · ${man(minBudget)}~${man(maxBudget)}원대`) : null,
         E('span', { class: 'spec-chip' }, '🛂 30일 무비자 · 무료 eTravel'),
-        E('span', { class: 'spec-chip' }, '💱 필리핀 페소 (PHP) · 220V')),
-      E('div', { class: 'core-guide-grid confirmed-cebu-summary-grid' },
-        E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '🏖️ 4대 숙소 권역 · 동선'),
-          E('p', {}, g.areas)),
-        E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '✨ 세부 핵심 경험 · 미식'),
-          E('ul', { class: 'core-guide-list' }, g.highlights.map(item => E('li', {}, item)))),
-        E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '✈️ 비행 · 6월 날씨 · 입국'),
-          E('ul', { class: 'core-guide-meta-list' },
-            E('li', {}, g.flightTime),
-            E('li', {}, g.stayPattern),
-            E('li', {}, g.juneWeather),
-            E('li', {}, g.entryRule))),
-        E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '💡 출발 전 핵심 체크'),
-          E('p', {}, E('strong', {}, '강점: '), g.bestFor),
-          E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution))),
+        E('span', { class: 'spec-chip' }, '🌅 6월 일몰 18:05 · PHP · 220V')),
+      E('details', { class: 'cebu-brief-drawer' },
+        E('summary', { class: 'cebu-brief-summary' }, '📌 세부 10초 핵심 브리핑 펼치기 (4대 권역 · 6월 날씨 · 입국 · 출발 전 체크)'),
+        E('div', { class: 'core-guide-grid confirmed-cebu-summary-grid' },
+          E('div', { class: 'core-guide-cell' },
+            E('h3', {}, '🏖️ 4대 숙소 권역 · 동선'),
+            E('p', {}, g.areas)),
+          E('div', { class: 'core-guide-cell' },
+            E('h3', {}, '✨ 세부 핵심 경험 · 미식'),
+            E('ul', { class: 'core-guide-list' }, g.highlights.map(item => E('li', {}, item)))),
+          E('div', { class: 'core-guide-cell' },
+            E('h3', {}, '✈️ 비행 · 6월 날씨 · 입국'),
+            E('ul', { class: 'core-guide-meta-list' },
+              E('li', {}, g.flightTime),
+              E('li', {}, g.stayPattern),
+              E('li', {}, g.juneWeather),
+              E('li', {}, g.entryRule))),
+          E('div', { class: 'core-guide-cell' },
+            E('h3', {}, '💡 출발 전 핵심 체크'),
+            E('p', {}, E('strong', {}, '강점: '), g.bestFor),
+            E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution)))),
       renderDestinationDeepGuideDisclosure(ctx, 'cebu', {
         activeRegion: 'cebu',
         onFocusTrip,

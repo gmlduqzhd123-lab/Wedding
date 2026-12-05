@@ -411,10 +411,14 @@ try {
   assert.equal(requestedUrls.some(u => u.includes('cebu-guide.js')), true, 'Auto-opened Cebu encyclopedia must lazy-load cebu-guide.js');
   assert.equal(requestedUrls.some(u => u.includes('dest-deep-guides.js') || u.includes('deep-guide-')), false, 'Non-Cebu deep guides must remain completely unloaded');
 
-  // Verify 7-tab Cebu encyclopedia keyboard nav + every tab's complete verified content
+  // Verify 7-tab Cebu encyclopedia keyboard nav + resort table toggle + in-guide search + every tab's complete verified content
   assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu encyclopedia must render all 7 tabs');
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-zone-card').length`), 4, 'Resorts tab must render all 4 zone overview cards');
+  await cdp.eval(`document.querySelector('[data-cebu-resort-view="table"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  await cdp.eval(`document.querySelector('[data-cebu-resort-view="cards"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-card[data-cebu-resort]').length === 12`);
   await cdp.eval(`document.querySelector('[data-cebu-zone="bohol"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 2`);
   await cdp.eval(`document.querySelector('[data-cebu-zone="city"]').click()`);
@@ -422,7 +426,15 @@ try {
   await cdp.eval(`document.querySelector('[data-cebu-zone="all"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 12`);
 
+  // In-guide instant search jumps directly to matching tab (e.g., 초콜릿힐 -> tours)
+  await cdp.eval(`(() => { const inp = document.querySelector('#cebu-guide-search'); inp.value = '초콜릿힐'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-search-hit-item').length >= 1`);
+  await cdp.eval(`document.querySelector('.cebu-search-hit-item').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="tours"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-tour-grid .cebu-info-card').length === 8 && document.querySelectorAll('.cebu-hopping-table tbody tr').length === 6 && document.querySelectorAll('.cebu-attractions-table tbody tr').length === 10`);
+
   // Keyboard ArrowRight from resorts -> itineraries (5 courses x 7 days)
+  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="resorts"]')?.getAttribute('aria-selected') === 'true'`);
   await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').focus()`);
   await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))`);
   await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="itineraries"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('[data-cebu-course]').length === 5 && document.querySelectorAll('.cebu-day-row').length === 7`);
@@ -431,26 +443,22 @@ try {
   await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
   await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('보홀') && [...document.querySelectorAll('.cebu-deep-body button')].some(b => b.textContent.includes('A4 인쇄'))`);
 
-  // Tab 3: Tours (8 tours)
-  await cdp.eval(`document.querySelector('[data-cebu-tab="tours"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-tour-grid .cebu-info-card').length === 8`);
-
-  // Tab 4: Dining (12 spots + Michelin filter -> 6), 2 spa compares, 5 malls, 8 souvenirs
+  // Tab 4: Dining (14 spots + Michelin filter -> 8), 8 Filipino food cards, 2 spa compares, 5 malls, 8 souvenirs
   await cdp.eval(`document.querySelector('[data-cebu-tab="dining"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 12 && document.querySelectorAll('.cebu-souvenir-card').length === 8`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14 && document.querySelectorAll('.cebu-food-card').length === 8 && document.querySelectorAll('.cebu-souvenir-card').length === 8`);
   await cdp.eval(`document.querySelector('[data-cebu-dining="michelin"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 6`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 8`);
   await cdp.eval(`document.querySelector('[data-cebu-dining="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 12`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14`);
 
-  // Tab 5: Transport, routes (CCLEX 107 PHP / OceanJet 25 PHP), tipping table (6), budget tiers (3)
+  // Tab 5: Transport, MCIA T2 arrival flow (6), last-day (6), OceanJet, routes (CCLEX 107 PHP), local prices (8), tipping (6), budget tiers (3)
   await cdp.eval(`document.querySelector('[data-cebu-tab="transport"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-timeline-strip li').length === 6 && document.querySelectorAll('.cebu-data-table').length === 2 && document.querySelectorAll('.cebu-budget-tier-grid .cebu-info-card').length === 3`);
-  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-pane')?.innerText.includes('107 PHP') && document.querySelector('.cebu-deep-pane')?.innerText.includes('25 PHP')`), true, 'Transport tab must display verified CCLEX & OceanJet fees');
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-airport-flow li').length === 6 && Boolean(document.querySelector('.cebu-oceanjet-card')) && document.querySelectorAll('.cebu-prices-table tbody tr').length === 8 && document.querySelectorAll('.cebu-budget-tier-grid .cebu-info-card').length === 3`);
+  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-pane')?.innerText.includes('107 PHP') && document.querySelector('.cebu-deep-pane')?.innerText.includes('25/30 PHP')`), true, 'Transport tab must display verified CCLEX & OceanJet fees');
 
-  // Tab 6: Safety, eTravel, 6 emergency contacts, 10 phrases, 7 official links
+  // Tab 6: Safety, Korea customs (4), 6 emergency contacts, 12 phrases, 8 official links
   await cdp.eval(`document.querySelector('[data-cebu-tab="safety"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-phrase-card').length === 10 && document.querySelectorAll('.cebu-official-links a').length === 7`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-customs-table tbody tr').length === 4 && document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-phrase-card').length === 12 && document.querySelectorAll('.cebu-official-links a').length === 8`);
   assert.equal(await cdp.eval(`document.querySelector('.cebu-emergency-box')?.innerText.includes('+63-32-231-1516') && document.querySelector('.cebu-emergency-box')?.innerText.includes('ARC Hospitals')`), true, 'Safety tab must display verified Korean Consulate & 24h Mactan ER');
 
   // Tab 7: Booking roadmap (6) + 10 Cebu questions
@@ -1014,7 +1022,7 @@ try {
     const overflow = await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`);
     assert(overflow <= 0, `Mobile 390px horizontal overflow on ${r}: +${overflow}px`);
     if (r === 'honeymoon') {
-      for (const cebuTab of ['dining', 'transport', 'safety']) {
+      for (const cebuTab of ['itineraries', 'tours', 'dining', 'transport', 'safety', 'checklist']) {
         await cdp.eval(`document.querySelector('[data-cebu-tab="${cebuTab}"]')?.click()`);
         await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="${cebuTab}"]')?.getAttribute('aria-selected') === 'true'`);
         await new Promise(res => setTimeout(res, 60));

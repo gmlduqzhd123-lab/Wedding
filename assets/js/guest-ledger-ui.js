@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-84';
-import { formatDate } from './content.js?v=wedding-features-84';
-import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES, savePreferenceRollback } from './preferences.js?v=wedding-features-84';
-import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-84';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-84';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-85';
+import { formatDate } from './content.js?v=wedding-features-85';
+import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES, savePreferenceRollback } from './preferences.js?v=wedding-features-85';
+import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-85';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-85';
 import {
   printDedicatedSheet,
   openThankYouModal,
@@ -11,7 +11,7 @@ import {
   openQuickGiftEntryModal,
   renderGiftLedgerBoard,
   focusGiftSearch
-} from './gift-ledger-ui.js?v=wedding-features-84';
+} from './gift-ledger-ui.js?v=wedding-features-85';
 
 export { openThankYouModal, openBatchThankYouModal, openGiftEditor, openQuickGiftEntryModal, renderGiftLedgerBoard, focusGiftSearch };
 

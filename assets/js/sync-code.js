@@ -1,4 +1,4 @@
-import { validatePreferences } from './preferences.js?v=wedding-features-84';
+import { validatePreferences } from './preferences.js?v=wedding-features-85';
 
 export const SYNC_CODE_PREFIX = 'WEDDING-SYNC-V1:';
 const MAX_ENCODED_CHARS = 524288;
