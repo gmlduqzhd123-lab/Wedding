@@ -1,4 +1,4 @@
-import { $, E } from './dom.js?v=wedding-features-85';
+import { $, E } from './dom.js?v=wedding-features-86';
 
 export const BACKUP_META_KEY = 'wedding:v1:backupMeta';
 

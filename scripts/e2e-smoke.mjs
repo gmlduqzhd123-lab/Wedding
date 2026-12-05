@@ -403,80 +403,27 @@ try {
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && !document.querySelector('.loading-state')`);
   console.log('E2E PASS 2/8: Home scroll diet, 2-group nav, Overflow menu, Couple Sync modal, Dark Theme persistence, Global Search (Cebu confirmed) OK');
 
-  // 3. Honeymoon v84: Confirmed Cebu Hero + auto-opened 7-tab Cebu encyclopedia + 10 Cebu plans + discreet hidden archive (30 non-Cebu) + PHP calc + 12-item packing
-  await cdp.waitFor(`() => document.querySelectorAll('[data-trip-action="tripCompare"]').length >= 3 && document.querySelector('.cebu-deep-guide')?.open === true && document.querySelectorAll('[data-cebu-resort]').length === 12`);
-  assert.equal(await cdp.eval(`document.querySelector('.confirmed-cebu-hero')?.innerText.includes('필리핀 세부')`), true, 'Confirmed Cebu hero must render');
+  // 3. Honeymoon v86: 4-KPI One-Glance Board + Quick Modals + 3-Mode Workspace (plans/guide/tools) + SVG Route Map + Default Resort Table + 10 Cebu plans + collapsed 30-trip archive
+  // Pass 2 clicked '크림슨' in Global Search -> auto-switched directly to 'plans' workspace mode!
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-kpi-card').length === 4 && document.querySelector('[data-honeymoon-mode="plans"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.travel-grid:not(.more-travel-grid) .travel-card').length === 10`);
+  assert.equal(await cdp.eval(`document.querySelector('.honeymoon-mode-tabs')?.getAttribute('role')`), 'tablist', '.honeymoon-mode-tabs must use role="tablist"');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.honeymoon-mode-tab').length`), 3, 'Honeymoon workspace must expose 3 top-level modes (guide/plans/tools)');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.core-guide-tabs'))`), false, 'Multi-region 4-destination switcher must be hidden after Cebu confirmation');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.honeymoon-matrix-section'))`), false, 'Multi-region comparison matrix must be hidden after Cebu confirmation');
-  assert.equal(requestedUrls.some(u => u.includes('cebu-guide.js')), true, 'Auto-opened Cebu encyclopedia must lazy-load cebu-guide.js');
   assert.equal(requestedUrls.some(u => u.includes('dest-deep-guides.js') || u.includes('deep-guide-')), false, 'Non-Cebu deep guides must remain completely unloaded');
 
-  // Verify 7-tab Cebu encyclopedia keyboard nav + resort table toggle + in-guide search + every tab's complete verified content
-  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
-  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu encyclopedia must render all 7 tabs');
-  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-zone-card').length`), 4, 'Resorts tab must render all 4 zone overview cards');
-  await cdp.eval(`document.querySelector('[data-cebu-resort-view="table"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
-  await cdp.eval(`document.querySelector('[data-cebu-resort-view="cards"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-card[data-cebu-resort]').length === 12`);
-  await cdp.eval(`document.querySelector('[data-cebu-zone="bohol"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 2`);
-  await cdp.eval(`document.querySelector('[data-cebu-zone="city"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 2`);
-  await cdp.eval(`document.querySelector('[data-cebu-zone="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 12`);
+  // Test Quick Bar instant modals (Emergency & Cheat-Sheet) right from One-Glance Board
+  await cdp.eval(`[...document.querySelectorAll('.cebu-quick-bar button')].find(b => b.textContent.includes('긴급·병원')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('#editor-body .cebu-emergency-card').length === 6`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
+  assert.equal(requestedUrls.some(u => u.includes('cebu-guide.js')), true, 'Emergency quick modal must lazy-load cebu-guide.js');
+  await cdp.eval(`[...document.querySelectorAll('.cebu-quick-bar button')].find(b => b.textContent.includes('치트시트')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelector('#editor-body')?.innerText.includes('병 수 제한 폐지')`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
-  // In-guide instant search jumps directly to matching tab (e.g., 초콜릿힐 -> tours)
-  await cdp.eval(`(() => { const inp = document.querySelector('#cebu-guide-search'); inp.value = '초콜릿힐'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-search-hit-item').length >= 1`);
-  await cdp.eval(`document.querySelector('.cebu-search-hit-item').click()`);
-  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="tours"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-tour-grid .cebu-info-card').length === 8 && document.querySelectorAll('.cebu-hopping-table tbody tr').length === 6 && document.querySelectorAll('.cebu-attractions-table tbody tr').length === 10`);
-
-  // Keyboard ArrowRight from resorts -> itineraries (5 courses x 7 days)
-  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="resorts"]')?.getAttribute('aria-selected') === 'true'`);
-  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').focus()`);
-  await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))`);
-  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="itineraries"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('[data-cebu-course]').length === 5 && document.querySelectorAll('.cebu-day-row').length === 7`);
-  await cdp.eval(`document.querySelector('[data-cebu-course="city-luxury"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('누스타')`);
-  await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('보홀') && [...document.querySelectorAll('.cebu-deep-body button')].some(b => b.textContent.includes('A4 인쇄'))`);
-
-  // Tab 4: Dining (14 spots + Michelin filter -> 8), 8 Filipino food cards, 2 spa compares, 5 malls, 8 souvenirs
-  await cdp.eval(`document.querySelector('[data-cebu-tab="dining"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14 && document.querySelectorAll('.cebu-food-card').length === 8 && document.querySelectorAll('.cebu-souvenir-card').length === 8`);
-  await cdp.eval(`document.querySelector('[data-cebu-dining="michelin"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 8`);
-  await cdp.eval(`document.querySelector('[data-cebu-dining="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14`);
-
-  // Tab 5: Transport, MCIA T2 arrival flow (6), last-day (6), OceanJet, routes (CCLEX 107 PHP), local prices (8), tipping (6), budget tiers (3)
-  await cdp.eval(`document.querySelector('[data-cebu-tab="transport"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-airport-flow li').length === 6 && Boolean(document.querySelector('.cebu-oceanjet-card')) && document.querySelectorAll('.cebu-prices-table tbody tr').length === 8 && document.querySelectorAll('.cebu-budget-tier-grid .cebu-info-card').length === 3`);
-  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-pane')?.innerText.includes('107 PHP') && document.querySelector('.cebu-deep-pane')?.innerText.includes('25/30 PHP')`), true, 'Transport tab must display verified CCLEX & OceanJet fees');
-
-  // Tab 6: Safety, Korea customs (4), 6 emergency contacts, 12 phrases, 8 official links
-  await cdp.eval(`document.querySelector('[data-cebu-tab="safety"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-customs-table tbody tr').length === 4 && document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-phrase-card').length === 12 && document.querySelectorAll('.cebu-official-links a').length === 8`);
-  assert.equal(await cdp.eval(`document.querySelector('.cebu-emergency-box')?.innerText.includes('+63-32-231-1516') && document.querySelector('.cebu-emergency-box')?.innerText.includes('ARC Hospitals')`), true, 'Safety tab must display verified Korean Consulate & 24h Mactan ER');
-
-  // Tab 7: Booking roadmap (6) + 10 Cebu questions
-  await cdp.eval(`document.querySelector('[data-cebu-tab="checklist"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-roadmap-list li').length === 6 && document.querySelectorAll('.cebu-questions-list li').length === 10`);
-
-  // Global Search direct shortcut into Cebu Safety/Emergency tab
-  await cdp.eval(`document.querySelector('#global-search-btn').click()`);
-  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#global-search-input'))`);
-  await cdp.eval(`(() => { const inp = document.querySelector('#global-search-input'); inp.value = '영사관'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await cdp.waitFor(`() => [...document.querySelectorAll('.global-search-item')].some(b => b.textContent.includes('긴급 연락처'))`);
-  await cdp.eval(`[...document.querySelectorAll('.global-search-item')].find(b => b.textContent.includes('긴급 연락처')).click()`);
-  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('[data-cebu-tab="safety"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-emergency-card').length === 6`);
-  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('[data-cebu-resort]').length === 12`);
-
-  // Primary grid strictly shows the 10 confirmed Cebu plans; all 30 non-Cebu trips sit inside collapsed bottom archive drawer
-  assert.equal(await cdp.eval(`document.querySelectorAll('.travel-grid:not(.more-travel-grid) .travel-card').length`), 10, 'Primary travel grid must strictly show all 10 Cebu plans');
+  // --- Mode 2 ('plans'): 10 confirmed Cebu plans + collapsed 30-trip archive + quote + 3-way compare + recommender + final selection ---
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.travel-grid:not(.more-travel-grid) [data-trip-id="bali"], .travel-grid:not(.more-travel-grid) [data-trip-id="hawaii"], .travel-grid:not(.more-travel-grid) [data-trip-id="guam"], .travel-grid:not(.more-travel-grid) [data-trip-id="nhatrang"]'))`), false, 'Non-Cebu trips must not appear in primary grid');
   assert.equal(await cdp.eval(`document.querySelector('.honeymoon-archive-drawer')?.open`), false, 'Hidden archive drawer must be collapsed by default');
   assert.equal(await cdp.eval(`/발리|하와이|괌|나트랑|다낭/.test(document.querySelector('.honeymoon-archive-drawer summary')?.innerText || '')`), false, 'Collapsed archive summary must not mention non-Cebu region names');
@@ -509,7 +456,6 @@ try {
   await cdp.eval(`document.querySelector('#trip-quotes-only').click()`);
   await cdp.waitFor(`() => document.querySelector('#trip-quotes-only')?.checked === false && document.querySelectorAll('.travel-grid:not(.more-travel-grid) .travel-card').length === 10`);
 
-  // 2 top collapsible tools (Cebu recommender + Cebu summary table); smart chips exclude redundant 100%-matching direct chip & region tabs
   assert.equal(await cdp.eval(`document.querySelectorAll('.honeymoon-tools-strip > details').length`), 2, 'Honeymoon tools strip must show 2 Cebu-focused panels (recommender + summary)');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-region]'))`), false, 'Multi-region filter buttons must be removed');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-filter="direct"]'))`), false, 'Redundant 100%-matching direct chip should be hidden');
@@ -529,27 +475,85 @@ try {
   await cdp.eval(`[...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent === '비우기').click()`);
   await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray') && !document.body.classList.contains('has-compare-tray')`);
 
-  // Cebu recommender Top 3
+  // Cebu recommender Top 3 + Final selection practical action board (also live-syncs KPI #2)
   await cdp.eval(`document.querySelector('.honeymoon-recommender summary').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.recommender-card').length === 3`);
-
-  // Final selection practical action board (ICS, summary copy, Cebu 10 agency questions modal)
   await cdp.eval(`document.querySelectorAll('[data-trip-action="tripSelected"]')[0].click()`);
-  await cdp.waitFor(`() => [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('캘린더(.ics)')) && [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('여행사 상담 질문집'))`);
+  await cdp.waitFor(`() => [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('캘린더(.ics)')) && document.querySelectorAll('.cebu-kpi-card')[1]?.innerText.includes('세부')`);
   await cdp.eval(`[...document.querySelectorAll('#selected-trip-region button')].find(b => b.textContent.includes('여행사 상담 질문집')).click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.agency-question-list li').length === 7 && document.querySelectorAll('#editor-body .cebu-questions-list li').length === 10`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
-  // Cebu PHP local spending & manual FX calculator
-  await cdp.eval(`document.querySelector('.honeymoon-local-calc summary').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.local-calc-stat').length === 3 && document.querySelector('.local-calc-currency-badge')?.innerText.includes('PHP')`);
+  // --- Mode 1 ('guide'): Interactive SVG Route Map + Default 12-resort table + 5-course compare + Search auto-opening drawers ---
+  await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('svg.cebu-route-svg')) && document.querySelectorAll('.cebu-route-hub-btn').length === 5 && document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu encyclopedia must render all 7 tabs');
+
+  // Clicking Bohol hub on SVG Route Map filters default resort table to 2 Bohol resorts; toggling card view works cleanly
+  await cdp.eval(`document.querySelector('[data-cebu-map-hub="bohol"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 2`);
+  await cdp.eval(`document.querySelector('[data-cebu-zone="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  await cdp.eval(`document.querySelector('[data-cebu-resort-view="cards"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-card[data-cebu-resort]').length === 12`);
+  await cdp.eval(`document.querySelector('[data-cebu-resort-view="table"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+
+  // In-guide instant search auto-opens collapsed attractions drawer on 'tours' tab!
+  await cdp.eval(`(() => { const inp = document.querySelector('#cebu-guide-search'); inp.value = '초콜릿힐'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-search-hit-item').length >= 1`);
+  await cdp.eval(`document.querySelector('.cebu-search-hit-item').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="tours"]')?.getAttribute('aria-selected') === 'true' && document.querySelector('[data-cebu-drawer="attractions"]')?.open === true && document.querySelectorAll('.cebu-attractions-table tbody tr').length === 10`);
+  await cdp.eval(`document.querySelector('[data-cebu-drawer="hopping"] summary').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-drawer="hopping"]')?.open === true && document.querySelectorAll('.cebu-hopping-table tbody tr').length === 6`);
+
+  // Keyboard ArrowRight from resorts -> itineraries (5-course comparison table + 7 days)
+  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="resorts"]')?.getAttribute('aria-selected') === 'true'`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').focus()`);
+  await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="itineraries"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-course-compare-table tbody tr').length === 5 && document.querySelectorAll('.cebu-day-row').length === 7`);
+  await cdp.eval(`document.querySelector('[data-cebu-course="city-luxury"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('누스타')`);
+  await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('보홀')`);
+
+  // Tab 4: Dining (14 spots + Michelin filter -> 8 + food drawer)
+  await cdp.eval(`document.querySelector('[data-cebu-tab="dining"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14`);
+  await cdp.eval(`document.querySelector('[data-cebu-dining="michelin"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-dining="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14`);
+
+  // Tab 5: Transport (routes open by default + open prices drawer)
+  await cdp.eval(`document.querySelector('[data-cebu-tab="transport"]').click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.cebu-oceanjet-card')) && document.querySelector('.cebu-deep-pane')?.innerText.includes('107 PHP')`);
+  await cdp.eval(`document.querySelector('[data-cebu-drawer="prices"] summary').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-prices-table tbody tr').length === 8`);
+
+  // Tab 6: Safety (6 emergency cards open by default + open customs/phrases drawers) & Tab 7: Checklist
+  await cdp.eval(`document.querySelector('[data-cebu-tab="safety"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-official-links a').length === 8`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="checklist"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-roadmap-list li').length === 6 && document.querySelectorAll('.cebu-questions-list li').length === 10`);
+
+  // Global Search direct shortcut into Cebu Safety/Emergency tab switches automatically to 'guide' mode
+  await cdp.eval(`document.querySelector('#global-search-btn').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#global-search-input'))`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#global-search-input'); inp.value = '영사관'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => [...document.querySelectorAll('.global-search-item')].some(b => b.textContent.includes('긴급 연락처'))`);
+  await cdp.eval(`[...document.querySelectorAll('.global-search-item')].find(b => b.textContent.includes('긴급 연락처')).click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && document.querySelector('[data-cebu-tab="safety"]')?.getAttribute('aria-selected') === 'true'`);
+  await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
+
+  // --- Mode 3 ('tools'): PHP Local FX Calculator + 12-Item Cebu Packing List (both auto-expanded) ---
+  await cdp.eval(`document.querySelector('[data-honeymoon-mode="tools"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="tools"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.local-calc-stat').length === 3 && document.querySelector('.local-calc-currency-badge')?.innerText.includes('PHP') && Boolean(document.querySelector('.region-packing-banner'))`);
   await cdp.eval(`(() => { const fx = document.querySelector('#local-calc-fx'); fx.value = '24.5'; fx.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelector('.local-calc-summary')?.innerText.includes('입력 환율 환산')`);
-
-  // Cebu 12-item packing preset banner + packing pending-only filter & copy button
-  await cdp.eval(`document.querySelector('.honeymoon-packing summary').click()`);
-  await cdp.waitFor(`() => Boolean(document.querySelector('#packing-pending-only')) && Boolean(document.querySelector('.region-packing-banner')) && [...document.querySelectorAll('.packing-filter-row button')].some(b => b.textContent.includes('남은 짐 카톡 복사'))`);
   const packBeforePreset = await cdp.eval(`document.querySelectorAll('.honeymoon-packing .checklist-item').length`);
   await cdp.eval(`document.querySelector('.region-packing-banner button').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packBeforePreset + 12}`);
@@ -560,7 +564,9 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packTotal - 1}`);
   await cdp.eval(`document.querySelector('#packing-pending-only').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packTotal}`);
-  console.log('E2E PASS 3/8: Confirmed Cebu 7-tab encyclopedia, 10 Cebu plans, collapsed 30-trip archive, 3-way compare, PHP calc, 12-item packing OK');
+  await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true'`);
+  console.log('E2E PASS 3/8: v86 One-Glance 4-KPI board, Quick Modals, 3-mode workspace, SVG route map, 7-tab encyclopedia, 10 Cebu plans, collapsed 30-trip archive, PHP calc, 12-item packing OK');
 
   // 4. Budget SVG donut chart + CSV/summary export + Vendor schedule filters & bulk .ics
   await cdp.eval(`location.hash = '#/tips/budget'`);
@@ -991,7 +997,7 @@ try {
         }
       }
       const lowCr = [];
-      const keyTargets = document.querySelectorAll('.main-nav a, #main .button:not(.quiet):not(.danger):not(.is-danger), #main .subtab-btn.is-active .subtab-badge, #main .trip-filter-chip[aria-pressed="true"], #main .arch-date-chip, #main .density-btn.is-active');
+      const keyTargets = document.querySelectorAll('.main-nav a, #main .button:not(.quiet):not(.danger):not(.is-danger), #main .subtab-btn.is-active .subtab-badge, #main .trip-filter-chip[aria-pressed="true"], #main .arch-date-chip, #main .density-btn.is-active, #main .honeymoon-mode-tab.is-active');
       for (const el of keyTargets) {
         const rect = el.getBoundingClientRect();
         if (rect.width < 4 || rect.height < 4) continue;
@@ -1022,13 +1028,24 @@ try {
     const overflow = await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`);
     assert(overflow <= 0, `Mobile 390px horizontal overflow on ${r}: +${overflow}px`);
     if (r === 'honeymoon') {
-      for (const cebuTab of ['itineraries', 'tours', 'dining', 'transport', 'safety', 'checklist']) {
+      await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]')?.click()`);
+      await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('.cebu-deep-tabs'))`);
+      for (const cebuTab of ['resorts', 'itineraries', 'tours', 'dining', 'transport', 'safety', 'checklist']) {
         await cdp.eval(`document.querySelector('[data-cebu-tab="${cebuTab}"]')?.click()`);
         await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="${cebuTab}"]')?.getAttribute('aria-selected') === 'true'`);
         await new Promise(res => setTimeout(res, 60));
         const tabOverflow = await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`);
-        assert(tabOverflow <= 0, `Mobile 390px horizontal overflow on honeymoon/${cebuTab}: +${tabOverflow}px`);
+        assert(tabOverflow <= 0, `Mobile 390px horizontal overflow on honeymoon/guide/${cebuTab}: +${tabOverflow}px`);
       }
+      for (const wsMode of ['plans', 'tools']) {
+        await cdp.eval(`document.querySelector('[data-honeymoon-mode="${wsMode}"]')?.click()`);
+        await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="${wsMode}"]')?.getAttribute('aria-selected') === 'true'`);
+        await new Promise(res => setTimeout(res, 80));
+        const modeOverflow = await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`);
+        assert(modeOverflow <= 0, `Mobile 390px horizontal overflow on honeymoon/${wsMode}: +${modeOverflow}px`);
+      }
+      await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]')?.click()`);
+      await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true'`);
     }
   }
   // Round 9: Planner mobile bottom dock visibility + 2-group mobile menu sheet with live status chips

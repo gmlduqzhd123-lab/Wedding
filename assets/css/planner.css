@@ -6059,4 +6059,409 @@ body.has-compare-tray .scroll-top-btn {
   }
 }
 
+/* v86: One-Glance 4-KPI Board, 3-Mode Workspace Tabs, Interactive Cebu SVG Route Map */
+.cebu-glance-board {
+  margin: 0 0 14px;
+  padding: 16px 18px;
+}
+.cebu-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cebu-kpi-card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+  min-width: 0;
+}
+.cebu-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--olive);
+}
+.cebu-kpi-value {
+  font-size: 0.94rem;
+  line-height: 1.35;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.cebu-kpi-card p {
+  margin: 0;
+}
+.cebu-kpi-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.cebu-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-card);
+}
+
+.honeymoon-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border-accent);
+  background: var(--surface-subtle);
+}
+.honeymoon-mode-tab {
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.honeymoon-mode-tab:hover {
+  color: var(--ink);
+  background: var(--surface-card);
+}
+.honeymoon-mode-tab.is-active {
+  background: var(--olive);
+  color: #ffffff;
+  box-shadow: var(--card-shadow);
+}
+.honeymoon-mode-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.cebu-route-map-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.cebu-route-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cebu-route-map-head p {
+  margin: 2px 0 0;
+}
+.cebu-route-map-title {
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+.cebu-route-svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+}
+.cebu-route-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cebu-map-sea {
+  fill: #edf4f1;
+}
+.cebu-map-land {
+  fill: #dce7de;
+  stroke: #95af9c;
+  stroke-width: 1.5;
+}
+.cebu-map-land.is-mactan {
+  fill: #cfe2d3;
+  stroke: #56795f;
+}
+.cebu-map-land.is-bohol {
+  fill: #d8e7de;
+  stroke: #6f947b;
+}
+.cebu-map-route {
+  stroke: #4c7056;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.cebu-map-route.is-bridge {
+  stroke: #3b5f45;
+  stroke-dasharray: none;
+  stroke-width: 2.6;
+}
+.cebu-map-route.is-ferry {
+  stroke: #3f7688;
+  stroke-dasharray: 6 4;
+  stroke-width: 2.2;
+}
+.cebu-map-route.is-long {
+  stroke: #8a7355;
+  stroke-dasharray: 4 4;
+}
+.cebu-map-pill-bg {
+  fill: #ffffff;
+  stroke: #c6d6ca;
+  stroke-width: 1;
+}
+.cebu-map-pill-txt {
+  fill: #35523d;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.cebu-map-pin {
+  fill: #4e6f56;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+.cebu-map-pin.is-airport {
+  fill: #2f553b;
+}
+.cebu-map-pin.is-active {
+  fill: #b85d43;
+}
+.cebu-map-pin-icon {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.cebu-map-hub-title {
+  fill: #274430;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.cebu-map-node-title {
+  fill: #1f2e24;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cebu-map-node-sub {
+  fill: #516357;
+  font-size: 10px;
+}
+
+.cebu-route-hub-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.cebu-route-hub-btn {
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.cebu-route-hub-btn strong {
+  font-size: 0.84rem;
+}
+.cebu-route-hub-btn .small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.cebu-route-hub-btn:hover {
+  border-color: var(--olive);
+}
+.cebu-route-hub-btn.is-active {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.cebu-route-hub-btn.is-active .small {
+  color: #edf5ef;
+}
+
+.cebu-course-compare-table tbody tr {
+  cursor: pointer;
+}
+.cebu-course-compare-table tbody tr.is-selected-row th,
+.cebu-course-compare-table tbody tr.is-selected-row td {
+  background: var(--surface-accent-soft);
+}
+.cebu-course-row-btn {
+  font-weight: 700;
+  text-align: left;
+  padding: 0;
+}
+.cebu-modal-stack {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .cebu-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cebu-route-hub-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .cebu-glance-board {
+    padding: 13px;
+  }
+  .cebu-kpi-grid,
+  .cebu-route-hub-chips {
+    grid-template-columns: 1fr;
+  }
+  .honeymoon-mode-tabs {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .honeymoon-mode-tab {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+  }
+}
+
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .cebu-kpi-card,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-kpi-card,
+  html.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tabs,
+  body.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tabs,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn {
+    background: #1b241e;
+    border-color: #2c3830;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-map-card,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-map-card {
+    background: #18201b;
+    border-color: #2c3830;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-kpi-label,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-kpi-label {
+    color: #9ad4ab;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-kpi-value,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-kpi-value,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-map-title,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-map-title {
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-quick-bar,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-quick-bar,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-svg-wrap,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-svg-wrap {
+    border-color: #2c3830;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab,
+  body.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab {
+    color: #b7c4ba;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab:hover,
+  body.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab:hover {
+    background: #222e26;
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .honeymoon-mode-tab.is-active,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn.is-active {
+    background: #3d6b4c;
+    border-color: #538a65;
+    color: #ffffff;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn .small,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn .small {
+    color: #b7c4ba;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn.is-active .small,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-route-hub-btn.is-active .small {
+    color: #eef7f0;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-course-compare-table tbody tr.is-selected-row th,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-course-compare-table tbody tr.is-selected-row th,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-course-compare-table tbody tr.is-selected-row td,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-course-compare-table tbody tr.is-selected-row td {
+    background: #213026;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-sea,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-sea {
+    fill: #131c18;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-land,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-land {
+    fill: #1f2e25;
+    stroke: #4d6b57;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-land.is-mactan,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-land.is-mactan {
+    fill: #263b2d;
+    stroke: #6ca17d;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-land.is-bohol,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-land.is-bohol {
+    fill: #21332b;
+    stroke: #5b8770;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-route,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-route {
+    stroke: #7db48f;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-route.is-ferry,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-route.is-ferry {
+    stroke: #6fb2c7;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-route.is-long,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-route.is-long {
+    stroke: #c4a67e;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-pill-bg,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-pill-bg {
+    fill: #1a241e;
+    stroke: #384c3f;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-pill-txt,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-pill-txt,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-hub-title,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-hub-title {
+    fill: #9ad4ab;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-node-title,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-node-title {
+    fill: #eef5f0;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-node-sub,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-node-sub {
+    fill: #adc0b3;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-pin,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-pin {
+    fill: #5d9670;
+    stroke: #131c18;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-map-pin.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-map-pin.is-active {
+    fill: #d97c60;
+  }
+}
+
+
 

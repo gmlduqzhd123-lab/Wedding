@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-85';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-85';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-85';
+import { E, button } from './dom.js?v=wedding-features-86';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-86';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-86';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-85';
+} from './travel.js?v=wedding-features-86';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-85').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-85').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-86').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-86').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -90,7 +90,7 @@ let recMaxBudget = 6500000;
 let recStyle = 'any';
 let recPriority = 'balanced';
 
-let localCalcExpanded = false;
+let localCalcExpanded = true;
 const localSpendState = {
   nights: 6,
   dailyFood: 120000,
@@ -104,13 +104,44 @@ const localSpendState = {
 };
 let lastSyncedTripId = '';
 
-let packingExpanded = false;
+let packingExpanded = true;
 let packingPendingOnly = false;
 
 export function isPackingExpanded() { return packingExpanded; }
 export function setPackingExpanded(val) { packingExpanded = Boolean(val); }
+export function setLocalCalcExpanded(val) { localCalcExpanded = Boolean(val); }
 export function setPackingRegionOverride(regionKey = '') {
   packingRegionOverride = REGION_PACKING_SUGGESTIONS[regionKey] ? regionKey : '';
+}
+
+export async function openCebuEmergencyQuickModal(ctx) {
+  if (ctx?.isGuestMode?.()) return;
+  try {
+    const entry = await loadDeepGuideModule('cebu');
+    entry?.mod?.openCebuEmergencyModal?.(ctx);
+  } catch {
+    ctx?.toast?.('긴급 연락처 정보를 불러오지 못했습니다.', true);
+  }
+}
+
+export async function openCebuCheatSheetQuickModal(ctx) {
+  if (ctx?.isGuestMode?.()) return;
+  try {
+    const entry = await loadDeepGuideModule('cebu');
+    entry?.mod?.openCebuCheatSheetModal?.(ctx);
+  } catch {
+    ctx?.toast?.('치트시트 정보를 불러오지 못했습니다.', true);
+  }
+}
+
+export async function printCebuQuickGuide(ctx) {
+  if (ctx?.isGuestMode?.()) return;
+  try {
+    const entry = await loadDeepGuideModule('cebu');
+    entry?.mod?.printDestinationDeepGuide?.(entry.mod.CEBU_PRINT_CONFIG);
+  } catch {
+    ctx?.toast?.('인쇄용 가이드를 불러오지 못했습니다.', true);
+  }
 }
 
 export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion = 'all', onFocusTrip, onOpenPacking } = {}) {
@@ -168,14 +199,15 @@ export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion
     bodyNode);
 }
 
-export function renderConfirmedCebuHub(ctx, { onCompareTrips, onFocusTrip, onOpenPacking, onOpenQuestions, onScrollToLocalCalc } = {}) {
+export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, onOpenQuestions, onCompareTrips } = {}) {
   if (ctx.isGuestMode()) return null;
+  const prefs = ctx.getPrefs();
   const allTrips = ctx.getContent()?.honeymoon || [];
   const cebuTrips = allTrips.filter(isConfirmedHoneymoonTrip);
   const budgets = cebuTrips.map(t => t.budget).filter(b => typeof b === 'number' && Number.isFinite(b));
   const minBudget = budgets.length ? Math.min(...budgets) : null;
   const maxBudget = budgets.length ? Math.max(...budgets) : null;
-  const g = CORE_DESTINATION_GUIDES.cebu;
+
   const picks = [];
   const fitTrip = cebuTrips.find(t => !isBundledPackageTrip(t));
   if (fitTrip) picks.push(fitTrip.id);
@@ -184,56 +216,83 @@ export function renderConfirmedCebuHub(ctx, { onCompareTrips, onFocusTrip, onOpe
     if (!picks.includes(p.id)) picks.push(p.id);
   }
 
-  const jumpToCebuTab = tabKey => {
-    openCoreDestinationDeepGuide(ctx, 'cebu', tabKey);
-  };
+  const checked = new Set(prefs.packingList || []);
+  const allPackItems = allPackingCategories(prefs).flatMap(([, items]) => items);
+  const packDone = allPackItems.filter(([id]) => checked.has(id)).length;
+  const packTotal = allPackItems.length;
+  const packPct = packTotal ? Math.round((packDone / packTotal) * 100) : 0;
+  const customTitles = new Set((prefs.customPackingList || []).map(c => c.title.trim()));
+  const missingCebuPack = (REGION_PACKING_SUGGESTIONS.cebu?.items || []).filter(it => !customTitles.has(it.title.trim())).length;
 
-  return E('section', { class: 'confirmed-cebu-hub', 'aria-labelledby': 'confirmed-cebu-title' },
-    E('article', { class: 'confirmed-cebu-hero', 'data-guide-region': 'cebu' },
-      E('div', { class: 'confirmed-cebu-head' },
-        E('div', { class: 'confirmed-cebu-title-wrap' },
-          E('p', { class: 'eyebrow confirmed-cebu-eyebrow' }, 'CONFIRMED HONEYMOON · 신혼여행지 확정'),
-          E('h2', { id: 'confirmed-cebu-title', class: 'confirmed-cebu-title' }, '🇵🇭 필리핀 세부 (Cebu) · 막탄 · 시티 · 보홀'),
-          E('p', { class: 'confirmed-cebu-sub' }, '우리의 신혼여행지가 세부로 확정되었습니다. 리조트 12선·6박7일 5코스·투어·미쉐린 맛집·스파·쇼핑·교통·환전·팁·긴급연락처·회화까지 모든 정보를 한곳에 모았습니다.')),
-        E('div', { class: 'confirmed-cebu-actions' },
-          onOpenQuestions ? button('💬 세부 상담 질문 10', onOpenQuestions, 'button small-copy-btn') : null,
-          onCompareTrips && picks.length ? button(`대표 ${picks.length}플랜 비교함`, () => {
-            onCompareTrips(picks, `세부 대표 ${picks.length}개 플랜을 비교함에 담았습니다.`);
-          }, 'button quiet small-copy-btn') : null,
-          button('🚨 긴급연락처·병원', () => jumpToCebuTab('safety'), 'button quiet small-copy-btn'),
-          onScrollToLocalCalc ? button('💱 PHP 경비 계산기 ↓', onScrollToLocalCalc, 'button quiet small-copy-btn') : null,
-          onOpenPacking ? button('🧳 세부 준비물 12건 ↓', () => onOpenPacking('cebu'), 'button quiet small-copy-btn') : null)),
-      E('div', { class: 'confirmed-cebu-metrics', 'aria-label': '세부 확정 핵심 요약' },
-        E('span', { class: 'spec-chip highlight' }, '📅 2027.06.06(일) ~ 06.13(일) · 6박 7일'),
-        E('span', { class: 'spec-chip direct' }, '✈️ 인천↔막탄 직항 4시간 30분 (시차 -1h)'),
-        minBudget !== null && maxBudget !== null ? E('span', { class: 'spec-chip' }, `💰 세부 ${cebuTrips.length}개 플랜 · ${man(minBudget)}~${man(maxBudget)}원대`) : null,
-        E('span', { class: 'spec-chip' }, '🛂 30일 무비자 · 무료 eTravel'),
-        E('span', { class: 'spec-chip' }, '🌅 6월 일몰 18:05 · PHP · 220V')),
-      E('details', { class: 'cebu-brief-drawer' },
-        E('summary', { class: 'cebu-brief-summary' }, '📌 세부 10초 핵심 브리핑 펼치기 (4대 권역 · 6월 날씨 · 입국 · 출발 전 체크)'),
-        E('div', { class: 'core-guide-grid confirmed-cebu-summary-grid' },
-          E('div', { class: 'core-guide-cell' },
-            E('h3', {}, '🏖️ 4대 숙소 권역 · 동선'),
-            E('p', {}, g.areas)),
-          E('div', { class: 'core-guide-cell' },
-            E('h3', {}, '✨ 세부 핵심 경험 · 미식'),
-            E('ul', { class: 'core-guide-list' }, g.highlights.map(item => E('li', {}, item)))),
-          E('div', { class: 'core-guide-cell' },
-            E('h3', {}, '✈️ 비행 · 6월 날씨 · 입국'),
-            E('ul', { class: 'core-guide-meta-list' },
-              E('li', {}, g.flightTime),
-              E('li', {}, g.stayPattern),
-              E('li', {}, g.juneWeather),
-              E('li', {}, g.entryRule))),
-          E('div', { class: 'core-guide-cell' },
-            E('h3', {}, '💡 출발 전 핵심 체크'),
-            E('p', {}, E('strong', {}, '강점: '), g.bestFor),
-            E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution)))),
-      renderDestinationDeepGuideDisclosure(ctx, 'cebu', {
-        activeRegion: 'cebu',
-        onFocusTrip,
-        onOpenPacking
-      })));
+  const selQuote = selectedTrip ? prefs.tripQuotes?.[selectedTrip.id] : null;
+  const selQuoteAmt = selQuote && (selQuote.total != null || selQuote.airfare != null || selQuote.lodging != null)
+    ? (selQuote.total ?? ((selQuote.airfare || 0) + (selQuote.lodging || 0)))
+    : null;
+
+  return E('section', { class: 'cebu-glance-board confirmed-cebu-hero', 'data-guide-region': 'cebu', 'aria-label': '필리핀 세부 신혼여행 한눈에 요약 보드' },
+    E('div', { class: 'cebu-kpi-grid' },
+      E('article', { class: 'cebu-kpi-card' },
+        E('span', { class: 'cebu-kpi-label' }, '📅 확정 일정 · 항공'),
+        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06 ~ 06.13 (6박 7일)'),
+        E('p', { class: 'small muted' }, '인천↔막탄 직항 4h30m · 시차 -1h · 6월 일몰 18:05')),
+      E('article', { class: 'cebu-kpi-card' },
+        E('span', { class: 'cebu-kpi-label' }, '🏨 선택 플랜 · 예산'),
+        E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부 ${cebuTrips.length}개 플랜 (${man(minBudget)}~${man(maxBudget)}원)`),
+        E('div', { class: 'cebu-kpi-foot' },
+          E('span', { class: 'small muted' }, selectedTrip
+            ? (selQuoteAmt != null ? `실견적 ${man(selQuoteAmt)}원 기록` : `계획예산 ${man(selectedTrip.budget)}원`)
+            : '자유여행·풀빌라·보홀·5대 여행사'),
+          onSwitchMode ? button(selectedTrip ? '플랜 보기 →' : '10개 비교 →', () => onSwitchMode('plans'), 'text-button') : null)),
+      E('article', { class: 'cebu-kpi-card' },
+        E('span', { class: 'cebu-kpi-label' }, '🛂 입국 · 한국 면세'),
+        E('strong', { class: 'cebu-kpi-value' }, '30일 무비자 · 무료 eTravel'),
+        E('p', { class: 'small muted' }, '입국 72h 전 QR · 귀국 주류 2L·$400(병수 무관) · PHP')),
+      E('article', { class: 'cebu-kpi-card' },
+        E('span', { class: 'cebu-kpi-label' }, '🧳 준비 · 짐 싸기'),
+        E('strong', { class: 'cebu-kpi-value' }, `${packDone}/${packTotal} 완료 (${packPct}%)`),
+        E('div', { class: 'cebu-kpi-foot' },
+          E('span', { class: 'small muted' }, missingCebuPack ? `세부 맞춤 ${missingCebuPack}건 추천` : '세부 맞춤 준비물 반영됨'),
+          onSwitchMode ? button('경비·짐 열기 →', () => onSwitchMode('tools'), 'text-button') : null))),
+    E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부 핵심 퀵 도구' },
+      button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
+      button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
+      onOpenQuestions ? button('💬 상담 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,
+      button('🖨️ 핵심 A4 인쇄', () => printCebuQuickGuide(ctx), 'button quiet small-copy-btn'),
+      onCompareTrips && picks.length ? button(`⚖️ 대표 ${picks.length}플랜 비교`, () => {
+        onSwitchMode?.('plans');
+        onCompareTrips(picks, `세부 대표 ${picks.length}개 플랜을 비교함에 담았습니다.`);
+      }, 'button quiet small-copy-btn') : null));
+}
+
+export function renderConfirmedCebuHub(ctx, { onFocusTrip, onOpenPacking } = {}) {
+  if (ctx.isGuestMode()) return null;
+  const g = CORE_DESTINATION_GUIDES.cebu;
+  return E('section', { class: 'confirmed-cebu-hub', 'aria-label': '필리핀 세부 신혼여행 올인원 백과' },
+    renderDestinationDeepGuideDisclosure(ctx, 'cebu', {
+      activeRegion: 'cebu',
+      onFocusTrip,
+      onOpenPacking
+    }),
+    E('details', { class: 'cebu-brief-drawer' },
+      E('summary', { class: 'cebu-brief-summary' }, '📌 세부 10초 핵심 브리핑 (4대 권역 · 6월 날씨 · 입국 · 출발 전 체크)'),
+      E('div', { class: 'core-guide-grid confirmed-cebu-summary-grid' },
+        E('div', { class: 'core-guide-cell' },
+          E('h3', {}, '🏖️ 4대 숙소 권역 · 동선'),
+          E('p', {}, g.areas)),
+        E('div', { class: 'core-guide-cell' },
+          E('h3', {}, '✨ 세부 핵심 경험 · 미식'),
+          E('ul', { class: 'core-guide-list' }, g.highlights.map(item => E('li', {}, item)))),
+        E('div', { class: 'core-guide-cell' },
+          E('h3', {}, '✈️ 비행 · 6월 날씨 · 입국'),
+          E('ul', { class: 'core-guide-meta-list' },
+            E('li', {}, g.flightTime),
+            E('li', {}, g.stayPattern),
+            E('li', {}, g.juneWeather),
+            E('li', {}, g.entryRule))),
+        E('div', { class: 'core-guide-cell' },
+          E('h3', {}, '💡 출발 전 핵심 체크'),
+          E('p', {}, E('strong', {}, '강점: '), g.bestFor),
+          E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution)))));
 }
 
 export async function openAgencyQuestionsModal(ctx, item = null) {

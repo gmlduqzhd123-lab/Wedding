@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-85';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-85';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-85';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-85';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-85';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-86';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-86';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-86';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-86';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-86';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-85';
+} from './planning.js?v=wedding-features-86';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
