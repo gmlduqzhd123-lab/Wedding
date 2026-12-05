@@ -3136,7 +3136,7 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
 
 /* Migrated Planner-Only Print Sheets */
 @media print {
-  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .core-guide-header-actions, .core-guide-tabs, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions {
+  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .core-guide-header-actions, .core-guide-tabs, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions, .confirmed-cebu-actions, .honeymoon-archive-drawer {
     display: none !important;
   }
   .home-dashboard, .home-timeline, .home-checklist, .wedding-budget-calc, .ceremony-planner, .private-ledger-section, .travel-card, .selected-trip, .travel-comparison, .honeymoon-packing, .selected-studio-card, .vendor-schedule-board, .lachma-deep-guide, .journey-ribbon, .prenatal-card, .prenatal-kpi-card, .benefit-calc-box {
@@ -5633,4 +5633,231 @@ body.has-compare-tray .scroll-top-btn {
   gap: 10px;
   margin: 10px 0 14px;
 }
+
+/* Confirmed Cebu Hub & Exhaustive Encyclopedia */
+.confirmed-cebu-hub {
+  margin: 0 0 22px;
+}
+.confirmed-cebu-hero {
+  background: var(--surface-card);
+  border: 1px solid var(--border-accent);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  display: grid;
+  gap: 14px;
+}
+.confirmed-cebu-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.confirmed-cebu-title-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.confirmed-cebu-eyebrow {
+  margin: 0;
+}
+.confirmed-cebu-title {
+  margin: 0;
+  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+  line-height: 1.28;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.confirmed-cebu-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.confirmed-cebu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.confirmed-cebu-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.confirmed-cebu-summary-grid .core-guide-cell h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--olive);
+}
+.cebu-plans-heading {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+.cebu-zone-overview-grid,
+.cebu-emergency-grid,
+.cebu-phrase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cebu-souvenir-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cebu-budget-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cebu-table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.cebu-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 520px;
+}
+.cebu-data-table th,
+.cebu-data-table td {
+  padding: 9px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-card);
+  vertical-align: top;
+  word-break: keep-all;
+  line-height: 1.48;
+}
+.cebu-data-table thead th {
+  background: var(--surface-subtle);
+  color: var(--olive);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cebu-data-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+.cebu-data-table tbody tr:last-child th,
+.cebu-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.cebu-emergency-box {
+  border: 1px solid var(--border-accent);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface-accent-soft);
+  display: grid;
+  gap: 10px;
+}
+.cebu-emergency-phone {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--olive);
+  letter-spacing: 0.01em;
+}
+.cebu-phrase-card strong {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.local-calc-currency-badge {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+}
+.honeymoon-archive-drawer {
+  margin-top: 20px;
+  opacity: 0.92;
+}
+.honeymoon-archive-drawer > summary {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .cebu-souvenir-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cebu-budget-tier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .confirmed-cebu-hero {
+    padding: 14px;
+  }
+  .cebu-zone-overview-grid,
+  .cebu-emergency-grid,
+  .cebu-phrase-grid,
+  .cebu-souvenir-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-hero,
+  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-hero,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-table-wrap,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-table-wrap,
+  html.is-dark-theme:not(.is-guest-mode) .honeymoon-archive-drawer,
+  body.is-dark-theme:not(.is-guest-mode) .honeymoon-archive-drawer {
+    background: #18201b;
+    border-color: #2c3830;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-title,
+  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-title,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-data-table tbody th,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-data-table tbody th,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-phrase-card strong,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-phrase-card strong {
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-sub,
+  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-sub {
+    color: #b7c4ba;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-summary-grid .core-guide-cell h3,
+  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-summary-grid .core-guide-cell h3,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-data-table thead th,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-data-table thead th,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-emergency-phone,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-emergency-phone {
+    color: #9ad4ab;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-data-table thead th,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-data-table thead th,
+  html.is-dark-theme:not(.is-guest-mode) .local-calc-currency-badge,
+  body.is-dark-theme:not(.is-guest-mode) .local-calc-currency-badge {
+    background: #1f2a23;
+    border-color: #2c3830;
+    color: #e8efe9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-data-table th,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-data-table th,
+  html.is-dark-theme:not(.is-guest-mode) .cebu-data-table td,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-data-table td {
+    border-color: #2c3830;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-emergency-box,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-emergency-box {
+    background: #1b2720;
+    border-color: #36503f;
+  }
+}
+
 

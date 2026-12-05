@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-83';
+import { E } from './dom.js?v=wedding-features-84';
 
 const PRINT_SHEET_CLASSES = [
   'print-guest-sheet',
@@ -19,6 +19,8 @@ export function buildDestinationPrintSheetData(guide, itineraryKey = '') {
     lastDayTitle: guide?.lastDayTitle || '마지막 날 귀국 동선',
     lastDayTimeline: Array.isArray(guide?.lastDayTimeline) ? guide.lastDayTimeline : [],
     essentials: Array.isArray(guide?.essentials) ? guide.essentials : [],
+    emergencyContacts: Array.isArray(guide?.emergencyContacts) ? guide.emergencyContacts : [],
+    bookingTimeline: Array.isArray(guide?.bookingTimeline) ? guide.bookingTimeline : [],
     questions: Array.isArray(guide?.questions) ? guide.questions : [],
     footerNote: guide?.footerNote || '※ 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
   };
@@ -42,7 +44,9 @@ export function printDestinationDeepGuide(guide, itineraryKey = '') {
     E('ol', {}, data.lastDayTimeline.map(step => E('li', {}, step))),
     E('h2', {}, '3. 입국 · 현지 핵심 체크'),
     E('ul', {}, data.essentials.map(item => E('li', {}, E('strong', {}, `${item.title}: `), item.body))),
-    E('h2', {}, `4. 전용 상담 필수 질문 (${data.questions.length}가지)`),
+    data.emergencyContacts.length ? E('h2', {}, '4. 현지 긴급 연락처 · 24시간 병원') : null,
+    data.emergencyContacts.length ? E('ul', {}, data.emergencyContacts.map(c => E('li', {}, E('strong', {}, `${c.name}: `), `${c.phone}${c.detail ? ` — ${c.detail}` : ''}`))) : null,
+    E('h2', {}, `${data.emergencyContacts.length ? '5' : '4'}. 전용 상담 필수 질문 (${data.questions.length}가지)`),
     E('ol', {}, data.questions.map(q => E('li', {}, q))),
     E('p', { class: 'print-sheet-foot' }, data.footerNote));
 
@@ -86,14 +90,14 @@ export function buildPackingPrintSheetData({ cats = [], checkedSet = new Set(), 
   if (selectedTripTitle) metaParts.push(`선택 일정: ${selectedTripTitle}`);
   else if (regionLabel) metaParts.push(`기준 지역: ${regionLabel.replace(/^\S+\s*/, '')}`);
   return {
-    title: '🧳 신혼여행 출국 · 짐 싸기 체크리스트',
+    title: '🧳 세부 신혼여행 출국 · 짐 싸기 체크리스트',
     subtitle: metaParts.join(' · '),
     totalCount,
     doneCount,
     remainingCount,
     pct,
     groups,
-    footerNote: '※ 공항 출발 전 여권(잔여 유효기간 6개월+)·전자입국(eTravel/e-VOA/ESTA)·상비약·보조배터리(기내)를 최종 점검하세요.'
+    footerNote: '※ 공항 출발 전 여권(잔여 유효기간 6개월+)·무료 공식 eTravel(etravel.gov.ph) QR·상비약·보조배터리(기내)를 최종 점검하세요.'
   };
 }
 

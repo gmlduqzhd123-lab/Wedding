@@ -1,5 +1,5 @@
-import { E, button } from './dom.js?v=wedding-features-83';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-83';
+import { E, button } from './dom.js?v=wedding-features-84';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-84';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -19,13 +19,11 @@ const STATIC_COMMANDS = [
   { id: 'nav-story', category: '메뉴', icon: '📖', title: '우리의 일대기', subtitle: '첫 만남부터 결혼까지 타임라인 기록', keywords: '일대기 스토리 이야기 연애 기록', route: 'story' },
   { id: 'nav-albums', category: '메뉴', icon: '📷', title: '포토 앨범', subtitle: '웨딩 사진 앨범·대표 커버 지정', keywords: '포토 앨범 사진 갤러리 대표 커버 웨딩사진', route: 'albums' },
   { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 안내 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 착장 시안 · A4 인쇄', keywords: '스튜디오 라크마 lacma 촬영 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 누브라 준비물 착장 시안 a4 인쇄 062-714-1970', route: 'studios' },
-  { id: 'nav-honeymoon', category: '메뉴', icon: '✈️', title: '신혼여행 핵심 4곳 가이드 · 후보 비교 (세부·발리·하와이·괌 + 더보기)', subtitle: '세부·발리·하와이·괌 28곳 + 더보기(나트랑·다낭) 12곳 · 실견적 · 출국 짐', keywords: '신혼여행 허니문 세부 막탄 보홀 오슬롭 모알보알 누스타 더리프 제이파크 tops 레촌 etravel 발리 하와이 괌 나트랑 다낭 호이안 하나투어 모두투어 노랑풍선 여행이지 실견적 짐 체크리스트 출국', route: 'honeymoon' },
-  { id: 'guide-cebu-deep', category: '신혼여행 · 세부', icon: '🇵🇭', title: '세부 허니문 완전정복 딥가이드 (리조트 8선 · 6박7일 일정 3종 · 투어·맛집 · 입국)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·누스타 · 보홀/오슬롭 · eTravel · 심야귀국', keywords: '세부 막탄 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 누스타 6박7일 보홀 오션젯 오슬롭 고래상어 모알보알 정어리떼 가와산 호핑 마사지 치스파 아움스파 마리바고 그릴 골드망고 란타우 레촌 tops 전망대 그랩 cclex etravel 세부 딥가이드', route: 'honeymoon', action: 'dest-guide:cebu' },
-  { id: 'guide-bali-deep', category: '신혼여행 · 발리', icon: '🇮🇩', title: '발리 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 투어·맛집 · 입국)', subtitle: '아야나·물리아·캠핀스키·메루사카·파드마우붓 · 울루와뚜·짐바란 · e-VOA · Love Bali 관광세', keywords: '발리 딥가이드 아야나 락바 물리아 캠핀스키 코랄 메루사카 누사두아 파드마 우붓 짐바란 스미냑 뜨갈랄랑 울루와뚜 페니다 e-voa lovebali allindonesia 발리밸리 풀빌라', route: 'honeymoon', action: 'dest-guide:bali' },
-  { id: 'guide-hawaii-deep', category: '신혼여행 · 하와이', icon: '🇺🇸', title: '하와이 오아후 허니문 완전정복 딥가이드 (리조트 6선 · 일정 3종 · 맛집 · ESTA)', subtitle: '쉐라톤 와이키키·할레쿨라니·하얏트·프린스·힐튼·메리어트 · 다이아몬드헤드·하나우마베이 · 리조트피', keywords: '하와이 딥가이드 오아후 와이키키 쉐라톤 할레쿨라니 하얏트 프린스 힐튼 메리어트 다이아몬드헤드 하나우마베이 쿠알로아 노스쇼어 울프강 마루가메 esta 리조트피 렌터카', route: 'honeymoon', action: 'dest-guide:hawaii' },
-  { id: 'guide-guam-deep', category: '신혼여행 · 괌', icon: '🇬🇺', title: '괌 투몬 비치 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · ETA·EDF)', subtitle: '더츠바키·두짓타니·롯데·하얏트·PIC·크라운플라자 · 남부 드라이브·돌핀·별빛 · G-CNMI ETA', keywords: '괌 딥가이드 투몬 츠바키 두짓타니 롯데 하얏트 pic 크라운플라자 남부 드라이브 돌핀크루즈 별빛투어 사랑의절벽 론스타 프로아 돈키 eta g-cnmi edf 렌터카', route: 'honeymoon', action: 'dest-guide:guam' },
-  { id: 'guide-nhatrang-deep', category: '신혼여행 · 나트랑', icon: '🇻🇳', title: '나트랑 · 깜라인 허니문 완전정복 딥가이드 (리조트 6선 · 6박7일 일정 3종 · 호핑·머드)', subtitle: '더아남·모벤픽·래디슨블루·멜리아빈펄·아미아나·빈펄럭셔리 · 판랑 사막 · 45일 무비자', keywords: '나트랑 깜라인 딥가이드 더아남 모벤픽 래디슨블루 멜리아빈펄 아미아나 빈펄럭셔리 혼째섬 빈원더스 머드온천 판랑 사막 그랩 베트남 무비자', route: 'honeymoon', action: 'dest-guide:nhatrang' },
-  { id: 'guide-danang-deep', category: '신혼여행 · 다낭', icon: '🇻🇳', title: '다낭 · 호이안 허니문 완전정복 딥가이드 (리조트 6선 · 7박 일정 3종 · 호이안·바나힐)', subtitle: '인터컨티넨탈·티아웰니스·하얏트·신라모노그램·나만리트리트·남하이 · 골든브릿지 · 45일 무비자', keywords: '다낭 호이안 딥가이드 인터컨티넨탈 티아웰니스 하얏트 신라모노그램 나만리트리트 포시즌스 남하이 바나힐 골든브릿지 안방비치 한시장 그랩 베트남 무비자', route: 'honeymoon', action: 'dest-guide:danang' },
+  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 필리핀 세부 확정 (올인원 백과 · 10개 플랜)', subtitle: '세부 리조트 12선 · 6박7일 5코스 · 투어 8 · 미쉐린 맛집 · 스파·쇼핑 · 교통·환전 · 긴급연락처', keywords: '신혼여행 허니문 세부 막탄 보홀 오슬롭 모알보알 누스타 더리프 제이파크 솔레아 래디슨블루 아모리타 헤난 tops 레촌 etravel 하나투어 모두투어 노랑풍선 여행이지 실견적 짐 체크리스트 출국 확정', route: 'honeymoon' },
+  { id: 'guide-cebu-deep', category: '신혼여행 · 세부', icon: '🇵🇭', title: '세부 신혼여행 완전정복 올인원 백과 (리조트 12 · 5코스 · 투어 8 · 맛집 12)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·솔레아·누스타·래디슨·보홀 아모리타/헤난', keywords: '세부 막탄 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 솔레아 누스타 래디슨 아모리타 헤난 6박7일 보홀 오션젯 오슬롭 고래상어 모알보알 정어리떼 가와산 호핑 커플스냅 세부 딥가이드', route: 'honeymoon', action: 'dest-guide:cebu' },
+  { id: 'guide-cebu-dining', category: '세부 · 미식·쇼핑', icon: '🍽️', title: '세부 미쉐린 2026 맛집 12선 · 5성 스파 · 0.5박 · 쇼핑·기념품', subtitle: '하우스오브레촌·피그앤팜·에녜·딥니케이·코코세부·마리바고그릴·골드망고·아얄라·SM씨사이드·7D망고', keywords: '세부 맛집 미쉐린 레촌 하우스오브레촌 피그앤팜 에녜 딥니케이 코코세부 아바세리아 마리바고그릴 골드망고 란타우 치스파 아움스파 0.5박 마사지 쇼핑 아얄라몰 sm씨사이드 누스타몰 기념품 건망고 바나나칩', route: 'honeymoon', action: 'cebu-tab:dining' },
+  { id: 'guide-cebu-transport', category: '세부 · 교통·환전', icon: '✈️', title: '세부 항공 · MCIA T2 · CCLEX · 오션젯 · 환전 · 팁 · 현지 경비표', subtitle: '인천↔막탄 직항 · 심야귀국 0.5박 타임라인 · CCLEX 107PHP · 오션젯 터미널피 · 적정 팁', keywords: '세부 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항세 라운지 그랩 grab cclex 통행료 오션젯 페리 터미널피 환전 atm 트래블카드 팁 물가 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
+  { id: 'guide-cebu-safety', category: '세부 · 안전·긴급', icon: '🚨', title: '세부 입국(eTravel) · 6월 날씨 · 긴급 연락처 · 24시 병원 · 세부아노 회화', subtitle: '무료 etravel.gov.ph · 주세부 대한민국 분관(032-231-1516) · ARC/총화병원 · 911 · 회화 10선', keywords: '세부 입국 무비자 etravel 세관 날씨 6월 스콜 뎅기열 안전 긴급 연락처 영사관 분관 주세부 병원 응급실 arc 총화 chong hua 세부닥터스 911 회화 세부아노 비사야 살라맛', route: 'honeymoon', action: 'cebu-tab:safety' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },
@@ -43,6 +41,8 @@ const STATIC_COMMANDS = [
   { id: 'act-shoot-day', category: '빠른 실행', icon: '📸', title: '라크마 촬영 당일 현장 브리핑 모드', subtitle: '루나메이크업→중앙로 117 동선·현금 25만·착장별 시안 카드·타임테이블', keywords: '촬영 당일 현장 브리핑 라크마 루나메이크업 착장 시안 타임테이블', route: 'studios', action: 'shoot-day' },
   { id: 'act-wedding-day', category: '빠른 실행', icon: '💍', title: '본식 당일 현장 통합 모드 (큐시트·축의대·봉투·원판·BGM)', subtitle: '화면 켜짐 유지 + 본식 핵심 현장 도구 1-tap 전환', keywords: '본식 당일 현장 통합 스위처 큐시트 봉투 원판 bgm 음향 브리핑', route: 'ceremony', action: 'wedding-day' }
 ];
+
+const isConfirmedCebuSearchTrip = trip => /cebu|세부|막탄|보홀|필리핀/i.test(`${trip?.id || ''} ${trip?.title || ''} ${trip?.country || ''}`);
 
 export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio = null, studios = [] } = {}) {
   const q = String(query || '').trim().toLocaleLowerCase();
@@ -68,9 +68,11 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
     return results.slice(0, 10);
   }
 
-  // Honeymoon trips (40) + private real quotes
+  // Confirmed Cebu trips + any trip with private quote or note
   for (const trip of content?.honeymoon || []) {
     const pq = prefs?.tripQuotes?.[trip.id];
+    const hasPrivateMemo = Boolean(prefs?.tripNotes?.[trip.id]?.trim());
+    if (!isConfirmedCebuSearchTrip(trip) && !pq && !hasPrivateMemo) continue;
     const pqHay = pq ? `${pq.agency || ''} ${pq.perks || ''} ${pq.cancelUntil || ''} 실견적` : '';
     const stayHay = (trip.plan?.stays || []).map(s => s.region).join(' ');
     const hay = `${trip.title} ${trip.country} ${trip.pros || ''} ${trip.cons || ''} ${stayHay} ${trip.plan?.lodgingNotes || ''} ${trip.plan?.experiences || ''} ${prefs?.tripNotes?.[trip.id] || ''} ${pqHay}`;
@@ -80,8 +82,8 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         : null;
       push({
         id: `trip-${trip.id}`,
-        category: pq ? '신혼여행 · 실견적' : '신혼여행',
-        icon: '✈️',
+        category: pq ? '신혼여행 · 실견적' : '세부 플랜',
+        icon: '🇵🇭',
         title: trip.title,
         subtitle: [
           trip.country || '',
@@ -326,8 +328,8 @@ export function openGlobalSearchModal(ctx) {
     type: 'search',
     id: 'global-search-input',
     class: 'global-search-input',
-    placeholder: '메뉴, 스튜디오 30곳, 하객 이름, 세부·발리, 혼수, 산전검사 등 검색…',
-    'aria-label': '전체 메뉴·스튜디오·기록·여행·꿀팁 통합 검색',
+    placeholder: '메뉴, 스튜디오 30곳, 하객 이름, 세부 리조트·맛집·긴급, 혼수, 산전검사 등 검색…',
+    'aria-label': '전체 메뉴·스튜디오·기록·세부 여행·꿀팁 통합 검색',
     autocomplete: 'off'
   });
   const quickChips = E('div', { class: 'global-search-chips' },
@@ -336,8 +338,9 @@ export function openGlobalSearchModal(ctx) {
       ['예산', '📊 통합 예산'],
       ['하객', '👥 하객·RSVP'],
       ['축의대', '⚡ 축의대 빠른 입력'],
-      ['세부', '✈️ 세부 후보'],
-      ['발리', '✈️ 발리 후보'],
+      ['세부', '🇵🇭 세부 백과·플랜'],
+      ['미쉐린', '🍽️ 세부 맛집·쇼핑'],
+      ['긴급', '🚨 세부 긴급·병원'],
       ['산전검사', '🩺 산전검사 지원금'],
       ['결혼축하금', '🏛️ 순천 200만 원']
     ].map(([kw, label]) => button(label, () => {
@@ -387,12 +390,12 @@ export function openGlobalSearchModal(ctx) {
       studios: studiosData
     });
     if (activeIndex >= currentItems.length) activeIndex = 0;
-    const tripCount = (contentData?.honeymoon || []).length;
+    const cebuCount = (contentData?.honeymoon || []).filter(isConfirmedCebuSearchTrip).length;
     const studioCount = studiosData.length || 30;
     const tipCount = (contentData?.tips || []).length || 50;
     countEl.textContent = input.value.trim()
       ? `검색 결과 ${currentItems.length}건 (↑↓ 이동 · Enter로 바로 가기)`
-      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·${tripCount}개 여행·${tipCount}개 꿀팁·개인 기록까지 함께 검색됩니다)`;
+      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·세부 ${cebuCount}개 플랜·${tipCount}개 꿀팁·개인 기록까지 함께 검색됩니다)`;
     if (!currentItems.length) {
       listWrap.replaceChildren(E('p', { class: 'small muted global-search-empty' }, '일치하는 메뉴나 기록이 없습니다. 다른 키워드로 검색해 보세요.'));
       return;

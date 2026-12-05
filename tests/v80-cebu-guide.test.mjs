@@ -15,8 +15,8 @@ import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v80: CEBU_RESORT_CATALOG covers 8 resorts with valid official HTTPS URLs and valid linkedTripId refs', () => {
-  assert.equal(CEBU_RESORT_CATALOG.length, 8);
+test('v80: CEBU_RESORT_CATALOG covers 12 verified resorts across 4 zones with valid official HTTPS URLs and linkedTripId refs', () => {
+  assert.equal(CEBU_RESORT_CATALOG.length, 12);
   const tripIds = new Set(site.honeymoon.map(t => t.id));
   for (const resort of CEBU_RESORT_CATALOG) {
     assert.ok(resort.id && resort.name && resort.zone && resort.zoneLabel && resort.roomPick && resort.diningSpa && resort.strength && resort.caution);
@@ -24,11 +24,11 @@ test('v80: CEBU_RESORT_CATALOG covers 8 resorts with valid official HTTPS URLs a
     assert.ok(tripIds.has(resort.linkedTripId), `linkedTripId ${resort.linkedTripId} must exist in site.honeymoon`);
   }
   const zones = new Set(CEBU_RESORT_CATALOG.map(r => r.zone));
-  assert.deepEqual([...zones].sort(), ['city', 'maribago', 'punta']);
+  assert.deepEqual([...zones].sort(), ['bohol', 'city', 'maribago', 'punta']);
 });
 
-test('v80: CEBU_SAMPLE_ITINERARIES defines 3 full 7-day schedules and buildCebuItineraryText formats them cleanly', () => {
-  assert.equal(CEBU_SAMPLE_ITINERARIES.length, 3);
+test('v80: CEBU_SAMPLE_ITINERARIES defines 5 full 7-day schedules and buildCebuItineraryText formats them cleanly', () => {
+  assert.equal(CEBU_SAMPLE_ITINERARIES.length, 5);
   for (const plan of CEBU_SAMPLE_ITINERARIES) {
     assert.equal(plan.days.length, 7, `${plan.key} itinerary must cover all 7 days`);
     const text = buildCebuItineraryText(plan.key);
@@ -37,18 +37,18 @@ test('v80: CEBU_SAMPLE_ITINERARIES defines 3 full 7-day schedules and buildCebuI
   }
 });
 
-test('v80: Cebu tours, dining, practical guide, 8 agency questions, and 8 packing items are complete', () => {
-  assert.equal(CEBU_TOURS_AND_DINING.tours.length, 5);
-  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 8);
+test('v80: Cebu tours, dining, practical guide, 10 agency questions, and 12 packing items are complete', () => {
+  assert.equal(CEBU_TOURS_AND_DINING.tours.length, 8);
+  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 12);
   assert.equal(CEBU_PRACTICAL_GUIDE.lastDayTimeline.length, 6);
   assert.equal(CEBU_PRACTICAL_GUIDE.essentials.length, 6);
-  assert.equal(CEBU_AGENCY_QUESTIONS.length, 8);
+  assert.equal(CEBU_AGENCY_QUESTIONS.length, 10);
 
   const qText = buildCebuQuestionsText();
-  assert.ok(qText.includes('심야 귀국편') && qText.includes('8. '));
+  assert.ok(qText.includes('심야 귀국편') && qText.includes('10. '));
 
   const cebuPacking = REGION_PACKING_SUGGESTIONS.cebu;
-  assert.equal(cebuPacking.items.length, 8);
+  assert.equal(cebuPacking.items.length, 12);
   assert.ok(cebuPacking.items.some(it => it.title.includes('멀티어댑터')));
   assert.ok(cebuPacking.items.some(it => it.title.includes('eTravel')));
 });

@@ -16,7 +16,7 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-83';
+} from './ledger.js?v=wedding-features-84';
 
 export {
   guestListSummary,
@@ -467,8 +467,11 @@ export function collectMasterTimeline({ content = {}, prefs = {}, studio = null,
     });
   }
 
-  // 3. Honeymoon
+  // 3. Honeymoon (confirmed Cebu)
   const trips = content?.honeymoon || [];
+  const isCebuTrip = t => /cebu|세부|막탄|보홀|필리핀/i.test(`${t?.id || ''} ${t?.title || ''} ${t?.country || ''}`);
+  const cebuTrips = trips.filter(isCebuTrip);
+  const activeTrips = cebuTrips.length ? cebuTrips : trips;
   const selectedTrip = trips.find(t => t.id === prefs?.tripSelected);
   if (selectedTrip?.startDate && VALID_YMD.test(selectedTrip.startDate)) {
     push({
@@ -478,20 +481,23 @@ export function collectMasterTimeline({ content = {}, prefs = {}, studio = null,
       category: '✈️ 신혼여행',
       title: `신혼여행 · ${selectedTrip.title}`,
       detail: selectedTrip.endDate ? `${selectedTrip.startDate} ~ ${selectedTrip.endDate} (최종 선택)` : '최종 선택 여행 출발',
-      location: selectedTrip.country || '',
+      location: selectedTrip.country || '필리핀 세부',
       route: 'honeymoon'
     });
-  } else if (trips.length && VALID_YMD.test(trips[0]?.startDate || '')) {
-    const start = trips[0].startDate;
-    const end = VALID_YMD.test(trips[0]?.endDate || '') ? trips[0].endDate : '';
-    if (trips.every(t => t.startDate === start && (t.endDate || '') === end)) {
+  } else if (activeTrips.length && VALID_YMD.test(activeTrips[0]?.startDate || '')) {
+    const start = activeTrips[0].startDate;
+    const end = VALID_YMD.test(activeTrips[0]?.endDate || '') ? activeTrips[0].endDate : '';
+    if (activeTrips.every(t => t.startDate === start && (t.endDate || '') === end)) {
       push({
         id: 'master-honeymoon-window',
         date: start,
         endDate: end && end >= start ? end : '',
         category: '✈️ 신혼여행',
-        title: '신혼여행 출국·귀국 예정 기간',
-        detail: end ? `${start} ~ ${end} · 후보 ${trips.length}곳 검토 중` : `후보 ${trips.length}곳 검토 중`,
+        title: cebuTrips.length ? '🇵🇭 세부 신혼여행 출국·귀국 예정 기간' : '신혼여행 출국·귀국 예정 기간',
+        detail: cebuTrips.length
+          ? (end ? `${start} ~ ${end} · 세부 확정 (${cebuTrips.length}개 플랜 검토 중)` : `세부 확정 (${cebuTrips.length}개 플랜 검토 중)`)
+          : (end ? `${start} ~ ${end} · 후보 ${activeTrips.length}곳 검토 중` : `후보 ${activeTrips.length}곳 검토 중`),
+        location: cebuTrips.length ? '필리핀 세부 (막탄-세부 국제공항)' : '',
         route: 'honeymoon'
       });
     }
@@ -795,21 +801,26 @@ export function weddingPhaseInfo({ content = {}, prefs = {}, studio = null, now 
     };
   }
 
+  const cebuCount = trips.filter(t => /cebu|세부|막탄|보홀|필리핀/i.test(`${t?.id || ''} ${t?.title || ''} ${t?.country || ''}`)).length;
   return {
     phase: 'pre-shoot',
     badge: `🌿 웨딩 준비 집중 보드 · 촬영 ${shootDiff !== null ? `D-${shootDiff}` : '예정'}${weddingDiff !== null ? ` · 본식 D-${weddingDiff}` : ''}`,
-    title: '라크마 촬영 준비 · 산전검사 · 신혼여행 큰 틀을 차근차근 다져요',
-    subtitle: '촬영 무료 변경 기한과 산전검사 지원금 신청, 신혼여행 후보 비교와 6대 예산을 먼저 정리해 두면 이후가 훨씬 편해집니다.',
+    title: '라크마 촬영 준비 · 산전검사 · 세부 신혼여행 큰 틀을 차근차근 다져요',
+    subtitle: '촬영 무료 변경 기한과 산전검사 지원금 신청, 확정된 세부 신혼여행 플랜 비교와 6대 예산을 먼저 정리해 두면 이후가 훨씬 편해집니다.',
     metrics: [
       `라크마 촬영 ${shootDate} (${shootTotal ? `준비물 ${shootDone}/${shootTotal}` : '공식 가이드'}${outfitCount ? ` · 착장 ${outfitCount}벌` : ''})`,
-      selectedTrip ? `신혼여행 확정: ${selectedTrip.title}` : `신혼여행 후보 ${trips.length}곳${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'}`,
+      selectedTrip
+        ? `신혼여행 확정: ${selectedTrip.title}`
+        : (cebuCount
+          ? `신혼여행: 🇵🇭 세부 확정 (${cebuCount}개 플랜${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'})`
+          : `신혼여행 후보 ${trips.length}곳${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'}`),
       `청첩장 발행 준비도 ${invReadyCount}/8`,
       ...(bgmReady > 0 ? [`본식 BGM ${bgmReady}/9 완료`] : [])
     ],
     actions: [
       { label: '📸 라크마 촬영 가이드', route: 'studios', primary: true },
       { label: '🩺 산전검사 · 지원금', route: 'prenatal', subTab: 'subsidy' },
-      { label: '✈️ 신혼여행 비교', route: 'honeymoon' },
+      { label: '🇵🇭 세부 신혼여행', route: 'honeymoon' },
       { label: '💰 통합 예산 관리', route: 'tips', subTab: 'budget' }
     ]
   };

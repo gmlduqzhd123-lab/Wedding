@@ -183,6 +183,12 @@ export function tripRegionInfo(item = {}) {
   return REGION_DEFS[6];
 }
 
+export const CONFIRMED_HONEYMOON_REGION = 'cebu';
+
+export function isConfirmedHoneymoonTrip(item = {}) {
+  return tripRegionInfo(item).key === CONFIRMED_HONEYMOON_REGION;
+}
+
 export function isCoreRegionTrip(item = {}) {
   return CORE_REGION_KEYS.includes(tripRegionInfo(item).key);
 }
@@ -402,14 +408,18 @@ export const REGION_PACKING_SUGGESTIONS = {
   cebu: {
     label: '🇵🇭 세부 맞춤 필수 준비물',
     items: [
-      { category: '📄 필수 서류·결제', title: '필리핀 공식 전자입국신고서(eTravel, etravel.gov.ph 무료) QR 및 여권(유효기간 6개월+)' },
-      { category: '📄 필수 서류·결제', title: '트래블카드(PHP 환전·ATM) + 팁·호핑·로컬맛집용 소액 페소(PHP)/달러 현금' },
-      { category: '🔌 전자기기·통신', title: '그랩(Grab) 앱 사전 설치·카드 등록 및 필리핀 eSIM(Globe/Smart)' },
-      { category: '🔌 전자기기·통신', title: '220V 멀티어댑터(A/B/C 겸용 — 구형 11자 콘센트 대비) 및 보조배터리' },
-      { category: '🏖️ 의류·해변 용품', title: '호핑·스노클링용 방수팩·아쿠아슈즈·래시가드·여분 수영복(2벌+)' },
-      { category: '🏖️ 의류·해변 용품', title: '심야 귀국용 편한 갈아입을 옷·기내 얇은 겉옷 및 마사지 전후 세면 파우치' },
-      { category: '💊 상비약·세면·기타', title: '6월 스콜 대비 접이식 우양산, 여행용 샤워기 필터 및 모기기피제' },
-      { category: '💊 상비약·세면·기타', title: '배멀미약(호핑·보홀 페리용)·정장제/지사제 및 산호 친화 선크림·수딩젤' }
+      { category: '📄 필수 서류·결제', title: '필리핀 공식 전자입국신고서(eTravel, etravel.gov.ph 무료) 도착 72시간 전 QR 스크린샷 & 여권(6개월+)' },
+      { category: '📄 필수 서류·결제', title: '트래블카드(PHP ATM 출금) + USD 100달러 신권·소액 페소(20·50·100 PHP 팁·항구 터미널피용)' },
+      { category: '📄 필수 서류·결제', title: '여권 사본 · 영문 여행자보험 증서 · 항공/리조트/호핑 바우처 오프라인 저장 (청첩장 사본 포함)' },
+      { category: '🔌 전자기기·통신', title: '그랩(Grab) 앱 한국 사전 가입·카드 등록 · 필리핀 Globe/Smart eSIM & 오프라인 구글맵' },
+      { category: '🔌 전자기기·통신', title: '220V 멀티어댑터(A/C 겸용 — 구형 11자 콘센트 대비) · 보조배터리(기내 반입) · 멀티탭' },
+      { category: '🔌 전자기기·통신', title: '스마트폰 방수팩 · 액션캠/부력봉 · 호핑/캐녀닝용 10~20L 방수 드라이백' },
+      { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-Safe) 선크림 · 아쿠아슈즈 · 래시가드 · 여분 수영복 2벌+ (호핑·오슬롭·캐녀닝)' },
+      { category: '🏖️ 의류·해변 용품', title: '얇은 긴팔 가디건·바람막이 (오션젯 페리·공항·몰 강냉방 & TOPS 전망대 저녁 바람 대비)' },
+      { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜 대비 접이식 우양산 + 심야 귀국 0.5박용 편한 여벌 옷·기내 세면 파우치' },
+      { category: '💊 상비약·세면·기타', title: '여행용 샤워기 필터 & 여분 리필 2개 (막탄·세부 석회질·수질 민감 커플 필수)' },
+      { category: '💊 상비약·세면·기타', title: '배멀미약(호핑 방카·보홀 오션젯·남부 차량용) + 지사제·정장제·수분전해질(물갈이 대비)' },
+      { category: '💊 상비약·세면·기타', title: '모기기피제(DEET/이카리딘 · 뎅기열 예방) · 애프터썬 알로에 수딩젤 · 방수 밴드/소독약' }
     ]
   },
   bali: {

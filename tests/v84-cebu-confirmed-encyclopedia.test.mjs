@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  CEBU_ZONE_OVERVIEW,
+  CEBU_RESORT_CATALOG,
+  CEBU_SAMPLE_ITINERARIES,
+  CEBU_TOURS_AND_DINING,
+  CEBU_SHOPPING_AND_SPA,
+  CEBU_TRANSPORT_AND_COSTS,
+  CEBU_SAFETY_AND_EMERGENCY,
+  CEBU_BOOKING_TIMELINE,
+  CEBU_PRACTICAL_GUIDE,
+  CEBU_AGENCY_QUESTIONS,
+  setCebuActiveTab,
+  getCebuActiveTab,
+  buildCebuItineraryText,
+  buildCebuQuestionsText,
+  buildCebuEmergencyCardText,
+  buildCebuPrintSheetData
+} from '../assets/js/cebu-guide.js';
+import {
+  CONFIRMED_HONEYMOON_REGION,
+  isConfirmedHoneymoonTrip,
+  REGION_PACKING_SUGGESTIONS
+} from '../assets/js/travel.js';
+import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
+import { collectMasterTimeline, weddingPhaseInfo } from '../assets/js/planning.js';
+
+const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
+
+test('v84: Confirmed Cebu destination identifies all 10 Cebu plans and separates 30 hidden archive trips', () => {
+  assert.equal(CONFIRMED_HONEYMOON_REGION, 'cebu');
+  const cebuTrips = site.honeymoon.filter(isConfirmedHoneymoonTrip);
+  const hiddenTrips = site.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
+  assert.equal(cebuTrips.length, 10, 'site.json must retain all 10 Cebu plans');
+  assert.equal(hiddenTrips.length, 30, 'site.json must preserve 30 hidden non-Cebu trips for archive safety');
+});
+
+test('v84: Exhaustive 7-tab Cebu encyclopedia covers zones, 12 resorts, 5 courses, 8 tours, 12 dining, spa/shopping, transport/tipping, safety/emergency/phrases, and booking roadmap', () => {
+  assert.equal(CEBU_ZONE_OVERVIEW.length, 4);
+  assert.equal(CEBU_RESORT_CATALOG.length, 12);
+  for (const r of CEBU_RESORT_CATALOG) {
+    assert.match(r.url, /^https:\/\//);
+    assert.ok(r.budgetBand.includes('확정가 아님'), `Resort ${r.id} budget band must disclaim provisional rate`);
+  }
+
+  assert.equal(CEBU_SAMPLE_ITINERARIES.length, 5);
+  assert.deepEqual(CEBU_SAMPLE_ITINERARIES.map(i => i.key), ['relax', 'bohol', 'adventure', 'city-luxury', 'private-villa']);
+  for (const it of CEBU_SAMPLE_ITINERARIES) {
+    assert.equal(it.days.length, 7);
+    assert.ok(buildCebuItineraryText(it.key).includes('세부'));
+  }
+
+  assert.equal(CEBU_TOURS_AND_DINING.tours.length, 8);
+  assert.equal(CEBU_TOURS_AND_DINING.dining.length, 12);
+  assert.equal(CEBU_TOURS_AND_DINING.dining.filter(d => d.category === 'michelin').length, 6, 'Must list 6 verified Michelin Guide 2026 Cebu spots');
+
+  assert.equal(CEBU_SHOPPING_AND_SPA.spaCompare.length, 2);
+  assert.equal(CEBU_SHOPPING_AND_SPA.malls.length, 5);
+  assert.equal(CEBU_SHOPPING_AND_SPA.souvenirs.length, 8);
+
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.airlines.length, 3);
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.routes.length, 6);
+  assert.ok(CEBU_TRANSPORT_AND_COSTS.routes.some(r => r.cost.includes('107 PHP')), 'Must include verified CCLEX 107 PHP Class 1 toll');
+  assert.ok(CEBU_TRANSPORT_AND_COSTS.routes.some(r => r.cost.includes('25 PHP') && r.cost.includes('30 PHP')), 'Must include verified OceanJet Pier 1 / Bohol terminal fees');
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.currencyGuide.length, 2);
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.tippingTable.length, 6);
+  assert.equal(CEBU_TRANSPORT_AND_COSTS.dailyBudgetGuide.length, 3);
+
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.weatherCloth.length, 2);
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.safetyRules.length, 3);
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.length, 6);
+  const emergencyText = buildCebuEmergencyCardText();
+  assert.ok(emergencyText.includes('+63-32-231-1516') && emergencyText.includes('+63-917-808-3907'), 'Must include verified Korean Consulate in Cebu contacts');
+  assert.ok(emergencyText.includes('ARC Hospitals') && emergencyText.includes('Chong Hua Hospital'), 'Must include verified Mactan/Cebu 24h hospitals');
+  assert.equal(CEBU_SAFETY_AND_EMERGENCY.phrases.length, 10);
+
+  assert.equal(CEBU_BOOKING_TIMELINE.length, 6);
+  assert.equal(CEBU_AGENCY_QUESTIONS.length, 10);
+  assert.ok(buildCebuQuestionsText().includes('10. '));
+  assert.equal(CEBU_PRACTICAL_GUIDE.officialLinks.length, 7);
+  for (const [, href] of CEBU_PRACTICAL_GUIDE.officialLinks) assert.match(href, /^https:\/\//);
+
+  const printSheet = buildCebuPrintSheetData('city-luxury');
+  assert.equal(printSheet.itinerary.key, 'city-luxury');
+  assert.equal(printSheet.emergencyContacts.length, 6);
+  assert.equal(printSheet.questions.length, 10);
+
+  setCebuActiveTab('safety');
+  assert.equal(getCebuActiveTab(), 'safety');
+  setCebuActiveTab('invalid-tab');
+  assert.equal(getCebuActiveTab(), 'safety');
+  setCebuActiveTab('resorts');
+  assert.equal(getCebuActiveTab(), 'resorts');
+});
+
+test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focus on confirmed Cebu while hiding non-Cebu destinations', () => {
+  assert.equal(REGION_PACKING_SUGGESTIONS.cebu.items.length, 12);
+
+  // Unquoted non-Cebu destinations must be hidden from Global Search
+  for (const hiddenTerm of ['짐바란', '와이키키', '투몬', '깜라인', '호이안']) {
+    const hits = searchWeddingWorkspace(hiddenTerm, { content: site });
+    assert.equal(hits.some(h => h.route === 'honeymoon'), false, `Hidden non-Cebu term "${hiddenTerm}" must not surface in Global Search`);
+  }
+
+  // Cebu encyclopedia tabs and Cebu plans must surface cleanly
+  const emergencyHits = searchWeddingWorkspace('영사관', { content: site });
+  assert.ok(emergencyHits.some(h => h.action === 'cebu-tab:safety'));
+  const michelinHits = searchWeddingWorkspace('하우스오브레촌', { content: site });
+  assert.ok(michelinHits.some(h => h.action === 'cebu-tab:dining'));
+  const cebuTripHits = searchWeddingWorkspace('크림슨', { content: site });
+  assert.ok(cebuTripHits.some(h => h.focusTripId === 'cebu-crimson-villa'));
+
+  // Master timeline and phase focus reflect confirmed Cebu
+  const timeline = collectMasterTimeline({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
+  const honeyEvent = timeline.find(e => e.id === 'master-honeymoon-window');
+  assert.ok(honeyEvent && honeyEvent.title.includes('세부') && honeyEvent.detail.includes('10개 플랜'));
+
+  const phase = weddingPhaseInfo({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
+  assert.ok(phase.metrics.some(m => m.includes('세부 확정') && m.includes('10개 플랜')));
+});

@@ -113,22 +113,22 @@ test('v83: Nha Trang & Da Nang 5-tab deep guides, 6-item packing presets, A4 pri
 
     assert.equal(REGION_PACKING_SUGGESTIONS[key].items.length, 6, `${key} packing suggestions must include 6 items`);
     const hits = searchWeddingWorkspace(`${key === 'nhatrang' ? '나트랑' : '다낭'} 딥가이드`, { content: site });
-    assert.ok(hits.some(h => h.route === 'honeymoon' && h.action === `dest-guide:${key}`));
+    assert.equal(hits.some(h => h.action === `dest-guide:${key}`), false, `Confirmed Cebu mode must hide ${key} global search shortcut`);
   }
 });
 
-test('v83: photo viewer save button, core-guide tablist keyboard nav, and planner print exclusions are wired', () => {
+test('v83: photo viewer save button, Cebu tablist keyboard nav, and planner print exclusions are wired', () => {
   const viewerSrc = readFileSync(new URL('../assets/js/photo-viewer.js', import.meta.url), 'utf8');
   assert.ok(viewerSrc.includes('photo-download-btn'));
   assert.match(viewerSrc, /E\('div',\s*\{\s*class:\s*'viewer-controls'\s*\},\s*previous,[\s\S]*saveBtn,\s*next\)/, 'previous and next must remain first/last child in .viewer-controls');
 
-  const toolsSrc = readFileSync(new URL('../assets/js/travel-tools-ui.js', import.meta.url), 'utf8');
-  const tabBarMatch = toolsSrc.match(/enhanceTablistKeyboard\(E\('div',\s*\{[^}]*'core-guide-tabs'[\s\S]*?role:\s*'tablist'[\s\S]*?role:\s*'tab'[\s\S]*?'aria-selected'/);
-  assert.ok(tabBarMatch, 'core-guide-tabs must use enhanceTablistKeyboard with role=tablist/tab/aria-selected');
-  assert.equal(tabBarMatch[0].includes('aria-pressed'), false, 'core-guide-tab buttons with role="tab" must not include aria-pressed');
+  const cebuSrc = readFileSync(new URL('../assets/js/cebu-guide.js', import.meta.url), 'utf8');
+  const tabBarMatch = cebuSrc.match(/enhanceTablistKeyboard\(E\('div',\s*\{[^}]*'cebu-deep-tabs'[\s\S]*?role:\s*'tablist'[\s\S]*?role:\s*'tab'[\s\S]*?'aria-selected'/);
+  assert.ok(tabBarMatch, 'cebu-deep-tabs must use enhanceTablistKeyboard with role=tablist/tab/aria-selected');
+  assert.equal(tabBarMatch[0].includes('aria-pressed'), false, 'cebu-deep-tab buttons with role="tab" must not include aria-pressed');
 
   const plannerCss = readFileSync(new URL('../assets/css/planner.css', import.meta.url), 'utf8');
-  for (const sel of ['.phase-focus-actions', '.checklist-controls', '.checklist-head-actions', '.prenatal-date-inputs', '.ledger-filter-controls', '.core-guide-header-actions', '.core-guide-tabs', '.more-region-chips']) {
+  for (const sel of ['.phase-focus-actions', '.checklist-controls', '.checklist-head-actions', '.prenatal-date-inputs', '.ledger-filter-controls', '.confirmed-cebu-actions', '.honeymoon-archive-drawer', '.more-region-chips']) {
     assert.ok(plannerCss.includes(sel), `planner.css @media print must hide ${sel}`);
   }
 });

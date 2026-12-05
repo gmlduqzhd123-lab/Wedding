@@ -1,10 +1,8 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-83';
-import { safeUrl, validDate } from './content.js?v=wedding-features-83';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-83';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-83';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-84';
+import { safeUrl, validDate } from './content.js?v=wedding-features-84';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-84';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-84';
 import {
-  CORE_REGION_KEYS,
-  MORE_DESTINATION_NOTES,
   COST_LABELS,
   budgetSummary,
   staySummary,
@@ -18,40 +16,41 @@ import {
   climateBadgeInfo,
   tripFlightBadge,
   tripRegionInfo,
-  isCoreRegionTrip,
+  isConfirmedHoneymoonTrip,
   isPoolvillaTrip,
   isNoShoppingTrip,
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-83';
+} from './travel.js?v=wedding-features-84';
 import {
   isPackingExpanded,
   setPackingExpanded,
   setPackingRegionOverride,
   renderDestinationDeepGuideDisclosure,
-  renderCoreDestinationGuide,
+  renderConfirmedCebuHub,
   openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
-  renderRegionMatrixSection,
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-83';
+} from './travel-tools-ui.js?v=wedding-features-84';
 
 export { tripFlightBadge };
 
 const SUPPORTED_DEEP_GUIDES = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
 
-export async function openDestinationDeepGuide(ctx, regionKey = 'cebu') {
+function isActiveCebuTrip(item) {
+  return isConfirmedHoneymoonTrip(item) || tripRegionInfo(item).key === 'other';
+}
+
+export async function openDestinationDeepGuide(ctx, regionKey = 'cebu', tabKey = '') {
   const targetKey = SUPPORTED_DEEP_GUIDES.includes(regionKey) ? regionKey : 'cebu';
-  if (targetKey === 'nhatrang' || targetKey === 'danang') {
-    moreDestinationsExpanded = true;
-    moreSubRegionFilter = targetKey;
-  } else if (tripRegionFilter !== 'all' && tripRegionFilter !== targetKey) {
-    tripRegionFilter = 'all';
+  if (targetKey !== 'cebu') {
+    archiveDestinationsExpanded = true;
+    archiveRegionFilter = targetKey;
   }
-  return openCoreDestinationDeepGuide(ctx, targetKey);
+  return openCoreDestinationDeepGuide(ctx, targetKey, tabKey);
 }
 
 let tripSort = 'recommended';
@@ -66,8 +65,8 @@ let overviewExpanded = false;
 let compareDiffOnly = false;
 let tripCompactMode = true;
 let tripVisibleLimit = null;
-let moreDestinationsExpanded = false;
-let moreSubRegionFilter = 'all';
+let archiveDestinationsExpanded = false;
+let archiveRegionFilter = 'all';
 
 export function defaultTripPageStep(width = typeof window !== 'undefined' ? window.innerWidth : 1280) {
   return width <= 680 ? 6 : 12;
@@ -82,16 +81,16 @@ function sortTripList(trips) {
 export function ensureTripVisible(ctx, tripId) {
   const target = (ctx.getContent()?.honeymoon || []).find(item => item.id === tripId);
   if (!target) return false;
-  if (!isCoreRegionTrip(target)) {
-    const changed = !moreDestinationsExpanded || moreSubRegionFilter !== 'all';
-    moreDestinationsExpanded = true;
-    moreSubRegionFilter = 'all';
+  if (!isActiveCebuTrip(target)) {
+    const changed = !archiveDestinationsExpanded || archiveRegionFilter !== 'all';
+    archiveDestinationsExpanded = true;
+    archiveRegionFilter = 'all';
     return changed;
   }
   const step = defaultTripPageStep();
   if (tripVisibleLimit === null) tripVisibleLimit = step;
-  const orderedCore = sortedTrips(ctx).filter(isCoreRegionTrip);
-  const idx = orderedCore.findIndex(item => item.id === tripId);
+  const orderedActive = sortedTrips(ctx).filter(isActiveCebuTrip);
+  const idx = orderedActive.findIndex(item => item.id === tripId);
   if (idx >= tripVisibleLimit) {
     tripVisibleLimit = Math.ceil((idx + 1) / step) * step;
     return true;
@@ -187,7 +186,7 @@ export function resetTripFilters() {
   tripAgencyFilter = 'all';
   tripSearchQuery = '';
   tripVisibleLimit = defaultTripPageStep();
-  moreSubRegionFilter = 'all';
+  archiveRegionFilter = 'all';
 }
 
 function matchesTripPool(ctx, item, omitKey = '') {
@@ -408,7 +407,7 @@ function selectedTripSummary(ctx) {
   const prefs = ctx.getPrefs();
   const main = ctx.getMain();
   const item = content.honeymoon.find(trip => trip.id === prefs.tripSelected);
-  if (!item) return E('p', { class: 'form-note' }, '최종 선택한 여행지가 없습니다. 후보의 최종 선택 버튼으로 이 기기에 저장할 수 있어요.');
+  if (!item) return E('p', { class: 'form-note' }, '🇵🇭 신혼여행지는 세부로 확정되었습니다. 아래 세부 플랜 카드에서 최종 예약할 상품의 [최종 선택] 버튼을 눌러 이 기기에 고정해 두세요.');
   const note = prefs.tripNotes?.[item.id] || '';
   const pq = prefs.tripQuotes?.[item.id] || null;
   const pqInfo = pq ? formatTripQuoteDelta(item, pq) : null;
@@ -893,9 +892,8 @@ function tripSortControl(ctx) {
   const content = ctx.getContent();
   const guestMode = ctx.isGuestMode();
   const main = ctx.getMain();
-  const coreTrips = content.honeymoon.filter(isCoreRegionTrip);
-  const extraTrips = content.honeymoon.filter(item => !isCoreRegionTrip(item));
-  const select = E('select', { id: 'trip-sort', 'aria-label': '여행 후보 정렬' }, [['recommended', '추천순'], ['budget-low', '계획예산 낮은 순'], ['budget-high', '계획예산 높은 순']].map(([value, label]) => E('option', { value }, label)));
+  const activeTrips = content.honeymoon.filter(isActiveCebuTrip);
+  const select = E('select', { id: 'trip-sort', 'aria-label': '세부 플랜 정렬' }, [['recommended', '추천순'], ['budget-low', '계획예산 낮은 순'], ['budget-high', '계획예산 높은 순']].map(([value, label]) => E('option', { value }, label)));
   select.value = tripSort;
   select.addEventListener('change', () => {
     const before = select.getBoundingClientRect().top;
@@ -905,13 +903,11 @@ function tripSortControl(ctx) {
     target.focus({ preventScroll: true });
     window.scrollBy(0, target.getBoundingClientRect().top - before);
   });
-  const agencyPool = coreTrips.filter(item => matchesTripPool(ctx, item, 'agency'));
-  const regionPool = coreTrips.filter(item => matchesTripPool(ctx, item, 'region'));
-  const quickPool = coreTrips.filter(item => matchesTripPool(ctx, item, 'quick'));
-  const extraPool = extraTrips.filter(item => matchesTripPool(ctx, item, 'region'));
+  const agencyPool = activeTrips.filter(item => matchesTripPool(ctx, item, 'agency'));
+  const quickPool = activeTrips.filter(item => matchesTripPool(ctx, item, 'quick'));
   const knownAgencyKeys = new Set(['fit', 'hanatour', 'modetour', 'interpark', 'ybtour', 'kyowon']);
   const extraAgencies = [];
-  for (const item of content.honeymoon) {
+  for (const item of activeTrips) {
     const style = tripStyleInfo(item);
     if (style.isPackage && !knownAgencyKeys.has(style.agencyKey) && !extraAgencies.some(([k]) => k === style.agencyKey)) {
       extraAgencies.push([style.agencyKey, style.agencyKey === 'package' ? '기타 패키지' : style.agencyLabel]);
@@ -927,8 +923,8 @@ function tripSortControl(ctx) {
     ['ybtour', `📦 노랑풍선 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'ybtour').length})`],
     ['kyowon', `📦 교원투어 여행이지 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'kyowon').length})`],
     ...extraAgencies.map(([key, label]) => [key, `📦 ${label} (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === key).length})`])
-  ].filter(([key]) => key === 'all' || tripAgencyFilter === key || content.honeymoon.some(item => matchesTripAgency(item, key)));
-  const agencySelect = E('select', { id: 'trip-agency-filter', 'aria-label': '여행 형태 및 여행사 필터' }, agencyOptions.map(([value, label]) => E('option', { value }, label)));
+  ].filter(([key]) => key === 'all' || tripAgencyFilter === key || activeTrips.some(item => matchesTripAgency(item, key)));
+  const agencySelect = E('select', { id: 'trip-agency-filter', 'aria-label': '세부 여행 형태 및 여행사 필터' }, agencyOptions.map(([value, label]) => E('option', { value }, label)));
   agencySelect.value = agencyOptions.some(([v]) => v === tripAgencyFilter) ? tripAgencyFilter : 'all';
   agencySelect.addEventListener('change', () => {
     const before = agencySelect.getBoundingClientRect().top;
@@ -942,8 +938,8 @@ function tripSortControl(ctx) {
   const search = searchBox({
     id: 'trip-search',
     value: tripSearchQuery,
-    placeholder: '리조트·풀빌라·여행사·지역 검색 (예: 샹그릴라, 아야나, 나트랑, 노쇼핑)',
-    ariaLabel: '신혼여행 후보 검색',
+    placeholder: '세부 리조트·코스·여행사 검색 (예: 샹그릴라, 크림슨, 보홀, 누스타, 오슬롭, 노쇼핑)',
+    ariaLabel: '세부 신혼여행 플랜 검색',
     onInput: (val, el) => {
       const before = el.getBoundingClientRect().top, start = el.selectionStart, end = el.selectionEnd;
       tripSearchQuery = val;
@@ -990,7 +986,7 @@ function tripSortControl(ctx) {
     target?.focus({ preventScroll: true });
     if (target) window.scrollBy(0, target.getBoundingClientRect().top - before);
   });
-  const filterSource = coreTrips.length ? coreTrips : content.honeymoon;
+  const filterSource = activeTrips;
   const hasSubset = key => {
     const matched = filterSource.filter(item => matchesTripQuickFilter(item, key)).length;
     return (matched > 0 && matched < filterSource.length) || tripQuickFilter === key;
@@ -1010,7 +1006,7 @@ function tripSortControl(ctx) {
     ...(hasAny('noshopping') ? [['noshopping', `🚫 노쇼핑 (${quickPool.filter(item => matchesTripQuickFilter(item, 'noshopping')).length})`]] : []),
     ...(hasSubset('longstay') ? [['longstay', `🏖️ 6~7박 (${quickPool.filter(item => matchesTripQuickFilter(item, 'longstay')).length})`]] : [])
   ];
-  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '여행지 핵심 조건 빠른 필터' },
+  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '세부 플랜 핵심 조건 빠른 필터' },
     quickFilters.map(([key, label]) => E('button', {
       type: 'button',
       class: 'button quiet trip-filter-chip',
@@ -1023,41 +1019,7 @@ function tripSortControl(ctx) {
         main.querySelector(`[data-trip-filter="${tripQuickFilter}"]`)?.focus({ preventScroll: true });
       }
     }, label)));
-  const regionDefs = [
-    ['all', '🌏 핵심 4곳 전체', regionPool.length],
-    ['cebu', '🇵🇭 세부', regionPool.filter(item => tripRegionKey(item) === 'cebu').length],
-    ['bali', '🇮🇩 발리', regionPool.filter(item => tripRegionKey(item) === 'bali').length],
-    ['hawaii', '🇺🇸 하와이', regionPool.filter(item => tripRegionKey(item) === 'hawaii').length],
-    ['guam', '🇬🇺 괌', regionPool.filter(item => tripRegionKey(item) === 'guam').length]
-  ].filter(([key]) => key === 'all' || tripRegionFilter === key || coreTrips.some(item => tripRegionKey(item) === key));
-  const moreJumpChip = extraTrips.length ? button(
-    `➕ 나머지 여행지 더보기 (${extraPool.length}) ↓`,
-    () => {
-      moreDestinationsExpanded = true;
-      ctx.render();
-      const sec = main.querySelector('.more-destinations-section');
-      if (sec) {
-        sec.open = true;
-        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    },
-    'button quiet trip-filter-chip trip-more-jump'
-  ) : null;
-  const regionBar = regionDefs.length > 2 ? E('div', { class: 'trip-quick-filters trip-region-filters', role: 'group', 'aria-label': '신혼여행 핵심 지역별 모아보기' },
-    regionDefs.map(([key, label, cnt]) => E('button', {
-      type: 'button',
-      class: 'button quiet trip-filter-chip',
-      'data-trip-region': key,
-      'aria-pressed': String(tripRegionFilter === key),
-      onclick: () => {
-        tripRegionFilter = tripRegionFilter === key && key !== 'all' ? 'all' : key;
-        tripVisibleLimit = defaultTripPageStep();
-        ctx.render();
-        main.querySelector(`[data-trip-region="${tripRegionFilter}"]`)?.focus({ preventScroll: true });
-      }
-    }, `${label} (${cnt})`)),
-    moreJumpChip) : null;
-  const coreVisibleCount = sortedTrips(ctx).filter(isCoreRegionTrip).length;
+  const activeVisibleCount = sortedTrips(ctx).filter(isActiveCebuTrip).length;
   const activeCount = activeTripFilterCount(guestMode);
   const resetBtn = activeCount ? button(`✕ 필터 초기화 (${activeCount})`, () => { resetTripFilters(); ctx.render(); $('#trip-sort')?.focus({ preventScroll: true }); }, 'filter-reset-chip') : null;
   const densityToggle = E('div', { class: 'density-toggle', role: 'group', 'aria-label': '여행 카드 보기 밀도' },
@@ -1073,9 +1035,6 @@ function tripSortControl(ctx) {
       'aria-pressed': String(!tripCompactMode),
       onclick: () => { if (tripCompactMode) { tripCompactMode = false; ctx.render(); } }
     }, '전체 상세'));
-  const countLabel = extraTrips.length && tripRegionFilter === 'all'
-    ? `핵심 ${coreVisibleCount} / ${coreTrips.length}곳 · 더보기 ${extraPool.length}곳`
-    : `${coreVisibleCount} / ${coreTrips.length}곳`;
   return E('div', { class: 'travel-tools' },
     E('div', { class: 'travel-search-row' }, search.wrap, agencySelect),
     E('div', { class: 'travel-tools-row' },
@@ -1086,22 +1045,19 @@ function tripSortControl(ctx) {
       guestMode ? null : E('label', { class: 'check-label', for: 'trip-quotes-only' }, quoteCheck, '🧾 실견적 있음'),
       densityToggle,
       resetBtn,
-      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, countLabel)),
-    regionBar,
+      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, `세부 플랜 ${activeVisibleCount} / ${activeTrips.length}곳`)),
     filterBar);
 }
 
 function travelOverview(ctx) {
   const content = ctx.getContent();
   const main = ctx.getMain();
-  const trips = [...content.honeymoon];
-  const ordered = sortTripList(trips).filter(item => item.plan?.comparisonNote);
+  const cebuTrips = content.honeymoon.filter(isActiveCebuTrip);
+  const ordered = sortTripList(cebuTrips).filter(item => item.plan?.comparisonNote);
   if (!ordered.length) return null;
   const directCount = ordered.filter(item => tripFlightBadge(item).direct).length;
   const pkgCount = ordered.filter(item => tripStyleInfo(item).isPackage).length;
   const fitCount = ordered.length - pkgCount;
-  const coreCount = ordered.filter(isCoreRegionTrip).length;
-  const extraCount = ordered.length - coreCount;
   const budgets = ordered.map(item => item.budget).filter(b => typeof b === 'number');
   const minBudget = budgets.length ? Math.round(Math.min(...budgets) / 10000).toLocaleString('ko-KR') : '';
   const maxBudget = budgets.length ? Math.round(Math.max(...budgets) / 10000).toLocaleString('ko-KR') : '';
@@ -1111,17 +1067,16 @@ function travelOverview(ctx) {
     ontoggle: event => { if (event.currentTarget.isConnected) overviewExpanded = event.currentTarget.open; }
   },
     E('summary', { class: 'travel-overview-summary' },
-      E('span', { class: 'travel-overview-summary-title' }, `📊 ${ordered.length}곳 요약 보드 & 항공·예산 산정 기준`),
+      E('span', { class: 'travel-overview-summary-title' }, `📊 세부 ${ordered.length}개 플랜 요약 보드 & 항공·예산 산정 기준`),
       E('span', { class: 'travel-overview-summary-chips' },
-        E('span', { class: 'spec-chip' }, extraCount ? `핵심 ${coreCount} · 더보기 ${extraCount}` : (pkgCount ? `자유 ${fitCount} · 패키지 ${pkgCount}` : `${ordered.length}곳`)),
-        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? `✈️ 전 노선 직항` : `✈️ 직항 ${directCount}곳`),
+        E('span', { class: 'spec-chip' }, pkgCount ? `자유 ${fitCount} · 패키지 ${pkgCount}` : `${ordered.length}개 플랜`),
+        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 인천↔막탄 직항' : `✈️ 직항 ${directCount}곳`),
         budgets.length ? E('span', { class: 'spec-chip highlight' }, `💰 ${minBudget}만~${maxBudget}만 원`) : null)),
     E('div', { class: 'travel-overview-body' },
-      E('p', { class: 'form-note honeymoon-note' }, `성인 2명·인천 출발 직항·일반석·객실 1실 기준(핵심 4곳: 세부·발리·하와이·괌 ${coreCount}곳${extraCount ? ` + 더보기: 나트랑·다낭 ${extraCount}곳` : ''}). 자유여행 가안(${fitCount}곳) 중 발리·하와이·괌·나트랑·다낭은 날짜 지정 항공·객실 조회 표시가에 기타 지출 목표와 예비비를 더한 배분이며, 세부 자유여행과 종합여행사 패키지·세미패키지 후보(${pkgCount}곳)는 공개 노선·상품 구성을 바탕으로 잡은 2027년 6월 계획예산 배분으로 실제 예약이나 확정 견적은 아닙니다. 기후 필터는 확인된 기준 월의 계절 경향이며 해당 기간의 날씨를 보장하지 않습니다.`),
+      E('p', { class: 'form-note honeymoon-note' }, `성인 2명·인천↔막탄(CEB) 직항·일반석·객실 1실 기준 세부 ${ordered.length}개 플랜(자유여행 조합 ${fitCount}종 + 5대 종합여행사 패키지·세미패키지 ${pkgCount}종)입니다. 공개 노선·상품 구성을 바탕으로 잡은 2027년 6월 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 기후 정보는 필리핀 기상청(PAGASA) 6월 평년 경향 기준입니다.`),
       E('ol', { class: 'overview-board' }, ordered.map(item => {
         const flight = tripFlightBadge(item);
         const style = tripStyleInfo(item);
-        const isExtra = !isCoreRegionTrip(item);
         return E('li', {},
           E('div', { class: 'overview-row-top' },
             button(item.title, () => {
@@ -1135,7 +1090,7 @@ function travelOverview(ctx) {
                 ctx.focusTrip(item.id);
               }
             }, 'text-button'),
-            E('span', { class: 'small muted' }, isExtra ? `${item.country || ''} · 더보기` : (item.country || '')),
+            E('span', { class: 'small muted' }, item.country || '필리핀 세부'),
             E('strong', {}, '2인 목표 ' + won(item.budget))),
           E('div', { class: 'overview-meta' },
             E('span', { class: 'spec-chip' + (style.isPackage ? ' highlight' : '') }, style.shortBadge),
@@ -1215,7 +1170,7 @@ function renderTripCard(ctx, item) {
   const style = tripStyleInfo(item);
   return E('article', { class: 'travel-card' + (tripCompactMode ? ' is-compact' : ''), 'data-trip-id': item.id },
     E('div', { class: 'trip-card-topline' },
-      E('p', { class: 'country' }, item.country || '우리의 여행 후보'),
+      E('p', { class: 'country' }, item.country || '필리핀 세부'),
       E('span', { class: 'trip-style-pill ' + (style.isPackage ? 'is-package' : 'is-fit') }, style.badge)),
     E('h2', {}, item.title),
     tripQuickSpecs(ctx, item),
@@ -1237,98 +1192,95 @@ function renderTripCard(ctx, item) {
     ctx.recordActions('honeymoon', item));
 }
 
-function renderMoreDestinationsSection(ctx, extraTripsAll, extraFiltered, coreVisibleCount, { onFocusTrip, onOpenPacking } = {}) {
-  if (!extraTripsAll.length) return null;
+function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onOpenPacking } = {}) {
+  if (!hiddenTripsAll.length) return null;
+  const isOpen = archiveDestinationsExpanded;
   const subGroups = [
+    ['bali', '🇮🇩 발리'],
+    ['hawaii', '🇺🇸 하와이'],
+    ['guam', '🇬🇺 괌'],
     ['nhatrang', '🇻🇳 나트랑'],
-    ['danang', '🇻🇳 다낭·호이안'],
-    ['other', '✈️ 기타 직접 추가']
+    ['danang', '🇻🇳 다낭·호이안']
   ].map(([key, label]) => ({
     key,
     label,
-    total: extraTripsAll.filter(item => tripRegionKey(item) === key).length,
-    items: extraFiltered.filter(item => tripRegionKey(item) === key)
-  })).filter(g => g.total > 0);
+    items: hiddenTripsAll.filter(item => tripRegionKey(item) === key)
+  })).filter(g => g.items.length > 0);
 
-  if (moreSubRegionFilter !== 'all' && !subGroups.some(g => g.key === moreSubRegionFilter)) {
-    moreSubRegionFilter = 'all';
+  if (archiveRegionFilter !== 'all' && !subGroups.some(g => g.key === archiveRegionFilter)) {
+    archiveRegionFilter = 'all';
   }
-  const autoOpenForSearch = Boolean(tripSearchQuery.trim()) && coreVisibleCount === 0 && extraFiltered.length > 0;
-  const isOpen = moreDestinationsExpanded || autoOpenForSearch;
-  const shownExtra = moreSubRegionFilter === 'all'
-    ? extraFiltered
-    : extraFiltered.filter(item => tripRegionKey(item) === moreSubRegionFilter);
-  const summaryParts = subGroups.map(g => `${g.label} ${g.items.length}`);
-  const summaryText = `➕ 나머지 여행지 더보기 (${summaryParts.join(' · ')} · 총 ${extraFiltered.length}곳)`;
-  const notes = subGroups
-    .map(g => MORE_DESTINATION_NOTES[g.key])
-    .filter(Boolean);
-  const deepGuideRegions = ['nhatrang', 'danang'].filter(k =>
-    subGroups.some(g => g.key === k) && (moreSubRegionFilter === 'all' || moreSubRegionFilter === k));
+  const shownArchived = archiveRegionFilter === 'all'
+    ? hiddenTripsAll
+    : hiddenTripsAll.filter(item => tripRegionKey(item) === archiveRegionFilter);
+
+  const deepGuideRegion = archiveRegionFilter !== 'all' && ['bali', 'hawaii', 'guam', 'nhatrang', 'danang'].includes(archiveRegionFilter)
+    ? archiveRegionFilter
+    : '';
 
   return E('details', {
-    class: 'disclosure more-destinations-section',
+    class: 'disclosure honeymoon-archive-drawer',
+    'data-view-key': 'honeymoon-archive',
+    'data-managed-open': 'true',
     open: isOpen,
-    ontoggle: ev => { if (ev.currentTarget.isConnected) moreDestinationsExpanded = ev.currentTarget.open; }
+    ontoggle: ev => {
+      if (!ev.currentTarget.isConnected) return;
+      const nextOpen = ev.currentTarget.open;
+      if (nextOpen === archiveDestinationsExpanded) return;
+      archiveDestinationsExpanded = nextOpen;
+      ctx.render();
+    }
   },
     E('summary', { class: 'more-destinations-summary' },
-      E('span', { class: 'more-destinations-title' }, summaryText),
-      E('span', { class: 'spec-chip' }, isOpen ? '접기' : '펼쳐보기')),
-    E('div', { class: 'more-destinations-body' },
-      E('p', { class: 'small muted' }, '세부·발리·하와이·괌 외에 인천 직항 6월 후보(나트랑·다낭)와 직접 추가한 기타 여행지를 모아둔 더보기 영역입니다. 비교 선택·관심 표시·최종 선택 모두 위 핵심 지역과 동일하게 활용할 수 있어요.'),
-      notes.length ? E('ul', { class: 'more-region-notes' }, notes.map(note => E('li', { class: 'small' }, note))) : null,
-      subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '더보기 여행지 지역별 필터' },
+      E('span', { class: 'more-destinations-title' }, `📦 숨김 보관된 타 지역 후보 참고 자료 (${hiddenTripsAll.length}곳)`),
+      E('span', { class: 'spec-chip' }, isOpen ? '접기' : '보관함')),
+    isOpen ? E('div', { class: 'more-destinations-body' },
+      E('p', { class: 'small muted' }, '신혼여행지가 필리핀 세부로 확정되어 기존에 검토했던 타 지역 후보는 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 다시 확인할 때만 열어 보세요.'),
+      subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 참고 필터' },
         E('button', {
           type: 'button',
           class: 'button quiet trip-filter-chip',
-          'data-more-region': 'all',
-          'aria-pressed': String(moreSubRegionFilter === 'all'),
-          onclick: () => { moreSubRegionFilter = 'all'; moreDestinationsExpanded = true; ctx.render(); }
-        }, `전체 (${extraFiltered.length})`),
+          'data-archive-region': 'all',
+          'aria-pressed': String(archiveRegionFilter === 'all'),
+          onclick: () => { archiveRegionFilter = 'all'; archiveDestinationsExpanded = true; ctx.render(); }
+        }, `전체 (${hiddenTripsAll.length})`),
         ...subGroups.map(g => E('button', {
           type: 'button',
           class: 'button quiet trip-filter-chip',
-          'data-more-region': g.key,
-          'aria-pressed': String(moreSubRegionFilter === g.key),
-          onclick: () => { moreSubRegionFilter = moreSubRegionFilter === g.key ? 'all' : g.key; moreDestinationsExpanded = true; ctx.render(); }
+          'data-archive-region': g.key,
+          'aria-pressed': String(archiveRegionFilter === g.key),
+          onclick: () => { archiveRegionFilter = archiveRegionFilter === g.key ? 'all' : g.key; archiveDestinationsExpanded = true; ctx.render(); }
         }, `${g.label} (${g.items.length})`))) : null,
-      deepGuideRegions.length ? E('div', { class: 'more-deep-guides-stack' },
-        deepGuideRegions.map(regKey => renderDestinationDeepGuideDisclosure(ctx, regKey, {
+      deepGuideRegion ? E('div', { class: 'more-deep-guides-stack' },
+        renderDestinationDeepGuideDisclosure(ctx, deepGuideRegion, {
           onFocusTrip,
           onOpenPacking
-        }))) : null,
-      shownExtra.length
-        ? E('section', { class: 'travel-grid more-travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') },
-          shownExtra.map(item => renderTripCard(ctx, item)))
-        : E('div', { class: 'no-results-box' },
-          E('p', { class: 'no-results' }, '현재 필터 조건에 맞는 나머지 여행지가 없습니다.'),
-          hasActiveTripFilters(ctx.isGuestMode()) ? button('모든 필터·검색 초기화', () => { resetTripFilters(); ctx.render(); }, 'button quiet') : null)));
+        })) : null,
+      E('section', { class: 'travel-grid more-travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') },
+        shownArchived.map(item => renderTripCard(ctx, item)))) : null);
 }
 
 export function renderHoneymoon(ctx) {
   const guestMode = ctx.isGuestMode();
-  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 신혼여행 후보와 일정을 비교하는 공간입니다.', 'HONEYMOON');
+  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 세부 신혼여행 가이드와 플랜을 정리하는 공간입니다.', 'HONEYMOON');
   const content = ctx.getContent();
   const prefs = ctx.getPrefs();
   const main = ctx.getMain();
   const selectedTrip = content.honeymoon.find(t => t.id === prefs.tripSelected) || null;
-  const allCoreTrips = content.honeymoon.filter(isCoreRegionTrip);
-  const allExtraTrips = content.honeymoon.filter(item => !isCoreRegionTrip(item));
-  const coreVisibleTrips = sortedTrips(ctx).filter(isCoreRegionTrip);
-  const extraFilteredTrips = sortTripList(allExtraTrips.filter(item => matchesTripPool(ctx, item, 'region')));
+  const allActiveTrips = content.honeymoon.filter(isActiveCebuTrip);
+  const allHiddenTrips = content.honeymoon.filter(item => !isActiveCebuTrip(item));
+  const activeVisibleTrips = sortedTrips(ctx).filter(isActiveCebuTrip);
   const pageStep = defaultTripPageStep();
   if (tripVisibleLimit === null) tripVisibleLimit = pageStep;
-  const shownTrips = coreVisibleTrips.slice(0, tripVisibleLimit);
-  const remaining = coreVisibleTrips.length - shownTrips.length;
-  const emptyMsg = tripFavoritesOnly && !withTripNoteOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripRegionFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-    ? '핵심 4곳 중 등록한 관심 여행지가 없습니다.'
-    : withTripNoteOnly && !tripFavoritesOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripRegionFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-      ? '핵심 4곳 중 메모를 남긴 여행 후보가 없습니다.'
-      : withTripQuoteOnly && !tripFavoritesOnly && !withTripNoteOnly && tripQuickFilter === 'all' && tripRegionFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-        ? '핵심 4곳 중 실견적을 기록한 여행 후보가 없습니다.'
-        : (extraFilteredTrips.length && tripSearchQuery.trim()
-          ? `핵심 4곳(세부·발리·하와이·괌)에는 없지만 아래 ‘나머지 여행지 더보기’에서 ${extraFilteredTrips.length}곳을 찾았어요.`
-          : '선택한 조건에 맞는 핵심 여행 후보가 없습니다.');
+  const shownTrips = activeVisibleTrips.slice(0, tripVisibleLimit);
+  const remaining = activeVisibleTrips.length - shownTrips.length;
+  const emptyMsg = tripFavoritesOnly && !withTripNoteOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+    ? '세부 플랜 중 등록한 관심 항목이 없습니다.'
+    : withTripNoteOnly && !tripFavoritesOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+      ? '세부 플랜 중 메모를 남긴 항목이 없습니다.'
+      : withTripQuoteOnly && !tripFavoritesOnly && !withTripNoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+        ? '세부 플랜 중 실견적을 기록한 항목이 없습니다.'
+        : '선택한 조건에 맞는 세부 플랜이 없습니다.';
 
   const focusTripFromTool = tripId => {
     const item = content.honeymoon.find(t => t.id === tripId);
@@ -1341,25 +1293,6 @@ export function renderHoneymoon(ctx) {
       const det = card.querySelector('.travel-details');
       if (det) det.open = true;
       ctx.focusTrip(item.id);
-    }
-  };
-
-  const selectRegionFromTool = regionKey => {
-    if (regionKey === 'all' || CORE_REGION_KEYS.includes(regionKey)) {
-      tripRegionFilter = regionKey;
-      tripVisibleLimit = defaultTripPageStep();
-      ctx.render();
-      $('.travel-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      tripRegionFilter = 'all';
-      moreDestinationsExpanded = true;
-      moreSubRegionFilter = regionKey;
-      ctx.render();
-      const sec = main.querySelector('.more-destinations-section');
-      if (sec) {
-        sec.open = true;
-        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     }
   };
 
@@ -1380,17 +1313,17 @@ export function renderHoneymoon(ctx) {
 
   const pagerBar = remaining > 0
     ? E('div', { class: 'list-pager-bar' },
-      button(`핵심 후보 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
+      button(`세부 플랜 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
         tripVisibleLimit += pageStep;
         ctx.render();
       }, 'button quiet'),
-      remaining > pageStep ? button(`핵심 ${coreVisibleTrips.length}곳 한 번에 보기`, () => {
-        tripVisibleLimit = coreVisibleTrips.length;
+      remaining > pageStep ? button(`세부 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
+        tripVisibleLimit = activeVisibleTrips.length;
         ctx.render();
       }, 'text-button') : null)
-    : (coreVisibleTrips.length > pageStep
+    : (activeVisibleTrips.length > pageStep
       ? E('div', { class: 'list-pager-bar' },
-        E('span', { class: 'small muted' }, `필터된 핵심 ${coreVisibleTrips.length}곳을 모두 보고 있어요.`),
+        E('span', { class: 'small muted' }, `필터된 세부 플랜 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
         button(`처음 ${pageStep}곳만 보기`, () => {
           tripVisibleLimit = pageStep;
           ctx.render();
@@ -1398,7 +1331,7 @@ export function renderHoneymoon(ctx) {
         }, 'text-button'))
       : null);
 
-  const openPackingDrawer = (regionKey = '') => {
+  const openPackingDrawer = (regionKey = 'cebu') => {
     if (regionKey) setPackingRegionOverride(regionKey);
     setPackingExpanded(true);
     ctx.render();
@@ -1409,53 +1342,57 @@ export function renderHoneymoon(ctx) {
     }
   };
 
+  const scrollToLocalCalc = () => {
+    const det = $('.honeymoon-local-calc');
+    if (det) {
+      det.open = true;
+      det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return [
-    ctx.pageHeader('둘만의 첫 여행을 그리며', '세부·발리·하와이·괌 4대 핵심 휴양지의 상세 가이드와 후보를 먼저 비교하고, 나머지 여행지는 더보기란에서 살펴보세요.',
+    ctx.pageHeader('🇵🇭 필리핀 세부 신혼여행', '신혼여행지가 세부로 확정되었습니다. 리조트·일정·투어·맛집·스파·쇼핑·교통·환전·안전 백과와 세부 10개 플랜 비교를 한곳에서 확인하세요.',
       E('div', { class: 'page-actions' },
-        ctx.editButton('여행지 추가', () => ctx.openEditor('honeymoon')),
-        button('💬 상담 질문집', () => openAgencyQuestionsModal(ctx, selectedTrip), 'button quiet'),
+        ctx.editButton('세부 플랜 추가', () => ctx.openEditor('honeymoon')),
+        button('💬 세부 상담 질문집', () => openAgencyQuestionsModal(ctx, selectedTrip), 'button quiet'),
         actionOverflowMenu([
-          ['💱 2인 현지 경비·환율 계산기 ↓', () => {
-            const det = $('.honeymoon-local-calc');
-            if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-          }],
-          ['🧳 출국·짐 싸기 체크리스트 ↓', () => {
-            const det = $('.honeymoon-packing');
-            if (det) { setPackingExpanded(true); det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-          }],
+          ['💱 세부 2인 현지 경비·PHP 계산기 ↓', scrollToLocalCalc],
+          ['🧳 세부 출국·짐 싸기 체크리스트 ↓', () => openPackingDrawer('cebu')],
           ['🖨️ 선택·비교 요약 인쇄', printHoneymoonSummary]
-        ], { ariaLabel: '신혼여행 추가 도구' })),
-      'HONEYMOON'),
-    renderCoreDestinationGuide(ctx, {
-      activeRegion: tripRegionFilter,
-      onSelectRegion: selectRegionFromTool,
+        ], { ariaLabel: '세부 신혼여행 추가 도구' })),
+      'CONFIRMED HONEYMOON · CEBU'),
+    renderConfirmedCebuHub(ctx, {
       onCompareTrips: setCompareTrips,
       onFocusTrip: focusTripFromTool,
-      onOpenPacking: openPackingDrawer
+      onOpenPacking: openPackingDrawer,
+      onOpenQuestions: () => openAgencyQuestionsModal(ctx, selectedTrip),
+      onScrollToLocalCalc: scrollToLocalCalc
     }),
+    E('div', { class: 'section-heading cebu-plans-heading' },
+      E('div', {},
+        E('p', { class: 'eyebrow' }, 'CEBU HONEYMOON PLANS'),
+        E('h2', {}, `✈️ 세부 신혼여행 플랜 비교 (${allActiveTrips.length}종)`),
+        E('p', { class: 'small muted' }, '막탄 자유여행·풀빌라·보홀·시티 누스타·남부 오슬롭 조합과 5대 종합여행사 세부 패키지를 한 번에 비교하고 실견적·메모를 기록하세요.'))),
     tripSortControl(ctx),
-    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '신혼여행 비교·추천·요약 도구' },
-      renderRegionMatrixSection(ctx, { onSelectRegion: selectRegionFromTool, onCompareTrips: setCompareTrips, onFocusTrip: focusTripFromTool }),
+    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '세부 플랜 추천·요약 도구' },
       renderTripRecommenderSection(ctx, { onFocusTrip: focusTripFromTool, onCompareTrips: setCompareTrips }),
       travelOverview(ctx)),
     E('div', { id: 'selected-trip-region', class: prefs.tripSelected ? '' : 'is-unselected' }, selectedTripSummary(ctx)),
     E('div', { id: 'trip-comparison-region' }, tripComparison(ctx)),
-    content.honeymoon.length
+    allActiveTrips.length
       ? (shownTrips.length
         ? E('section', { class: 'travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') }, shownTrips.map(item => renderTripCard(ctx, item)))
-        : (allCoreTrips.length
-          ? E('div', { class: 'no-results-box' },
-            E('p', { class: 'no-results' }, emptyMsg),
-            hasActiveTripFilters(guestMode) ? button('모든 필터·검색 초기화', () => { resetTripFilters(); ctx.render(); $('#trip-search')?.focus({ preventScroll: true }); }, 'button quiet') : null)
-          : null))
-      : ctx.empty('어디로 떠나고 싶나요?', '아직 정하지 않아도 괜찮아요. 끌리는 여행지부터 후보로 남겨 두세요.', '여행 후보 남기기', () => ctx.openEditor('honeymoon')),
+        : E('div', { class: 'no-results-box' },
+          E('p', { class: 'no-results' }, emptyMsg),
+          hasActiveTripFilters(guestMode) ? button('모든 필터·검색 초기화', () => { resetTripFilters(); ctx.render(); $('#trip-search')?.focus({ preventScroll: true }); }, 'button quiet') : null))
+      : ctx.empty('세부 신혼여행 플랜을 남겨 보세요', '원하는 세부 리조트나 여행사 견적 후보를 직접 추가할 수 있어요.', '세부 플랜 남기기', () => ctx.openEditor('honeymoon')),
     pagerBar,
-    renderMoreDestinationsSection(ctx, allExtraTrips, extraFilteredTrips, coreVisibleTrips.length, {
+    E('div', { id: 'local-calc-region' }, renderLocalSpendingSimulator(ctx, selectedTrip)),
+    E('div', { id: 'packing-list-region' }, renderHoneymoonPackingList(ctx, { selectedTrip })),
+    renderHiddenDestinationsArchive(ctx, allHiddenTrips, {
       onFocusTrip: focusTripFromTool,
       onOpenPacking: openPackingDrawer
     }),
-    E('div', { id: 'local-calc-region' }, renderLocalSpendingSimulator(ctx, selectedTrip)),
-    E('div', { id: 'packing-list-region' }, renderHoneymoonPackingList(ctx, { selectedTrip, activeRegion: tripRegionFilter })),
     E('div', { id: 'trip-compare-tray-region' }, renderCompareFloatingTray(ctx))
   ];
 }

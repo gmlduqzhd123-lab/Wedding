@@ -64,12 +64,13 @@ test('v81: EXTRA_DEST_DEEP_GUIDES provides complete 5-tab deep guides for Bali, 
   }
 });
 
-test('v81: A4 print data builders and expanded Bali/Hawaii/Guam packing presets format cleanly', async () => {
+test('v81: A4 print data builders and expanded packing presets format cleanly', async () => {
   const cebuPrint = buildCebuPrintSheetData('bohol');
   assert.ok(cebuPrint.title.includes('세부'));
   assert.equal(cebuPrint.itinerary.key, 'bohol');
   assert.equal(cebuPrint.lastDayTimeline.length, 6);
-  assert.equal(cebuPrint.questions.length, 8);
+  assert.equal(cebuPrint.questions.length, 10);
+  assert.equal(cebuPrint.emergencyContacts.length, 6);
 
   const baliGuide = await loadDestDeepGuide('bali');
   const baliPrint = buildDestinationPrintSheetData(baliGuide, 'ubud-combo');
@@ -77,22 +78,26 @@ test('v81: A4 print data builders and expanded Bali/Hawaii/Guam packing presets 
   assert.equal(baliPrint.itinerary.key, 'ubud-combo');
   assert.equal(baliPrint.questions.length, 6);
 
-  assert.equal(REGION_PACKING_SUGGESTIONS.cebu.items.length, 8);
+  assert.equal(REGION_PACKING_SUGGESTIONS.cebu.items.length, 12);
   for (const key of ['bali', 'hawaii', 'guam']) {
     assert.equal(REGION_PACKING_SUGGESTIONS[key].items.length, 6, `${key} packing suggestions should include 6 curated items`);
   }
 });
 
-test('v81: Global search indexes all Core 4 deep-guide shortcuts and avoids static loading of deep guides on initial boot', () => {
+test('v81: Global search exposes Cebu encyclopedia shortcuts, hides non-Cebu shortcuts, and avoids static loading of deep guides on initial boot', () => {
   const expectedActions = [
     ['세부 딥가이드', 'dest-guide:cebu'],
-    ['발리 딥가이드', 'dest-guide:bali'],
-    ['하와이 딥가이드', 'dest-guide:hawaii'],
-    ['괌 딥가이드', 'dest-guide:guam']
+    ['미쉐린', 'cebu-tab:dining'],
+    ['오션젯', 'cebu-tab:transport'],
+    ['긴급', 'cebu-tab:safety']
   ];
   for (const [query, action] of expectedActions) {
     const hits = searchWeddingWorkspace(query, { content: site });
     assert.ok(hits.some(h => h.route === 'honeymoon' && h.action === action), `Search for "${query}" must expose ${action}`);
+  }
+  for (const hiddenQuery of ['발리 딥가이드', '하와이 딥가이드', '괌 딥가이드']) {
+    const hits = searchWeddingWorkspace(hiddenQuery, { content: site });
+    assert.equal(hits.some(h => h.action?.startsWith('dest-guide:')), false, `Confirmed Cebu mode must hide "${hiddenQuery}"`);
   }
 
   const searchSrc = readFileSync(new URL('../assets/js/search-ui.js', import.meta.url), 'utf8');
