@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-92';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-92';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-92';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-92';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-92';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-93';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-93';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-93';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-93';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-93';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-92';
+} from './planning.js?v=wedding-features-93';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -369,11 +369,27 @@ export function renderHomeDashboard(ctx) {
         E('strong', {}, selectedStudio ? `⭐ ${selectedStudio.name}${shootSched ? ' (2/3 수 12:00 촬영)' : ''}` : '⭐ 라크마 (2/3 수 12:00 촬영)'),
         E('p', { class: 'small muted' }, shootSched ? `🗓️ ${shootSched.date} (${shootSched.weekday}) ${shootSched.time} (${weddingDday(shootSched.date)})${totalPrepCount ? ` · 준비물 ${donePrepCount}/${totalPrepCount}` : ''}${hasLachmaMemo ? ' · 메모 있음' : ''}` : '광주 남구 중앙로 117 · 공식 촬영 가이드'),
         linkButton('라크마 촬영 안내 보기 →', '#/studios', true)),
-      E('article', { class: 'dashboard-card' },
-        E('span', { class: 'small muted' }, '👘 한복 · 맞춤예복'),
-        E('strong', {}, `목포·순천 29곳${(prefs.attireFavorites || []).length ? ` · 관심 ${(prefs.attireFavorites || []).length}곳` : ''}`),
-        E('p', { class: 'small muted' }, `순천 16곳 · 목포/남악 13곳 · 준비 체크 ${(prefs.attireChecks || []).length}/10${Object.keys(prefs.attireNotes || {}).length ? ` · 메모 ${Object.keys(prefs.attireNotes || {}).length}곳` : ''}`),
-        linkButton('한복·예복 비교 보기 →', '#/attire', true)),
+      (() => {
+        const attireFavs = (prefs.attireFavorites || []).length;
+        const attireChecks = (prefs.attireChecks || []).length;
+        const attireNotes = Object.keys(prefs.attireNotes || {}).length;
+        const attireQuoteVals = Object.values(prefs.attireQuotes || {}).map(q => q?.total).filter(v => typeof v === 'number' && v >= 0);
+        const attireQuoteCount = Object.keys(prefs.attireQuotes || {}).length;
+        const attireQuoteSum = attireQuoteVals.length ? attireQuoteVals.reduce((a, b) => a + b, 0) : null;
+        const attireBooked = (prefs.vendorSchedules || []).filter(s => s?.id?.startsWith('vsched-attire-') && !s.done).length;
+        return E('article', { class: 'dashboard-card' },
+          E('span', { class: 'small muted' }, '👘 한복 · 맞춤예복'),
+          E('strong', {}, attireQuoteSum !== null
+            ? `실견적 ${attireQuoteVals.length}곳 · ${won(attireQuoteSum)}`
+            : `목포·순천 29곳${attireFavs ? ` · 관심 ${attireFavs}곳` : ''}`),
+          E('p', { class: 'small muted' }, [
+            attireQuoteCount && attireQuoteSum === null ? `실견적 ${attireQuoteCount}곳` : (attireFavs && attireQuoteSum !== null ? `관심 ${attireFavs}곳` : '순천 16 · 목포/남악 13'),
+            attireBooked ? `피팅 예약 ${attireBooked}건` : '',
+            `준비 체크 ${attireChecks}/10`,
+            attireNotes ? `메모 ${attireNotes}곳` : ''
+          ].filter(Boolean).join(' · ')),
+          linkButton('한복·예복 비교 보기 →', '#/attire', true));
+      })(),
       E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
         E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),

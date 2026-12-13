@@ -1968,5 +1968,9 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     padding: 5px 11px;
     font-size: 0.75rem;
   }
+  .density-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
 }
 

@@ -1,12 +1,12 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-92';
-import { printDestinationDeepGuide } from './guide-print.js?v=wedding-features-92';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-93';
+import { printDestinationDeepGuide } from './guide-print.js?v=wedding-features-93';
 
 const REGION_GUIDE_LOADERS = {
-  bali: () => import('./deep-guide-bali.js?v=wedding-features-92'),
-  hawaii: () => import('./deep-guide-hawaii.js?v=wedding-features-92'),
-  guam: () => import('./deep-guide-guam.js?v=wedding-features-92'),
-  nhatrang: () => import('./deep-guide-nhatrang.js?v=wedding-features-92'),
-  danang: () => import('./deep-guide-danang.js?v=wedding-features-92')
+  bali: () => import('./deep-guide-bali.js?v=wedding-features-93'),
+  hawaii: () => import('./deep-guide-hawaii.js?v=wedding-features-93'),
+  guam: () => import('./deep-guide-guam.js?v=wedding-features-93'),
+  nhatrang: () => import('./deep-guide-nhatrang.js?v=wedding-features-93'),
+  danang: () => import('./deep-guide-danang.js?v=wedding-features-93')
 };
 
 export const EXTRA_DEEP_GUIDE_KEYS = Object.keys(REGION_GUIDE_LOADERS);

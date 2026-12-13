@@ -1,17 +1,37 @@
-import { E, button } from './dom.js?v=wedding-features-92';
-import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-92';
-import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-92';
+import { E, button } from './dom.js?v=wedding-features-93';
+import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-93';
+import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-93';
 
 const ROLLBACK_KEY = 'wedding:v1:prefRollback';
 
-function saveSyncRollback(reason, snapshotPrefs) {
+export function saveSyncRollback(reason, snapshotPrefs, storage = localStorage) {
   try {
-    localStorage.setItem(ROLLBACK_KEY, JSON.stringify({
+    storage.setItem(ROLLBACK_KEY, JSON.stringify({
       savedAt: Date.now(),
       reason,
       preferences: validatePreferences(snapshotPrefs)
     }));
   } catch {}
+}
+
+export function readSyncRollback(storage = localStorage) {
+  try {
+    const raw = storage.getItem(ROLLBACK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.preferences) return null;
+    return {
+      savedAt: Number(parsed.savedAt) || 0,
+      reason: String(parsed.reason || '직전 병합'),
+      preferences: validatePreferences(parsed.preferences)
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearSyncRollback(storage = localStorage) {
+  try { storage.removeItem(ROLLBACK_KEY); } catch {}
 }
 
 export function openCoupleSyncModal(ctx) {
@@ -20,6 +40,7 @@ export function openCoupleSyncModal(ctx) {
   const counts = summarizePreferenceCounts(prefs);
   const meta = ctx.readBackupMeta();
   const hasUnsynced = Boolean(meta.prefUpdatedAt && (!meta.lastPrivateBackupAt || meta.prefUpdatedAt > meta.lastPrivateBackupAt));
+  const rollback = readSyncRollback();
 
   const codeStatusEl = E('p', { class: 'small muted', 'aria-live': 'polite' },
     hasUnsynced
@@ -70,7 +91,7 @@ export function openCoupleSyncModal(ctx) {
       diff.checksAdded ? `체크 +${diff.checksAdded}건` : '',
       diff.customItemsAdded ? `직접 항목 +${diff.customItemsAdded}건` : '',
       diff.favoritesAdded ? `관심 +${diff.favoritesAdded}건` : '',
-      diff.notesUpdated ? `메모 ${diff.notesUpdated}건 반영` : ''
+      diff.notesUpdated ? `메모·견적 ${diff.notesUpdated}건 반영` : ''
     ].filter(Boolean);
 
     previewSlot.replaceChildren(
@@ -117,6 +138,28 @@ export function openCoupleSyncModal(ctx) {
     }
   };
 
+  const restoreRollback = async () => {
+    const snap = readSyncRollback();
+    if (!snap) {
+      ctx.toast('복구할 직전 병합 스냅샷이 없습니다.', true);
+      return;
+    }
+    const ok = await ctx.confirmAction({
+      title: '직전 병합 이전 상태로 되돌릴까요?',
+      message: `${ctx.formatBackupTime(snap.savedAt)}에 자동 보관된 스냅샷(${snap.reason})으로 이 기기의 개인 기록을 복구합니다.`,
+      confirmLabel: '직전 상태로 복구',
+      danger: true
+    });
+    if (!ok) return;
+    const latestNow = ctx.readRawPrefs();
+    if (await ctx.savePrefs(snap.preferences, latestNow, ctx.readStorage(ctx.PREF_KEY))) {
+      clearSyncRollback();
+      ctx.closeDialog();
+      ctx.render();
+      ctx.toast('직전 병합 이전 상태로 안전하게 복구했습니다.');
+    }
+  };
+
   const statBadges = [
     counts.guests ? `하객 ${counts.guests}건` : '',
     counts.gifts ? `축의금 ${counts.gifts}건` : '',
@@ -124,13 +167,14 @@ export function openCoupleSyncModal(ctx) {
     counts.shootOutfits ? `착장 시안 ${counts.shootOutfits}벌` : '',
     counts.bgmCount ? `본식 BGM ${counts.bgmCount}곡` : '',
     counts.tripQuotes ? `여행 실견적 ${counts.tripQuotes}건` : '',
+    counts.attireQuotes ? `한복·예복 실견적 ${counts.attireQuotes}건` : '',
     counts.checks ? `체크 ${counts.checks}건` : '',
     counts.notes ? `메모·기록 ${counts.notes}건` : '',
     counts.hasBudget ? '예산 입력됨' : ''
   ].filter(Boolean);
 
   const body = E('div', { class: 'couple-sync-modal' },
-    E('p', { class: 'form-note' }, '서버 없이 신랑·신부 두 기기의 개인 기록(하객·축의금·예산·혼수·체크리스트·촬영 시안·본식 BGM·여행 실견적·상담 메모)을 카톡 복붙만으로 안전하게 합칩니다. 병합 직전 현재 기기 상태는 자동 롤백 스냅샷에 보관됩니다.'),
+    E('p', { class: 'form-note' }, '서버 없이 신랑·신부 두 기기의 개인 기록(하객·축의금·예산·혼수·체크리스트·촬영 시안·한복/예복 실견적·예약·본식 BGM·여행 실견적·상담 메모)을 카톡 복붙만으로 안전하게 합칩니다. 병합 직전 현재 기기 상태는 자동 롤백 스냅샷에 보관됩니다.'),
     E('section', { class: 'manager-section couple-sync-card' },
       E('h3', {}, '1. 내 기록 코드 복사해서 보내기'),
       E('div', { class: 'region-matrix-tags' },
@@ -147,7 +191,18 @@ export function openCoupleSyncModal(ctx) {
       E('div', { class: 'manager-actions' },
         button('🔍 병합 미리보기', inspectPastedCode, 'button'),
         button('입력 지우기', () => { pasteInput.value = ''; pendingIncoming = null; renderPreview(); pasteInput.focus(); }, 'button quiet')),
-      previewSlot));
+      previewSlot),
+    rollback ? E('section', { class: 'manager-section couple-sync-card couple-sync-rollback-card' },
+      E('h3', {}, '3. 직전 병합 롤백 스냅샷'),
+      E('p', { class: 'small muted' }, `${ctx.formatBackupTime(rollback.savedAt)} 자동 보관 (${rollback.reason}) · 병합 결과가 의도와 다르면 1-클릭으로 되돌릴 수 있어요.`),
+      E('div', { class: 'manager-actions' },
+        button('↩ 직전 병합 전으로 복구', restoreRollback, 'button quiet'),
+        button('스냅샷 지우기', () => {
+          clearSyncRollback();
+          ctx.closeDialog();
+          openCoupleSyncModal(ctx);
+          ctx.toast('보관된 직전 병합 스냅샷을 비웠습니다.');
+        }, 'text-button'))) : null);
 
   ctx.showDialog('💑 신랑·신부 3초 기록 동기화', body);
 }

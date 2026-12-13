@@ -301,7 +301,7 @@ try {
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
     const cssRes = await fetch(BASE + 'assets/css/app.css');
     const cssBytes = Buffer.byteLength(await cssRes.text(), 'utf8');
-    assert(cssRes.ok && cssBytes < 75000, `dist/assets/css/app.css must be served minified (<75KB), got: ${cssBytes}`);
+    assert(cssRes.ok && cssBytes < 68000, `dist/assets/css/app.css must be served lean & minified (<68KB), got: ${cssBytes}`);
   }
   assert.equal(await cdp.eval(`Boolean(document.querySelector('h1.invitation-title'))`), true, 'Guest invitation must render semantic h1.invitation-title');
   assert.equal(await cdp.eval(`Math.round(document.querySelector('.invitation-text-btn')?.getBoundingClientRect().height || 0) >= 36`), true, 'Guest invitation topbar buttons must meet 36px mobile tap height');
@@ -426,9 +426,11 @@ try {
   await cdp.waitFor(`() => document.querySelector('.action-more-menu')?.open === true`);
   await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await cdp.waitFor(`() => document.querySelector('.action-more-menu')?.open === false`);
-  // Test Round 9 Couple Sync modal opens cleanly
+  // Test Round 9 + v93 Couple Sync modal & rollback restore card render cleanly
+  await cdp.eval(`localStorage.setItem('wedding:v1:prefRollback', JSON.stringify({ savedAt: Date.now(), reason: '2인 동기화 병합 직전', preferences: { favorites: [], notes: {}, tripFavorites: [], tripCompare: [] } }))`);
   await cdp.eval(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('2인 동기화')).click()`);
-  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#couple-sync-paste'))`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#couple-sync-paste')) && Boolean(document.querySelector('.couple-sync-rollback-card'))`);
+  await cdp.eval(`localStorage.removeItem('wedding:v1:prefRollback')`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
   await cdp.eval(`[...document.querySelectorAll('button')].find(b => b.textContent === '전체 4단계 펼치기').click()`);
@@ -1305,9 +1307,11 @@ try {
   await cdp.waitFor(`() => getComputedStyle(document.querySelector('#attire-extra-filters')).display === 'grid'`);
   await cdp.eval(`document.querySelector('.attire-mobile-filter-toggle').click()`);
   await cdp.waitFor(`() => getComputedStyle(document.querySelector('#attire-extra-filters')).display === 'none'`);
-  // Verify light-mode invitation rose labels pass WCAG AA (>=4.5:1)
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.attire-compare-btn')?.getBoundingClientRect().height || 0) >= 36 && Math.round(document.querySelector('.attire-fav-btn')?.getBoundingClientRect().height || 0) >= 36`), true, 'Mobile attire compare/fav buttons must meet >=36px tap height');
+  // Verify light-mode invitation rose labels pass WCAG AA (>=4.5:1) & readiness summary >=36px
   await cdp.eval(`location.hash = '#/invitation'`);
   await cdp.waitFor(`() => Boolean(document.querySelector('.invitation-sub'))`);
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.readiness-summary')?.getBoundingClientRect().height || 0) >= 36`), true, 'Mobile readiness summary must meet >=36px tap height');
   const roseCr = await cdp.eval(`(() => {
     const parse = s => { const m = String(s||'').match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/); return m ? [+m[1],+m[2],+m[3]] : [0,0,0]; };
     const lum = ([r,g,b]) => [r,g,b].map(v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0);

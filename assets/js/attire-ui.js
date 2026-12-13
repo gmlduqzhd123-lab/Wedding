@@ -1,7 +1,7 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-92';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-92';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-92';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-92';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-93';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-93';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-93';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-93';
 
 export const ATTIRE_VERIFIED_ON = '2026-12-13';
 
