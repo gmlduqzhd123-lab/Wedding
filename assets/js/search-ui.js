@@ -1,5 +1,7 @@
-import { E, button } from './dom.js?v=wedding-features-88';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-88';
+import { E, button } from './dom.js?v=wedding-features-89';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-89';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-89';
+import { ATTIRE_SHOPS } from './attire-ui.js?v=wedding-features-89';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -19,10 +21,14 @@ const STATIC_COMMANDS = [
   { id: 'nav-story', category: '메뉴', icon: '📖', title: '우리의 일대기', subtitle: '첫 만남부터 결혼까지 타임라인 기록', keywords: '일대기 스토리 이야기 연애 기록', route: 'story' },
   { id: 'nav-albums', category: '메뉴', icon: '📷', title: '포토 앨범', subtitle: '웨딩 사진 앨범·대표 커버 지정', keywords: '포토 앨범 사진 갤러리 대표 커버 웨딩사진', route: 'albums' },
   { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 안내 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 착장 시안 · A4 인쇄', keywords: '스튜디오 라크마 lacma 촬영 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 누브라 준비물 착장 시안 a4 인쇄 062-714-1970', route: 'studios' },
-  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 필리핀 세부 확정 (올인원 백과 · 10개 플랜)', subtitle: '리조트 12·비교표 · 5코스 · 호핑섬·입장료 · 미쉐린 8·음식 · 공항·오션젯·물가 · 입국·면세·긴급', keywords: '신혼여행 허니문 세부 막탄 보홀 오슬롭 모알보알 누스타 더리프 제이파크 솔레아 래디슨블루 아모리타 헤난 tops 레촌 etravel 하나투어 모두투어 노랑풍선 여행이지 실견적 짐 체크리스트 출국 확정 입장료 호핑섬', route: 'honeymoon' },
-  { id: 'guide-cebu-deep', category: '신혼여행 · 세부', icon: '🇵🇭', title: '세부 신혼여행 완전정복 올인원 백과 (리조트 12·비교표 · 5코스 · 호핑섬 6 · 입장료 10)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·솔레아·누스타·래디슨·아모리타·헤난', keywords: '세부 막탄 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 솔레아 누스타 래디슨 아모리타 헤난 6박7일 보홀 오션젯 오슬롭 고래상어 모알보알 정어리떼 가와산 호핑 커플스냅 세부 딥가이드 올랑고 힐루뚱안 날루수안 판다논 카오하간 balicasag 거북이 초콜릿힐 타르시어 로복강 시라오 레아신전 산페드로 입장료', route: 'honeymoon', action: 'dest-guide:cebu' },
+  { id: 'nav-attire', category: '한복·예복', icon: '👘', title: '목포·순천 한복 & 양복·예복 (29곳 비교)', subtitle: '순천 16곳(한복 10·양복 6) · 목포/남악 13곳(한복 6·양복 7) · 관심·메모·준비 체크', keywords: '목포 순천 남악 한복 양복 예복 맞춤 정장 테일러 혼주 턱시도 비스포크 구구한복 태태한복 표미진 단한복 포튼가먼트 루쏘소 맨투맨 유진테일러 부토니에 벨리노 스토프테일러', route: 'attire', subTab: 'all' },
+  { id: 'nav-attire-hanbok', category: '한복·예복', icon: '👘', title: '목포·순천 웨딩·혼주 한복 16곳', subtitle: '순천 10곳(구구·태태·더날·다채·우화·순천주단·윤슬·끌리다·예인·다홍치마) · 목포/남악 6곳(표미진·단한복·김진향·결·예술·고전)', keywords: '한복 혼주한복 웨딩한복 대여 맞춤 순천 목포 남악 구구한복 태태한복 더날한복 다채 우화한복 순천주단 윤슬한복 한복에끌리다 예인한복 다홍치마 표미진 단한복 김진향 결한복 예술한복 고전한복', route: 'attire', subTab: 'hanbok' },
+  { id: 'nav-attire-suit', category: '한복·예복', icon: '🤵', title: '목포·순천 맞춤양복·예복 13곳', subtitle: '순천 6곳(포튼가먼트·루쏘소·맨투맨·해리슨·우정·남성라사) · 목포/남악 7곳(루쏘소·부토니에·벨리노·유진·하당미진사·신영·스토프)', keywords: '양복 예복 정장 맞춤정장 비스포크 턱시도 테일러 신랑예복 혼주정장 순천 목포 남악 포튼가먼트 루쏘소 맨투맨양복점 해리슨테일러 우정양복점 남성라사 부토니에 벨리노에스티로 유진테일러 백년가게 하당미진사 신영라사 스토프테일러', route: 'attire', subTab: 'suit' },
+  { id: 'nav-attire-guide', category: '한복·예복', icon: '✅', title: '한복·예복 준비 체크리스트 & 목포·순천 투어 동선', subtitle: '10단계 시기별 체크 · 순천/목포 반나절 피팅 동선 · 방문 상담 필수 질문 8선', keywords: '한복 예복 체크리스트 피팅 투어 동선 상담 질문 가봉 리폼 픽업 반납 피팅비', route: 'attire', subTab: 'guide' },
+  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 세부·보홀 4박 6일 패키지 (6/6~6/11 · 5패키지)', subtitle: '2027-06-06(일) 출발~06-11(금) 도착 · 리조트 14(보홀 4)·비교표 · 3패턴·5코스 · 호핑·미쉐린·긴급', keywords: '신혼여행 허니문 세부 막탄 보홀 팡라오 4박6일 패키지 6월6일 6월11일 샹그릴라 사우스팜 크림슨 헤난 쉐라톤 비그랜드 두짓타니 플랜테이션 아모리타 하나투어 모두투어 nol 인터파크 노랑풍선 교원투어 여행이지 실견적 짐 체크리스트', route: 'honeymoon' },
+  { id: 'guide-cebu-deep', category: '신혼여행 · 세부·보홀', icon: '🇵🇭', title: '세부·보홀 4박 6일 완전정복 백과 (리조트 14 · 보홀 4 · 3패턴 · 계약체크 6)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·솔레아·누스타·래디슨 + 사우스팜·아모리타·헤난·비그랜드', keywords: '세부 딥가이드 보홀 막탄 팡라오 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 솔레아 누스타 래디슨 사우스팜 엠갤러리 아모리타 헤난 비그랜드 4박6일 오션젯 오슬롭 모알보알 호핑 balicasag 초콜릿힐 타르시어 로복강 다구간 패키지 계약 체크', route: 'honeymoon', action: 'dest-guide:cebu' },
   { id: 'guide-cebu-dining', category: '세부 · 미식·쇼핑', icon: '🍽️', title: '세부 미쉐린 8선(빕구르망/셀렉티드) · 필리핀 음식 8 · 스파 · 쇼핑·기념품', subtitle: '피그앤팜·아바세리아·라사·하우스오브레촌·에녜·딥니케이·코코·시알로·마리바고그릴·시시그·스캘럽', keywords: '세부 맛집 미쉐린 빕구르망 레촌 하우스오브레촌 피그앤팜 라사 시알로 에녜 딥니케이 코코세부 아바세리아 마리바고그릴 골드망고 란타우 치스파 아움스파 0.5박 마사지 쇼핑 아얄라몰 sm씨사이드 누스타몰 기념품 건망고 바나나칩 시시그 감바스 스캘럽 시니강 할로할로 산미구엘', route: 'honeymoon', action: 'cebu-tab:dining' },
-  { id: 'guide-cebu-transport', category: '세부 · 공항·교통·물가', icon: '✈️', title: '세부 MCIA T2 도착절차 · 오션젯 시간표 · eSIM(Globe/Smart) · 현지 물가·팁표', subtitle: '인천↔막탄 직항 · T2 도착 6단계 · 심야 0.5박 · CCLEX 107PHP · 오션젯 800/1200PHP · 물가 8종', keywords: '세부 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항 도착 절차 공항세 라운지 그랩 grab cclex 통행료 오션젯 시간표 비즈니스석 페리 터미널피 esim 유심 globe smart 통신 환전 atm 트래블카드 팁 물가 가격 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
+  { id: 'guide-cebu-transport', category: '세부 · 공항·교통·물가', icon: '✈️', title: '세부 MCIA T2 도착절차 · 오션젯 시간표 · eSIM(Globe/Smart) · 현지 물가·팁표', subtitle: '인천↔막탄/보홀 직항 · T2 도착 6단계 · CCLEX 107PHP · 오션젯 800/1200PHP · 물가 8종', keywords: '세부 보홀 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항 도착 절차 공항세 라운지 그랩 grab cclex 통행료 오션젯 시간표 비즈니스석 페리 터미널피 esim 유심 globe smart 통신 환전 atm 트래블카드 팁 물가 가격 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
   { id: 'guide-cebu-safety', category: '세부 · 입국·면세·긴급', icon: '🚨', title: '세부 입국(eTravel) · 한국 귀국 면세(주류 2L) · 6월 일몰 · 긴급 연락처 · 24시 병원 · 회화', subtitle: '무료 etravel.gov.ph · 주류 2병 제한 폐지 · 주세부 분관(032-231-1516) · ARC/총화병원 · 회화 12선', keywords: '세부 입국 무비자 etravel 세관 관세 면세 주류 2리터 400달러 800달러 생망고 검역 날씨 6월 일출 일몰 스콜 뎅기열 안전 긴급 연락처 영사관 분관 주세부 병원 응급실 arc 총화 chong hua 세부닥터스 911 회화 세부아노 비사야 살라맛', route: 'honeymoon', action: 'cebu-tab:safety' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
@@ -41,8 +47,6 @@ const STATIC_COMMANDS = [
   { id: 'act-shoot-day', category: '빠른 실행', icon: '📸', title: '라크마 촬영 당일 현장 브리핑 모드', subtitle: '루나메이크업→중앙로 117 동선·현금 25만·착장별 시안 카드·타임테이블', keywords: '촬영 당일 현장 브리핑 라크마 루나메이크업 착장 시안 타임테이블', route: 'studios', action: 'shoot-day' },
   { id: 'act-wedding-day', category: '빠른 실행', icon: '💍', title: '본식 당일 현장 통합 모드 (큐시트·축의대·봉투·원판·BGM)', subtitle: '화면 켜짐 유지 + 본식 핵심 현장 도구 1-tap 전환', keywords: '본식 당일 현장 통합 스위처 큐시트 봉투 원판 bgm 음향 브리핑', route: 'ceremony', action: 'wedding-day' }
 ];
-
-const isConfirmedCebuSearchTrip = trip => /cebu|세부|막탄|보홀|필리핀/i.test(`${trip?.id || ''} ${trip?.title || ''} ${trip?.country || ''}`);
 
 export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio = null, studios = [] } = {}) {
   const q = String(query || '').trim().toLocaleLowerCase();
@@ -68,11 +72,11 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
     return results.slice(0, 10);
   }
 
-  // Confirmed Cebu trips + any trip with private quote or note
+  // Confirmed Cebu+Bohol package trips + any trip with private quote or note
   for (const trip of content?.honeymoon || []) {
     const pq = prefs?.tripQuotes?.[trip.id];
     const hasPrivateMemo = Boolean(prefs?.tripNotes?.[trip.id]?.trim());
-    if (!isConfirmedCebuSearchTrip(trip) && !pq && !hasPrivateMemo) continue;
+    if (!isConfirmedHoneymoonTrip(trip) && !pq && !hasPrivateMemo) continue;
     const pqHay = pq ? `${pq.agency || ''} ${pq.perks || ''} ${pq.cancelUntil || ''} 실견적` : '';
     const stayHay = (trip.plan?.stays || []).map(s => s.region).join(' ');
     const hay = `${trip.title} ${trip.country} ${trip.pros || ''} ${trip.cons || ''} ${stayHay} ${trip.plan?.lodgingNotes || ''} ${trip.plan?.experiences || ''} ${prefs?.tripNotes?.[trip.id] || ''} ${pqHay}`;
@@ -82,7 +86,7 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         : null;
       push({
         id: `trip-${trip.id}`,
-        category: pq ? '신혼여행 · 실견적' : '세부 플랜',
+        category: pq ? '신혼여행 · 실견적' : '세부·보홀 패키지',
         icon: '🇵🇭',
         title: trip.title,
         subtitle: [
@@ -93,6 +97,25 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         ].filter(Boolean).join(' · '),
         route: 'honeymoon',
         focusTripId: trip.id
+      });
+    }
+  }
+
+  // Mokpo & Suncheon Hanbok / Bespoke Suit directory (29 shops)
+  for (const shop of ATTIRE_SHOPS) {
+    const memo = prefs?.attireNotes?.[shop.id] || '';
+    const hay = `${shop.name} ${shop.city} ${shop.category === 'hanbok' ? '한복 혼주' : '양복 예복 정장 테일러 턱시도'} ${shop.district} ${shop.address} ${shop.phone || ''} ${shop.services.join(' ')} ${shop.summary} ${shop.priceNote || ''} ${memo}`;
+    if (matches(hay)) {
+      const cityTag = shop.district === '남악신도시' ? '목포·남악' : shop.city;
+      push({
+        id: `attire-${shop.id}`,
+        category: `${cityTag} · ${shop.category === 'hanbok' ? '한복' : '양복·예복'}`,
+        icon: shop.category === 'hanbok' ? '👘' : '🤵',
+        title: shop.name,
+        subtitle: [shop.district, shop.services.join('/'), shop.phone || '플레이스 확인'].filter(Boolean).join(' · '),
+        route: 'attire',
+        subTab: 'all',
+        focusAttireQuery: shop.name
       });
     }
   }
@@ -328,17 +351,18 @@ export function openGlobalSearchModal(ctx) {
     type: 'search',
     id: 'global-search-input',
     class: 'global-search-input',
-    placeholder: '메뉴, 스튜디오 30곳, 하객 이름, 세부 리조트·맛집·긴급, 혼수, 산전검사 등 검색…',
-    'aria-label': '전체 메뉴·스튜디오·기록·세부 여행·꿀팁 통합 검색',
+    placeholder: '메뉴, 스튜디오 30곳, 목포·순천 한복·양복 29곳, 세부·보홀 패키지·리조트, 하객, 혼수 등 검색…',
+    'aria-label': '전체 메뉴·스튜디오·한복·예복·기록·세부 보홀 여행·꿀팁 통합 검색',
     autocomplete: 'off'
   });
   const quickChips = E('div', { class: 'global-search-chips' },
     [
       ['라크마', '📸 라크마 동선·헬퍼비'],
+      ['한복', '👘 목포·순천 한복·예복'],
+      ['세부', '🇵🇭 세부·보홀 4박6일'],
       ['예산', '📊 통합 예산'],
       ['하객', '👥 하객·RSVP'],
       ['축의대', '⚡ 축의대 빠른 입력'],
-      ['세부', '🇵🇭 세부 백과·플랜'],
       ['미쉐린', '🍽️ 세부 맛집·쇼핑'],
       ['긴급', '🚨 세부 긴급·병원'],
       ['산전검사', '🩺 산전검사 지원금'],
@@ -363,6 +387,8 @@ export function openGlobalSearchModal(ctx) {
       setTimeout(() => ctx.focusTrip(item.focusTripId), 160);
     } else if (item.focusStudioQuery && ctx.focusStudioArchive) {
       setTimeout(() => ctx.focusStudioArchive(item.focusStudioQuery), 160);
+    } else if (item.focusAttireQuery && ctx.focusAttireSearch) {
+      setTimeout(() => ctx.focusAttireSearch(item.focusAttireQuery), 160);
     } else if (item.focusTipQuery && ctx.focusTipSearch) {
       setTimeout(() => ctx.focusTipSearch(item.focusTipQuery), 160);
     } else if (item.focusGuestQuery && ctx.focusGuestSearch) {
@@ -390,12 +416,12 @@ export function openGlobalSearchModal(ctx) {
       studios: studiosData
     });
     if (activeIndex >= currentItems.length) activeIndex = 0;
-    const cebuCount = (contentData?.honeymoon || []).filter(isConfirmedCebuSearchTrip).length;
+    const cebuCount = (contentData?.honeymoon || []).filter(isConfirmedHoneymoonTrip).length;
     const studioCount = studiosData.length || 30;
     const tipCount = (contentData?.tips || []).length || 50;
     countEl.textContent = input.value.trim()
       ? `검색 결과 ${currentItems.length}건 (↑↓ 이동 · Enter로 바로 가기)`
-      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·세부 ${cebuCount}개 플랜·${tipCount}개 꿀팁·개인 기록까지 함께 검색됩니다)`;
+      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·목포/순천 한복·예복 ${ATTIRE_SHOPS.length}곳·세부·보홀 ${cebuCount}개 패키지·${tipCount}개 꿀팁까지 검색됩니다)`;
     if (!currentItems.length) {
       listWrap.replaceChildren(E('p', { class: 'small muted global-search-empty' }, '일치하는 메뉴나 기록이 없습니다. 다른 키워드로 검색해 보세요.'));
       return;

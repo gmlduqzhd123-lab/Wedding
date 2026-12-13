@@ -18,7 +18,8 @@ test('published FIT research matches verified quotes for Bali/Hawaii/Guam/Nha Tr
  assert.deepEqual(fitTrips.map(t=>t.id),['cebu','cebu-bohol','cebu-crimson-villa','cebu-city-nustar','cebu-oslob-moalboal','bali','hawaii','guam','nhatrang','danang']);
  for(const trip of fitTrips){
   const p=trip.plan,q=p.quote;
-  const cin='06-06',cout=(trip.id==='guam'||trip.id==='danang')?'06-13':'06-12';
+  const isCebuFit = trip.id === 'cebu' || trip.id.startsWith('cebu-');
+  const cin='06-06',cout=isCebuFit?'06-10':((trip.id==='guam'||trip.id==='danang')?'06-13':'06-12');
   assert(p.stays.length>=1);assert.equal(p.stays[0].checkIn,'2027-'+cin);assert.equal(p.stays.at(-1).checkOut,'2027-'+cout);
   assert.equal(stayReview(trip).warnings.length,0);
   assert.equal(stayReview(trip).nights,dateSpan('2027-'+cin,'2027-'+cout));

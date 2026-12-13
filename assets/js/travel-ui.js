@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-88';
-import { safeUrl, validDate } from './content.js?v=wedding-features-88';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-88';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-88';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-89';
+import { safeUrl, validDate } from './content.js?v=wedding-features-89';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-89';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-89';
 import {
   COST_LABELS,
   budgetSummary,
@@ -22,7 +22,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-88';
+} from './travel.js?v=wedding-features-89';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-88';
+} from './travel-tools-ui.js?v=wedding-features-89';
 
 export { tripFlightBadge };
 
@@ -178,6 +178,7 @@ function matchesTripQuickFilter(item, key = tripQuickFilter) {
   if (key === 'semi') return isSemiPackageTrip(item);
   if (key === 'direct') return tripFlightBadge(item).direct;
   if (key === 'dry') return climateBadgeInfo(item).dry;
+  if (key === 'under45m') return item.budget !== null && item.budget <= 4500000;
   if (key === 'under6m') return item.budget !== null && item.budget <= 6000000;
   if (key === 'mid6to8m') return item.budget !== null && item.budget > 6000000 && item.budget <= 8000000;
   if (key === 'over8m') return item.budget !== null && item.budget > 8000000;
@@ -441,7 +442,7 @@ function selectedTripSummary(ctx) {
   const prefs = ctx.getPrefs();
   const main = ctx.getMain();
   const item = content.honeymoon.find(trip => trip.id === prefs.tripSelected);
-  if (!item) return E('p', { class: 'form-note' }, '🇵🇭 신혼여행지는 세부로 확정되었습니다. 아래 세부 플랜 카드에서 최종 예약할 상품의 [최종 선택] 버튼을 눌러 이 기기에 고정해 두세요.');
+  if (!item) return E('p', { class: 'form-note' }, '🇵🇭 신혼여행은 6/6(일)~6/11(금) 세부·보홀 4박 6일 패키지로 확정되었습니다. 아래 5대 여행사 패키지에서 최종 예약할 상품의 [최종 선택] 버튼을 눌러 이 기기에 고정해 두세요.');
   const note = prefs.tripNotes?.[item.id] || '';
   const pq = prefs.tripQuotes?.[item.id] || null;
   const pqInfo = pq ? formatTripQuoteDelta(item, pq) : null;
@@ -1057,8 +1058,8 @@ function tripSortControl(ctx) {
   const search = searchBox({
     id: 'trip-search',
     value: tripSearchQuery,
-    placeholder: '세부 리조트·코스·여행사 검색 (예: 샹그릴라, 크림슨, 보홀, 누스타, 오슬롭, 노쇼핑)',
-    ariaLabel: '세부 신혼여행 플랜 검색',
+    placeholder: '세부·보홀 패키지 검색 (예: 사우스팜, 크림슨, 아모리타, 헤난, 비그랜드, 다구간, 노쇼핑)',
+    ariaLabel: '세부·보홀 신혼여행 패키지 검색',
     onInput: (val, el) => {
       const before = el.getBoundingClientRect().top, start = el.selectionStart, end = el.selectionEnd;
       tripSearchQuery = val;
@@ -1116,7 +1117,8 @@ function tripSortControl(ctx) {
     ...(hasSubset('fit') ? [['fit', `🧳 자유여행 (${quickPool.filter(item => matchesTripQuickFilter(item, 'fit')).length})`]] : []),
     ...(hasAny('semi') ? [['semi', `✨ 반자유·세미 (${quickPool.filter(item => matchesTripQuickFilter(item, 'semi')).length})`]] : []),
     ...(hasSubset('package') ? [['package', `📦 패키지 전체 (${quickPool.filter(item => matchesTripQuickFilter(item, 'package')).length})`]] : []),
-    ...(hasAny('under6m') ? [['under6m', `💸 600만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under6m')).length})`]] : []),
+    ...(hasSubset('under45m') ? [['under45m', `💸 450만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under45m')).length})`]] : []),
+    ...(hasSubset('under6m') ? [['under6m', `💰 600만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under6m')).length})`]] : []),
     ...(hasAny('mid6to8m') ? [['mid6to8m', `💰 600~800만 (${quickPool.filter(item => matchesTripQuickFilter(item, 'mid6to8m')).length})`]] : []),
     ...(hasAny('over8m') ? [['over8m', `💎 800만+ (${quickPool.filter(item => matchesTripQuickFilter(item, 'over8m')).length})`]] : []),
     ...(hasSubset('direct') ? [['direct', `✈️ 직항 (${quickPool.filter(item => matchesTripQuickFilter(item, 'direct')).length})`]] : []),
@@ -1125,7 +1127,7 @@ function tripSortControl(ctx) {
     ...(hasAny('noshopping') ? [['noshopping', `🚫 노쇼핑 (${quickPool.filter(item => matchesTripQuickFilter(item, 'noshopping')).length})`]] : []),
     ...(hasSubset('longstay') ? [['longstay', `🏖️ 6~7박 (${quickPool.filter(item => matchesTripQuickFilter(item, 'longstay')).length})`]] : [])
   ];
-  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '세부 플랜 핵심 조건 빠른 필터' },
+  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '세부·보홀 패키지 핵심 조건 빠른 필터' },
     quickFilters.map(([key, label]) => E('button', {
       type: 'button',
       class: 'button quiet trip-filter-chip',
@@ -1141,7 +1143,7 @@ function tripSortControl(ctx) {
   const activeVisibleCount = sortedTrips(ctx).filter(isActiveCebuTrip).length;
   const activeCount = activeTripFilterCount(guestMode);
   const resetBtn = activeCount ? button(`✕ 필터 초기화 (${activeCount})`, () => { resetTripFilters(); ctx.render(); $('#trip-sort')?.focus({ preventScroll: true }); }, 'filter-reset-chip') : null;
-  const densityToggle = E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부 플랜 보기 방식' },
+  const densityToggle = E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부·보홀 패키지 보기 방식' },
     E('button', {
       type: 'button',
       class: 'density-btn' + (tripViewMode === 'table' ? ' is-active' : ''),
@@ -1173,7 +1175,7 @@ function tripSortControl(ctx) {
       guestMode ? null : E('label', { class: 'check-label', for: 'trip-quotes-only' }, quoteCheck, '🧾 실견적 있음'),
       densityToggle,
       resetBtn,
-      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, `세부 플랜 ${activeVisibleCount} / ${activeTrips.length}곳`)),
+      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, `세부·보홀 패키지 ${activeVisibleCount} / ${activeTrips.length}곳`)),
     filterBar);
 }
 
@@ -1195,13 +1197,13 @@ function travelOverview(ctx) {
     ontoggle: event => { if (event.currentTarget.isConnected) overviewExpanded = event.currentTarget.open; }
   },
     E('summary', { class: 'travel-overview-summary' },
-      E('span', { class: 'travel-overview-summary-title' }, `📊 세부 ${ordered.length}개 플랜 요약 보드 & 항공·예산 산정 기준`),
+      E('span', { class: 'travel-overview-summary-title' }, `📊 세부·보홀 4박 6일 패키지 ${ordered.length}종 요약 & 산정 기준`),
       E('span', { class: 'travel-overview-summary-chips' },
-        E('span', { class: 'spec-chip' }, pkgCount ? `자유 ${fitCount} · 패키지 ${pkgCount}` : `${ordered.length}개 플랜`),
-        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 인천↔막탄 직항' : `✈️ 직항 ${directCount}곳`),
+        E('span', { class: 'spec-chip' }, fitCount ? `패키지 ${pkgCount} · 자유 ${fitCount}` : `5대 여행사 패키지 ${pkgCount}종`),
+        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 직항 · 6/6~6/11' : `✈️ 직항 ${directCount}곳`),
         budgets.length ? E('span', { class: 'spec-chip highlight' }, `💰 ${minBudget}만~${maxBudget}만 원`) : null)),
     E('div', { class: 'travel-overview-body' },
-      E('p', { class: 'form-note honeymoon-note' }, `성인 2명·인천↔막탄(CEB) 직항·일반석·객실 1실 기준 세부 ${ordered.length}개 플랜(자유여행 조합 ${fitCount}종 + 5대 종합여행사 패키지·세미패키지 ${pkgCount}종)입니다. 공개 노선·상품 구성을 바탕으로 잡은 2027년 6월 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 기후 정보는 필리핀 기상청(PAGASA) 6월 평년 경향 기준입니다.`),
+      E('p', { class: 'form-note honeymoon-note' }, `2027년 6월 6일(일) 한국 출발 ~ 6월 11일(금) 한국 도착(4박 6일 · 세부 막탄 2박 + 보홀 팡라오 2박 · 성인 2인·객실 1실) 기준 국내 5대 종합여행사 패키지·세미패키지 ${ordered.length}종입니다. 공개 상품 구성을 바탕으로 잡은 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 가이드 경비·NO쇼핑·오션젯 좌석·6/10 0.5박 포함 여부는 상담 시 서면 확인하세요.`),
       E('ol', { class: 'overview-board' }, ordered.map(item => {
         const flight = tripFlightBadge(item);
         const style = tripStyleInfo(item);
@@ -1218,7 +1220,7 @@ function travelOverview(ctx) {
                 ctx.focusTrip(item.id);
               }
             }, 'text-button'),
-            E('span', { class: 'small muted' }, item.country || '필리핀 세부'),
+            E('span', { class: 'small muted' }, item.country || '필리핀 세부·보홀'),
             E('strong', {}, '2인 목표 ' + won(item.budget))),
           E('div', { class: 'overview-meta' },
             E('span', { class: 'spec-chip' + (style.isPackage ? ' highlight' : '') }, style.shortBadge),
@@ -1324,6 +1326,7 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
   if (!hiddenTripsAll.length) return null;
   const isOpen = archiveDestinationsExpanded;
   const subGroups = [
+    ['cebu', '🧳 세부 자유여행 참고'],
     ['bali', '🇮🇩 발리'],
     ['hawaii', '🇺🇸 하와이'],
     ['guam', '🇬🇺 괌'],
@@ -1360,11 +1363,11 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
     }
   },
     E('summary', { class: 'more-destinations-summary' },
-      E('span', { class: 'more-destinations-title' }, `📦 숨김 보관된 타 지역 후보 참고 자료 (${hiddenTripsAll.length}곳)`),
+      E('span', { class: 'more-destinations-title' }, `📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (${hiddenTripsAll.length}곳)`),
       E('span', { class: 'spec-chip' }, isOpen ? '접기' : '보관함')),
     isOpen ? E('div', { class: 'more-destinations-body' },
-      E('p', { class: 'small muted' }, '신혼여행지가 필리핀 세부로 확정되어 기존에 검토했던 타 지역 후보는 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 다시 확인할 때만 열어 보세요.'),
-      subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 참고 필터' },
+      E('p', { class: 'small muted' }, '신혼여행을 2027-06-06(일)~06-11(금) 세부·보홀 패키지로 확정해 기존 타 지역 후보와 자유여행 참고안은 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 확인할 때만 열어 보세요.'),
+      subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 및 자유여행 참고 필터' },
         E('button', {
           type: 'button',
           class: 'button quiet trip-filter-chip',
@@ -1391,15 +1394,15 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
 function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } = {}) {
   const prefs = ctx.getPrefs();
   const budgets = allActiveTrips.map(t => t.budget).filter(b => typeof b === 'number' && Number.isFinite(b) && b > 0);
-  const maxBudget = budgets.length ? Math.max(...budgets) : 7000000;
+  const maxBudget = budgets.length ? Math.max(...budgets) : 6000000;
   const minBudget = budgets.length ? Math.min(...budgets) : 0;
 
-  return E('div', { class: 'cebu-table-wrap is-sticky-first-col cebu-plans-matrix-wrap', role: 'region', 'aria-label': '세부 신혼여행 플랜 한눈에 비교표' },
+  return E('div', { class: 'cebu-table-wrap is-sticky-first-col cebu-plans-matrix-wrap', role: 'region', 'aria-label': '세부·보홀 4박 6일 패키지 한눈에 비교표' },
     E('table', { class: 'cebu-data-table cebu-plans-matrix-table' },
       E('thead', {}, E('tr', {},
-        E('th', { scope: 'col' }, '세부 플랜 · 형태'),
+        E('th', { scope: 'col' }, '세부·보홀 패키지 · 여행사'),
         E('th', { scope: 'col' }, '2인 계획예산'),
-        E('th', { scope: 'col' }, '숙박 구성 · 특징'),
+        E('th', { scope: 'col' }, '4박 6일 숙박 · 핵심 특징'),
         E('th', { scope: 'col' }, '실견적 · 메모'),
         E('th', { scope: 'col' }, '빠른 선택'))),
       E('tbody', {}, items.map(item => {
@@ -1469,7 +1472,7 @@ function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } 
 
 export function renderHoneymoon(ctx) {
   const guestMode = ctx.isGuestMode();
-  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 세부 신혼여행 가이드와 플랜을 정리하는 공간입니다.', 'HONEYMOON');
+  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 세부·보홀 신혼여행 가이드와 패키지를 정리하는 공간입니다.', 'HONEYMOON');
   const content = ctx.getContent();
   const prefs = ctx.getPrefs();
   const main = ctx.getMain();
@@ -1482,12 +1485,12 @@ export function renderHoneymoon(ctx) {
   const shownTrips = activeVisibleTrips.slice(0, tripVisibleLimit);
   const remaining = activeVisibleTrips.length - shownTrips.length;
   const emptyMsg = tripFavoritesOnly && !withTripNoteOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-    ? '세부 플랜 중 등록한 관심 항목이 없습니다.'
+    ? '세부·보홀 패키지 중 등록한 관심 항목이 없습니다.'
     : withTripNoteOnly && !tripFavoritesOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-      ? '세부 플랜 중 메모를 남긴 항목이 없습니다.'
+      ? '세부·보홀 패키지 중 메모를 남긴 항목이 없습니다.'
       : withTripQuoteOnly && !tripFavoritesOnly && !withTripNoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
-        ? '세부 플랜 중 실견적을 기록한 항목이 없습니다.'
-        : '선택한 조건에 맞는 세부 플랜이 없습니다.';
+        ? '세부·보홀 패키지 중 실견적을 기록한 항목이 없습니다.'
+        : '선택한 조건에 맞는 세부·보홀 패키지가 없습니다.';
 
   const focusTripFromTool = tripId => {
     const item = content.honeymoon.find(t => t.id === tripId);
@@ -1510,17 +1513,17 @@ export function renderHoneymoon(ctx) {
     ? null
     : (remaining > 0
       ? E('div', { class: 'list-pager-bar' },
-        button(`세부 플랜 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
+        button(`세부·보홀 패키지 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
           tripVisibleLimit += pageStep;
           ctx.render();
         }, 'button quiet'),
-        remaining > pageStep ? button(`세부 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
+        remaining > pageStep ? button(`세부·보홀 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
           tripVisibleLimit = activeVisibleTrips.length;
           ctx.render();
         }, 'text-button') : null)
       : (activeVisibleTrips.length > pageStep
         ? E('div', { class: 'list-pager-bar' },
-          E('span', { class: 'small muted' }, `필터된 세부 플랜 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
+          E('span', { class: 'small muted' }, `필터된 세부·보홀 패키지 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
           button(`처음 ${pageStep}곳만 보기`, () => {
             tripVisibleLimit = pageStep;
             ctx.render();
@@ -1562,14 +1565,14 @@ export function renderHoneymoon(ctx) {
 
   const compareCount = (prefs.tripCompare || []).filter(id => content.honeymoon.some(t => t.id === id)).length;
   const workspaceTabs = [
-    ['guide', '🗺️ 한눈에 동선 · 세부 백과'],
-    ['plans', `⚖️ 세부 플랜 비교 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
+    ['guide', '🗺️ 동선 · 세부·보홀 백과'],
+    ['plans', `⚖️ 5대사 패키지 비교 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
     ['tools', '💱 PHP 경비 · 🧳 짐 싸기']
   ];
   const workspaceBar = enhanceTablistKeyboard(E('div', {
     class: 'honeymoon-mode-tabs',
     role: 'tablist',
-    'aria-label': '세부 신혼여행 워크스페이스 전환'
+    'aria-label': '세부·보홀 신혼여행 워크스페이스 전환'
   }, workspaceTabs.map(([key, label]) => {
     const active = honeymoonWorkspaceTab === key;
     return E('button', {
@@ -1598,11 +1601,11 @@ export function renderHoneymoon(ctx) {
       : E('div', { class: 'no-results-box' },
         E('p', { class: 'no-results' }, emptyMsg),
         hasActiveTripFilters(guestMode) ? button('모든 필터·검색 초기화', () => { resetTripFilters(); ctx.render(); $('#trip-search')?.focus({ preventScroll: true }); }, 'button quiet') : null))
-    : ctx.empty('세부 신혼여행 플랜을 남겨 보세요', '원하는 세부 리조트나 여행사 견적 후보를 직접 추가할 수 있어요.', '세부 플랜 남기기', () => ctx.openEditor('honeymoon'));
+    : ctx.empty('세부·보홀 패키지 후보를 남겨 보세요', '원하는 세부·보홀 여행사 패키지 견적을 직접 추가할 수 있어요.', '패키지 후보 남기기', () => ctx.openEditor('honeymoon'));
 
   const plansPanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'plans' },
     tripSortControl(ctx),
-    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '세부 플랜 추천·요약 도구' },
+    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '세부·보홀 패키지 추천·요약 도구' },
       renderTripRecommenderSection(ctx, { onFocusTrip: focusTripFromTool, onCompareTrips: setCompareTrips }),
       travelOverview(ctx)),
     E('div', { id: 'selected-trip-region', class: prefs.tripSelected ? '' : 'is-unselected' }, selectedTripSummary(ctx)),
@@ -1624,16 +1627,16 @@ export function renderHoneymoon(ctx) {
       ? toolsPanel
       : guidePanel;
 
-  const pageHead = ctx.pageHeader('🇵🇭 필리핀 세부 신혼여행', '확정된 세부 6박 7일의 동선·백과·10개 플랜 비교·현지 경비·준비물을 한눈에 관리하세요.',
+  const pageHead = ctx.pageHeader('🇵🇭 세부 · 보홀 4박 6일 패키지 신혼여행', '2027.06.06(일) 출발 ~ 06.11(금) 도착 · 세부 2박 + 보홀 2박 패키지 5종 비교와 4박 6일 올인원 가이드.',
     E('div', { class: 'page-actions' },
-      ctx.editButton('세부 플랜 추가', () => ctx.openEditor('honeymoon')),
+      ctx.editButton('패키지 후보 추가', () => ctx.openEditor('honeymoon')),
       actionOverflowMenu([
-        ['💬 세부 상담 질문집', () => openAgencyQuestionsModal(ctx, selectedTrip)],
-        ['💱 세부 PHP 경비 계산기', scrollToLocalCalc],
-        ['🧳 세부 출국·짐 싸기 체크리스트', () => openPackingDrawer('cebu')],
+        ['💬 세부·보홀 패키지 상담 질문집', () => openAgencyQuestionsModal(ctx, selectedTrip)],
+        ['💱 세부·보홀 PHP 경비 계산기', scrollToLocalCalc],
+        ['🧳 세부·보홀 출국·짐 싸기 체크리스트', () => openPackingDrawer('cebu')],
         ['🖨️ 선택·비교 요약 인쇄', printHoneymoonSummary]
-      ], { ariaLabel: '세부 신혼여행 추가 도구' })),
-    'CONFIRMED HONEYMOON · CEBU');
+      ], { ariaLabel: '세부·보홀 신혼여행 추가 도구' })),
+    'CONFIRMED HONEYMOON · CEBU & BOHOL PACKAGE');
   pageHead.classList.add('honeymoon-slim-header');
 
   return [

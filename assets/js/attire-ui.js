@@ -1,0 +1,1125 @@
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-89';
+
+export const ATTIRE_VERIFIED_ON = '2026-12-13';
+
+export const ATTIRE_SHOPS = [
+  // ===== 순천 한복 (10곳) =====
+  {
+    id: 'sc-hb-googoo',
+    name: '구구한복 순천점',
+    category: 'hanbok',
+    city: '순천',
+    district: '조례·한국병원사거리',
+    address: '전라남도 순천시 충효로 109',
+    phone: '0507-1372-1688',
+    phoneNote: '네이버 안심번호 · 방문 전 예약 확인',
+    services: ['대여', '자체제작', '혼주·웨딩'],
+    summary: '자체 제작 원단 기반의 웨딩·혼주 한복 대여 전문점. 기본 소품(노리개·헤어장식·가방·신발·속치마) 포함 구성.',
+    priceNote: '공식 안내 참고: 리뷰 작성 시 대여 99,000원(정상가 200,000원) · 샷치마 +5만 · 새상품 +10만 · 피팅비 3만(당일 계약 시 무료, 변동 확인)',
+    hoursNote: '방문 전 예약제·피팅 시간 확인 권장',
+    website: 'https://www.googoohanbok.com/suncheon',
+    kakao: '',
+    instagram: '',
+    source: '구구한복 공식 순천점 안내 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-taetae',
+    name: '태태한복 순천점',
+    category: 'hanbok',
+    city: '순천',
+    district: '조례·봉화로',
+    address: '전라남도 순천시 봉화로 207 1층',
+    phone: '061-722-5090',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '조례동 봉화로 인근 웨딩·혼주 한복 맞춤 및 대여 전문 매장. 파스텔·모던 톤 배색 취급.',
+    priceNote: '',
+    hoursNote: '매일 10:00~19:00 (참고 · 방문 전 휴무·예약 확인)',
+    website: '',
+    kakao: '',
+    instagram: 'taetaehanbok',
+    source: '네이버 플레이스 · 인스타그램 @taetaehanbok (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-theonal',
+    name: '더날한복 순천점',
+    category: 'hanbok',
+    city: '순천',
+    district: '조례동',
+    address: '전라남도 순천시 충효로 127 1층 (조례동 1271)',
+    phone: '061-904-3468',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '조례동 충효로 라인에 위치한 맞춤 제작 및 대여 전문 한복점. 구구한복과 도보권으로 함께 비교하기 좋습니다.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: 'https://0619043468.tshome.co.kr/',
+    kakao: '',
+    instagram: '',
+    source: '공식 안내 페이지 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-dachae',
+    name: '다채 (순천 다채)',
+    category: 'hanbok',
+    city: '순천',
+    district: '해룡·신대지구',
+    address: '전라남도 순천시 해룡면 송산6길 22 1층 101호',
+    phone: '0507-1411-0446',
+    phoneNote: '네이버 안심번호 · 카톡 상담 가능',
+    services: ['대여', '촬영한복', '혼주·웨딩'],
+    summary: '신대지구 인근 웨딩·혼주·촬영용 한복 대여 매장. 주차가 수월해 양가 어머님 동반 피팅 동선으로 편리합니다.',
+    priceNote: '',
+    hoursNote: '예약제 상담 · 카카오톡 채널 문의 가능',
+    website: '',
+    kakao: 'https://pf.kakao.com/_RSxfrn',
+    instagram: 'hanbok_dachae_',
+    source: '카카오톡 채널 · 인스타그램 @hanbok_dachae_ (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-woohwa',
+    name: '우화한복',
+    category: 'hanbok',
+    city: '순천',
+    district: '중앙동',
+    address: '전라남도 순천시 중앙로 37 1층',
+    phone: '061-721-1182',
+    phoneNote: '',
+    services: ['맞춤', '대여', '전통·혼주'],
+    summary: '순천 중앙로 1층에 자리한 전통·예식 한복 맞춤 및 대여 매장. 단정한 전통 배색과 혼주 한복 상담.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·휴무 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'woohwahanbok',
+    source: '네이버 플레이스 · 인스타그램 @woohwahanbok (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-judan',
+    name: '순천주단',
+    category: 'hanbok',
+    city: '순천',
+    district: '중앙·이수로',
+    address: '전라남도 순천시 이수로 35',
+    phone: '0507-1413-3680',
+    phoneNote: '네이버 안심번호',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '원단·주단 기반의 웨딩·혼주 한복 맞춤 및 대여 매장. 중앙동 인근 다른 한복점과 묶어 둘러보기 좋습니다.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'suncheonhanbok',
+    source: '네이버 플레이스 · 인스타그램 @suncheonhanbok (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-yoonseul',
+    name: '윤슬한복',
+    category: 'hanbok',
+    city: '순천',
+    district: '연향·장자보',
+    address: '전라남도 순천시 장자보3길 44 1층',
+    phone: '0507-1353-3831',
+    phoneNote: '네이버 안심번호',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '연향·장자보 인근 웨딩·혼주 한복 맞춤 및 대여 매장. 은은한 색감의 혼주·신부 한복 상담.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'yoonseul_hb',
+    source: '네이버 플레이스 · 인스타그램 @yoonseul_hb (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-kkeullida',
+    name: '한복에 끌리다',
+    category: 'hanbok',
+    city: '순천',
+    district: '팔마·연향',
+    address: '전라남도 순천시 팔마로 269 2층',
+    phone: '061-744-0684',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '팔마로 2층에 위치한 웨딩·혼주 한복 맞춤 및 대여 전문점.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'hanbok_sc',
+    source: '네이버 플레이스 · 인스타그램 @hanbok_sc (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-yein',
+    name: '예인한복 순천',
+    category: 'hanbok',
+    city: '순천',
+    district: '조례·신대',
+    address: '전라남도 순천시 조례신대앞길 8',
+    phone: '061-725-4247',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '조례동과 신대지구 사이 생활권에 위치한 웨딩·혼주 한복 맞춤 및 대여 매장.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·예약 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'yeinhanbok_suncheon',
+    source: '네이버 플레이스 · 인스타그램 @yeinhanbok_suncheon (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-hb-dahong',
+    name: '다홍치마 (순천)',
+    category: 'hanbok',
+    city: '순천',
+    district: '중앙동',
+    address: '전라남도 순천시 중앙로 20',
+    phone: '061-744-3903',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '순천 중앙로 인근 웨딩·혼주 한복 맞춤 및 대여 매장. 우화한복·순천주단과 가까워 비교 동선으로 묶기 좋습니다.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·휴무 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: 'hanbok_suncheon',
+    source: '네이버 플레이스 · 인스타그램 @hanbok_suncheon (2026-12-13 확인)'
+  },
+
+  // ===== 목포·남악 한복 (6곳) =====
+  {
+    id: 'mp-hb-pyomijin',
+    name: '표미진우리옷 목포본점',
+    category: 'hanbok',
+    city: '목포',
+    district: '하당·상동',
+    address: '전라남도 목포시 백년대로 402',
+    phone: '0507-1376-8766',
+    phoneNote: '네이버 안심번호',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '목포 하당권 대표 한복 전문점. 신랑·신부·혼주·직계가족 한복 맞춤과 대여를 함께 진행합니다.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: 'http://xn--hg3bi6woii.com/',
+    kakao: '',
+    instagram: '',
+    source: '공식 홈페이지 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-hb-dan',
+    name: '단한복 목포점',
+    category: 'hanbok',
+    city: '목포',
+    district: '남악신도시',
+    address: '전라남도 무안군 삼향읍 남악로 267-27 형도프라자 1층',
+    phone: '061-281-6550',
+    phoneNote: '목포·남악 생활권 (행정구역 무안군 삼향읍)',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '전국 체인 브랜드 단한복의 목포·남악 지점. 혼주·신랑신부 예식 한복 맞춤 및 대여 상담.',
+    priceNote: '',
+    hoursNote: '10:00~19:30 (참고 · 방문 전 휴무·예약 확인)',
+    website: 'https://www.danhanbok.co.kr/',
+    kakao: '',
+    instagram: '',
+    source: '단한복 공식 사이트 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-hb-kimjinhyang',
+    name: '김진향한복 목포점',
+    category: 'hanbok',
+    city: '목포',
+    district: '옥암·상동',
+    address: '전라남도 목포시 옥암로 43 (상동)',
+    phone: '061-287-5888',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '목포시청 지역상가 등록 예식한복 전문 매장. 고급 실크·본견 원단 기반의 맞춤 및 대여 진행.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '목포시청 지역상가 안내 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-hb-gyeol',
+    name: '결한복',
+    category: 'hanbok',
+    city: '목포',
+    district: '하당·상동',
+    address: '전라남도 목포시 백년대로 270 1층 (상동)',
+    phone: '061-282-8821',
+    phoneNote: '',
+    services: ['맞춤', '대여', '혼주·웨딩'],
+    summary: '하당 백년대로 1층에 위치한 혼주·웨딩 한복 매장. 표미진우리옷과 같은 백년대로 라인으로 이동이 편합니다.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '목포시청 지역상가 · 웨딩노트 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-hb-yesul',
+    name: '예술한복뷰티살롱',
+    category: 'hanbok',
+    city: '목포',
+    district: '옥암·상동',
+    address: '전라남도 목포시 옥암로 59',
+    phone: '',
+    phoneNote: '전화번호 미확인 · 네이버 플레이스 확인',
+    services: ['맞춤', '대여', '뷰티연계'],
+    summary: '옥암로 인근 한복 및 뷰티(헤어·메이크업) 연계 샵. 김진향한복과 같은 옥암로 라인에 위치합니다.',
+    priceNote: '',
+    hoursNote: '방문 전 네이버 플레이스에서 연락처·운영시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '웨딩노트 등록 정보 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-hb-gojeon',
+    name: '고전한복집',
+    category: 'hanbok',
+    city: '목포',
+    district: '원도심·항동',
+    address: '전라남도 목포시 해안로 215 (항동)',
+    phone: '061-243-5592',
+    phoneNote: '방문 전 취급 품목·영업 여부 전화 확인 권장',
+    services: ['맞춤', '전통한복'],
+    summary: '목포시청 지역상가 등록 원도심 전통 한복점. 전통 맞춤 한복 상담 가능.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·휴무 전화 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '목포시청 지역상가 안내 (2026-12-13 확인)'
+  },
+
+  // ===== 순천 양복·맞춤예복 (6곳) =====
+  {
+    id: 'sc-st-foton',
+    name: '포튼가먼트 순천점',
+    category: 'suit',
+    city: '순천',
+    district: '왕지동',
+    address: '전라남도 순천시 왕지4길 13-16',
+    phone: '061-741-0425',
+    phoneNote: '카카오톡 채널 상담 가능',
+    services: ['맞춤', '예복', '대여', '리폼'],
+    summary: '전국 대표 맞춤예복 브랜드 순천점. 신랑 예복·혼주 정장 맞춤, 촬영용 턱시도 대여 및 본식 후 일반 정장 리폼 지원.',
+    priceNote: '',
+    hoursNote: '예약제 상담 권장 · 카카오톡 채널 문의 가능',
+    website: '',
+    kakao: 'https://pf.kakao.com/_xeMxjpC',
+    instagram: '',
+    source: '포튼가먼트 순천점 카카오톡 채널 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-st-lussoso',
+    name: '루쏘소 순천점',
+    category: 'suit',
+    city: '순천',
+    district: '왕지동',
+    address: '전라남도 순천시 왕지2길 4-28',
+    phone: '070-4799-1007',
+    phoneNote: '',
+    services: ['맞춤', '예복', '비스포크', '대여'],
+    summary: '2003년 론칭 전국 맞춤정장 브랜드. 비스포크·MTM 신랑 예복, 웨딩 풀패키지, 대여 턱시도 운영. 포튼가먼트와 왕지동 인접.',
+    priceNote: '',
+    hoursNote: '방문 전 공식 지점 안내에서 휴무·예약 확인 권장',
+    website: 'https://lussoso.com/store.html',
+    kakao: '',
+    instagram: '',
+    source: '루쏘소 공식 지점 안내 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-st-mantoman',
+    name: '맨투맨양복점',
+    category: 'suit',
+    city: '순천',
+    district: '중앙동',
+    address: '전라남도 순천시 시민로 67 (중앙동)',
+    phone: '061-752-6581',
+    phoneNote: '보조 연락처 010-7355-0753',
+    services: ['비스포크', '맞춤', '예복·수선'],
+    summary: '서울 소공동 출발 40년 전통의 비스포크 손바느질 맞춤양복점. 체형 보정 정밀 재단과 예복·혼주복·수선 취급.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·상담 예약 확인 권장',
+    website: 'https://mantomansuit.com/',
+    kakao: '',
+    instagram: '',
+    source: '맨투맨양복점 공식 홈페이지 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-st-harrison',
+    name: '해리슨테일러 순천',
+    category: 'suit',
+    city: '순천',
+    district: '연향동',
+    address: '전라남도 순천시 연향동 419-18 1F',
+    phone: '',
+    phoneNote: '전화번호 미확인 · 네이버 플레이스 확인',
+    services: ['맞춤', '예복', '턱시도'],
+    summary: '연향동 1층에 위치한 맞춤예복·턱시도 전문 테일러샵.',
+    priceNote: '',
+    hoursNote: '방문 전 네이버 플레이스에서 연락처·예약 여부 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '네이버 플레이스 등록 주소 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-st-woojung',
+    name: '우정양복점',
+    category: 'suit',
+    city: '순천',
+    district: '동외동',
+    address: '전라남도 순천시 동외동 152-1',
+    phone: '061-752-9329',
+    phoneNote: '방문 전 예복 취급·영업시간 전화 확인 권장',
+    services: ['맞춤', '정통양복'],
+    summary: '순천 동외동 지역 정통 맞춤양복점. 혼주 정장·일반 맞춤양복 상담 가능(예복 취급 범위 사전 문의).',
+    priceNote: '',
+    hoursNote: '방문 전 전화 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '지역 업소 공개 정보 (2026-12-13 확인)'
+  },
+  {
+    id: 'sc-st-namsung',
+    name: '남성라사',
+    category: 'suit',
+    city: '순천',
+    district: '장천동',
+    address: '전라남도 순천시 장천동 85-35',
+    phone: '061-744-4572',
+    phoneNote: '방문 전 예복 취급·영업시간 전화 확인 권장',
+    services: ['맞춤', '정통양복'],
+    summary: '순천 장천동 지역 정통 맞춤양복점. 혼주 정장·클래식 맞춤양복 상담 가능(예복 취급 범위 사전 문의).',
+    priceNote: '',
+    hoursNote: '방문 전 전화 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '지역 업소 공개 정보 (2026-12-13 확인)'
+  },
+
+  // ===== 목포·남악 양복·맞춤예복 (7곳) =====
+  {
+    id: 'mp-st-lussoso',
+    name: '루쏘소 목포남악점',
+    category: 'suit',
+    city: '목포',
+    district: '남악신도시',
+    address: '전라남도 무안군 삼향읍 남악리 2317 에드가채움주상복합아파트 101호',
+    phone: '02-514-4274',
+    phoneNote: '루쏘소 공식 지점 페이지 대표문의 (지점 직통은 예약 시 확인 · 남악신도시)',
+    services: ['맞춤', '예복', '비스포크', '대여'],
+    summary: '목포·남악 생활권의 전국 맞춤예복 브랜드 지점. 비스포크·MTM 신랑예복, 웨딩 패키지 및 렌탈 수트 제공.',
+    priceNote: '',
+    hoursNote: '공식 홈페이지 지점 예약·휴무 사전 확인 권장',
+    website: 'https://lussoso.com/store.html',
+    kakao: '',
+    instagram: '',
+    source: '루쏘소 공식 지점 안내 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-boutonnier',
+    name: '부토니에 목포점',
+    category: 'suit',
+    city: '목포',
+    district: '하당·신흥',
+    address: '전라남도 목포시 신흥로 40',
+    phone: '061-245-0555',
+    phoneNote: '',
+    services: ['맞춤', '예복'],
+    summary: '목포 하당·신흥권 대표 맞춤정장 및 신랑예복 전문 매장. 웨딩 예복·혼주 정장 맞춤 상담.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '네이버 플레이스 공개 정보 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-bellino',
+    name: '벨리노 에스티로 (목포)',
+    category: 'suit',
+    city: '목포',
+    district: '하당·미항로',
+    address: '전라남도 목포시 미항로 191 1층',
+    phone: '0507-1423-3966',
+    phoneNote: '네이버 안심번호',
+    services: ['맞춤', '예복', '맞춤셔츠'],
+    summary: '하당 미항로 1층에 위치한 웨딩 예복 패키지, 비즈니스 맞춤정장, 맞춤셔츠 전문 테일러샵.',
+    priceNote: '',
+    hoursNote: '방문 전 예약·영업시간 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '네이버 플레이스 공개 정보 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-yujin',
+    name: '유진테일러',
+    category: 'suit',
+    city: '목포',
+    district: '원도심·영산로',
+    address: '전라남도 목포시 영산로 78-1',
+    phone: '061-244-3242',
+    phoneNote: '',
+    services: ['비스포크', '맞춤', '백년가게'],
+    summary: '중소벤처기업부 인증 「백년가게」 전통 맞춤양복점. 장인의 정밀 채촌과 수제 재단으로 혼주복·예복 호평.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·상담 예약 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '중소벤처기업부 백년가게 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-mijin',
+    name: '하당미진사',
+    category: 'suit',
+    city: '목포',
+    district: '하당·비파로',
+    address: '전라남도 목포시 비파로 57',
+    phone: '061-283-1778',
+    phoneNote: '',
+    services: ['맞춤', '셔츠·액세서리'],
+    summary: '하당권 남성 맞춤정장·맞춤 와이셔츠·넥타이 등 정장 액세서리 취급 매장.',
+    priceNote: '',
+    hoursNote: '방문 전 영업시간·휴무 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '목포시 지역상가 · 네이버 플레이스 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-shinyoung',
+    name: '신영라사',
+    category: 'suit',
+    city: '목포',
+    district: '원도심·영산로',
+    address: '전라남도 목포시 영산로59번길 8-1',
+    phone: '061-244-6253',
+    phoneNote: '방문 전 예복 취급·영업시간 전화 확인 권장',
+    services: ['맞춤', '정통양복'],
+    summary: '목포 원도심 영산로 인근 정통 맞춤양복점. 유진테일러와 가까워 클래식 맞춤·혼주복 비교 가능.',
+    priceNote: '',
+    hoursNote: '방문 전 전화 확인 권장',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '지역 업소 공개 정보 (2026-12-13 확인)'
+  },
+  {
+    id: 'mp-st-stoff',
+    name: '스토프테일러',
+    category: 'suit',
+    city: '목포',
+    district: '옥암·상동',
+    address: '전라남도 목포시 옥암로 43 1층',
+    phone: '',
+    phoneNote: '100% 예약제 · 전화번호 미확인 (네이버 플레이스 예약 확인)',
+    services: ['비스포크', '맞춤', '예복'],
+    summary: '옥암로 1층 100% 예약제 테일러샵. 이태리·영국 수입 원단 중심의 수제 맞춤정장·신랑예복 상담.',
+    priceNote: '',
+    hoursNote: '100% 예약제 · 방문 전 네이버 플레이스 예약 필수',
+    website: '',
+    kakao: '',
+    instagram: '',
+    source: '네이버 플레이스 공개 정보 (2026-12-13 확인)'
+  }
+];
+
+export const ATTIRE_CHECK_ITEMS = [
+  ['att-01', 'D-150 · 촬영 2개월 전', '신랑 예복 제작 방식 결정 (비스포크 vs MTM vs 대여)', '2027-02-03 라크마 웨딩촬영에 맞춤 예복을 입으려면 채촌·가봉까지 4~6주가 걸리므로 12월 말~1월 초 상담을 권장합니다.'],
+  ['att-02', 'D-140 · 촬영 전', '예복 원단 선택 & 촬영용 대여복·본식 후 리폼 확인', '영국·이태리·국산 원단별 구김과 무게감을 비교하고, 촬영용 턱시도·재킷 대여 수량과 본식 후 일반 정장 라펠 리폼 포함 여부를 확인합니다.'],
+  ['att-03', 'D-120 · 본식 4개월 전', '신랑·신부 & 양가 혼주 한복 맞춤/대여 방향 결정', '2부 피로연 한복과 양가 어머님 혼주 한복을 맞춤할지 대여할지, 순천·목포 중 피팅 동선이 편한 지역을 정합니다.'],
+  ['att-04', 'D-100 · 본식 3개월 전', '순천·목포 한복·예복 2~3곳 피팅 투어 예약', '주말 피팅은 2~4주 전 마감되는 경우가 많습니다. 피팅비 유무(당일 계약 무료 전환 조건)와 주차 가능 여부를 미리 문의하세요.'],
+  ['att-05', 'D-90 · 본식 3개월 전', '양가 혼주 한복 색감·원단 톤 조율', '신랑 측(청록·남색·푸른 계열)과 신부 측(분홍·살구·코랄·보라 계열)의 채도와 원단(본견 실크 vs 화섬)을 맞추면 가족사진이 단정합니다.'],
+  ['att-06', 'D-90 · 본식 3개월 전', '혼주 정장(아버님 양복)·셔츠·타이·구두 점검', '양가 아버님 정장 핏을 미리 확인하고, 넥타이 컬러 매칭·와이셔츠·벨트·구두 수선이나 맞춤 필요 여부를 점검합니다.'],
+  ['att-07', 'D-60 · 본식 2개월 전', '신랑 예복 중가봉 & 구두 굽·셔츠 소매 확정', '신부 웨딩슈즈 굽 높이를 고려해 신랑 키높이·수제화 굽, 바지 기장, 셔츠 소매 노출(1~1.5cm)과 이니셜 자수를 확정합니다.'],
+  ['att-08', 'D-45 · 본식 6주 전', '한복 대여 소품 포함 목록 & 추가금 서면 확인', '속치마(샷치마 추가금), 버선, 꽃신, 노리개, 뒤꽂이·비녀, 가방 포함 범위와 오염·분실 시 배상 기준을 계약서에 명확히 남깁니다.'],
+  ['att-09', 'D-14 · 본식 2주 전', '최종 피팅 & 픽업/택배·반납 일정 확정', '2027-06-05(토) 본식 기준 목~금 픽업 시간, 퀵·택배 발송 가능 여부, 월~화 반납 기한과 연체 규정을 확정합니다.'],
+  ['att-10', 'D-2 · 본식 직전', '스팀 다림질 & 속옷·양말·집게·여분 구두 패킹', '신랑 검은 장목 양말·커프스·행커치프, 혼주 한복 속바지·화장실 치마 집게·갈아신을 편한 신발을 한 가방에 모아 둡니다.']
+];
+
+export const ATTIRE_CONSULT_QUESTIONS = [
+  ['👘 한복', '피팅비 & 당일 계약 혜택', '피팅비가 얼마인지, 당일 계약 시 피팅비 차감·면제나 혼주 2벌 동시 계약 할인이 있는지 확인하세요.'],
+  ['👘 한복', '소품 기본 포함 vs 추가금', '속치마(일반/샷치마), 속바지, 버선, 꽃신, 노리개, 뒤꽂이·비녀, 클러치 중 유료 추가 항목을 미리 적으세요.'],
+  ['👘 한복', '원단(본견 실크 vs 화섬) & 6월 계절감', '2027년 6월 초 예식이므로 무겁지 않은 봄·초여름 안감과 조명 아래 원단 광택을 자연광/실내등에서 비교하세요.'],
+  ['👘 한복', '픽업·택배·반납 기한 & 오염 규정', '목포↔순천 이동 시 택배 발송·반납 가능 여부, 반납 마감일, 음식물 오염 시 세탁비 기준을 계약서에 기록하세요.'],
+  ['🤵 예복', '비스포크(손바느질) vs MTM(반맞춤) 차이', '제작 기간(보통 4~6주), 가봉 횟수(1~2회), 체형 보정 범위와 원단별(국산·이태리·영국) 최종 패키지 견적을 비교하세요.'],
+  ['🤵 예복', '촬영용 대여복 & 소품 패키지 범위', '라크마 웨딩촬영용 턱시도·재킷·보타이·행커치프 무료 대여 벌수와 대여 기간(촬영 전날 픽업~다음날 반납)을 확인하세요.'],
+  ['🤵 예복', '본식 후 일반 정장 리폼 & 평생 A/S', '실크 라펠·싸개단추를 일반 정장용으로 리폼하는 비용 포함 여부와 향후 체중 변화 시 무료 수선 범위를 체크하세요.'],
+  ['🤵 예복', '셔츠·수제화·혼주 정장 연계 할인', '맞춤 와이셔츠(윙카라/레귤러), 수제화(키높이 굽 포함), 양가 아버님 혼주 정장 동시 맞춤 혜택을 문의하세요.']
+];
+
+export const ATTIRE_TOUR_ROUTES = [
+  {
+    id: 'tour-suncheon',
+    city: '순천권 추천 반나절 투어',
+    badge: '순천 16곳 (한복 10 · 양복 6)',
+    clusters: [
+      {
+        title: '코스 A · 왕지·조례·신대 신도심 동선 (주차 편리 · 브랜드 집중)',
+        detail: '예복: 포튼가먼트 순천점(왕지4길) ↔ 루쏘소 순천점(왕지2길) 도보/차량 3분 거리로 나란히 비교 → 한복: 구구한복(충효로 109)·더날한복(충효로 127)·태태한복(봉화로 207) → 예인한복·다채(신대지구) 순서로 이동하면 3~4시간 내 핵심 4~5곳 상담이 가능합니다.'
+      },
+      {
+        title: '코스 B · 중앙·연향권 전통·비스포크 동선',
+        detail: '중앙동에서 맨투맨양복점(40년 비스포크)과 우화한복·순천주단·다홍치마를 한 번에 둘러본 뒤, 연향·팔마권(해리슨테일러·윤슬한복·한복에 끌리다)을 추가하는 코스입니다.'
+      }
+    ]
+  },
+  {
+    id: 'tour-mokpo',
+    city: '목포·남악권 추천 반나절 투어',
+    badge: '목포·남악 13곳 (한복 6 · 양복 7)',
+    clusters: [
+      {
+        title: '코스 A · 하당·옥암·남악 신도시 핵심 동선 (한복+예복 한 번에)',
+        detail: '하당·옥암권에서 표미진우리옷·결한복(백년대로)과 김진향한복·스토프테일러(옥암로 43 같은 건물·라인) → 부토니에(신흥로)·벨리노 에스티로(미항로)·하당미진사 → 차량 10~15분 이동해 남악신도시 단한복·루쏘소 목포남악점까지 묶기 좋습니다.'
+      },
+      {
+        title: '코스 B · 원도심 장인·백년가게 동선',
+        detail: '영산로 일대 유진테일러(백년가게)·신영라사와 항동 고전한복집을 중심으로 클래식 비스포크 정장·혼주복을 차분히 비교하는 코스입니다.'
+      }
+    ]
+  }
+];
+
+let attireSubTab = 'all';
+let attireCityFilter = 'all';
+let attireServiceFilter = 'all'; // 'all' | 'custom' | 'rental'
+let attireFavOnly = false;
+let attireNoteOnly = false;
+let attireSearchQuery = '';
+let attireViewMode = 'cards'; // 'cards' | 'table'
+
+export function setAttireSubTab(tab) {
+  if (['all', 'hanbok', 'suit', 'guide'].includes(tab)) attireSubTab = tab;
+}
+
+export function getAttireSubTab() {
+  return attireSubTab;
+}
+
+export function focusAttireSearch(query = '') {
+  attireSubTab = 'all';
+  attireCityFilter = 'all';
+  attireServiceFilter = 'all';
+  attireFavOnly = false;
+  attireNoteOnly = false;
+  attireSearchQuery = String(query || '');
+}
+
+export function resetAttireFilters() {
+  attireCityFilter = 'all';
+  attireServiceFilter = 'all';
+  attireFavOnly = false;
+  attireNoteOnly = false;
+  attireSearchQuery = '';
+}
+
+export function filterAttireShops({
+  category = 'all',
+  city = 'all',
+  service = 'all',
+  query = '',
+  favoritesOnly = false,
+  notesOnly = false,
+  prefs = {}
+} = {}) {
+  const favSet = new Set(prefs.attireFavorites || []);
+  const noteMap = prefs.attireNotes || {};
+  const tokens = String(query || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+
+  return ATTIRE_SHOPS.filter(shop => {
+    if (category === 'hanbok' && shop.category !== 'hanbok') return false;
+    if (category === 'suit' && shop.category !== 'suit') return false;
+    if (city !== 'all' && shop.city !== city) return false;
+    if (service === 'custom' && !shop.services.some(s => /맞춤|예복|비스포크/.test(s))) return false;
+    if (service === 'rental' && !shop.services.some(s => /대여|촬영한복/.test(s))) return false;
+    if (favoritesOnly && !favSet.has(shop.id)) return false;
+    if (notesOnly && !(noteMap[shop.id] || '').trim()) return false;
+    if (tokens.length) {
+      const hay = [
+        shop.name,
+        shop.city,
+        shop.category === 'hanbok' ? '한복 혼주' : '양복 예복 정장 테일러 턱시도 수트',
+        shop.district,
+        shop.address,
+        shop.phone,
+        shop.phoneNote,
+        shop.services.join(' '),
+        shop.summary,
+        shop.priceNote,
+        shop.hoursNote,
+        shop.instagram,
+        noteMap[shop.id] || ''
+      ].join(' ').toLocaleLowerCase();
+      if (!tokens.every(tok => hay.includes(tok))) return false;
+    }
+    return true;
+  });
+}
+
+function naverMapUrl(shop) {
+  return `https://map.naver.com/p/search/${encodeURIComponent(`${shop.city} ${shop.name}`)}`;
+}
+
+function kakaoMapUrl(shop) {
+  return `https://map.kakao.com/?q=${encodeURIComponent(`${shop.city} ${shop.name}`)}`;
+}
+
+function buildFavoritesCopyText(prefs) {
+  const favSet = new Set(prefs.attireFavorites || []);
+  const noteMap = prefs.attireNotes || {};
+  const list = favSet.size
+    ? ATTIRE_SHOPS.filter(s => favSet.has(s.id))
+    : ATTIRE_SHOPS.filter(s => s.category === (attireSubTab === 'hanbok' || attireSubTab === 'suit' ? attireSubTab : s.category));
+  const title = favSet.size
+    ? `👘 [목포·순천 한복·예복 관심 후보 ${list.length}곳]`
+    : `👘 [목포·순천 한복·예복 업체 목록 ${list.length}곳]`;
+  const lines = [title, ''];
+  for (const s of list) {
+    const cat = s.category === 'hanbok' ? '한복' : '양복·예복';
+    const cityTag = s.district === '남악신도시' ? '목포·남악' : s.city;
+    lines.push(`• [${cityTag} · ${cat}] ${s.name} (${s.services.join('/')})`);
+    lines.push(`  주소: ${s.address}`);
+    lines.push(`  전화: ${s.phone || '전화번호 미확인 · 네이버 플레이스 확인'}${s.phoneNote && s.phone ? ` (${s.phoneNote})` : ''}`);
+    if (noteMap[s.id]?.trim()) lines.push(`  메모: ${noteMap[s.id].trim()}`);
+  }
+  lines.push('', `※ 웹 공개 정보 확인 기준일: ${ATTIRE_VERIFIED_ON} (방문 전 영업시간·휴무·예약 여부 확인 권장)`);
+  return lines.join('\n');
+}
+
+function buildQuestionsCopyText() {
+  return [
+    '💬 [목포·순천 한복 · 맞춤예복 방문 상담 필수 질문집]',
+    '',
+    ...ATTIRE_CONSULT_QUESTIONS.map(([cat, title, desc], i) => `${i + 1}. [${cat}] ${title}\n   - ${desc}`),
+    '',
+    '※ 라크마 촬영(2027-02-03) · 순천아모르 본식(2027-06-05) 일정 기준으로 제작·픽업 기한을 함께 확인하세요.'
+  ].join('\n');
+}
+
+function openShopMemoModal(ctx, shop) {
+  const current = ctx.getPrefs().attireNotes?.[shop.id] || '';
+  let saving = false;
+  const textarea = E('textarea', {
+    id: 'attire-memo-input',
+    rows: '5',
+    maxlength: '500',
+    placeholder: '예: 피팅 예약일, 원단·견적 메모, 피팅비/당일계약 조건, 주차 편함 등 (최대 500자)'
+  }, current);
+  const count = E('p', { class: 'small muted' }, `${current.length}/500자 · 이 기기 개인 설정(wedding:v1:preferences)에만 저장됩니다.`);
+  textarea.addEventListener('input', () => {
+    count.textContent = `${textarea.value.length}/500자 · 이 기기 개인 설정(wedding:v1:preferences)에만 저장됩니다.`;
+  });
+  const submit = E('button', { type: 'submit', class: 'button' }, '메모 저장');
+  const form = E('form', { class: 'editor-form' },
+    E('div', { class: 'attire-memo-shop-banner' },
+      E('strong', {}, shop.name),
+      E('span', { class: 'small muted' }, `${shop.address}${shop.phone ? ` · ${shop.phone}` : ''}`)),
+    E('label', { class: 'field' }, E('span', {}, '상담·방문 메모'), textarea),
+    count,
+    E('div', { class: 'form-actions' },
+      current ? button('메모 삭제', async () => {
+        if (saving) return;
+        saving = true; submit.disabled = true;
+        try {
+          const latest = ctx.getPrefs();
+          const nextNotes = { ...(latest.attireNotes || {}) };
+          delete nextNotes[shop.id];
+          const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, attireNotes: nextNotes }));
+          if (ok) { ctx.closeDialog(); ctx.render(); ctx.toast(`‘${shop.name}’ 메모를 삭제했습니다.`); }
+        } finally { saving = false; submit.disabled = false; }
+      }, 'button quiet') : null,
+      button('취소', () => ctx.requestClose(), 'button quiet'),
+      submit));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (saving) return;
+    saving = true; submit.disabled = true;
+    try {
+      const val = textarea.value.trim();
+      const latest = ctx.getPrefs();
+      const nextNotes = { ...(latest.attireNotes || {}) };
+      if (val) nextNotes[shop.id] = val; else delete nextNotes[shop.id];
+      const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, attireNotes: nextNotes }));
+      if (ok) { ctx.closeDialog(); ctx.render(); ctx.toast(`‘${shop.name}’ 상담 메모를 저장했습니다.`); }
+    } finally { saving = false; submit.disabled = false; }
+  });
+
+  if (ctx.showDialog(`📝 ${shop.name} · 상담 메모`, form)) {
+    ctx.setEditorState({ isDirty: () => saving || textarea.value !== current, isSaving: () => saving });
+    textarea.focus();
+  }
+}
+
+export function renderAttire(ctx) {
+  if (ctx.isGuestMode()) {
+    return ctx.guestRestrictedView(
+      '목포·순천 한복 & 양복·예복',
+      '목포·순천 한복·맞춤예복 업체 비교와 준비 체크리스트는 신랑·신부 전용 준비 탭입니다.',
+      'HANBOK & SUIT'
+    );
+  }
+
+  const urlSubTab = ctx.currentSubTab?.();
+  if (['all', 'hanbok', 'suit', 'guide'].includes(urlSubTab)) attireSubTab = urlSubTab;
+
+  const prefs = ctx.getPrefs();
+  const favSet = new Set(prefs.attireFavorites || []);
+  const noteMap = prefs.attireNotes || {};
+  const checkSet = new Set(prefs.attireChecks || []);
+
+  const totalCount = ATTIRE_SHOPS.length;
+  const hanbokCount = ATTIRE_SHOPS.filter(s => s.category === 'hanbok').length;
+  const suitCount = ATTIRE_SHOPS.filter(s => s.category === 'suit').length;
+  const suncheonTotal = ATTIRE_SHOPS.filter(s => s.city === '순천').length;
+  const mokpoTotal = ATTIRE_SHOPS.filter(s => s.city === '목포').length;
+  const checkDone = ATTIRE_CHECK_ITEMS.filter(([id]) => checkSet.has(id)).length;
+  const checkTotal = ATTIRE_CHECK_ITEMS.length;
+
+  const switchSubTab = nextTab => {
+    setAttireSubTab(nextTab);
+    if (ctx.setSubTabHash) ctx.setSubTabHash('attire', nextTab);
+    else ctx.render();
+    ctx.getMain().querySelector(`.subtab-btn[data-subtab="${nextTab}"]`)?.focus({ preventScroll: true });
+  };
+
+  const toggleFav = shopId => {
+    ctx.queuePreference(async () => {
+      const latest = ctx.getPrefs();
+      const set = new Set(latest.attireFavorites || []);
+      if (set.has(shopId)) set.delete(shopId); else set.add(shopId);
+      const ok = await ctx.savePrefs({ ...latest, attireFavorites: [...set] });
+      if (ok && ctx.currentRoute() === 'attire') ctx.render();
+      return ok;
+    });
+  };
+
+  const toggleCheck = (cid, checked) => {
+    ctx.queuePreference(async () => {
+      const latest = ctx.getPrefs();
+      const set = new Set(latest.attireChecks || []);
+      if (checked) set.add(cid); else set.delete(cid);
+      const ok = await ctx.savePrefs({ ...latest, attireChecks: [...set] });
+      if (ok && ctx.currentRoute() === 'attire') ctx.render();
+      return ok;
+    });
+  };
+
+  const kpiStrip = E('section', { class: 'prenatal-kpi-strip', 'aria-label': '목포·순천 한복 및 양복 현황 요약' },
+    E('article', { class: 'prenatal-kpi-card is-primary' },
+      E('span', { class: 'prenatal-kpi-label' }, '📍 목포·순천 등록 업체'),
+      E('strong', { class: 'prenatal-kpi-val' }, `총 ${totalCount}곳`),
+      E('span', { class: 'small muted' }, `순천 ${suncheonTotal}곳 · 목포/남악 ${mokpoTotal}곳`)),
+    E('article', { class: 'prenatal-kpi-card' },
+      E('span', { class: 'prenatal-kpi-label' }, '👘 웨딩·혼주 한복'),
+      E('strong', { class: 'prenatal-kpi-val' }, `${hanbokCount}곳`),
+      E('span', { class: 'small muted' }, '순천 10곳 · 목포/남악 6곳')),
+    E('article', { class: 'prenatal-kpi-card' },
+      E('span', { class: 'prenatal-kpi-label' }, '🤵 양복·맞춤예복'),
+      E('strong', { class: 'prenatal-kpi-val' }, `${suitCount}곳`),
+      E('span', { class: 'small muted' }, '순천 6곳 · 목포/남악 7곳')),
+    E('article', { class: 'prenatal-kpi-card' },
+      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 준비 체크'),
+      E('strong', { class: 'prenatal-kpi-val' }, `관심 ${favSet.size} · ${checkDone}/${checkTotal}`),
+      E('span', { class: 'small muted' }, `상담 메모 ${Object.keys(noteMap).length}곳 기록됨`)));
+
+  const subTabBar = enhanceTablistKeyboard(E('div', { class: 'subtab-bar prenatal-subtabs', role: 'tablist', 'aria-label': '한복·예복 세부 메뉴' },
+    [
+      ['all', '🗂️ 전체 업체', `${totalCount}곳`],
+      ['hanbok', '👘 한복 (웨딩·혼주)', `${hanbokCount}곳`],
+      ['suit', '🤵 양복·맞춤예복', `${suitCount}곳`],
+      ['guide', '✅ 준비 체크·투어 팁', `${checkDone}/${checkTotal}`]
+    ].map(([id, label, badgeText]) => E('button', {
+      type: 'button',
+      role: 'tab',
+      class: 'subtab-btn' + (attireSubTab === id ? ' is-active' : ''),
+      'data-subtab': id,
+      'aria-selected': String(attireSubTab === id),
+      onclick: () => switchSubTab(id)
+    }, label, E('span', { class: 'subtab-badge' }, badgeText)))));
+
+  const renderShopCard = shop => {
+    const isFav = favSet.has(shop.id);
+    const memo = (noteMap[shop.id] || '').trim();
+    const isHanbok = shop.category === 'hanbok';
+    const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
+    const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
+
+    return E('article', {
+      class: 'attire-shop-card' + (isFav ? ' is-fav' : '') + (isHanbok ? ' is-hanbok' : ' is-suit'),
+      'data-attire-id': shop.id,
+      'data-attire-city': shop.city,
+      'data-attire-cat': shop.category
+    },
+      E('div', { class: 'attire-card-top' },
+        E('div', { class: 'attire-card-badges' },
+          E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
+          E('span', { class: `attire-cat-pill is-${shop.category}` }, isHanbok ? '👘 한복' : '🤵 양복·예복'),
+          E('span', { class: 'spec-chip' }, shop.district)),
+        E('button', {
+          type: 'button',
+          class: 'attire-fav-btn' + (isFav ? ' is-active' : ''),
+          'aria-pressed': String(isFav),
+          'aria-label': `${shop.name} 관심 업체 ${isFav ? '해제' : '저장'}`,
+          onclick: () => toggleFav(shop.id)
+        }, isFav ? '♥ 관심' : '♡ 관심')),
+      E('div', { class: 'attire-card-title-row' },
+        E('h3', {}, shop.name),
+        E('div', { class: 'attire-service-tags' },
+          shop.services.map(tag => E('span', { class: 'badge attire-service-badge' }, tag)))),
+      E('p', { class: 'small attire-shop-summary' }, shop.summary),
+      shop.priceNote ? E('p', { class: 'small attire-price-callout' }, `💰 ${shop.priceNote}`) : null,
+      E('div', { class: 'attire-meta-block' },
+        E('div', { class: 'attire-meta-row' },
+          E('span', { class: 'attire-meta-label' }, '📍 주소'),
+          E('span', { class: 'attire-meta-val' }, shop.address),
+          button('복사', () => ctx.copyVenueAddress(shop.address, `${shop.name} 주소`), 'text-button attire-inline-copy')),
+        E('div', { class: 'attire-meta-row' },
+          E('span', { class: 'attire-meta-label' }, '📞 연락처'),
+          shop.phone
+            ? E('span', { class: 'attire-meta-val' },
+              E('a', { href: phoneHref, class: 'attire-phone-link' }, shop.phone),
+              shop.phoneNote ? E('span', { class: 'small muted' }, ` · ${shop.phoneNote}`) : null)
+            : E('span', { class: 'attire-meta-val small muted' }, shop.phoneNote || '전화번호 미확인 · 네이버 플레이스 확인')),
+        shop.hoursNote ? E('div', { class: 'attire-meta-row' },
+          E('span', { class: 'attire-meta-label' }, '⏰ 참고'),
+          E('span', { class: 'attire-meta-val small muted' }, shop.hoursNote)) : null),
+      memo ? E('div', { class: 'attire-memo-preview' },
+        E('strong', { class: 'small' }, '📝 내 상담 메모'),
+        E('p', { class: 'small' }, memo)) : null,
+      E('div', { class: 'attire-card-actions' },
+        shop.phone ? E('a', { href: phoneHref, class: 'button small-copy-btn' }, '📞 전화') : null,
+        externalLink('🗺️ 네이버 지도 ↗', naverMapUrl(shop), 'button quiet small-copy-btn'),
+        externalLink('🗺️ 카카오맵 ↗', kakaoMapUrl(shop), 'button quiet small-copy-btn'),
+        shop.website ? externalLink('🌐 홈페이지 ↗', shop.website, 'button quiet small-copy-btn') : null,
+        shop.kakao ? externalLink('💬 카톡 ↗', shop.kakao, 'button quiet small-copy-btn') : null,
+        shop.instagram ? externalLink(`📷 @${shop.instagram} ↗`, `https://www.instagram.com/${shop.instagram}/`, 'button quiet small-copy-btn') : null,
+        button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn')),
+      E('p', { class: 'small muted attire-source-line' }, `출처: ${shop.source}`));
+  };
+
+  const renderTable = shops => {
+    return E('div', { class: 'attire-table-wrap' },
+      E('table', { class: 'attire-table' },
+        E('thead', {},
+          E('tr', {},
+            E('th', {}, '관심'),
+            E('th', {}, '지역 · 분류'),
+            E('th', {}, '업체명 · 서비스'),
+            E('th', {}, '주소'),
+            E('th', {}, '연락처'),
+            E('th', {}, '바로가기'))),
+        E('tbody', {},
+          shops.map(shop => {
+            const isFav = favSet.has(shop.id);
+            const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
+            const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
+            return E('tr', { 'data-attire-id': shop.id, class: isFav ? 'is-fav' : '' },
+              E('td', {}, E('button', {
+                type: 'button',
+                class: 'attire-fav-btn is-compact' + (isFav ? ' is-active' : ''),
+                'aria-pressed': String(isFav),
+                'aria-label': `${shop.name} 관심 토글`,
+                onclick: () => toggleFav(shop.id)
+              }, isFav ? '♥' : '♡')),
+              E('td', {},
+                E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
+                ' ',
+                E('span', { class: `attire-cat-pill is-${shop.category}` }, shop.category === 'hanbok' ? '한복' : '양복')),
+              E('td', {},
+                E('strong', {}, shop.name),
+                E('div', { class: 'small muted' }, `${shop.district} · ${shop.services.join('/')}`)),
+              E('td', { class: 'small' }, shop.address),
+              E('td', { class: 'small' },
+                shop.phone
+                  ? E('a', { href: phoneHref, class: 'attire-phone-link' }, shop.phone)
+                  : E('span', { class: 'muted' }, '플레이스 확인')),
+              E('td', {},
+                E('div', { class: 'attire-table-actions' },
+                  externalLink('지도 ↗', naverMapUrl(shop), 'text-button'),
+                  button(noteMap[shop.id] ? '메모✓' : '메모', () => openShopMemoModal(ctx, shop), 'text-button'))));
+          }))));
+  };
+
+  let bodyPanel;
+  if (attireSubTab === 'guide') {
+    const progressPct = Math.round((checkDone / checkTotal) * 100);
+    bodyPanel = E('section', { class: 'attire-guide-panel', 'aria-label': '한복·예복 준비 체크리스트 및 투어 가이드' },
+      E('article', { class: 'prenatal-card' },
+        E('div', { class: 'prenatal-card-head' },
+          E('div', {},
+            E('p', { class: 'eyebrow' }, 'PREPARATION CHECKLIST'),
+            E('h2', {}, '✅ 한복 · 맞춤예복 준비 체크리스트 (10단계)'),
+            E('p', { class: 'small muted' }, '라크마 웨딩촬영(2027-02-03)과 순천아모르 본식(2027-06-05) 일정에 맞춘 시기별 점검표입니다. 체크 내역은 이 기기 개인 설정에 보관됩니다.')),
+          E('span', { class: 'checklist-summary-pill' }, `${checkDone}/${checkTotal} 완료 (${progressPct}%)`)),
+        E('div', { class: 'checklist-progress-track', role: 'progressbar', 'aria-valuenow': String(progressPct), 'aria-valuemin': '0', 'aria-valuemax': '100' },
+          E('div', { class: 'checklist-progress-fill', style: `width:${progressPct}%` })),
+        E('ul', { class: 'attire-check-list' },
+          ATTIRE_CHECK_ITEMS.map(([cid, stage, title, desc]) => {
+            const done = checkSet.has(cid);
+            const checkbox = E('input', {
+              type: 'checkbox',
+              checked: done,
+              onchange: e => toggleCheck(cid, e.target.checked)
+            });
+            return E('li', { class: 'attire-check-item' + (done ? ' is-done' : ''), 'data-attire-check': cid },
+              E('label', { class: 'attire-check-label' },
+                checkbox,
+                E('span', { class: 'attire-check-copy' },
+                  E('span', { class: 'attire-check-head' },
+                    E('span', { class: 'lachma-step-badge' }, stage),
+                    E('strong', {}, title)),
+                  E('span', { class: 'small muted' }, desc))));
+          }))),
+
+      E('article', { class: 'prenatal-card' },
+        E('div', { class: 'prenatal-card-head' },
+          E('div', {},
+            E('p', { class: 'eyebrow' }, 'HALF-DAY FITTING ROUTES'),
+            E('h2', {}, '🗺️ 목포 · 순천 반나절 피팅 투어 추천 동선'),
+            E('p', { class: 'small muted' }, '같은 생활권 업체를 2~3곳씩 묶어 예약하면 이동 피로를 크게 줄이고 원단·견적을 바로 비교할 수 있습니다.'))),
+        E('div', { class: 'attire-tour-grid' },
+          ATTIRE_TOUR_ROUTES.map(route => E('section', { class: 'attire-tour-box' },
+            E('div', { class: 'attire-tour-head' },
+              E('h3', {}, route.city),
+              E('span', { class: 'badge' }, route.badge)),
+            route.clusters.map(c => E('div', { class: 'attire-tour-cluster' },
+              E('strong', { class: 'small' }, c.title),
+              E('p', { class: 'small muted' }, c.detail))))))),
+
+      E('article', { class: 'prenatal-card' },
+        E('div', { class: 'prenatal-card-head' },
+          E('div', {},
+            E('p', { class: 'eyebrow' }, 'CONSULTATION QUESTIONS'),
+            E('h2', {}, '💬 방문 상담 시 꼭 물어볼 질문 8선'),
+            E('p', { class: 'small muted' }, '한복 피팅·예복 상담 전에 휴대폰에 복사해 가면 추가금 누락 없이 정확히 비교할 수 있습니다.')),
+          button('📋 질문집 전체 복사', () => ctx.copyTextToClipboard(buildQuestionsCopyText(), '한복·예복 상담 질문집을 복사했습니다.', '상담 질문집 복사'), 'button quiet')),
+        E('div', { class: 'prenatal-callout-grid' },
+          ATTIRE_CONSULT_QUESTIONS.map(([cat, title, desc], idx) => E('article', { class: 'prenatal-callout-box' },
+            mobileFold(`attire-q-${idx}`, [E('span', { class: 'lachma-step-badge' }, cat), E('h4', {}, title)], [
+              E('p', { class: 'small' }, desc)
+            ], { className: 'prenatal-callout-fold' }))))),
+
+      E('div', { class: 'prenatal-sources-box' },
+        E('strong', { class: 'small' }, `ℹ️ 정보 확인 기준일: ${ATTIRE_VERIFIED_ON} (웹 공개 정보 · 공식 사이트 · 지자체 상가 안내 기준)`),
+        E('p', { class: 'small muted' }, '영업시간·정기휴무·피팅비·예약 필수 여부·패키지 가격은 매장 사정에 따라 수시로 변동될 수 있습니다. 특히 전화번호가 미확인인 매장(예술한복뷰티살롱, 해리슨테일러 순천, 스토프테일러)과 원도심 전통 양복·한복점은 방문 전 네이버 플레이스 또는 전화로 영업 현황을 꼭 확인하세요.')));
+  } else {
+    const activeCategory = attireSubTab === 'hanbok' || attireSubTab === 'suit' ? attireSubTab : 'all';
+    const catPool = ATTIRE_SHOPS.filter(s => activeCategory === 'all' || s.category === activeCategory);
+    const scInCat = catPool.filter(s => s.city === '순천').length;
+    const mpInCat = catPool.filter(s => s.city === '목포').length;
+
+    const resultsWrap = E('div', { class: 'attire-results-wrap', id: 'attire-results-wrap' });
+    const statusLine = E('p', { class: 'small muted attire-result-count', 'aria-live': 'polite' });
+
+    const drawResults = () => {
+      const filtered = filterAttireShops({
+        category: activeCategory,
+        city: attireCityFilter,
+        service: attireServiceFilter,
+        query: attireSearchQuery,
+        favoritesOnly: attireFavOnly,
+        notesOnly: attireNoteOnly,
+        prefs
+      });
+      const activeFilters = [
+        attireCityFilter !== 'all' ? (attireCityFilter === '목포' ? '목포·남악' : attireCityFilter) : '',
+        attireServiceFilter === 'custom' ? '맞춤·예복' : attireServiceFilter === 'rental' ? '대여 가능' : '',
+        attireFavOnly ? '관심만' : '',
+        attireNoteOnly ? '메모 있음' : '',
+        attireSearchQuery.trim() ? `검색 “${attireSearchQuery.trim()}”` : ''
+      ].filter(Boolean);
+      statusLine.textContent = `표시 중 ${filtered.length}곳 / 현재 탭 ${catPool.length}곳${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`;
+
+      if (!filtered.length) {
+        resultsWrap.replaceChildren(
+          E('div', { class: 'empty-state attire-empty' },
+            E('span', { class: 'empty-mark', 'aria-hidden': 'true' }, '👘'),
+            E('h2', {}, '조건에 맞는 업체가 없어요'),
+            E('p', {}, '지역이나 필터 조건을 풀고 전체 목포·순천 한복·예복 업체를 다시 확인해 보세요.'),
+            button('필터 초기화', () => { resetAttireFilters(); ctx.render(); })));
+        return;
+      }
+      if (attireViewMode === 'table') {
+        resultsWrap.replaceChildren(renderTable(filtered));
+      } else {
+        resultsWrap.replaceChildren(E('div', { class: 'attire-shop-grid' }, filtered.map(renderShopCard)));
+      }
+    };
+
+    const searchInput = E('input', {
+      type: 'search',
+      id: 'attire-search',
+      class: 'attire-search-input',
+      value: attireSearchQuery,
+      placeholder: '업체명, 동네(왕지·조례·신대·하당·남악·옥암), 원단·비스포크·메모 검색…',
+      'aria-label': '목포·순천 한복·예복 업체 검색'
+    });
+    searchInput.addEventListener('input', () => {
+      attireSearchQuery = searchInput.value;
+      drawResults();
+    });
+
+    const filterChip = (label, active, onClick) => E('button', {
+      type: 'button',
+      class: 'trip-filter-chip' + (active ? ' is-active' : ''),
+      'aria-pressed': String(active),
+      onclick: onClick
+    }, label);
+
+    const hasFilter = attireCityFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || Boolean(attireSearchQuery.trim());
+
+    const controls = E('section', { class: 'attire-controls-bar', 'aria-label': '한복·예복 검색 및 필터' },
+      E('div', { class: 'attire-controls-row' },
+        E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '지역 필터' },
+          filterChip(`전체 지역 (${catPool.length})`, attireCityFilter === 'all', () => { attireCityFilter = 'all'; ctx.render(); }),
+          filterChip(`순천 (${scInCat})`, attireCityFilter === '순천', () => { attireCityFilter = '순천'; ctx.render(); }),
+          filterChip(`목포·남악 (${mpInCat})`, attireCityFilter === '목포', () => { attireCityFilter = '목포'; ctx.render(); })),
+        E('div', { class: 'attire-view-toggle', role: 'group', 'aria-label': '보기 방식' },
+          filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; drawResults(); ctx.render(); }),
+          filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; drawResults(); ctx.render(); }))),
+      E('div', { class: 'attire-controls-row' },
+        E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '서비스 및 개인 필터' },
+          filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; ctx.render(); }),
+          filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; ctx.render(); }),
+          filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; ctx.render(); }),
+          filterChip(`📝 메모 있음 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; ctx.render(); }),
+          hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
+        searchInput),
+      statusLine);
+
+    drawResults();
+
+    bodyPanel = E('section', { class: 'attire-directory-panel', 'aria-label': '목포·순천 한복 및 양복·예복 업체 목록' },
+      controls,
+      resultsWrap,
+      E('div', { class: 'prenatal-sources-box attire-disclaimer-box' },
+        E('strong', { class: 'small' }, `ℹ️ 공개 정보 기준일: ${ATTIRE_VERIFIED_ON} · 방문 전 전화·플레이스 확인 권장`),
+        E('p', { class: 'small muted' }, '남악신도시 매장(단한복 목포점, 루쏘소 목포남악점)은 행정구역상 무안군 삼향읍이지만 목포 생활권으로 함께 분류했습니다. 관심 표시(♡)와 상담 메모는 이 기기 브라우저(wedding:v1:preferences)에만 개인 보관됩니다.')));
+  }
+
+  return [
+    ctx.pageHeader(
+      '목포 · 순천 한복 & 양복·예복',
+      `순천 ${suncheonTotal}곳(한복 10 · 양복 6)과 목포·남악 ${mokpoTotal}곳(한복 6 · 양복 7), 총 ${totalCount}곳의 한복·맞춤예복 매장을 한눈에 비교하고 관심 업체·상담 메모·준비 체크리스트를 관리하세요.`,
+      E('div', { class: 'page-actions' },
+        button(favSet.size ? `📋 관심 업체 ${favSet.size}곳 복사` : '📋 업체 목록 복사', () => ctx.copyTextToClipboard(buildFavoritesCopyText(ctx.getPrefs()), '한복·예복 업체 요약을 복사했습니다.', '한복·예복 업체 복사'), 'button quiet'),
+        button('💬 상담 질문집 복사', () => ctx.copyTextToClipboard(buildQuestionsCopyText(), '한복·예복 상담 질문집을 복사했습니다.', '상담 질문집 복사'), 'button quiet')),
+      'HANBOK & SUIT'
+    ),
+    kpiStrip,
+    subTabBar,
+    bodyPanel
+  ];
+}

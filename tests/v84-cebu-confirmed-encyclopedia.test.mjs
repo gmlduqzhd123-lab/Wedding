@@ -43,12 +43,12 @@ import { collectMasterTimeline, weddingPhaseInfo } from '../assets/js/planning.j
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v84: Confirmed Cebu destination identifies all 10 Cebu plans and separates 30 hidden archive trips', () => {
+test('v84: Confirmed Cebu+Bohol package mode identifies 5 packages and separates 35 hidden archive trips', () => {
   assert.equal(CONFIRMED_HONEYMOON_REGION, 'cebu');
   const cebuTrips = site.honeymoon.filter(isConfirmedHoneymoonTrip);
   const hiddenTrips = site.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
-  assert.equal(cebuTrips.length, 10, 'site.json must retain all 10 Cebu plans');
-  assert.equal(hiddenTrips.length, 30, 'site.json must preserve 30 hidden non-Cebu trips for archive safety');
+  assert.equal(cebuTrips.length, 5, 'site.json must expose 5 confirmed Cebu+Bohol packages');
+  assert.equal(hiddenTrips.length, 35, 'site.json must preserve 35 hidden archive trips (5 Cebu FIT + 30 non-Cebu)');
 
   assert.equal(getHoneymoonWorkspaceTab(), 'guide');
   setHoneymoonWorkspaceTab('plans');
@@ -65,18 +65,18 @@ test('v84: Confirmed Cebu destination identifies all 10 Cebu plans and separates
   setTripViewMode('table');
 });
 
-test('v84: Exhaustive 7-tab Cebu encyclopedia covers route map hubs, resorts matrix, 5 courses compare, 6 hopping islands, 10 attractions, 14 dining, food dictionary, airport/OceanJet/eSIM/prices, Korea customs, emergency/cheat-sheet, and in-guide search', () => {
+test('v84: Exhaustive 7-tab Cebu+Bohol encyclopedia covers route map hubs, 14 resorts matrix, 5 courses compare, 6 hopping islands, 10 attractions, 14 dining, food dictionary, airport/OceanJet/eSIM/prices, Korea customs, emergency/cheat-sheet, and in-guide search', () => {
   assert.equal(CEBU_ZONE_OVERVIEW.length, 4);
   assert.equal(CEBU_ROUTE_MAP_HUBS.length, 5);
-  assert.equal(CEBU_RESORT_CATALOG.length, 12);
+  assert.equal(CEBU_RESORT_CATALOG.length, 14);
   for (const r of CEBU_RESORT_CATALOG) {
     assert.match(r.url, /^https:\/\//);
     assert.ok(r.checkInOut && r.beachPool && r.hasVilla, `Resort ${r.id} must include comparison matrix fields`);
     assert.ok(r.budgetBand.includes('확정가 아님'), `Resort ${r.id} budget band must disclaim provisional rate`);
   }
-  assert.equal(filterAndSortCebuResorts({ attr: 'villa' }).length, 4, '4 verified resorts offer pool villas');
+  assert.equal(filterAndSortCebuResorts({ attr: 'villa' }).length, 5, '5 verified resorts offer pool villas (incl. BE Grand Bohol)');
   assert.equal(filterAndSortCebuResorts({ attr: 'near30' }).length, 7, '7 Mactan resorts are within 30 min of MCIA T2');
-  assert.equal(filterAndSortCebuResorts({ sort: 'budget' })[0].id, 'solea-mactan', 'Budget ascending sort starts with Solea (430만대)');
+  assert.equal(filterAndSortCebuResorts({ sort: 'budget' })[0].id, 'solea-mactan', 'Budget ascending sort starts with Solea');
   const ddayFar = buildCebuDDayProgress('2026-12-05');
   assert.equal(ddayFar.steps.length, 6);
   assert.equal(ddayFar.current.stage, 'D-180');
@@ -85,9 +85,9 @@ test('v84: Exhaustive 7-tab Cebu encyclopedia covers route map hubs, resorts mat
   assert.equal(ddayNear.current.stage, 'D-3');
 
   assert.equal(CEBU_SAMPLE_ITINERARIES.length, 5);
-  assert.deepEqual(CEBU_SAMPLE_ITINERARIES.map(i => i.key), ['relax', 'bohol', 'adventure', 'city-luxury', 'private-villa']);
+  assert.deepEqual(CEBU_SAMPLE_ITINERARIES.map(i => i.key), ['bohol', 'bohol-openjaw', 'bohol-direct', 'relax', 'city-luxury']);
   for (const it of CEBU_SAMPLE_ITINERARIES) {
-    assert.equal(it.days.length, 7);
+    assert.equal(it.days.length, 6);
     assert.ok(it.staySplit && it.ratio && it.rainSafety && it.bestFor, `Course ${it.key} must include 1-glance compare metadata`);
     assert.ok(buildCebuItineraryText(it.key).includes('세부'));
   }
@@ -160,7 +160,7 @@ test('v84: Exhaustive 7-tab Cebu encyclopedia covers route map hubs, resorts mat
   assert.equal(getCebuActiveTab(), 'resorts');
 });
 
-test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focus on confirmed Cebu while hiding non-Cebu destinations', () => {
+test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focus on confirmed Cebu+Bohol packages while hiding archived destinations', () => {
   assert.equal(REGION_PACKING_SUGGESTIONS.cebu.items.length, 12);
 
   // Unquoted non-Cebu destinations must be hidden from Global Search
@@ -169,7 +169,7 @@ test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focu
     assert.equal(hits.some(h => h.route === 'honeymoon'), false, `Hidden non-Cebu term "${hiddenTerm}" must not surface in Global Search`);
   }
 
-  // Cebu encyclopedia tabs and Cebu plans must surface cleanly
+  // Cebu encyclopedia tabs and Cebu+Bohol packages must surface cleanly
   const emergencyHits = searchWeddingWorkspace('영사관', { content: site });
   assert.ok(emergencyHits.some(h => h.action === 'cebu-tab:safety'));
   const michelinHits = searchWeddingWorkspace('하우스오브레촌', { content: site });
@@ -177,13 +177,13 @@ test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focu
   const esimHits = searchWeddingWorkspace('eSIM', { content: site });
   assert.ok(esimHits.some(h => h.action === 'cebu-tab:transport'));
   const cebuTripHits = searchWeddingWorkspace('크림슨', { content: site });
-  assert.ok(cebuTripHits.some(h => h.focusTripId === 'cebu-crimson-villa'));
+  assert.ok(cebuTripHits.some(h => h.focusTripId === 'pkg-cebu-modetour'));
 
-  // Master timeline and phase focus reflect confirmed Cebu
+  // Master timeline and phase focus reflect confirmed Cebu+Bohol packages
   const timeline = collectMasterTimeline({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
   const honeyEvent = timeline.find(e => e.id === 'master-honeymoon-window');
-  assert.ok(honeyEvent && honeyEvent.title.includes('세부') && honeyEvent.detail.includes('10개 플랜'));
+  assert.ok(honeyEvent && honeyEvent.title.includes('세부·보홀') && honeyEvent.detail.includes('5개 패키지'));
 
   const phase = weddingPhaseInfo({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
-  assert.ok(phase.metrics.some(m => m.includes('세부 확정') && m.includes('10개 플랜')));
+  assert.ok(phase.metrics.some(m => m.includes('세부·보홀 패키지') && m.includes('5개 패키지')));
 });

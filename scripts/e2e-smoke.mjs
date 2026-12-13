@@ -291,7 +291,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
-  assert(!requestedUrls.some(u => u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('attire-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-ui.js, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -439,23 +439,23 @@ try {
 
   await cdp.eval(`document.querySelector('#global-search-btn').click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#global-search-input'))`);
-  assert.equal(await cdp.eval(`document.querySelector('.global-search-count')?.innerText.includes('세부 10개 플랜')`), true, 'Global Search summary must dynamically report 세부 10개 플랜');
+  assert.equal(await cdp.eval(`document.querySelector('.global-search-count')?.innerText.includes('세부·보홀 5개 패키지')`), true, 'Global Search summary must dynamically report 세부·보홀 5개 패키지');
   await cdp.eval(`(() => { const inp = document.querySelector('#global-search-input'); inp.value = '와이키키'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.global-search-item').length === 0`);
   await cdp.eval(`(() => { const inp = document.querySelector('#global-search-input'); inp.value = '크림슨'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => [...document.querySelectorAll('.global-search-item')].some(b => b.querySelector('strong')?.textContent.includes('크림슨'))`);
   await cdp.eval(`[...document.querySelectorAll('.global-search-item')].find(b => b.querySelector('strong')?.textContent.includes('크림슨')).click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && !document.querySelector('.loading-state')`);
-  console.log('E2E PASS 2/8: Home scroll diet, 2-group nav, Overflow menu, Couple Sync modal, Dark Theme persistence, Global Search (Cebu confirmed) OK');
+  console.log('E2E PASS 2/8: Home scroll diet, 2-group nav, Overflow menu, Couple Sync modal, Dark Theme persistence, Global Search (Cebu+Bohol confirmed) OK');
 
-  // 3. Honeymoon v87: Slim Header + 4-KPI Board + Quick Modals + 3-Mode Workspace + 10-Plan Matrix Default + Flat Hub + Clickable SVG Pins + Visual Strips + Sticky Tabs + PHP Quick Chips
-  // Pass 2 clicked '크림슨' in Global Search -> auto-switched directly to 'plans' workspace mode (default: 10-plan one-glance matrix table)!
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-kpi-card').length === 4 && document.querySelector('[data-honeymoon-mode="plans"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 10`);
+  // 3. Honeymoon v89: Slim Header + 4-KPI Board + Quick Modals + 3-Mode Workspace + 5 Cebu+Bohol Package Matrix + 35-Trip Archive + 14 Resorts + 6-Day Strips
+  // Pass 2 clicked '크림슨' in Global Search -> auto-switched directly to 'plans' workspace mode (default: 5-package one-glance matrix table)!
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-kpi-card').length === 4 && document.querySelector('[data-honeymoon-mode="plans"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 5`);
   assert.equal(await cdp.eval(`document.querySelector('.honeymoon-mode-tabs')?.getAttribute('role')`), 'tablist', '.honeymoon-mode-tabs must use role="tablist"');
   assert.equal(await cdp.eval(`document.querySelectorAll('.honeymoon-mode-tab').length`), 3, 'Honeymoon workspace must expose 3 top-level modes (guide/plans/tools)');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.page-header.honeymoon-slim-header'))`), true, 'Honeymoon page header must use slim variant');
-  assert.equal(await cdp.eval(`Boolean(document.querySelector('.core-guide-tabs'))`), false, 'Multi-region 4-destination switcher must be hidden after Cebu confirmation');
-  assert.equal(await cdp.eval(`Boolean(document.querySelector('.honeymoon-matrix-section'))`), false, 'Multi-region comparison matrix must be hidden after Cebu confirmation');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.core-guide-tabs'))`), false, 'Multi-region 4-destination switcher must be hidden after Cebu+Bohol confirmation');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.honeymoon-matrix-section'))`), false, 'Multi-region comparison matrix must be hidden after Cebu+Bohol confirmation');
   assert.equal(requestedUrls.some(u => u.includes('dest-deep-guides.js') || u.includes('deep-guide-')), false, 'Non-Cebu deep guides must remain completely unloaded');
 
   // Test Quick Bar instant modals (Emergency & Cheat-Sheet) right from One-Glance Board
@@ -469,49 +469,51 @@ try {
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
-  // --- Mode 2 ('plans'): 10-plan matrix table default + compact card switch + collapsed 30-trip archive + quote + 3-way compare + final selection ---
-  assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-plans-matrix-table [data-trip-id="bali"], .cebu-plans-matrix-table [data-trip-id="hawaii"], .cebu-plans-matrix-table [data-trip-id="guam"], .cebu-plans-matrix-table [data-trip-id="nhatrang"]'))`), false, 'Non-Cebu trips must not appear in primary matrix table');
+  // --- Mode 2 ('plans'): 5-package matrix table default + compact card switch + collapsed 35-trip archive + quote + 3-way compare + final selection ---
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-plans-matrix-table [data-trip-id="bali"], .cebu-plans-matrix-table [data-trip-id="hawaii"], .cebu-plans-matrix-table [data-trip-id="guam"], .cebu-plans-matrix-table [data-trip-id="nhatrang"], .cebu-plans-matrix-table [data-trip-id="cebu"]'))`), false, 'Archived trips (non-Cebu & Cebu FIT) must not appear in primary package matrix table');
   assert.equal(await cdp.eval(`document.querySelector('.honeymoon-archive-drawer')?.open`), false, 'Hidden archive drawer must be collapsed by default');
   assert.equal(await cdp.eval(`/발리|하와이|괌|나트랑|다낭/.test(document.querySelector('.honeymoon-archive-drawer summary')?.innerText || '')`), false, 'Collapsed archive summary must not mention non-Cebu region names');
   await cdp.eval(`document.querySelector('.honeymoon-archive-drawer summary').click()`);
-  await cdp.waitFor(`() => document.querySelector('.honeymoon-archive-drawer')?.open === true && document.querySelectorAll('.more-travel-grid .travel-card').length === 30`);
+  await cdp.waitFor(`() => document.querySelector('.honeymoon-archive-drawer')?.open === true && document.querySelectorAll('.more-travel-grid .travel-card').length === 35`);
+  await cdp.eval(`document.querySelector('[data-archive-region="cebu"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.more-travel-grid .travel-card').length === 5`);
   await cdp.eval(`document.querySelector('[data-archive-region="bali"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.more-travel-grid .travel-card').length === 6`);
   await cdp.eval(`document.querySelector('[data-archive-region="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.more-travel-grid .travel-card').length === 30`);
+  await cdp.waitFor(`() => document.querySelectorAll('.more-travel-grid .travel-card').length === 35`);
   await cdp.eval(`document.querySelector('.honeymoon-archive-drawer summary').click()`);
   await cdp.waitFor(`() => document.querySelector('.honeymoon-archive-drawer')?.open === false`);
 
-  // Searching non-Cebu term in main Cebu filter box does NOT auto-expand hidden archive
+  // Searching non-Cebu term in main filter box does NOT auto-expand hidden archive
   await cdp.eval(`(() => { const inp = document.querySelector('#trip-search'); inp.value = '와이키키'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 0 && document.querySelector('.honeymoon-archive-drawer')?.open === false`);
   await cdp.eval(`(() => { const inp = document.querySelector('#trip-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 10`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 5`);
 
   // 30s private real quote modal right from matrix row + #trip-quotes-only filter
   await cdp.eval(`[...document.querySelectorAll('.cebu-plans-matrix-table tbody tr')[0].querySelectorAll('button')].find(b => b.textContent.includes('실견적 기록')).click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#trip-quote-total'))`);
   await cdp.eval(`(() => {
-    const t = document.querySelector('#trip-quote-total'); t.value = '5450000'; t.dispatchEvent(new Event('input', { bubbles: true }));
+    const t = document.querySelector('#trip-quote-total'); t.value = '4450000'; t.dispatchEvent(new Event('input', { bubbles: true }));
     const a = document.querySelector('#trip-quote-agency'); a.value = '테스트여행사'; a.dispatchEvent(new Event('input', { bubbles: true }));
     document.querySelector('#dialog-actions [type="submit"]').click();
   })()`);
-  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.trip-private-quote-box')?.innerText.includes('5,450,000원')`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.trip-private-quote-box')?.innerText.includes('4,450,000원')`);
   await cdp.eval(`document.querySelector('#trip-quotes-only').click()`);
   await cdp.waitFor(`() => document.querySelector('#trip-quotes-only')?.checked === true && document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 1`);
   await cdp.eval(`document.querySelector('#trip-quotes-only').click()`);
-  await cdp.waitFor(`() => document.querySelector('#trip-quotes-only')?.checked === false && document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 10`);
+  await cdp.waitFor(`() => document.querySelector('#trip-quotes-only')?.checked === false && document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 5`);
 
   // Switch between matrix table & compact card view cleanly
   await cdp.eval(`document.querySelector('[data-trip-view="compact"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.travel-grid:not(.more-travel-grid) .travel-card').length === 10 && document.querySelectorAll('.compact-video-row button').length >= 1`);
+  await cdp.waitFor(`() => document.querySelectorAll('.travel-grid:not(.more-travel-grid) .travel-card').length === 5 && document.querySelectorAll('.compact-video-row button').length >= 1`);
   await cdp.eval(`document.querySelector('[data-trip-view="table"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 10`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-plans-matrix-table tbody tr').length === 5`);
 
-  assert.equal(await cdp.eval(`document.querySelectorAll('.honeymoon-tools-strip > details').length`), 2, 'Honeymoon tools strip must show 2 Cebu-focused panels (recommender + summary)');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.honeymoon-tools-strip > details').length`), 2, 'Honeymoon tools strip must show 2 Cebu+Bohol focused panels (recommender + summary)');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-region]'))`), false, 'Multi-region filter buttons must be removed');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-filter="direct"]'))`), false, 'Redundant 100%-matching direct chip should be hidden');
-  assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-filter="under6m"]')) && Boolean(document.querySelector('[data-trip-filter="semi"]'))`), true, 'Smart Cebu budget and semi-package chips must render');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-trip-filter="under45m"]')) && Boolean(document.querySelector('[data-trip-filter="semi"]'))`), true, 'Smart Cebu+Bohol 450만 budget and semi-package chips must render');
 
   // 3-way comparison directly from matrix table + lowest budget highlight + private quote row + diff-only toggle + clear
   await cdp.eval(`document.querySelectorAll('.cebu-plans-matrix-table [data-trip-action="tripCompare"]')[0].click()`);
@@ -526,7 +528,7 @@ try {
   await cdp.eval(`[...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent === '비우기').click()`);
   await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray') && !document.body.classList.contains('has-compare-tray')`);
 
-  // Cebu recommender Top 3 + Final selection practical action board (also live-syncs KPI #2)
+  // Cebu+Bohol recommender Top 3 + Final selection practical action board (also live-syncs KPI #2)
   await cdp.eval(`document.querySelector('.honeymoon-recommender summary').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.recommender-card').length === 3`);
   await cdp.eval(`document.querySelectorAll('.cebu-plans-matrix-table [data-trip-action="tripSelected"]')[0].click()`);
@@ -536,36 +538,36 @@ try {
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
-  // --- Mode 1 ('guide'): Flat Cebu Hub + 2-Col Clickable SVG Route Map + Sticky Search/Tabs + Resort Attr/Sort/Compare + Visual Strips ---
+  // --- Mode 1 ('guide'): Flat Cebu+Bohol Hub + 2-Col Clickable SVG Route Map + Sticky Search/Tabs + 14 Resorts + 6-Day Strips ---
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('svg.cebu-route-svg')) && document.querySelectorAll('.cebu-route-hub-btn').length === 5 && document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
-  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-guide')?.tagName`), 'SECTION', 'Confirmed Cebu hub must render as flat <section> without redundant <details> wrapper');
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('svg.cebu-route-svg')) && document.querySelectorAll('.cebu-route-hub-btn').length === 5 && document.querySelectorAll('.cebu-resort-table tbody tr').length === 14`);
+  assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-guide')?.tagName`), 'SECTION', 'Confirmed Cebu+Bohol hub must render as flat <section> without redundant <details> wrapper');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-sticky-nav'))`), true, 'Combined sticky search + tab nav must render');
   assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
-  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu encyclopedia must render all 7 tabs');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu+Bohol encyclopedia must render all 7 tabs');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('link[data-lazy-css][href*="travel.css"]')?.sheet)`), true, 'Honeymoon route must lazy-load travel.css');
-  // v88: sticky search/tab bar must dock BELOW the sticky site header (it used to slide 93px underneath it)
+  // v88: sticky search/tab bar must dock BELOW the sticky site header
   await cdp.eval(`(() => { const n = document.querySelector('.cebu-sticky-nav'); window.scrollTo(0, n.getBoundingClientRect().top + window.scrollY + 900); })()`);
   await cdp.waitFor(`() => document.querySelector('.cebu-sticky-nav')?.classList.contains('is-stuck')`);
   const stickyGap = await cdp.eval(`Math.round(document.querySelector('.cebu-sticky-nav').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom)`);
   assert(stickyGap >= 0, `Docked .cebu-sticky-nav must sit below .site-header (gap ${stickyGap}px)`);
   await cdp.eval(`window.scrollTo(0, 0)`);
 
-  // Clicking SVG pin directly filters resorts to 2 Bohol resorts; collapse/expand map toggle works cleanly
+  // Clicking SVG pin directly filters resorts to 4 Bohol resorts; collapse/expand map toggle works cleanly
   await cdp.eval(`document.querySelector('[data-cebu-svg-hub="bohol"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 2`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 4`);
   await cdp.eval(`document.querySelector('[data-cebu-zone="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 14`);
   await cdp.eval(`document.querySelector('.cebu-map-toggle-btn').click()`);
   await cdp.waitFor(`() => !document.querySelector('svg.cebu-route-svg')`);
   await cdp.eval(`document.querySelector('.cebu-map-toggle-btn').click()`);
   await cdp.waitFor(`() => Boolean(document.querySelector('svg.cebu-route-svg'))`);
 
-  // Resort attribute filter ('villa' -> 4), budget sort, one-click compare button, and card toggle
+  // Resort attribute filter ('villa' -> 5), budget sort, one-click compare button, and card toggle
   await cdp.eval(`document.querySelector('[data-cebu-attr="villa"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 4`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 5`);
   await cdp.eval(`document.querySelector('[data-cebu-attr="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 14`);
   await cdp.eval(`(() => { const s = document.querySelector('#cebu-resort-sort'); s.value = 'budget'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelector('.cebu-resort-table tbody tr')?.dataset.cebuResort === 'solea-mactan'`);
   await cdp.eval(`(() => { const s = document.querySelector('#cebu-resort-sort'); s.value = 'recommended'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
@@ -575,9 +577,9 @@ try {
   await cdp.eval(`[...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent === '비우기').click()`);
   await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray')`);
   await cdp.eval(`document.querySelector('[data-cebu-resort-view="cards"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-card[data-cebu-resort]').length === 12`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-card[data-cebu-resort]').length === 14`);
   await cdp.eval(`document.querySelector('[data-cebu-resort-view="table"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 12`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-resort-table tbody tr').length === 14`);
 
   // In-guide instant search auto-opens collapsed attractions drawer on 'tours' tab!
   await cdp.eval(`(() => { const inp = document.querySelector('#cebu-guide-search'); inp.value = '초콜릿힐'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -587,12 +589,12 @@ try {
   await cdp.eval(`document.querySelector('[data-cebu-drawer="hopping"] summary').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-cebu-drawer="hopping"]')?.open === true && document.querySelectorAll('.cebu-hopping-table tbody tr').length === 6`);
 
-  // Keyboard ArrowRight from resorts -> itineraries (Golden Clock + 7-day horizontal strip + 5-course comparison table)
+  // Keyboard ArrowRight from resorts -> itineraries (Golden Clock + 6-day horizontal strip + 5-course comparison table)
   await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="resorts"]')?.getAttribute('aria-selected') === 'true'`);
   await cdp.eval(`document.querySelector('[data-cebu-tab="resorts"]').focus()`);
   await cdp.eval(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))`);
-  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="itineraries"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-clock-seg').length === 5 && document.querySelectorAll('.cebu-6n7d-cell').length === 7 && document.querySelectorAll('.cebu-course-compare-table tbody tr').length === 5 && document.querySelectorAll('.cebu-day-row').length === 7`);
+  await cdp.waitFor(`() => document.querySelector('[data-cebu-tab="itineraries"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-clock-seg').length === 5 && document.querySelectorAll('.cebu-6n7d-cell').length === 6 && document.querySelectorAll('.cebu-course-compare-table tbody tr').length === 5 && document.querySelectorAll('.cebu-day-row').length === 6`);
   await cdp.eval(`document.querySelector('[data-cebu-course="city-luxury"]').click()`);
   await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('누스타')`);
   await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
@@ -655,7 +657,7 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packTotal}`);
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true'`);
-  console.log('E2E PASS 3/8: v87 Slim Header, 4-KPI board, Flat Hub, 2-col clickable SVG map, Sticky tabs, Visual strips, 10-plan matrix, resort filters/sort/compare, PHP quick chips & 12-item packing OK');
+  console.log('E2E PASS 3/8: v89 Slim Header, 4-KPI board, Flat Hub, 2-col clickable SVG map, 14 resorts, 6-day strips, 5-package matrix, 35-trip archive, PHP quick chips & 12-item packing OK');
 
   // 4. Budget SVG donut chart + CSV/summary export + Vendor schedule filters & bulk .ics
   await cdp.eval(`location.hash = '#/tips/budget'`);
@@ -923,6 +925,49 @@ try {
   await cdp.eval(`(() => { const inp = document.querySelector('#studio-archive-search'); inp.value = '포에버마인'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.studio-archive-card').length === 2`);
 
+  // v89: Mokpo & Suncheon Hanbok / Bespoke Suit directory (#/attire): 29 shops, subtabs, city filters, search, favorites, memo, checklist, table view
+  await cdp.eval(`location.hash = '#/attire'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 29`);
+  assert.equal(await cdp.eval(`document.querySelectorAll('.prenatal-kpi-card').length`), 4, 'Attire tab must render 4 KPI cards');
+  await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="hanbok"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 16`);
+  await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="suit"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 13`);
+  await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="guide"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item').length === 10 && document.querySelectorAll('.attire-tour-box').length === 2`);
+  await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item.is-done').length === 1`);
+  assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').attireChecks`), ['att-01'], 'Attire check must persist to wedding:v1:preferences');
+  await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item.is-done').length === 0`);
+  await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('순천')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 16`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('목포')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 13`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('전체 지역')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  // Search verified phone shop vs unverified phone shop (must NOT emit tel: link for 스토프테일러)
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '벨리노'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && Boolean(document.querySelector('.attire-shop-card a[href^="tel:"]'))`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '스토프테일러'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && !document.querySelector('.attire-shop-card a[href^="tel:"]')`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  // Favorite + consultation memo + table view toggle
+  await cdp.eval(`document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-fav-btn').click()`);
+  await cdp.waitFor(`() => document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"]')?.classList.contains('is-fav')`);
+  assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').attireFavorites`), ['sc-st-foton'], 'Attire favorite must persist to wedding:v1:preferences');
+  await cdp.eval(`[...document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"] button')].find(b => b.textContent.includes('상담 메모')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#attire-memo-input'))`);
+  await cdp.eval(`(() => { const ta = document.querySelector('#attire-memo-input'); ta.value = '1월 초 가봉 상담 예약'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#dialog-actions [type="submit"]').click(); })()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-memo-preview')?.innerText.includes('1월 초 가봉')`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-view-toggle .trip-filter-chip')].find(b => b.textContent.includes('표')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-table tbody tr').length === 29`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-view-toggle .trip-filter-chip')].find(b => b.textContent.includes('카드')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+
   // Verify Round 8 prenatal-badges flex-wrap layout fix + Home items bulk .ics & filter reset
   await cdp.eval(`location.hash = '#/prenatal/hospital'`);
   await cdp.waitFor(`() => Boolean(document.querySelector('.prenatal-badges'))`);
@@ -1029,13 +1074,17 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.album-onboarding-card').length === 3`);
   console.log('E2E PASS 7/8: Invitation dark contrast + print guard + 390px preview + BGM + OG preview + Storage/Preflight + Story/Album onboarding + Draft revert OK');
 
-  // 8. 18-view Dark Mode bright-box + WCAG AA contrast guard + Light Mode rose label guard + zero overflow in 1280px & 390px
+  // 8. 22-view Dark Mode bright-box + WCAG AA contrast guard + Light Mode rose label guard + zero overflow in 1280px & 390px
   const darkAuditViews = [
     ['home', 'home'],
     ['invitation', 'invitation'],
     ['story', 'story'],
     ['albums', 'albums'],
     ['studios', 'studios'],
+    ['attire/all', 'attire'],
+    ['attire/hanbok', 'attire'],
+    ['attire/suit', 'attire'],
+    ['attire/guide', 'attire'],
     ['honeymoon', 'honeymoon'],
     ['ceremony/rundown', 'ceremony'],
     ['ceremony/guests', 'ceremony'],
@@ -1106,7 +1155,7 @@ try {
   assert.deepEqual(brightBoxFailures, [], 'Dark-mode bright/cream surfaces detected:\n' + brightBoxFailures.join('\n'));
   assert.deepEqual(darkContrastFailures, [], 'Dark-mode WCAG AA contrast failures (<4.5:1):\n' + darkContrastFailures.join('\n'));
 
-  const allRoutes = ['home', 'invitation', 'story', 'albums', 'studios', 'honeymoon', 'ceremony', 'prenatal', 'tips'];
+  const allRoutes = ['home', 'invitation', 'story', 'albums', 'studios', 'attire', 'honeymoon', 'ceremony', 'prenatal', 'tips'];
   await cdp.eval(`document.querySelector('#theme-toggle-btn').click()`);
   assert.equal(await cdp.eval(`document.body.classList.contains('is-dark-theme')`), false);
   await setViewport(390, 844);
@@ -1162,7 +1211,7 @@ try {
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   })()`);
   assert(roseCr >= 4.5, `Light-mode .invitation-sub contrast must be >= 4.5:1, got: ${roseCr.toFixed(2)}`);
-  console.log('E2E PASS 8/8: 18-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
+  console.log('E2E PASS 8/8: 22-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
 
   assert.deepEqual(consoleErrors, [], 'Browser console errors detected:\n' + consoleErrors.join('\n'));
   console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);

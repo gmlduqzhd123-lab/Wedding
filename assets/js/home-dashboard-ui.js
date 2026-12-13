@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-88';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-88';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-88';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-88';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-88';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-89';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-89';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-89';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-89';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-89';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-88';
+} from './planning.js?v=wedding-features-89';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -42,7 +42,7 @@ const WEDDING_CHECKLIST = [
   ['D-180 이전', '웨딩홀 · 스드메 · 신혼여행 큰 틀 잡기', [
     ['d180-hall', '예식장(순천아모르웨딩컨벤션) 홀·식대·보증인원 조건 정리'],
     ['d180-sdm', '스튜디오 최종 선택 (라크마 · 2027-02-03 수 12:00 촬영 확정) 및 드레스·메이크업 샵 결정'],
-    ['d180-trip', '신혼여행지 확정 (🇵🇭 필리핀 세부 · 2027-06-06~06-13) 및 항공·리조트 일정 확보'],
+    ['d180-trip', '신혼여행 확정 (🇵🇭 세부·보홀 4박 6일 패키지 · 2027-06-06~06-11) 및 5대 여행사 견적 비교'],
     ['d180-budget', '두 사람의 전체 결혼 예산 배분표 작성']
   ]],
   ['D-120 ~ D-90', '웨딩 촬영 · 예복 · 예물 · 본식스냅', [
@@ -180,7 +180,7 @@ export async function copyPreparationSummary(ctx) {
     `• 예식 일정: ${info.date ? formatDate(info.date) : '미정'}${info.time ? ` ${info.time}` : ''}${dday ? ` (${dday})` : ''}`,
     `• 예식 장소: ${info.venue || '미정'}`,
     `• 스튜디오: ${selectedStudio ? `${selectedStudio.name}${shootInfo}` : `라크마 (2027-02-03 수요일 12:00 촬영 확정 · ${weddingDday('2027-02-03')})`}${outfitCount ? ` · 착장 시안 ${outfitCount}벌` : ''}`,
-    `• 신혼여행: ${selectedTrip ? `${selectedTrip.title} (2인 계획예산 ${won(selectedTrip.budget)})` : `🇵🇭 필리핀 세부 확정 (플랜 선택 중 · 관심 ${(prefs.tripFavorites || []).length}곳)`}${quoteCount ? ` · 실견적 ${quoteCount}건` : ''}`,
+    `• 신혼여행: ${selectedTrip ? `${selectedTrip.title} (2인 계획예산 ${won(selectedTrip.budget)})` : `🇵🇭 세부·보홀 4박 6일 패키지 확정 (2027-06-06~06-11 · 관심 ${(prefs.tripFavorites || []).length}곳)`}${quoteCount ? ` · 실견적 ${quoteCount}건` : ''}`,
     ...(bgmReady ? [`• 본식 BGM: 9구간 중 ${bgmReady}곡 음원 준비 완료`] : []),
     `• 통합 예산: ${bHas ? `목표 ${budget.planned.known === null ? '미입력' : won(budget.planned.known)} / 실제·견적 ${budget.actual.known === null ? '미입력' : won(budget.actual.known)}` : '미입력'}`,
     ...(hSum.totalCount ? [`• 신혼집·혼수: ${hSum.totalCount}품목 (완료 ${hSum.doneCount} · 실제 ${hSum.actualTotal === null ? '미입력' : won(hSum.actualTotal)})`] : []),
@@ -241,10 +241,10 @@ export function renderJourneyRibbon(ctx, info, dday) {
   const step2Title = info.date ? '본식 예식일' : '예식 정보 준비 중';
   const step2Sub = [info.venue, info.time, dday].filter(Boolean).join(' · ') || '예식 날짜와 장소를 입력해 주세요';
   const step3Date = selectedTrip?.startDate ? `${selectedTrip.startDate.replaceAll('-', '.')}${selectedTrip.endDate ? `~${selectedTrip.endDate.slice(5).replaceAll('-', '.')}` : ''}` : (uniformTripDates ? `${firstTrip.startDate.replaceAll('-', '.')}~${firstTrip.endDate.slice(5).replaceAll('-', '.')}` : '허니문 준비');
-  const step3Title = selectedTrip ? selectedTrip.title : (cebuTrips.length ? '🇵🇭 세부 신혼여행 확정' : (activeTrips.length ? `신혼여행 후보 ${activeTrips.length}곳` : '첫 여행 후보 남기기'));
+  const step3Title = selectedTrip ? selectedTrip.title : (cebuTrips.length ? '🇵🇭 세부·보홀 패키지 (4박 6일)' : (activeTrips.length ? `신혼여행 후보 ${activeTrips.length}곳` : '첫 여행 후보 남기기'));
   const step3Sub = selectedTrip
     ? `2인 계획예산 ${won(selectedTrip.budget)} · 최종 선택`
-    : (cebuTrips.length ? `인천↔막탄 직항 · 세부 ${cebuTrips.length}개 플랜 비교 중` : (activeTrips.length ? (allDirect ? '전 노선 인천 직항 · 휴양 후보 비교 중' : '일정·예산·기후 나란히 비교하기') : '가고 싶은 여행지부터 모아 보기'));
+    : (cebuTrips.length ? `6/6(일)~6/11(금) · 세부·보홀 ${cebuTrips.length}개 패키지 비교 중` : (activeTrips.length ? (allDirect ? '전 노선 인천 직항 · 휴양 후보 비교 중' : '일정·예산·기후 나란히 비교하기') : '가고 싶은 여행지부터 모아 보기'));
   return E('section', { class: 'journey-ribbon', 'aria-label': '우리의 3단계 웨딩 여정 타임라인' },
     E('p', { class: 'journey-ribbon-head' }, '✨ 우리의 3단계 웨딩 여정 타임라인'),
     E('div', { class: 'journey-ribbon-grid' },
@@ -272,13 +272,16 @@ export function homeMenuStatuses(ctx) {
   const gCount = (prefs.guestList || []).length;
   const dayOpsCount = (prefs.weddingDayRoles || []).length + (prefs.weddingDayEnvelopes || []).length;
   const hCount = (prefs.homeItems || []).length;
+  const attireFavCount = (prefs.attireFavorites || []).length;
+  const attireCheckCount = (prefs.attireChecks || []).length;
   const cebuTrips = (content.honeymoon || []).filter(isConfirmedHoneymoonTrip);
   return {
     invitation: info.date ? '예식 일시·장소 안내' : '첫 인사를 준비해요',
     story: `${content.stories.length}개의 이야기`,
     albums: `${content.albums.length}개의 앨범`,
     studios: '2/3(수) 12:00 촬영 안내',
-    honeymoon: cebuTrips.length ? `🇵🇭 세부 확정 · ${cebuTrips.length}개 플랜` : `${content.honeymoon.length}개의 여행 후보`,
+    attire: attireFavCount || attireCheckCount ? `목포·순천 29곳 · 관심 ${attireFavCount} · 체크 ${attireCheckCount}/10` : '목포·순천 한복 16 · 양복 13',
+    honeymoon: cebuTrips.length ? `🇵🇭 세부·보홀 4박6일 · ${cebuTrips.length}패키지` : `${content.honeymoon.length}개의 여행 후보`,
     ceremony: gCount ? `체크 ${ceremonyDone}/${CEREMONY_PREP_ITEMS.length} · 하객 ${gCount}건` : (dayOpsCount ? `12단계 식순 · 당일 역할/봉투 ${dayOpsCount}건` : `준비 체크 ${ceremonyDone}/${CEREMONY_PREP_ITEMS.length} · 12단계 식순`),
     prenatal: pSched.status !== 'empty' ? `${pSched.statusLabel} · 체크 ${prenatalDone}/${PRENATAL_CHECK_ITEMS.length}` : `순천현대병원 · 준비 체크 ${prenatalDone}/${PRENATAL_CHECK_ITEMS.length}`,
     tips: hCount ? `꿀팁 ${content.tips.length}개 · 혼수 ${hCount}품목` : `꿀팁 ${content.tips.length}개 · 혼수·신혼혜택`
@@ -342,7 +345,7 @@ export function renderHomeDashboard(ctx) {
       E('div', {},
         E('p', { class: 'eyebrow' }, 'OUR SELECTION & BUDGET BOARD'),
         E('h2', { id: 'home-dashboard-title' }, '우리의 선택 & 예산 한눈에 보기'),
-        E('p', {}, '스튜디오·세부 신혼여행·통합 예산·산전검사·하객·체크리스트 현황을 이 기기에서 바로 확인하세요.')),
+        E('p', {}, '스튜디오·한복/예복·세부·보홀 신혼여행·통합 예산·산전검사·하객·체크리스트 현황을 바로 확인하세요.')),
       E('div', { class: 'page-actions' },
         button('💑 2인 동기화', () => ctx.openCoupleSync?.(), 'button quiet'),
         button('📋 준비 현황 요약 복사', () => copyPreparationSummary(ctx), 'button quiet'),
@@ -362,10 +365,10 @@ export function renderHomeDashboard(ctx) {
         E('p', { class: 'small muted' }, shootSched ? `🗓️ ${shootSched.date} (${shootSched.weekday}) ${shootSched.time} (${weddingDday(shootSched.date)})${totalPrepCount ? ` · 준비물 ${donePrepCount}/${totalPrepCount}` : ''}${hasLachmaMemo ? ' · 메모 있음' : ''}` : '광주 남구 중앙로 117 · 공식 촬영 가이드'),
         linkButton('라크마 촬영 안내 보기 →', '#/studios', true)),
       E('article', { class: 'dashboard-card' },
-        E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (확정)'),
-        E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 필리핀 세부 확정 (6박 7일)'),
-        E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06~06.13 · 세부 ${cebuTrips.length || content.honeymoon.length}개 플랜 · 관심 ${tripFavCount}곳`),
-        linkButton('세부 백과 · 플랜 보기 →', '#/honeymoon', true)),
+        E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
+        E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),
+        E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06(일)~06.11(금) · ${cebuTrips.length || content.honeymoon.length}개 패키지 · 관심 ${tripFavCount}곳`),
+        linkButton('세부·보홀 가이드 · 패키지 →', '#/honeymoon', true)),
       E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '💰 통합 예산 & 축의금·혼수'),
         E('strong', {}, bHas ? `목표 ${budget.planned.complete ? '합계' : '입력 소계'} ${budget.planned.known === null ? '미입력' : won(budget.planned.known)}` : '6대 예산 미입력'),

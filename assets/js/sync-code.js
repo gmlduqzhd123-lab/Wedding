@@ -1,4 +1,4 @@
-import { validatePreferences } from './preferences.js?v=wedding-features-88';
+import { validatePreferences } from './preferences.js?v=wedding-features-89';
 
 export const SYNC_CODE_PREFIX = 'WEDDING-SYNC-V1:';
 const MAX_ENCODED_CHARS = 524288;
@@ -70,11 +70,11 @@ export function summarizePreferenceCounts(prefs = {}) {
   const guests = (p.guestList || []).length;
   const gifts = (p.giftLedger || []).length;
   const homeItems = (p.homeItems || []).length;
-  const checks = (p.checklist || []).length + (p.shootChecklist || []).length + (p.ceremonyChecks || []).length + (p.prenatalChecks || []).length + (p.packingList || []).length + (p.benefitChecks || []).length + (p.cebuRoadmapChecks || []).length;
+  const checks = (p.checklist || []).length + (p.shootChecklist || []).length + (p.ceremonyChecks || []).length + (p.prenatalChecks || []).length + (p.packingList || []).length + (p.benefitChecks || []).length + (p.cebuRoadmapChecks || []).length + (p.attireChecks || []).length;
   const shootOutfits = (p.shootBrief?.outfits || []).length;
   const bgmCount = Object.keys(p.ceremonyBgm || {}).length;
   const tripQuotes = Object.keys(p.tripQuotes || {}).length;
-  const notes = Object.keys(p.notes || {}).length + Object.keys(p.tripNotes || {}).length + Object.keys(p.tipNotes || {}).length + Object.keys(p.checklistNotes || {}).length + tripQuotes + bgmCount + shootOutfits;
+  const notes = Object.keys(p.notes || {}).length + Object.keys(p.tripNotes || {}).length + Object.keys(p.tipNotes || {}).length + Object.keys(p.checklistNotes || {}).length + Object.keys(p.attireNotes || {}).length + tripQuotes + bgmCount + shootOutfits;
   const schedules = (p.vendorSchedules || []).length;
   const dayOps = (p.weddingDayRoles || []).length + (p.weddingDayEnvelopes || []).length;
   const hasBudget = Object.keys(p.budgetPlan || {}).length > 0;

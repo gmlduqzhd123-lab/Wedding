@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-88';
+const CACHE_VERSION = 'wedding-features-89';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -44,6 +44,7 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/home-dashboard-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/manager-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/studio-ui.js?v=${CACHE_VERSION}`,
+  `./assets/js/attire-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/travel-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/travel-tools-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guide-print.js?v=${CACHE_VERSION}`,

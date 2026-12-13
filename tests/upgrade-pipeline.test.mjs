@@ -138,9 +138,9 @@ test('searchWeddingWorkspace finds menu commands, honeymoon trips, tips, and pri
   const lachma = searchWeddingWorkspace('헬퍼비 25만원', { content: full, prefs: samplePrefs });
   assert(lachma.some(r => r.route === 'studios'), 'Should match Lachma studio helper fee shortcut');
 
-  // Honeymoon trip match (Cebu confirmed; unquoted non-Cebu hidden)
+  // Honeymoon trip match (Cebu+Bohol packages confirmed; unquoted archived trips hidden)
   const cebu = searchWeddingWorkspace('세부', { content: full, prefs: samplePrefs });
-  assert(cebu.some(r => r.category === '세부 플랜' && r.focusTripId), 'Should match confirmed Cebu honeymoon plans');
+  assert(cebu.some(r => r.category === '세부·보홀 패키지' && r.focusTripId), 'Should match confirmed Cebu+Bohol package plans');
   const waikiki = searchWeddingWorkspace('와이키키', { content: full, prefs: samplePrefs });
   assert.equal(waikiki.some(r => Boolean(r.focusTripId)), false, 'Unquoted non-Cebu trips (Hawaii) should stay hidden in Global Search');
   const jimbaran = searchWeddingWorkspace('짐바란', { content: full, prefs: samplePrefs });

@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-88';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-88';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-88';
+import { E, button } from './dom.js?v=wedding-features-89';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-89';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-89';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-88';
+} from './travel.js?v=wedding-features-89';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -27,7 +27,7 @@ const deepGuidePromises = {};
 const deepGuideErrors = {};
 
 const DEEP_GUIDE_SUMMARIES = {
-  cebu: '📖 세부 신혼여행 완전정복 올인원 백과 (리조트 12·비교표 · 5코스 · 호핑섬·입장료 · 미쉐린 8·음식 · 공항·오션젯·물가 · 입국·면세·긴급 · A4 인쇄)',
+  cebu: '📖 세부 · 보홀 4박 6일 패키지 완전정복 백과 (리조트 14 · 3대 패턴 · 5코스 · 오션젯 · 패키지 체크 · 입국·면세·긴급 · A4 인쇄)',
   bali: '📖 발리 참고 딥가이드',
   hawaii: '📖 하와이 참고 딥가이드',
   guam: '📖 괌 참고 딥가이드',
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-88').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-88').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-89').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-89').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -86,19 +86,19 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu', tabK
 }
 
 let recommenderExpanded = false;
-let recMaxBudget = 6500000;
+let recMaxBudget = 5500000;
 let recStyle = 'any';
 let recPriority = 'balanced';
 
 let localCalcExpanded = true;
 const localSpendState = {
-  nights: 6,
-  dailyFood: 120000,
-  activities: 300000,
-  spa: 250000,
-  transport: 120000,
-  tips: 100000,
-  shopping: 250000,
+  nights: 4,
+  dailyFood: 100000,
+  activities: 200000,
+  spa: 200000,
+  transport: 80000,
+  tips: 170000,
+  shopping: 200000,
   regionKey: CONFIRMED_HONEYMOON_REGION,
   fxRate: ''
 };
@@ -239,20 +239,20 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
     ? (selQuote.total ?? ((selQuote.airfare || 0) + (selQuote.lodging || 0)))
     : null;
 
-  return E('section', { class: 'cebu-glance-board confirmed-cebu-hero', 'data-guide-region': 'cebu', 'aria-label': '필리핀 세부 신혼여행 한눈에 요약 보드' },
+  return E('section', { class: 'cebu-glance-board confirmed-cebu-hero', 'data-guide-region': 'cebu', 'aria-label': '필리핀 세부·보홀 패키지 신혼여행 한눈에 요약 보드' },
     E('div', { class: 'cebu-kpi-grid' },
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '📅 확정 일정 · 항공'),
-        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06~06.13 (6박7일)'),
-        E('p', { class: 'small muted' }, '인천↔막탄 직항 4h30m · 시차 -1h · 일몰 18:05')),
+        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06(일)~06.11(금) (4박6일)'),
+        E('p', { class: 'small muted' }, '인천 직항 4.5h · 세부 2박+보홀 2박 · 기내 1박')),
       E('article', { class: 'cebu-kpi-card' },
-        E('span', { class: 'cebu-kpi-label' }, '🏨 선택 플랜 · 예산'),
-        E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부 ${cebuTrips.length}플랜 (${man(minBudget)}~${man(maxBudget)}원)`),
+        E('span', { class: 'cebu-kpi-label' }, '📦 선택 패키지 · 예산'),
+        E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부·보홀 ${cebuTrips.length}패키지 (${man(minBudget)}~${man(maxBudget)}원)`),
         E('div', { class: 'cebu-kpi-foot' },
           E('span', { class: 'small muted' }, selectedTrip
             ? (selQuoteAmt != null ? `실견적 ${man(selQuoteAmt)}원` : `예산 ${man(selectedTrip.budget)}원`)
-            : '자유·풀빌라·보홀·5대사'),
-          onSwitchMode ? button(selectedTrip ? '플랜 →' : '10개 비교 →', () => onSwitchMode('plans'), 'text-button') : null)),
+            : '5대 여행사 NO쇼핑·다구간 비교'),
+          onSwitchMode ? button(selectedTrip ? '패키지 →' : `${cebuTrips.length}개 비교 →`, () => onSwitchMode('plans'), 'text-button') : null)),
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '🛂 입국 · 한국 면세'),
         E('strong', { class: 'cebu-kpi-value' }, '30일 무비자 · 무료 eTravel'),
@@ -261,23 +261,23 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
         E('span', { class: 'cebu-kpi-label' }, '🧳 준비 · 짐 싸기'),
         E('strong', { class: 'cebu-kpi-value' }, `${packDone}/${packTotal} 완료 (${packPct}%)`),
         E('div', { class: 'cebu-kpi-foot' },
-          E('span', { class: 'small muted' }, missingCebuPack ? `세부 맞춤 ${missingCebuPack}건 추천` : '세부 준비물 반영됨'),
+          E('span', { class: 'small muted' }, missingCebuPack ? `세부·보홀 맞춤 ${missingCebuPack}건 추천` : '세부·보홀 준비물 반영됨'),
           onSwitchMode ? button('경비·짐 →', () => onSwitchMode('tools'), 'text-button') : null))),
-    E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부 핵심 퀵 도구' },
+    E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부·보홀 핵심 퀵 도구' },
       button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
       button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
-      onOpenQuestions ? button('💬 상담 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,
+      onOpenQuestions ? button('💬 패키지 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,
       button('🖨️ 핵심 A4 인쇄', () => printCebuQuickGuide(ctx), 'button quiet small-copy-btn'),
-      onCompareTrips && picks.length ? button(`⚖️ 대표 ${picks.length}플랜 비교`, () => {
+      onCompareTrips && picks.length ? button(`⚖️ 대표 ${picks.length}패키지 비교`, () => {
         onSwitchMode?.('plans');
-        onCompareTrips(picks, `세부 대표 ${picks.length}개 플랜을 비교함에 담았습니다.`);
+        onCompareTrips(picks, `세부·보홀 대표 ${picks.length}개 패키지를 비교함에 담았습니다.`);
       }, 'button quiet small-copy-btn') : null));
 }
 
 export function renderConfirmedCebuHub(ctx, { onFocusTrip, onOpenPacking, onToggleCompareTrip } = {}) {
   if (ctx.isGuestMode()) return null;
   const g = CORE_DESTINATION_GUIDES.cebu;
-  return E('section', { class: 'confirmed-cebu-hub', 'aria-label': '필리핀 세부 신혼여행 올인원 백과' },
+  return E('section', { class: 'confirmed-cebu-hub', 'aria-label': '필리핀 세부·보홀 4박 6일 패키지 백과' },
     renderDestinationDeepGuideDisclosure(ctx, 'cebu', {
       activeRegion: 'cebu',
       onFocusTrip,
@@ -285,32 +285,32 @@ export function renderConfirmedCebuHub(ctx, { onFocusTrip, onOpenPacking, onTogg
       onToggleCompareTrip
     }),
     E('details', { class: 'cebu-brief-drawer' },
-      E('summary', { class: 'cebu-brief-summary' }, '📌 세부 10초 핵심 브리핑 (4대 권역 · 6월 날씨 · 입국 · 출발 전 체크)'),
+      E('summary', { class: 'cebu-brief-summary' }, '📌 세부 · 보홀 4박 6일 패키지 10초 핵심 브리핑 (두 섬 동선 · 6월 우기 · 입국 · 계약 체크)'),
       E('div', { class: 'core-guide-grid confirmed-cebu-summary-grid' },
         E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '🏖️ 4대 숙소 권역 · 동선'),
+          E('h3', {}, '🏖️ 세부 + 보홀 숙소 권역 · 동선'),
           E('p', {}, g.areas)),
         E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '✨ 세부 핵심 경험 · 미식'),
+          E('h3', {}, '✨ 세부·보홀 패키지 핵심 경험'),
           E('ul', { class: 'core-guide-list' }, g.highlights.map(item => E('li', {}, item)))),
         E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '✈️ 비행 · 6월 날씨 · 입국'),
+          E('h3', {}, '✈️ 4박 6일 비행 · 6월 날씨 · 입국'),
           E('ul', { class: 'core-guide-meta-list' },
             E('li', {}, g.flightTime),
             E('li', {}, g.stayPattern),
             E('li', {}, g.juneWeather),
             E('li', {}, g.entryRule))),
         E('div', { class: 'core-guide-cell' },
-          E('h3', {}, '💡 출발 전 핵심 체크'),
+          E('h3', {}, '💡 패키지 계약 전 핵심 체크'),
           E('p', {}, E('strong', {}, '강점: '), g.bestFor),
           E('p', { class: 'core-guide-caution' }, E('strong', {}, '유의: '), g.caution)))));
 }
 
 export async function openAgencyQuestionsModal(ctx, item = null) {
-  const titleLabel = item ? `${item.title}` : '필리핀 세부 신혼여행';
+  const titleLabel = item ? `${item.title}` : '필리핀 세부·보홀 4박 6일 패키지';
   const regionInfo = item ? tripRegionInfo(item) : REGION_DEFS[0];
   const regionKey = regionInfo && ALL_DEEP_GUIDE_KEYS.includes(regionInfo.key) ? regionInfo.key : 'cebu';
-  const regionLabel = regionInfo?.label || '세부';
+  const regionLabel = regionKey === 'cebu' ? '세부·보홀 패키지' : (regionInfo?.label || '세부');
   const flag = regionInfo?.flag || '🇵🇭';
   let extraQuestions = [];
   let extraCopyText = '';
@@ -331,8 +331,8 @@ export async function openAgencyQuestionsModal(ctx, item = null) {
   }
 
   const copyPayload = [
-    `[세부 신혼여행 여행사·리조트 상담 질문 체크리스트 · ${titleLabel}]`,
-    item ? `• 일정: ${item.startDate || '미정'} ~ ${item.endDate || '미정'} · 목표 예산 ${won(item.budget)}` : '• 일정: 2027-06-06 ~ 2027-06-13 (6박 7일)',
+    `[세부·보홀 패키지 여행사 상담 질문 체크리스트 · ${titleLabel}]`,
+    item ? `• 일정: ${item.startDate || '미정'} ~ ${item.endDate || '미정'} · 목표 예산 ${won(item.budget)}` : '• 일정: 2027-06-06(일) ~ 2027-06-11(금) (4박 6일)',
     '',
     ...HONEYMOON_AGENCY_QUESTIONS.map((q, i) => `${i + 1}. ${q}`),
     ...(extraQuestions.length ? ['', `[${flag} ${regionLabel} 전용 추가 확인 질문]`, ...extraQuestions.map((q, i) => `• ${i + 1}. ${q}`)] : [])
@@ -351,8 +351,8 @@ export async function openAgencyQuestionsModal(ctx, item = null) {
       extraQuestions.length && extraCopyText
         ? button(`${flag} ${regionLabel} 질문 ${extraQuestions.length}가지 복사`, () => ctx.copyTextToClipboard(extraCopyText, `${regionLabel} 상담 질문 ${extraQuestions.length}가지를 복사했습니다.`, `${regionLabel} 상담 질문 복사`), 'button quiet')
         : null,
-      button('📋 전체 상담 질문 복사', () => ctx.copyTextToClipboard(copyPayload, '세부 여행사 상담 질문 체크리스트를 복사했습니다.', '상담 질문 복사'), 'button')));
-  ctx.showDialog('💬 세부 여행사·리조트 상담 질문 체크리스트', body);
+      button('📋 전체 상담 질문 복사', () => ctx.copyTextToClipboard(copyPayload, '세부·보홀 여행사 상담 질문 체크리스트를 복사했습니다.', '상담 질문 복사'), 'button')));
+  ctx.showDialog('💬 세부·보홀 패키지 여행사 상담 질문 체크리스트', body);
 }
 
 export function renderTripRecommenderSection(ctx, { onFocusTrip, onCompareTrips }) {
@@ -379,17 +379,17 @@ export function renderTripRecommenderSection(ctx, { onFocusTrip, onCompareTrips 
     open: recommenderExpanded,
     ontoggle: ev => { if (ev.currentTarget.isConnected) recommenderExpanded = ev.currentTarget.open; }
   },
-    E('summary', {}, '🧭 30초 맞춤 세부 플랜 추천기 · 우리 조건 TOP 3 찾기'),
+    E('summary', {}, '🧭 30초 맞춤 세부·보홀 패키지 추천기 · 우리 조건 TOP 3 찾기'),
     E('div', { class: 'recommender-body' },
       E('div', { class: 'recommender-controls' },
-        makeSelect('rec-budget', '2인 예산 상한', [[5000000, '500만 원 이하'], [5500000, '550만 원 이하'], [6500000, '650만 원 이하']], recMaxBudget, v => { recMaxBudget = Number(v); }),
-        makeSelect('rec-style', '선호 여행 형태', [['any', '상관없음'], ['fit', '🧳 자유여행'], ['semi', '✨ 반자유·세미패키지'], ['package', '📦 패키지 전체']], recStyle, v => { recStyle = v; }),
+        makeSelect('rec-budget', '2인 예산 상한', [[4500000, '450만 원 이하'], [5000000, '500만 원 이하'], [5500000, '550만 원 이하']], recMaxBudget, v => { recMaxBudget = Number(v); }),
+        makeSelect('rec-style', '선호 패키지 형태', [['any', '상관없음'], ['semi', '✨ 반자유·우리끼리'], ['package', '📦 패키지 전체']], recStyle, v => { recStyle = v; }),
         makeSelect('rec-priority', '가장 중요한 조건', [['balanced', '⚖️ 균형 추천'], ['poolvilla', '🏡 풀빌라 우선'], ['noshopping', '🚫 노쇼핑·노옵션'], ['value', '💸 가성비 우선']], recPriority, v => { recPriority = v; })),
       top3.length ? E('div', { class: 'recommender-results' },
         E('div', { class: 'recommender-results-head' },
-          E('strong', { class: 'small' }, `✨ 조건에 가장 잘 맞는 세부 추천 플랜 TOP ${top3.length}`),
+          E('strong', { class: 'small' }, `✨ 조건에 가장 잘 맞는 세부·보홀 패키지 TOP ${top3.length}`),
           button(`TOP ${top3.length} 한 번에 비교함 담기`, () => {
-            onCompareTrips(top3.map(r => r.trip.id), `세부 추천 TOP ${top3.length} 플랜을 비교함에 담았습니다.`);
+            onCompareTrips(top3.map(r => r.trip.id), `세부·보홀 추천 TOP ${top3.length} 패키지를 비교함에 담았습니다.`);
           }, 'button small-copy-btn')),
         E('div', { class: 'recommender-grid' }, top3.map((entry, idx) => E('article', { class: 'recommender-card' },
           E('div', { class: 'recommender-card-head' },
@@ -398,7 +398,7 @@ export function renderTripRecommenderSection(ctx, { onFocusTrip, onCompareTrips 
           E('strong', { class: 'recommender-title' }, entry.trip.title),
           E('div', { class: 'region-matrix-tags' }, entry.reasons.map(r => E('span', { class: 'spec-chip direct' }, `✓ ${r}`))),
           E('div', { class: 'recommender-card-actions' },
-            button('카드 보기 →', () => onFocusTrip(entry.trip.id), 'button quiet small-copy-btn')))))) : null));
+            button('상세 카드 보기 →', () => onFocusTrip(entry.trip.id), 'button quiet small-copy-btn')))))) : null));
 }
 
 export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {

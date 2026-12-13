@@ -1,5 +1,5 @@
-import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-88';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-88';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-89';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-89';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,26 +11,28 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-88';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-88';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-88';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-88';
+} from './ui-shell.js?v=wedding-features-89';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-89';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-89';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-89';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
-const routes = ['home', 'invitation', 'story', 'albums', 'studios', 'honeymoon', 'ceremony', 'prenatal', 'tips'];
+const routes = ['home', 'invitation', 'story', 'albums', 'studios', 'attire', 'honeymoon', 'ceremony', 'prenatal', 'tips'];
 const SUBTAB_MAP = {
+  attire: ['all', 'hanbok', 'suit', 'guide'],
   ceremony: ['rundown', 'guests', 'gifts', 'dayops'],
   tips: ['tips', 'budget', 'schedule', 'home', 'benefits'],
   prenatal: ['hospital', 'subsidy', 'guide']
 };
-const MENU_ICONS = { home: '🏡', invitation: '💌', story: '📖', albums: '📷', studios: '📸', honeymoon: '✈️', ceremony: '💍', prenatal: '🩺', tips: '📚' };
+const MENU_ICONS = { home: '🏡', invitation: '💌', story: '📖', albums: '📷', studios: '📸', attire: '👘', honeymoon: '✈️', ceremony: '💍', prenatal: '🩺', tips: '📚' };
 const menus = [
   ['invitation', '청첩장', '소중한 분들을 초대하는 우리의 첫 인사.', 'INVITATION'],
   ['story', '우리의 일대기', '첫 만남부터 오늘까지, 함께 쌓아 온 시간.', 'OUR STORY'],
   ['albums', '포토 앨범', '오래 꺼내 보고 싶은 두 사람의 순간들.', 'PHOTO ALBUM'],
   ['studios', '스튜디오', '라크마 촬영 일정과 당일 동선·준비물 안내.', 'STUDIOS'],
-  ['honeymoon', '신혼여행', '🇵🇭 필리핀 세부 확정 · 올인원 백과와 세부 10개 플랜 비교.', 'CONFIRMED HONEYMOON'],
+  ['attire', '한복·예복', '목포·순천 한복 16곳 · 맞춤양복·예복 13곳 비교 & 준비 체크.', 'HANBOK & SUIT'],
+  ['honeymoon', '신혼여행', '🇵🇭 세부·보홀 4박 6일 패키지 (6/6~6/11) · 올인원 백과와 5개 패키지 비교.', 'CONFIRMED HONEYMOON'],
   ['ceremony', '본식 식순', '순천아모르 식순·사회자 대본, 하객·축의금과 당일 역할·봉투 관리.', 'CEREMONY & VOWS'],
   ['prenatal', '산전검사', '순천 현대여성아동병원 안내와 지원금 신청·마감일 계산기.', 'PRENATAL CARE'],
   ['tips', '결혼에 관한 모든 정보', '결혼 꿀팁·예산·혼수 가전·순천/정부 신혼부부 혜택 원스톱 보드.', 'WEDDING GUIDE']
@@ -39,28 +41,29 @@ const menus = [
 const loadedModules = {};
 const modulePromises = {};
 const moduleErrors = {};
-const pendingSubTabs = { ceremony: null, tips: null, prenatal: null };
+const pendingSubTabs = { attire: null, ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  content: () => import('./content.js?v=wedding-features-88'),
-  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-88'),
-  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-88'),
-  bgm: () => import('./bgm.js?v=wedding-features-88'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-88'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-88'),
-  preferences: () => import('./preferences.js?v=wedding-features-88'),
-  storage: () => import('./storage.js?v=wedding-features-88'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-88'),
-  manager: () => import('./manager-ui.js?v=wedding-features-88'),
-  studios: () => import('./studio-ui.js?v=wedding-features-88'),
-  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-88'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-88')]).then(([mod]) => mod),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-88'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-88'),
-  tips: () => import('./planning-ui.js?v=wedding-features-88'),
-  editor: () => import('./editor-ui.js?v=wedding-features-88'),
-  search: () => import('./search-ui.js?v=wedding-features-88'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-88'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-88'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-88')
+  content: () => import('./content.js?v=wedding-features-89'),
+  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-89'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-89'),
+  bgm: () => import('./bgm.js?v=wedding-features-89'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-89'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-89'),
+  preferences: () => import('./preferences.js?v=wedding-features-89'),
+  storage: () => import('./storage.js?v=wedding-features-89'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-89'),
+  manager: () => import('./manager-ui.js?v=wedding-features-89'),
+  studios: () => import('./studio-ui.js?v=wedding-features-89'),
+  attire: () => import('./attire-ui.js?v=wedding-features-89'),
+  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-89'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-89')]).then(([mod]) => mod),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-89'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-89'),
+  tips: () => import('./planning-ui.js?v=wedding-features-89'),
+  editor: () => import('./editor-ui.js?v=wedding-features-89'),
+  search: () => import('./search-ui.js?v=wedding-features-89'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-89'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-89'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-89')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -71,6 +74,7 @@ function loadModule(key) {
     modulePromises[key] = MODULE_LOADERS[key]()
       .then(mod => {
         loadedModules[key] = mod;
+        if (key === 'attire' && pendingSubTabs.attire) { mod.setAttireSubTab?.(pendingSubTabs.attire); pendingSubTabs.attire = null; }
         if (key === 'ceremony' && pendingSubTabs.ceremony) { mod.setCeremonySubTab?.(pendingSubTabs.ceremony); pendingSubTabs.ceremony = null; }
         if (key === 'tips' && pendingSubTabs.tips) { mod.setTipsSubTab?.(pendingSubTabs.tips); pendingSubTabs.tips = null; }
         if (key === 'prenatal' && pendingSubTabs.prenatal) { mod.setPrenatalSubTab?.(pendingSubTabs.prenatal); pendingSubTabs.prenatal = null; }
@@ -88,6 +92,7 @@ function loadModule(key) {
 function applySubTabSelection(route, tab) {
   if (!tab || !SUBTAB_MAP[route]?.includes(tab)) return;
   pendingSubTabs[route] = tab;
+  if (route === 'attire') loadedModules.attire?.setAttireSubTab?.(tab);
   if (route === 'ceremony') loadedModules.ceremony?.setCeremonySubTab?.(tab);
   if (route === 'tips') loadedModules.tips?.setTipsSubTab?.(tab);
   if (route === 'prenatal') loadedModules.prenatal?.setPrenatalSubTab?.(tab);
@@ -335,6 +340,13 @@ function moduleCtx() {
             drawer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 40);
         }
+      }).catch(() => {});
+    },
+    focusAttireSearch: query => {
+      if (guestMode || currentRoute() !== 'attire') return;
+      loadModule('attire').then(mod => {
+        mod.focusAttireSearch?.(query);
+        if (currentRoute() === 'attire') { render(); $('#attire-search')?.focus({ preventScroll: true }); }
       }).catch(() => {});
     },
     focusTipSearch: query => {
@@ -859,6 +871,7 @@ async function loadStudios() {
   if (content && ['home', 'studios'].includes(currentRoute())) render();
 }
 function renderStudios() { return renderLazyRoute('studios', '라크마 스튜디오 촬영 안내', '웨딩 촬영 일정과 동선·준비물은 신랑·신부 전용 준비 탭입니다.', 'STUDIOS', 'renderStudios'); }
+function renderAttire() { return renderLazyRoute('attire', '목포·순천 한복 & 양복·예복', '목포·순천 한복·맞춤예복 업체 비교와 준비 체크리스트는 신랑·신부 전용 준비 탭입니다.', 'HANBOK & SUIT', 'renderAttire'); }
 function renderCeremony() { return renderLazyRoute('ceremony', '순천아모르 본식 식순 & 하객·축의금·당일 운영', '본식 식순·하객 명단·축의금 장부와 당일 운영표는 신랑·신부 전용 준비 탭입니다.', 'CEREMONY & VOWS', 'renderCeremony'); }
 function renderPrenatal() { return renderLazyRoute('prenatal', '산전검사 & 지원금 안내', '순천 현대여성아동병원 정보와 산전검사 지원금 절차는 신랑·신부 전용 준비 탭입니다.', 'PRENATAL CARE', 'renderPrenatal'); }
 function renderTips() { return renderLazyRoute('tips', '결혼에 관한 모든 정보', '결혼 준비 꿀팁·예산·혼수·신혼부부 혜택은 신랑·신부 전용 준비 탭입니다.', 'WEDDING GUIDE', 'renderTips'); }
@@ -941,7 +954,7 @@ function render() {
   document.body.dataset.route = route;
   if (route !== 'honeymoon') document.body.classList.remove('has-compare-tray');
   if (route !== 'invitation') { stopInvitationBgm(); clearCountdownSlot(); revealObserver?.disconnect(); revealObserver = null; dockSpyObserver?.disconnect(); dockSpyObserver = null; }
-  const renderers = { home: renderHome, invitation: renderInvitation, story: renderStories, albums: renderAlbums, studios: renderStudios, honeymoon: renderHoneymoon, ceremony: renderCeremony, prenatal: renderPrenatal, tips: renderTips };
+  const renderers = { home: renderHome, invitation: renderInvitation, story: renderStories, albums: renderAlbums, studios: renderStudios, attire: renderAttire, honeymoon: renderHoneymoon, ceremony: renderCeremony, prenatal: renderPrenatal, tips: renderTips };
   const keepView = route === 'honeymoon' && main.dataset.renderedRoute === route;
   const activeTabEl = document.activeElement?.closest?.('#main [role="tablist"]') && document.activeElement.getAttribute('role') === 'tab'
     ? document.activeElement
@@ -1331,7 +1344,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-88')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-89')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

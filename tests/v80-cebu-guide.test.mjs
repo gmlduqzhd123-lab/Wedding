@@ -15,8 +15,8 @@ import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v80: CEBU_RESORT_CATALOG covers 12 verified resorts across 4 zones with valid official HTTPS URLs and linkedTripId refs', () => {
-  assert.equal(CEBU_RESORT_CATALOG.length, 12);
+test('v80: CEBU_RESORT_CATALOG covers 14 verified resorts across 4 zones with valid official HTTPS URLs and linkedTripId refs', () => {
+  assert.equal(CEBU_RESORT_CATALOG.length, 14);
   const tripIds = new Set(site.honeymoon.map(t => t.id));
   for (const resort of CEBU_RESORT_CATALOG) {
     assert.ok(resort.id && resort.name && resort.zone && resort.zoneLabel && resort.roomPick && resort.diningSpa && resort.strength && resort.caution);
@@ -27,13 +27,13 @@ test('v80: CEBU_RESORT_CATALOG covers 12 verified resorts across 4 zones with va
   assert.deepEqual([...zones].sort(), ['bohol', 'city', 'maribago', 'punta']);
 });
 
-test('v80: CEBU_SAMPLE_ITINERARIES defines 5 full 7-day schedules and buildCebuItineraryText formats them cleanly', () => {
+test('v80: CEBU_SAMPLE_ITINERARIES defines 5 full 6-day (4박6일) schedules and buildCebuItineraryText formats them cleanly', () => {
   assert.equal(CEBU_SAMPLE_ITINERARIES.length, 5);
   for (const plan of CEBU_SAMPLE_ITINERARIES) {
-    assert.equal(plan.days.length, 7, `${plan.key} itinerary must cover all 7 days`);
+    assert.equal(plan.days.length, 6, `${plan.key} itinerary must cover all 6 days (6/6~6/11)`);
     const text = buildCebuItineraryText(plan.key);
     assert.ok(text.includes(plan.title));
-    assert.ok(text.includes('6/6') && text.includes('6/13'));
+    assert.ok(text.includes('6/6') && text.includes('6/11'));
   }
 });
 

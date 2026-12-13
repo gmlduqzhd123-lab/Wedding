@@ -1165,6 +1165,9 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
+.cebu-6n7d-track.is-6day {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .cebu-6n7d-cell {
   display: grid;
   gap: 2px;
@@ -1499,6 +1502,9 @@
   }
   .cebu-6n7d-track {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cebu-6n7d-track.is-6day {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cebu-dday-track {
     grid-template-columns: repeat(3, minmax(0, 1fr));

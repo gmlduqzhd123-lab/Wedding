@@ -184,9 +184,17 @@ export function tripRegionInfo(item = {}) {
 }
 
 export const CONFIRMED_HONEYMOON_REGION = 'cebu';
+const ARCHIVED_CEBU_FIT_IDS = new Set([
+  'cebu',
+  'cebu-bohol',
+  'cebu-crimson-villa',
+  'cebu-city-nustar',
+  'cebu-oslob-moalboal'
+]);
 
 export function isConfirmedHoneymoonTrip(item = {}) {
-  return tripRegionInfo(item).key === CONFIRMED_HONEYMOON_REGION;
+  if (tripRegionInfo(item).key !== CONFIRMED_HONEYMOON_REGION) return false;
+  return !ARCHIVED_CEBU_FIT_IDS.has(item?.id);
 }
 
 export function isCoreRegionTrip(item = {}) {
@@ -196,23 +204,23 @@ export function isCoreRegionTrip(item = {}) {
 export const CORE_DESTINATION_GUIDES = {
   cebu: {
     key: 'cebu',
-    name: '세부 · 막탄 · 시티 · 보홀 연계',
+    name: '세부 · 보홀 4박 6일 패키지',
     flag: '🇵🇭',
-    tagline: '4.5시간 직항 · 가성비 최강 프라이빗 비치 & 스파 · 보홀/남부 연계 (10개 플랜)',
-    flightTime: '인천 직항 약 4시간 30~45분 · 시차 -1시간 (저녁 출발→새벽 귀국 주력)',
-    stayPattern: '현지 6박 (6/6 저녁 출발 → 6/13 새벽 귀국 · 마사지 0.5박 동선)',
-    juneWeather: '🌦️ 6월 전환기 · PAGASA 제3기후형(평년 26~31℃ · 180.7mm 오후 스콜 유의)',
-    entryRule: '30일 무비자 · 공식 eTravel(etravel.gov.ph, 무료) · MCIA 공항세 운임포함 · PHP',
-    vibe: '예식 직후 피로를 확 줄이는 4시간 반 직항과 공항 20~30분 거리의 5성 비치 리조트들이 강점입니다. 460만~640만 원대 예산으로도 샹그릴라·크림슨 풀빌라·쉐라톤·두짓타니·더리프 등 5성 휴양은 물론 막탄 4박+보홀 2박, 막탄 4박+시티 누스타(NUSTAR)·TOPS 야경 2박, 남부 오슬롭·모알보알 2박까지 다채롭게 설계할 수 있습니다.',
-    areas: '막탄 푼타엔가뇨(샹그릴라·쉐라톤·두짓타니 — 산호 비치), 마리바고/라푸라푸(크림슨 풀빌라·플랜테이션 베이·더리프·제이파크 — 맛집 접근성 최고), 세부시티 SRP 누스타(CCLEX 30분·우천 쇼핑 대안) 및 보홀 팡라오(오션젯 2시간)로 나뉩니다.',
+    tagline: '6/6(일) 출발 ~ 6/11(금) 도착 · 4박 6일 · 세부 막탄 2박 + 보홀 팡라오 2박 패키지 (5대 여행사)',
+    flightTime: '인천 직항 약 4시간 30분 · 시차 -1시간 (6/6 일 저녁 출발 → 6/10 밤 출국 · 6/11 금 오전 귀국)',
+    stayPattern: '현지 4박 6일 (세부 막탄 2박 6/6~6/8 + 보홀 팡라오 2박 6/8~6/10 · 6/10 0.5박 마사지·기내 1박)',
+    juneWeather: '🌦️ 6월 전환기 · PAGASA 제3기후형(평년 26~31℃ · 180.7mm 오후 스콜 · 페리 기상 유의)',
+    entryRule: '30일 무비자 · 공식 eTravel(etravel.gov.ph, 무료 · 입국 72h 전) · PHP',
+    vibe: '예식 다음 날(6/6 일) 저녁 직항으로 출발해 6/11(금) 오전에 귀국하는 4박 6일 세부·보홀 패키지 일정입니다. 세부 막탄 5성 리조트 2박과 보홀 팡라오(사우스팜 엠갤러리·아모리타·헤난·비그랜드) 2박을 5대 여행사 패키지·세미패키지로 묶으면 공항·오션젯 페리·호핑·보홀 육상투어까지 이동 부담 없이 두 섬을 알차게 누릴 수 있습니다.',
+    areas: '세부 막탄(푼타엔가뇨 샹그릴라·쉐라톤·두짓타니 / 마리바고 크림슨 풀빌라·플랜테이션 베이) 2박 + 보홀 팡라오(두말루안 사우스팜 엠갤러리 / 알로나 아모리타·헤난 / 다나오 비그랜드) 2박 조합이 정석이며, 세부 IN·보홀(TAG) OUT 다구간 패키지를 선택하면 6월 우기 귀국일 페리 결항 변수를 크게 줄일 수 있습니다.',
     highlights: [
-      '리조트 전용 산호 비치 스노클링 & 올랑고·날루수안 프라이빗 방카 호핑투어',
-      'CHI·AUM·모감보 등 5성 커플 스파 + 심야 귀국 전 마사지·샤워 0.5박 동선',
-      '막탄 4박+보홀 2박(거북이·초콜릿힐) / 시티 누스타·TOPS 24시 야경 / 남부 오슬롭·모알보알 2박',
-      '마리바고 그릴·골드망고·란타우·하우스 오브 레촌(미쉐린) 등 합리적 가격의 미식'
+      '세부 막탄 5성 전용 비치·호핑 + 보홀 발리카삭 바다거북 스노클링 & 돌고래 워칭',
+      '보홀 초콜릿힐·타르시어 안경원숭이 보호구역·로복강 선상 뷔페·반딧불이 투어',
+      '세부↔보홀 오션젯 고속페리(2시간 · 비즈니스석 권장) 또는 세부 IN·보홀 OUT 다구간 동선',
+      '패키지 핵심 체크: 가이드·기사 경비(USD 60/인)·NO쇼핑·노옵션·6/10 0.5박 마사지+공항 드롭'
     ],
-    bestFor: '긴 비행 피로 없이 460만~640만 원 예산으로 5성 리조트·풀빌라·호핑·마사지(원하면 보홀·남부까지)를 알차게 누리고 싶은 커플',
-    caution: '6월 스콜에 대비해 호핑·해양 투어는 오전 출발로 잡고, 심야 귀국편(00:15~02:00) 이용 시 마지막 날 레이트 체크아웃이나 마사지·샤워팩·공항 드랍 동선을 꼭 미리 확정하세요.'
+    bestFor: '6월 6일(일)~11일(금) 4박 6일 동안 이동 스트레스 없이 세부 휴양과 보홀 자연·해양 투어를 한 번에 누리고 싶은 커플',
+    caution: '6월 우기 초입의 오후 스콜·강풍에 대비해 호핑은 오전 출발로 잡고, 세부 IN/OUT 패키지라면 6/10 귀국일 오션젯 페리 결항 시 대체·환불 규정 또는 세부 IN·보홀(TAG) OUT 다구간 가능 여부를 꼭 확인하세요.'
   },
   bali: {
     key: 'bali',
@@ -283,7 +291,7 @@ export function isPoolvillaTrip(item = {}) {
 }
 
 export function isNoShoppingTrip(item = {}) {
-  return /노쇼핑|노옵션/.test(`${item.title || ''} ${item.pros || ''} ${item.plan?.lodgingNotes || ''} ${item.plan?.transport || ''}`);
+  return /노쇼핑|노옵션|no쇼핑/i.test(`${item.title || ''} ${item.pros || ''} ${item.plan?.lodgingNotes || ''} ${item.plan?.transport || ''}`);
 }
 
 export function isSemiPackageTrip(item = {}) {
@@ -406,20 +414,20 @@ export function recommendHoneymoonTrips(trips = [], { maxBudget = 10000000, styl
 
 export const REGION_PACKING_SUGGESTIONS = {
   cebu: {
-    label: '🇵🇭 세부 맞춤 필수 준비물',
+    label: '🇵🇭 세부 · 보홀 패키지 맞춤 필수 준비물',
     items: [
       { category: '📄 필수 서류·결제', title: '필리핀 공식 전자입국신고서(eTravel, etravel.gov.ph 무료) 도착 72시간 전 QR 스크린샷 & 여권(6개월+)' },
-      { category: '📄 필수 서류·결제', title: '트래블카드(PHP ATM 출금) + USD 100달러 신권·소액 페소(20·50·100 PHP 팁·항구 터미널피용)' },
-      { category: '📄 필수 서류·결제', title: '여권 사본 · 영문 여행자보험 증서 · 항공/리조트/호핑 바우처 오프라인 저장 (청첩장 사본 포함)' },
-      { category: '🔌 전자기기·통신', title: '그랩(Grab) 앱 한국 사전 가입·카드 등록 · 필리핀 Globe/Smart eSIM & 오프라인 구글맵' },
+      { category: '📄 필수 서류·결제', title: '가이드·기사 경비 현금(4박 6일 USD 60/인 확인) + 트래블카드 + 소액 페소(팁·오션젯 터미널피·수하물비용)' },
+      { category: '📄 필수 서류·결제', title: '여행사 확정 일정표·항공/리조트/오션젯 바우처·영문 여행자보험·청첩장 사본 (허니문 특전용)' },
+      { category: '🔌 전자기기·통신', title: '그랩(Grab) 앱 한국 사전 가입·카드 등록 · 필리핀 Globe/Smart eSIM & 세부·보홀 오프라인 구글맵' },
       { category: '🔌 전자기기·통신', title: '220V 멀티어댑터(A/C 겸용 — 구형 11자 콘센트 대비) · 보조배터리(기내 반입) · 멀티탭' },
-      { category: '🔌 전자기기·통신', title: '스마트폰 방수팩 · 액션캠/부력봉 · 호핑/캐녀닝용 10~20L 방수 드라이백' },
-      { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-Safe) 선크림 · 아쿠아슈즈 · 래시가드 · 여분 수영복 2벌+ (호핑·오슬롭·캐녀닝)' },
-      { category: '🏖️ 의류·해변 용품', title: '얇은 긴팔 가디건·바람막이 (오션젯 페리·공항·몰 강냉방 & TOPS 전망대 저녁 바람 대비)' },
-      { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜 대비 접이식 우양산 + 심야 귀국 0.5박용 편한 여벌 옷·기내 세면 파우치' },
-      { category: '💊 상비약·세면·기타', title: '여행용 샤워기 필터 & 여분 리필 2개 (막탄·세부 석회질·수질 민감 커플 필수)' },
-      { category: '💊 상비약·세면·기타', title: '배멀미약(호핑 방카·보홀 오션젯·남부 차량용) + 지사제·정장제·수분전해질(물갈이 대비)' },
-      { category: '💊 상비약·세면·기타', title: '모기기피제(DEET/이카리딘 · 뎅기열 예방) · 애프터썬 알로에 수딩젤 · 방수 밴드/소독약' }
+      { category: '🔌 전자기기·통신', title: '스마트폰 방수팩 · 액션캠/부력봉 · 막탄·발리카삭 호핑용 10~20L 방수 드라이백' },
+      { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-Safe) 선크림 · 아쿠아슈즈 · 래시가드 · 여분 수영복 2벌+ (호핑·발리카삭 거북이)' },
+      { category: '🏖️ 의류·해변 용품', title: '얇은 긴팔 가디건·바람막이 (오션젯 페리 2시간 강냉방·공항·쇼핑몰 대비 필수!)' },
+      { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜 대비 접이식 우양산 + 6/10 귀국일 마사지 0.5박용 편한 여벌 옷·기내 세면 파우치' },
+      { category: '💊 상비약·세면·기타', title: '여행용 샤워기 필터 & 여분 리필 2개 (세부·보홀 석회질 수질 민감 커플 필수)' },
+      { category: '💊 상비약·세면·기타', title: '배멀미약(오션젯 고속페리·방카 호핑용) + 지사제·정장제·수분전해질(물갈이 대비)' },
+      { category: '💊 상비약·세면·기타', title: '모기기피제(DEET/이카리딘 · 보홀 초콜릿힐·반딧불이·야외식당) · 알로에 수딩젤 · 방수 밴드' }
     ]
   },
   bali: {
