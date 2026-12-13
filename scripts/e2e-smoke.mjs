@@ -284,6 +284,10 @@ try {
   assert.equal(await cdp.eval(`document.querySelector('#global-search-btn').hidden`), true, 'Guest mode hides global search button');
   assert.equal(await cdp.eval(`document.querySelector('#theme-toggle-btn').hidden`), true, 'Guest mode hides theme toggle button');
   assert.equal(await cdp.eval(`document.querySelector('#planner-bottom-dock').hidden`), true, 'Guest mode hides planner mobile bottom dock');
+  assert.equal(await cdp.eval(`document.body.classList.contains('is-guest-compact-nav') && document.querySelector('#mobile-menu-btn').hidden`), true, 'Guest mode with <=2 visible routes must use compact 1-row nav without redundant menu button');
+  const guestHdrH = await cdp.eval(`Math.round(document.querySelector('.site-header').getBoundingClientRect().height)`);
+  assert(guestHdrH <= 62, `Compact guest mobile header must stay <=62px (single row), got: ${guestHdrH}px`);
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.main-nav a:not([hidden])')?.getBoundingClientRect().height || 0) >= 36`), true, 'Guest mobile nav links must meet 36px tap height');
   assert.equal(await cdp.eval(`document.documentElement.classList.contains('is-dark-theme') || document.body.classList.contains('is-dark-theme')`), false, 'Guest mode must NEVER activate dark theme');
   assert(requestedUrls.some(u => u.includes('/data/guest-site.json')), 'Guest mode must load guest-site.json');
   assert(!requestedUrls.some(u => u.includes('/data/site.json') || u.includes('/data/planner-site.json') || u.includes('/data/honeymoon-archive.json')), 'Guest mode must NOT load full site.json, planner-site.json, or honeymoon-archive.json');
@@ -942,6 +946,9 @@ try {
   await cdp.eval(`location.hash = '#/attire'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 8 && Boolean(document.querySelector('.attire-load-more-bar'))`);
   assert.equal(await cdp.eval(`document.querySelectorAll('.prenatal-kpi-card').length`), 4, 'Attire tab must render 4 KPI cards');
+  const attireBarH = await cdp.eval(`Math.round(document.querySelector('.attire-controls-bar')?.getBoundingClientRect().height || 0)`);
+  assert(attireBarH <= 165, `Desktop attire sticky toolbar must stay compact <=165px, got: ${attireBarH}px`);
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.attire-card-actions .action-more-menu a[role="menuitem"][target="_blank"]'))`), true, 'Attire cards with multiple channels must group secondary links into channel overflow menu');
   // Expand all 29 shops via load-more bar
   await cdp.eval(`[...document.querySelectorAll('.attire-load-more-bar button')].find(b => b.textContent.includes('전체 29곳')).click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
@@ -1273,8 +1280,31 @@ try {
   await cdp.eval(`document.querySelector('#planner-dock-more').click()`);
   await cdp.waitFor(`() => !document.querySelector('#mobile-menu-sheet').hidden && document.querySelectorAll('.mobile-menu-group-title').length === 2`);
   assert.equal(await cdp.eval(`document.querySelectorAll('.mobile-menu-status').length >= 5`), true, '2-group mobile sheet must render live status badges');
+  const clippedMenuBadges = await cdp.eval(`(() => {
+    const bad = [];
+    for (const st of document.querySelectorAll('.mobile-menu-status')) {
+      const tile = st.closest('.mobile-menu-tile');
+      if (!tile) continue;
+      const sr = st.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+      if (sr.right > tr.right + 1) bad.push(st.textContent.trim());
+    }
+    return bad;
+  })()`);
+  assert.deepEqual(clippedMenuBadges, [], 'Mobile menu status badges must never overflow their tile bounds: ' + clippedMenuBadges.join(', '));
   await cdp.eval(`document.querySelector('#mobile-menu-close').click()`);
   await cdp.waitFor(`() => document.querySelector('#mobile-menu-sheet').hidden`);
+  // v92: Verify mobile 390px tips search box is full-width (>=260px) and mobile attire detail filter toggle works
+  await cdp.eval(`location.hash = '#/tips/tips'`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('#tip-search'))`);
+  const mobTipSearchW = await cdp.eval(`Math.round(document.querySelector('#tip-search').getBoundingClientRect().width)`);
+  assert(mobTipSearchW >= 260, `Mobile 390px #tip-search must be full-width (>=260px), got: ${mobTipSearchW}px`);
+  await cdp.eval(`location.hash = '#/attire/all'`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.attire-mobile-filter-toggle'))`);
+  assert.equal(await cdp.eval(`getComputedStyle(document.querySelector('#attire-extra-filters')).display`), 'none', 'Mobile attire detail filters must stay collapsed by default');
+  await cdp.eval(`document.querySelector('.attire-mobile-filter-toggle').click()`);
+  await cdp.waitFor(`() => getComputedStyle(document.querySelector('#attire-extra-filters')).display === 'grid'`);
+  await cdp.eval(`document.querySelector('.attire-mobile-filter-toggle').click()`);
+  await cdp.waitFor(`() => getComputedStyle(document.querySelector('#attire-extra-filters')).display === 'none'`);
   // Verify light-mode invitation rose labels pass WCAG AA (>=4.5:1)
   await cdp.eval(`location.hash = '#/invitation'`);
   await cdp.waitFor(`() => Boolean(document.querySelector('.invitation-sub'))`);

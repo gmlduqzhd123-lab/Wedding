@@ -1,4 +1,4 @@
-import { safeUrl } from './content-core.js?v=wedding-features-91';
+import { safeUrl } from './content-core.js?v=wedding-features-92';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -225,6 +225,17 @@ export function actionOverflowMenu(items = [], { label = '⋯ 더보기', ariaLa
   const summary = E('summary', { class: summaryClass, 'aria-label': ariaLabel }, label);
   const panel = E('div', { class: 'action-more-panel', role: 'menu' },
     valid.map(([itemLabel, action, opts = {}]) => {
+      if (opts.href) {
+        const link = E('a', {
+          role: 'menuitem',
+          class: 'action-more-item',
+          href: opts.href,
+          target: '_blank',
+          rel: 'noopener noreferrer'
+        }, itemLabel);
+        link.addEventListener('click', () => { details.open = false; });
+        return link;
+      }
       const btn = E('button', {
         type: 'button',
         role: 'menuitem',

@@ -1,7 +1,7 @@
-import { E, button } from './dom.js?v=wedding-features-91';
-import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-91';
-import { DAY_ROLE_GROUPS, ENVELOPE_PAYEES } from './preferences.js?v=wedding-features-91';
-import { weddingDaySummary, computeCashDenominations, CEREMONY_BGM_SLOTS } from './planning.js?v=wedding-features-91';
+import { E, button } from './dom.js?v=wedding-features-92';
+import { formatDate, extractPhoneNumber } from './content.js?v=wedding-features-92';
+import { DAY_ROLE_GROUPS, ENVELOPE_PAYEES } from './preferences.js?v=wedding-features-92';
+import { weddingDaySummary, computeCashDenominations, CEREMONY_BGM_SLOTS } from './planning.js?v=wedding-features-92';
 
 const won = value => (value === null || value === undefined ? '미입력' : `${value.toLocaleString('ko-KR')}원`);
 export const PHOTO_CALL_KEY = 'wedding:v1:photoCallChecked';

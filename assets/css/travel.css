@@ -1904,3 +1904,69 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   border-color: #2c3830;
   color: #e8efe9;
 }
+
+/* v92: Honeymoon KPI date tag, clean hidden scrollbars, 36px mobile chips & slim sticky nav */
+.cebu-kpi-value.is-date-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+}
+.cebu-kpi-date-main {
+  white-space: nowrap;
+}
+.cebu-kpi-subtag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.35;
+  background: var(--olive-soft);
+  border: 1px solid var(--olive-line);
+  color: var(--green-dark);
+  white-space: nowrap;
+}
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .cebu-kpi-subtag,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-kpi-subtag {
+    background: #223428;
+    border-color: #3f634b;
+    color: #c7ecd2;
+  }
+}
+@media (max-width: 680px) {
+  .cebu-quick-bar,
+  .cebu-route-hub-chips,
+  .cebu-guide-search-chips,
+  .cebu-sticky-nav .cebu-deep-tabs {
+    scrollbar-width: none;
+    padding-right: 14px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  }
+  .cebu-quick-bar::-webkit-scrollbar,
+  .cebu-route-hub-chips::-webkit-scrollbar,
+  .cebu-guide-search-chips::-webkit-scrollbar,
+  .cebu-sticky-nav .cebu-deep-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .cebu-quick-bar > button {
+    min-height: 36px;
+  }
+  .cebu-sticky-nav {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .cebu-guide-search-input {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .cebu-quick-chip {
+    min-height: 36px;
+    padding: 5px 11px;
+    font-size: 0.75rem;
+  }
+}
+

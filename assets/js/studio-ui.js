@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-91';
-import { weddingDday } from './content.js?v=wedding-features-91';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-91';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-91';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-92';
+import { weddingDday } from './content.js?v=wedding-features-92';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-92';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-92';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -1019,7 +1019,7 @@ export function renderStudios(ctx) {
 
   const subTabBar = enhanceTablistKeyboard(E('div', { class: 'subtab-bar prenatal-subtabs studio-subtabs', role: 'tablist', 'aria-label': '스튜디오 세부 메뉴' },
     [
-      ['briefing', '📸 촬영 브리핑·동선', activeLachma.deepGuide?.schedule?.shortLabel || '2/3(수) 12:00'],
+      ['briefing', '📸 촬영 브리핑·동선', '2/3 확정'],
       ['prep', '🎒 준비물·착장 시안', `${donePrepCount}/${totalPrepCount}${outfitCount ? ` · ${outfitCount}벌` : ''}`],
       ['archive', '🗂️ 참고 스튜디오', `${allStudios.length}곳`]
     ].map(([id, label, badgeText]) => E('button', {

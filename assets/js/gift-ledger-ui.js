@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-91';
-import { formatDate } from './content.js?v=wedding-features-91';
-import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS, savePreferenceRollback } from './preferences.js?v=wedding-features-91';
-import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-91';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-91';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-92';
+import { formatDate } from './content.js?v=wedding-features-92';
+import { GUEST_SIDES, GUEST_GROUPS, GIFT_CHANNELS, savePreferenceRollback } from './preferences.js?v=wedding-features-92';
+import { giftLedgerSummary, giftsToCsv, parseGiftsCsv, parseQuickGiftText, syncGiftsFromImport, buildThankYouMessage, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-92';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-92';
 
 let giftSideFilter = 'all';
 let giftChannelFilter = 'all';

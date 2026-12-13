@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-91';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-91';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-91';
+import { E, button } from './dom.js?v=wedding-features-92';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-92';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-92';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-91';
+} from './travel.js?v=wedding-features-92';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-91').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-91').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-92').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-92').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -243,8 +243,10 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
     E('div', { class: 'cebu-kpi-grid' },
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '📅 확정 일정 · 항공'),
-        E('strong', { class: 'cebu-kpi-value' }, '2027.06.06(일)~06.11(금) (4박6일)'),
-        E('p', { class: 'small muted' }, '인천 직항 4.5h · 세부 2박+보홀 2박 · 기내 1박')),
+        E('strong', { class: 'cebu-kpi-value is-date-value' },
+          E('span', { class: 'cebu-kpi-date-main' }, '06.06(일)~06.11(금)'),
+          E('span', { class: 'cebu-kpi-subtag' }, '4박 6일')),
+        E('p', { class: 'small muted' }, '2027년 · 인천 직항 4.5h · 세부 2박+보홀 2박')),
       E('article', { class: 'cebu-kpi-card' },
         E('span', { class: 'cebu-kpi-label' }, '📦 선택 패키지 · 예산'),
         E('strong', { class: 'cebu-kpi-value' }, selectedTrip ? selectedTrip.title : `세부·보홀 ${cebuTrips.length}패키지 (${man(minBudget)}~${man(maxBudget)}원)`),

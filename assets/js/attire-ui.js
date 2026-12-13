@@ -1,7 +1,7 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText } from './dom.js?v=wedding-features-91';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-91';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-91';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-91';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-92';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-92';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-92';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-92';
 
 export const ATTIRE_VERIFIED_ON = '2026-12-13';
 
@@ -649,6 +649,7 @@ let attireQuoteOnly = false;
 let attireSearchQuery = '';
 let attireViewMode = 'cards'; // 'cards' | 'table'
 let attireVisibleLimit = ATTIRE_PAGE_SIZE;
+let attireMobileFiltersOpen = false;
 
 export function setAttireSubTab(tab) {
   if (['all', 'hanbok', 'suit', 'guide'].includes(tab)) {
@@ -1476,16 +1477,27 @@ export function renderAttire(ctx) {
       memo ? E('div', { class: 'attire-memo-preview' },
         E('strong', { class: 'small' }, '📝 내 상담 메모'),
         E('p', { class: 'small' }, memo)) : null,
-      E('div', { class: 'attire-card-actions' },
-        shop.phone ? E('a', { href: phoneHref, class: 'button small-copy-btn' }, '📞 전화') : null,
-        externalLink('🗺️ 네이버 지도 ↗', naverMapUrl(shop), 'button quiet small-copy-btn'),
-        externalLink('🗺️ 카카오맵 ↗', kakaoMapUrl(shop), 'button quiet small-copy-btn'),
-        shop.website ? externalLink('🌐 홈페이지 ↗', shop.website, 'button quiet small-copy-btn') : null,
-        shop.kakao ? externalLink('💬 카톡 ↗', shop.kakao, 'button quiet small-copy-btn') : null,
-        shop.instagram ? externalLink(`📷 @${shop.instagram} ↗`, `https://www.instagram.com/${shop.instagram}/`, 'button quiet small-copy-btn') : null,
-        button(quote ? '💰 실견적 수정' : '💰 실견적', () => openAttireQuoteModal(ctx, shop), 'button quiet small-copy-btn'),
-        button(booking ? '📅 예약 수정' : '📅 피팅 예약', () => openAttireBookingModal(ctx, shop), 'button quiet small-copy-btn'),
-        button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn')),
+      (() => {
+        const extraChannels = [
+          ['🗺️ 카카오맵 ↗', null, { href: kakaoMapUrl(shop) }],
+          shop.website ? ['🌐 공식 홈페이지 ↗', null, { href: shop.website }] : null,
+          shop.kakao ? ['💬 카카오톡 채널 ↗', null, { href: shop.kakao }] : null,
+          shop.instagram ? [`📷 @${shop.instagram} ↗`, null, { href: `https://www.instagram.com/${shop.instagram}/` }] : null
+        ].filter(Boolean);
+        return E('div', { class: 'attire-card-actions' },
+          shop.phone ? E('a', { href: phoneHref, class: 'button small-copy-btn' }, '📞 전화') : null,
+          externalLink('🗺️ 네이버 지도 ↗', naverMapUrl(shop), 'button quiet small-copy-btn'),
+          button(quote ? '💰 실견적 수정' : '💰 실견적', () => openAttireQuoteModal(ctx, shop), 'button quiet small-copy-btn'),
+          button(booking ? '📅 예약 수정' : '📅 피팅 예약', () => openAttireBookingModal(ctx, shop), 'button quiet small-copy-btn'),
+          button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn'),
+          extraChannels.length >= 2
+            ? actionOverflowMenu(extraChannels, {
+              label: `⋯ 채널 (${extraChannels.length})`,
+              ariaLabel: `${shop.name} 지도 및 외부 채널 열기`,
+              summaryClass: 'button quiet small-copy-btn action-more-summary'
+            })
+            : externalLink('🗺️ 카카오맵 ↗', kakaoMapUrl(shop), 'button quiet small-copy-btn'));
+      })(),
       E('p', { class: 'small muted attire-source-line' }, `출처: ${shop.source}`));
   };
 
@@ -1733,39 +1745,56 @@ export function renderAttire(ctx) {
     }, label);
 
     const hasFilter = attireCityFilter !== 'all' || attireAreaFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || attireQuoteOnly || Boolean(attireSearchQuery.trim());
+    const extraFilterCount = [
+      attireAreaFilter !== 'all',
+      attireServiceFilter !== 'all',
+      attireFavOnly,
+      attireNoteOnly,
+      attireQuoteOnly
+    ].filter(Boolean).length;
+    const mobileFiltersExpanded = attireMobileFiltersOpen || extraFilterCount > 0;
 
     const controls = E('section', { class: 'attire-controls-bar is-sticky-toolbar', 'aria-label': '한복·예복 검색 및 필터' },
-      E('div', { class: 'attire-controls-row' },
+      E('div', { class: 'attire-controls-row is-primary-row' },
         E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '지역 필터' },
           filterChip(`전체 지역 (${catPool.length})`, attireCityFilter === 'all', () => { attireCityFilter = 'all'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           filterChip(`순천 (${scInCat})`, attireCityFilter === '순천', () => { attireCityFilter = '순천'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           filterChip(`목포·남악 (${mpInCat})`, attireCityFilter === '목포', () => { attireCityFilter = '목포'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); })),
-        E('div', { class: 'attire-view-toggle', role: 'group', 'aria-label': '보기 방식' },
-          filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; ctx.render(); }),
-          filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; ctx.render(); }))),
-      E('div', { class: 'attire-area-row', role: 'group', 'aria-label': '생활권 빠른 필터' },
-        E('span', { class: 'small muted attire-area-label' }, '📍 생활권'),
-        filterChip('전체', attireAreaFilter === 'all', () => { attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-area': 'all' }),
-        ...visibleClusters.map(c => filterChip(
-          `${c.label} (${c.count})`,
-          attireAreaFilter === c.id,
-          () => {
-            attireAreaFilter = attireAreaFilter === c.id ? 'all' : c.id;
-            attireVisibleLimit = ATTIRE_PAGE_SIZE;
-            ctx.render();
-          },
-          { 'data-attire-area': c.id, 'data-attire-area-label': c.label }
-        ))),
-      E('div', { class: 'attire-controls-row' },
-        E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '서비스 및 개인 필터' },
-          filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
-          filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
-          filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
-          filterChip(`💰 실견적 (${quoteSummary.count})`, attireQuoteOnly, () => { attireQuoteOnly = !attireQuoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-quotes-filter': 'true' }),
-          filterChip(`📝 메모 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
-          hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
-        searchInput),
-      statusLine);
+        searchInput,
+        E('div', { class: 'attire-primary-right' },
+          E('div', { class: 'attire-view-toggle', role: 'group', 'aria-label': '보기 방식' },
+            filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; ctx.render(); }),
+            filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; ctx.render(); })),
+          E('button', {
+            type: 'button',
+            class: 'button quiet trip-filter-chip attire-mobile-filter-toggle' + (mobileFiltersExpanded ? ' is-active' : ''),
+            'aria-expanded': String(mobileFiltersExpanded),
+            'aria-controls': 'attire-extra-filters',
+            onclick: () => { attireMobileFiltersOpen = !attireMobileFiltersOpen; ctx.render(); }
+          }, extraFilterCount ? `🎛️ 필터 (${extraFilterCount})` : (mobileFiltersExpanded ? '🎛️ 필터 접기' : '🎛️ 상세 필터')))),
+      E('div', { id: 'attire-extra-filters', class: 'attire-extra-filters' + (mobileFiltersExpanded ? ' is-mobile-open' : '') },
+        E('div', { class: 'attire-area-row', role: 'group', 'aria-label': '생활권 빠른 필터' },
+          E('span', { class: 'small muted attire-area-label' }, '📍 생활권'),
+          filterChip('전체', attireAreaFilter === 'all', () => { attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-area': 'all' }),
+          ...visibleClusters.map(c => filterChip(
+            `${c.label} (${c.count})`,
+            attireAreaFilter === c.id,
+            () => {
+              attireAreaFilter = attireAreaFilter === c.id ? 'all' : c.id;
+              attireVisibleLimit = ATTIRE_PAGE_SIZE;
+              ctx.render();
+            },
+            { 'data-attire-area': c.id, 'data-attire-area-label': c.label }
+          ))),
+        E('div', { class: 'attire-controls-row is-secondary-row' },
+          E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '서비스 및 개인 필터' },
+            filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+            filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+            filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+            filterChip(`💰 실견적 (${quoteSummary.count})`, attireQuoteOnly, () => { attireQuoteOnly = !attireQuoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-quotes-filter': 'true' }),
+            filterChip(`📝 메모 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+            hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
+          statusLine)));
 
     drawResults();
 

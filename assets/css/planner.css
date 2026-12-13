@@ -6547,6 +6547,161 @@ body.has-compare-tray .toast {
   body.is-dark-theme:not(.is-guest-mode) .attire-private-quote-box p {
     color: #e4e9e5;
   }
+  html.is-dark-theme:not(.is-guest-mode) .header-search-btn .search-kbd,
+  body.is-dark-theme:not(.is-guest-mode) .header-search-btn .search-kbd {
+    background: #1a231e;
+    border-color: #3d5244;
+    color: #adc2b3;
+  }
+}
+
+/* v92: Attire compact desktop sticky toolbar, mobile collapsible extra filters, mobile tips filter layout, subtab scroll cues & 36px mobile taps */
+.attire-primary-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.attire-mobile-filter-toggle {
+  display: none;
+}
+.attire-extra-filters {
+  display: grid;
+  gap: 7px;
+}
+.attire-controls-row.is-secondary-row {
+  justify-content: space-between;
+}
+.attire-controls-row.is-secondary-row .attire-result-count {
+  margin-left: auto;
+  white-space: nowrap;
+}
+@media (min-width: 721px) {
+  .attire-controls-bar.is-sticky-toolbar {
+    padding: 10px 14px;
+    gap: 7px;
+    border-radius: 16px;
+  }
+  .attire-controls-bar.is-sticky-toolbar .attire-controls-row,
+  .attire-controls-bar.is-sticky-toolbar .attire-area-row {
+    gap: 5px 6px;
+  }
+  .attire-controls-bar.is-sticky-toolbar .trip-filter-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .attire-controls-bar.is-sticky-toolbar .attire-search-input {
+    min-height: 34px;
+    padding: 6px 11px;
+    font-size: 13px;
+    flex: 1 1 200px;
+  }
+}
+
+.subtab-bar.can-scroll-right:not(.can-scroll-left) {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+}
+.subtab-bar.can-scroll-left:not(.can-scroll-right) {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 100%);
+}
+.subtab-bar.can-scroll-left.can-scroll-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+@media (max-width: 680px) {
+  .tips-directory .tip-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 2px 14px 2px 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  }
+  .tips-directory .tip-categories::-webkit-scrollbar { display: none; }
+  .tips-directory .tip-categories .button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .tips-directory .directory-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tips-directory .directory-controls .search-box {
+    max-width: 100%;
+    width: 100%;
+  }
+  .tips-directory .directory-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 12px;
+  }
+
+  .attire-controls-bar {
+    padding: 10px 11px;
+    gap: 7px;
+  }
+  .attire-controls-row.is-primary-row {
+    gap: 7px;
+  }
+  .attire-controls-row.is-primary-row .attire-search-input {
+    order: 2;
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 38px;
+  }
+  .attire-primary-right {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .attire-mobile-filter-toggle {
+    display: inline-flex;
+  }
+  .attire-extra-filters {
+    display: none;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+  .attire-extra-filters.is-mobile-open {
+    display: grid;
+  }
+  .attire-controls-row.is-secondary-row .attire-result-count {
+    margin-left: 0;
+    white-space: normal;
+  }
+  .attire-controls-bar .trip-filter-chip {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .attire-card-actions {
+    gap: 6px;
+  }
+  .attire-card-actions > .button,
+  .attire-card-actions > a.button,
+  .attire-card-actions .action-more-summary {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .readiness-chip {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
 }
 
 @media print {
