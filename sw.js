@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-90';
+const CACHE_VERSION = 'wedding-features-91';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -63,7 +63,7 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/couple-sync-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/field-ops-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/qrcode.js?v=${CACHE_VERSION}`,
-  './data/site.json',
+  './data/planner-site.json',
   './data/studios.json',
   './assets/luna-makeup-map.jpg'
 ];

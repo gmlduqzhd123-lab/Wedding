@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-90';
+import { E } from './dom.js?v=wedding-features-91';
 
 const PRINT_SHEET_CLASSES = [
   'print-guest-sheet',
@@ -86,11 +86,11 @@ export function buildPackingPrintSheetData({ cats = [], checkedSet = new Set(), 
   }).filter(g => g.totalCount > 0);
   const remainingCount = totalCount - doneCount;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
-  const metaParts = ['2027-06-06 ~ 2027-06-13 · 성인 2인'];
+  const metaParts = ['2027-06-06(일) ~ 2027-06-11(금) (4박 6일) · 성인 2인'];
   if (selectedTripTitle) metaParts.push(`선택 일정: ${selectedTripTitle}`);
   else if (regionLabel) metaParts.push(`기준 지역: ${regionLabel.replace(/^\S+\s*/, '')}`);
   return {
-    title: '🧳 세부 신혼여행 출국 · 짐 싸기 체크리스트',
+    title: '🧳 세부·보홀 신혼여행 출국 · 짐 싸기 체크리스트',
     subtitle: metaParts.join(' · '),
     totalCount,
     doneCount,
@@ -133,6 +133,85 @@ export function printPackingChecklistSheet(options = {}) {
     if (cleaned) return;
     cleaned = true;
     document.body.classList.remove('print-packing-sheet');
+    sheet.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+  window.print();
+  setTimeout(cleanup, 1500);
+}
+
+export function buildAttireComparePrintData(shops = [], { noteMap = {}, quoteMap = {}, verifiedOn = '' } = {}) {
+  const won = v => (typeof v === 'number' && Number.isFinite(v) ? `${v.toLocaleString('ko-KR')}원` : '미입력');
+  return {
+    title: `⚖️ 목포·순천 한복 · 맞춤예복 비교표 (${shops.length}곳)`,
+    subtitle: `라크마 촬영(2027-02-03) · 순천아모르 본식(2027-06-05) 기준${verifiedOn ? ` · 확인일 ${verifiedOn}` : ''}`,
+    items: shops.map(s => {
+      const q = quoteMap[s.id];
+      return {
+        id: s.id,
+        name: s.name,
+        region: `${s.district === '남악신도시' ? '목포·남악' : s.city} · ${s.district}`,
+        category: s.category === 'hanbok' ? '한복 (웨딩·혼주)' : '양복·맞춤예복',
+        services: (s.services || []).join(' · '),
+        summary: s.summary || '',
+        priceNote: s.priceNote || '공개 가격표 없음 (방문·전화 문의)',
+        quoteSummary: q
+          ? [
+            q.total != null ? `총 ${won(q.total)}` : '',
+            q.deposit != null ? `계약금 ${won(q.deposit)}` : '',
+            q.fittingFee != null ? `피팅비 ${won(q.fittingFee)}` : '',
+            q.note || ''
+          ].filter(Boolean).join(' · ')
+          : '실견적 미기록',
+        address: s.address || '',
+        phone: s.phone || (s.phoneNote || '전화번호 미확인 · 플레이스 확인'),
+        memo: (noteMap[s.id] || '').trim() || '기록 없음'
+      };
+    }),
+    footerNote: '※ 방문 전 예약 필수 여부·피팅비(당일 계약 면제 조건)·포함 소품 및 리폼/반납 규정을 계약서에 꼭 기록하세요.'
+  };
+}
+
+export function printAttireCompareSheet(shops = [], options = {}) {
+  if (typeof document === 'undefined' || typeof window === 'undefined' || !shops.length) return;
+  const data = buildAttireComparePrintData(shops, options);
+  document.querySelectorAll('.print-only-sheet').forEach(el => el.remove());
+  document.body.classList.remove(...PRINT_SHEET_CLASSES);
+
+  const rowSpecs = [
+    ['지역 · 생활권', it => it.region],
+    ['분류', it => it.category],
+    ['서비스', it => it.services],
+    ['특징 요약', it => it.summary],
+    ['공개 가격 참고', it => it.priceNote],
+    ['내 실견적', it => it.quoteSummary],
+    ['주소', it => it.address],
+    ['연락처', it => it.phone],
+    ['상담 메모', it => it.memo]
+  ];
+
+  const sheet = E('section', { class: 'print-only-sheet print-dayops-root', 'aria-label': '한복·예복 비교표 A4 인쇄본' },
+    E('h1', {}, data.title),
+    E('p', { class: 'small' }, data.subtitle),
+    E('table', { class: 'attire-compare-table' },
+      E('thead', {},
+        E('tr', {},
+          E('th', { scope: 'col' }, '항목'),
+          ...data.items.map(it => E('th', { scope: 'col' }, it.name)))),
+      E('tbody', {},
+        rowSpecs.map(([label, getter]) => E('tr', {},
+          E('th', { scope: 'row' }, label),
+          ...data.items.map(it => E('td', {}, getter(it))))))),
+    E('p', { class: 'print-sheet-foot' }, data.footerNote));
+
+  document.body.append(sheet);
+  document.body.classList.add('print-dest-guide-sheet');
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    document.body.classList.remove('print-dest-guide-sheet');
     sheet.remove();
     window.removeEventListener('afterprint', cleanup);
   };

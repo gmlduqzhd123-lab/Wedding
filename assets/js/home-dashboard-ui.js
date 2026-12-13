@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-90';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-90';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-90';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-90';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-90';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-91';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-91';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-91';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-91';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-91';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-90';
+} from './planning.js?v=wedding-features-91';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -175,11 +175,16 @@ export async function copyPreparationSummary(ctx) {
   const outfitCount = (prefs.shootBrief?.outfits || []).length;
   const bgmReady = Object.values(prefs.ceremonyBgm || {}).filter(v => v?.ready).length;
   const quoteCount = Object.keys(prefs.tripQuotes || {}).length;
+  const attireFavCount = (prefs.attireFavorites || []).length;
+  const attireCheckCount = (prefs.attireChecks || []).length;
+  const attireQuoteValues = Object.values(prefs.attireQuotes || {}).map(q => q?.total).filter(v => typeof v === 'number' && v >= 0);
+  const attireQuoteSum = attireQuoteValues.length ? attireQuoteValues.reduce((a, b) => a + b, 0) : null;
   const lines = [
     `💍 [${names} 결혼 준비 현황 요약]`,
     `• 예식 일정: ${info.date ? formatDate(info.date) : '미정'}${info.time ? ` ${info.time}` : ''}${dday ? ` (${dday})` : ''}`,
     `• 예식 장소: ${info.venue || '미정'}`,
     `• 스튜디오: ${selectedStudio ? `${selectedStudio.name}${shootInfo}` : `라크마 (2027-02-03 수요일 12:00 촬영 확정 · ${weddingDday('2027-02-03')})`}${outfitCount ? ` · 착장 시안 ${outfitCount}벌` : ''}`,
+    `• 한복·맞춤예복: 목포·순천 29곳 · 관심 ${attireFavCount}곳 · 준비 체크 ${attireCheckCount}/10${attireQuoteValues.length ? ` · 실견적 ${attireQuoteValues.length}곳(합계 ${won(attireQuoteSum)})` : ''}`,
     `• 신혼여행: ${selectedTrip ? `${selectedTrip.title} (2인 계획예산 ${won(selectedTrip.budget)})` : `🇵🇭 세부·보홀 4박 6일 패키지 확정 (2027-06-06~06-11 · 관심 ${(prefs.tripFavorites || []).length}곳)`}${quoteCount ? ` · 실견적 ${quoteCount}건` : ''}`,
     ...(bgmReady ? [`• 본식 BGM: 9구간 중 ${bgmReady}곡 음원 준비 완료`] : []),
     `• 통합 예산: ${bHas ? `목표 ${budget.planned.known === null ? '미입력' : won(budget.planned.known)} / 실제·견적 ${budget.actual.known === null ? '미입력' : won(budget.actual.known)}` : '미입력'}`,

@@ -3,6 +3,7 @@ import { readFile,stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseContent, extractGuestContent } from '../assets/js/content.js';
+import { isConfirmedHoneymoonTrip } from '../assets/js/travel.js';
 const projectRoot=fileURLToPath(new URL('../',import.meta.url));
 const rootArgIdx=process.argv.indexOf('--root');
 const customRoot=(rootArgIdx>=0&&process.argv[rootArgIdx+1])||process.env.SITE_ROOT||'';
@@ -14,17 +15,22 @@ const server=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');let requested=decodeURIComponent(url.pathname);
     if(requested==='/Wedding'||requested==='/Wedding/'){res.writeHead(302,{location:'/Wedding/index.html'+url.search}).end();return;}
     if(requested.startsWith('/Wedding/'))requested=requested.slice('/Wedding'.length);
-    if(requested==='/data/guest-site.json'){
+    if(requested==='/data/guest-site.json'||requested==='/data/planner-site.json'||requested==='/data/honeymoon-archive.json'){
+      const baseName=path.basename(requested);
       try{
-        const staticGuest=await readFile(path.join(root,'data','guest-site.json'));
+        const staticData=await readFile(path.join(root,'data',baseName));
         res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-        res.end(staticGuest);
+        res.end(staticData);
         return;
       }catch{
         const siteRaw=await readFile(path.join(root,'data','site.json'),'utf8');
-        const payload=JSON.stringify(extractGuestContent(parseContent(siteRaw)))+'\n';
+        const parsed=parseContent(siteRaw);
+        let payload;
+        if(baseName==='guest-site.json') payload=extractGuestContent(parsed);
+        else if(baseName==='planner-site.json') payload={...parsed,honeymoon:parsed.honeymoon.filter(isConfirmedHoneymoonTrip)};
+        else payload={order:parsed.honeymoon.map(t=>t.id),trips:parsed.honeymoon.filter(t=>!isConfirmedHoneymoonTrip(t))};
         res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
-        res.end(payload);
+        res.end(JSON.stringify(payload)+'\n');
         return;
       }
     }

@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-90';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-91';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -192,6 +192,28 @@ export function validatePreferences(input) {
       if (value.trim()) aNotes[key] = value.trim();
     }
     result.attireNotes = aNotes;
+  }
+  if (input.attireQuotes !== undefined) {
+    if (!input.attireQuotes || typeof input.attireQuotes !== 'object' || Array.isArray(input.attireQuotes) || Object.keys(input.attireQuotes).length > 60) throw new Error('한복·예복 실견적은 60곳까지 보관할 수 있습니다.');
+    const aQuotes = {};
+    for (const [key, entry] of Object.entries(input.attireQuotes)) {
+      if (!id(key) || !entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('한복·예복 실견적 형식을 확인해 주세요.');
+      if (!validMoney(entry.total) || !validMoney(entry.deposit) || !validMoney(entry.fittingFee)) throw new Error('한복·예복 견적 금액은 0원 이상의 정수로 입력해 주세요.');
+      const note = entry.note === undefined || entry.note === null ? '' : entry.note;
+      const checkedOn = entry.checkedOn === undefined || entry.checkedOn === null ? '' : String(entry.checkedOn).trim();
+      if (typeof note !== 'string' || note.length > 300) throw new Error('한복·예복 견적 메모는 300자 이하로 입력해 주세요.');
+      if (checkedOn && !validDate(checkedOn)) throw new Error('한복·예복 견적 확인일을 확인해 주세요.');
+      if (entry.total != null || entry.deposit != null || entry.fittingFee != null || note.trim()) {
+        aQuotes[key] = {
+          total: entry.total ?? null,
+          deposit: entry.deposit ?? null,
+          fittingFee: entry.fittingFee ?? null,
+          ...(note.trim() ? { note: note.trim() } : {}),
+          ...(checkedOn ? { checkedOn } : {})
+        };
+      }
+    }
+    result.attireQuotes = aQuotes;
   }
   if (input.customChecklist !== undefined) {
     if (!Array.isArray(input.customChecklist) || input.customChecklist.length > 50) throw new Error('직접 추가한 할 일은 50개까지 보관할 수 있습니다.');
@@ -709,6 +731,24 @@ export function mergePreferences(currentInput, incomingInput) {
     }
     merged.tripQuotes = qMap;
   }
+  if (cur.attireQuotes !== undefined || inc.attireQuotes !== undefined) {
+    const aMap = { ...(cur.attireQuotes || {}) };
+    for (const [k, v] of Object.entries(inc.attireQuotes || {})) {
+      if (!aMap[k]) {
+        aMap[k] = structuredClone(v);
+      } else {
+        const a = aMap[k];
+        aMap[k] = {
+          total: a.total ?? v.total ?? null,
+          deposit: a.deposit ?? v.deposit ?? null,
+          fittingFee: a.fittingFee ?? v.fittingFee ?? null,
+          ...((a.note || v.note) ? { note: a.note || v.note } : {}),
+          ...((a.checkedOn || v.checkedOn) ? { checkedOn: a.checkedOn || v.checkedOn } : {})
+        };
+      }
+    }
+    merged.attireQuotes = aMap;
+  }
   for (const key of ['left', 'right', 'tripSelected', 'studioSelected']) {
     const val = cur[key] || inc[key];
     if (val) merged[key] = val;
@@ -735,11 +775,11 @@ export function summarizePreferencesMerge(currentInput, mergedInput) {
     schedulesAdded: diffLen(cur.vendorSchedules, mer.vendorSchedules),
     homeItemsAdded: diffLen(cur.homeItems, mer.homeItems),
     dayOpsAdded: diffLen(cur.weddingDayRoles, mer.weddingDayRoles) + diffLen(cur.weddingDayEnvelopes, mer.weddingDayEnvelopes),
-    checksAdded: diffLen(cur.checklist, mer.checklist) + diffLen(cur.shootChecklist, mer.shootChecklist) + diffLen(cur.ceremonyChecks, mer.ceremonyChecks) + diffLen(cur.prenatalChecks, mer.prenatalChecks) + diffLen(cur.benefitChecks, mer.benefitChecks) + diffLen(cur.packingList, mer.packingList) + diffLen(cur.attireChecks, mer.attireChecks),
+    checksAdded: diffLen(cur.checklist, mer.checklist) + diffLen(cur.shootChecklist, mer.shootChecklist) + diffLen(cur.ceremonyChecks, mer.ceremonyChecks) + diffLen(cur.prenatalChecks, mer.prenatalChecks) + diffLen(cur.benefitChecks, mer.benefitChecks) + diffLen(cur.packingList, mer.packingList) + diffLen(cur.cebuRoadmapChecks, mer.cebuRoadmapChecks) + diffLen(cur.attireChecks, mer.attireChecks),
     customItemsAdded: diffLen(cur.customChecklist, mer.customChecklist) + diffLen(cur.customPackingList, mer.customPackingList) + diffLen(cur.shootBrief?.outfits, mer.shootBrief?.outfits),
     favoritesAdded: diffLen(cur.favorites, mer.favorites) + diffLen(cur.tripFavorites, mer.tripFavorites) + diffLen(cur.tipFavorites, mer.tipFavorites) + diffLen(cur.attireFavorites, mer.attireFavorites),
     notesUpdated: diffKeys(cur.notes, mer.notes) + diffKeys(cur.tripNotes, mer.tripNotes) + diffKeys(cur.tipNotes, mer.tipNotes) + diffKeys(cur.attireNotes, mer.attireNotes) + diffKeys(cur.checklistNotes, mer.checklistNotes)
-      + diffKeys(cur.ceremonyBgm, mer.ceremonyBgm) + diffKeys(cur.tripQuotes, mer.tripQuotes)
+      + diffKeys(cur.ceremonyBgm, mer.ceremonyBgm) + diffKeys(cur.tripQuotes, mer.tripQuotes) + diffKeys(cur.attireQuotes, mer.attireQuotes)
       + ((cur.prenatalNote || '') !== (mer.prenatalNote || '') ? 1 : 0)
       + ((cur.benefitNote || '') !== (mer.benefitNote || '') ? 1 : 0)
       + ((cur.photoOrderNote || '') !== (mer.photoOrderNote || '') ? 1 : 0)

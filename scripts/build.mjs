@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseContent, extractGuestContent } from '../assets/js/content.js';
 import { applyShareMetadata } from '../assets/js/sharing.js';
+import { isConfirmedHoneymoonTrip } from '../assets/js/travel.js';
 
 export function minifyCss(css) {
   const parts = [];
@@ -60,6 +61,10 @@ export async function buildSite() {
   }
   await mkdir(new URL('data/', dist), { recursive: true });
   await writeFile(new URL('data/site.json', dist), JSON.stringify(JSON.parse(siteRaw)) + '\n');
+  const confirmedTrips = content.honeymoon.filter(isConfirmedHoneymoonTrip);
+  const archivedTrips = content.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
+  await writeFile(new URL('data/planner-site.json', dist), JSON.stringify({ ...content, honeymoon: confirmedTrips }) + '\n');
+  await writeFile(new URL('data/honeymoon-archive.json', dist), JSON.stringify({ order: content.honeymoon.map(t => t.id), trips: archivedTrips }) + '\n');
   const studiosRaw = await readFile(new URL('data/studios.json', root), 'utf8');
   await writeFile(new URL('data/studios.json', dist), JSON.stringify(JSON.parse(studiosRaw)) + '\n');
   await writeFile(new URL('data/guest-site.json', dist), JSON.stringify(extractGuestContent(content)) + '\n');

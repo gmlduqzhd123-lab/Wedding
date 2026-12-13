@@ -286,7 +286,7 @@ try {
   assert.equal(await cdp.eval(`document.querySelector('#planner-bottom-dock').hidden`), true, 'Guest mode hides planner mobile bottom dock');
   assert.equal(await cdp.eval(`document.documentElement.classList.contains('is-dark-theme') || document.body.classList.contains('is-dark-theme')`), false, 'Guest mode must NEVER activate dark theme');
   assert(requestedUrls.some(u => u.includes('/data/guest-site.json')), 'Guest mode must load guest-site.json');
-  assert(!requestedUrls.some(u => u.includes('/data/site.json')), 'Guest mode must NOT load full site.json');
+  assert(!requestedUrls.some(u => u.includes('/data/site.json') || u.includes('/data/planner-site.json') || u.includes('/data/honeymoon-archive.json')), 'Guest mode must NOT load full site.json, planner-site.json, or honeymoon-archive.json');
   assert(!requestedUrls.some(u => u.includes('planner.css')), 'Guest mode must NOT load planner.css');
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
@@ -333,6 +333,8 @@ try {
   await setViewport(390, 844);
   requestedUrls.length = 0;
   await goto(BASE + '#/home');
+  assert(requestedUrls.some(u => u.includes('/data/planner-site.json')), 'Planner boot must load lightweight planner-site.json');
+  assert(!requestedUrls.some(u => u.includes('/data/site.json') || u.includes('/data/honeymoon-archive.json')), 'Planner boot must NOT eagerly fetch full 263KB site.json or honeymoon-archive.json');
   assert(requestedUrls.some(u => u.includes('planner.css')), 'Planner mode must load planner.css');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Planner home must NOT load honeymoon-only travel.css');
   assert(/^\d+px$/.test(await cdp.eval(`document.documentElement.style.getPropertyValue('--site-header-h')`)), 'app.js must publish --site-header-h for sticky offsets');
@@ -478,8 +480,10 @@ try {
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-plans-matrix-table [data-trip-id="bali"], .cebu-plans-matrix-table [data-trip-id="hawaii"], .cebu-plans-matrix-table [data-trip-id="guam"], .cebu-plans-matrix-table [data-trip-id="nhatrang"], .cebu-plans-matrix-table [data-trip-id="cebu"]'))`), false, 'Archived trips (non-Cebu & Cebu FIT) must not appear in primary package matrix table');
   assert.equal(await cdp.eval(`document.querySelector('.honeymoon-archive-drawer')?.open`), false, 'Hidden archive drawer must be collapsed by default');
   assert.equal(await cdp.eval(`/발리|하와이|괌|나트랑|다낭/.test(document.querySelector('.honeymoon-archive-drawer summary')?.innerText || '')`), false, 'Collapsed archive summary must not mention non-Cebu region names');
+  assert.equal(requestedUrls.some(u => u.includes('/data/honeymoon-archive.json')), false, 'honeymoon-archive.json must remain deferred until user opens archive drawer');
   await cdp.eval(`document.querySelector('.honeymoon-archive-drawer summary').click()`);
   await cdp.waitFor(`() => document.querySelector('.honeymoon-archive-drawer')?.open === true && document.querySelectorAll('.more-travel-grid .travel-card').length === 35`);
+  assert.equal(requestedUrls.some(u => u.includes('/data/honeymoon-archive.json')), true, 'Opening archive drawer must lazy-load /data/honeymoon-archive.json');
   await cdp.eval(`document.querySelector('[data-archive-region="cebu"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.more-travel-grid .travel-card').length === 5`);
   await cdp.eval(`document.querySelector('[data-archive-region="bali"]').click()`);
@@ -952,7 +956,7 @@ try {
   await cdp.eval(`document.querySelectorAll('.attire-shop-card [data-attire-compare]')[1].click()`);
   await cdp.waitFor(`() => document.querySelector('.attire-compare-tray')?.innerText.includes('비교함 (2/3)')`);
   await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent.includes('나란히 비교 보기')).click()`);
-  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.attire-compare-table [data-compare-col]').length === 2`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.attire-compare-table [data-compare-col]').length === 2 && [...document.querySelectorAll('#editor-body button')].some(b => b.textContent.includes('비교표 A4 인쇄'))`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
   await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent === '비우기').click()`);
@@ -961,19 +965,22 @@ try {
   await cdp.waitFor(`() => document.querySelector('.attire-compare-tray')?.innerText.includes('비교함 (2/3)')`);
   await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent === '비우기').click()`);
   await cdp.waitFor(`() => !document.querySelector('.attire-compare-tray')`);
-  // Subtabs: hanbok (8 paginated -> 16), suit (8 paginated -> 13), guide (10 checks + 2 tour boxes)
+  // Subtabs: hanbok (8 paginated -> 16), suit (8 paginated -> 13), guide (10 checks + 2 tour boxes + interactive tour shop chips)
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="hanbok"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8 && document.querySelector('.attire-result-count')?.innerText.includes('16곳')`);
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="suit"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8 && document.querySelector('.attire-result-count')?.innerText.includes('13곳')`);
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="guide"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item').length === 10 && document.querySelectorAll('.attire-tour-box').length === 2`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item').length === 10 && document.querySelectorAll('.attire-tour-box').length === 2 && document.querySelectorAll('[data-tour-shop]').length >= 20`);
   await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item.is-done').length === 1`);
   assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').attireChecks`), ['att-01'], 'Attire check must persist to wedding:v1:preferences');
   await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item.is-done').length === 0`);
-  await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="all"]').click()`);
+  // v91: clicking an interactive tour shop chip jumps directly to that shop in 'all' view
+  await cdp.eval(`document.querySelector('[data-tour-shop="sc-st-foton"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.subtab-btn[data-subtab="all"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"]').length === 1`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
   await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('순천')).click()`);
   await cdp.waitFor(`() => document.querySelector('.attire-result-count')?.innerText.includes('16곳')`);
@@ -986,7 +993,7 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && Boolean(document.querySelector('.attire-shop-card a[href^="tel:"]'))`);
   await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '스토프테일러'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && !document.querySelector('.attire-shop-card a[href^="tel:"]')`);
-  // Search 포튼가먼트 -> favorite + consultation memo
+  // Search 포튼가먼트 -> favorite + consultation memo + v91 real quote + budget sync/Undo + fitting booking
   await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '포튼가먼트'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"]').length === 1`);
   await cdp.eval(`document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-fav-btn').click()`);
@@ -996,7 +1003,38 @@ try {
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#attire-memo-input'))`);
   await cdp.eval(`(() => { const ta = document.querySelector('#attire-memo-input'); ta.value = '1월 초 가봉 상담 예약'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#dialog-actions [type="submit"]').click(); })()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-memo-preview')?.innerText.includes('1월 초 가봉')`);
+  // v91: Real quote recording -> budget sync bar -> sync to budgetPlan.rings + Undo
+  await cdp.eval(`[...document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"] button')].find(b => b.textContent.includes('실견적')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#attire-quote-total'))`);
+  await cdp.eval(`(() => {
+    const t = document.querySelector('#attire-quote-total'); t.value = '1250000'; t.dispatchEvent(new Event('input', { bubbles: true }));
+    const d = document.querySelector('#attire-quote-deposit'); d.value = '300000'; d.dispatchEvent(new Event('input', { bubbles: true }));
+    const n = document.querySelector('#attire-quote-note'); n.value = '영국원단+셔츠+리폼'; n.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#dialog-actions [type="submit"]').click();
+  })()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.attire-private-quote-box')?.innerText.includes('1,250,000원') && document.querySelector('.attire-budget-sync-bar')?.innerText.includes('1,250,000원')`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-budget-sync-bar button')].find(b => b.textContent.includes('통합 예산표')).click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.budget-synced-badge')) && Boolean(document.querySelector('.toast-undo-btn'))`);
+  assert.equal(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').budgetPlan?.rings?.actual`), 1250000, 'Attire budget sync must update budgetPlan.rings.actual');
+  await cdp.eval(`document.querySelector('.toast-undo-btn').click()`);
+  await cdp.waitFor(`() => !document.querySelector('.budget-synced-badge')`);
+  // v91: Fitting appointment booking -> vendorSchedules + card badge
+  await cdp.eval(`[...document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"] button')].find(b => b.textContent.includes('피팅 예약')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#attire-book-date'))`);
+  await cdp.eval(`(() => {
+    const dt = document.querySelector('#attire-book-date'); dt.value = '2026-12-20'; dt.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#dialog-actions [type="submit"]').click();
+  })()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-booked-chip')?.innerText.includes('2026-12-20')`);
+  const attireBooked = await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').vendorSchedules?.find(v => v.id === 'vsched-attire-sc-st-foton')`);
+  assert.equal(attireBooked?.category, '💍 예물·예복·한복', 'Attire fitting booking must save under 💍 예물·예복·한복 in vendorSchedules');
+  assert.equal(attireBooked?.date, '2026-12-20');
+  // Clear search -> test 💰 실견적 filter
   await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
+  await cdp.eval(`document.querySelector('[data-attire-quotes-filter]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && Boolean(document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"]'))`);
+  await cdp.eval(`document.querySelector('[data-attire-quotes-filter]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
   // Table view toggle shows all 29 rows
   await cdp.eval(`[...document.querySelectorAll('.attire-view-toggle .trip-filter-chip')].find(b => b.textContent.includes('표')).click()`);

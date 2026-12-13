@@ -1,4 +1,7 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-90';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText } from './dom.js?v=wedding-features-91';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-91';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-91';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-91';
 
 export const ATTIRE_VERIFIED_ON = '2026-12-13';
 
@@ -566,11 +569,13 @@ export const ATTIRE_TOUR_ROUTES = [
     clusters: [
       {
         title: '코스 A · 왕지·조례·신대 신도심 동선 (주차 편리 · 브랜드 집중)',
-        detail: '예복: 포튼가먼트 순천점(왕지4길) ↔ 루쏘소 순천점(왕지2길) 도보/차량 3분 거리로 나란히 비교 → 한복: 구구한복(충효로 109)·더날한복(충효로 127)·태태한복(봉화로 207) → 예인한복·다채(신대지구) 순서로 이동하면 3~4시간 내 핵심 4~5곳 상담이 가능합니다.'
+        detail: '예복: 포튼가먼트 순천점(왕지4길) ↔ 루쏘소 순천점(왕지2길) 도보/차량 3분 거리로 나란히 비교 → 한복: 구구한복(충효로 109)·더날한복(충효로 127)·태태한복(봉화로 207) → 예인한복·다채(신대지구) 순서로 이동하면 3~4시간 내 핵심 4~5곳 상담이 가능합니다.',
+        shopIds: ['sc-st-foton', 'sc-st-lussoso', 'sc-hb-googoo', 'sc-hb-theonal', 'sc-hb-taetae', 'sc-hb-yein', 'sc-hb-dachae']
       },
       {
         title: '코스 B · 중앙·연향권 전통·비스포크 동선',
-        detail: '중앙동에서 맨투맨양복점(40년 비스포크)과 우화한복·순천주단·다홍치마를 한 번에 둘러본 뒤, 연향·팔마권(해리슨테일러·윤슬한복·한복에 끌리다)을 추가하는 코스입니다.'
+        detail: '중앙동에서 맨투맨양복점(40년 비스포크)과 우화한복·순천주단·다홍치마를 한 번에 둘러본 뒤, 연향·팔마권(해리슨테일러·윤슬한복·한복에 끌리다)을 추가하는 코스입니다.',
+        shopIds: ['sc-st-mantoman', 'sc-hb-woohwa', 'sc-hb-judan', 'sc-hb-dahong', 'sc-st-harrison', 'sc-hb-yoonseul', 'sc-hb-kkeullida']
       }
     ]
   },
@@ -581,11 +586,13 @@ export const ATTIRE_TOUR_ROUTES = [
     clusters: [
       {
         title: '코스 A · 하당·옥암·남악 신도시 핵심 동선 (한복+예복 한 번에)',
-        detail: '하당·옥암권에서 표미진우리옷·결한복(백년대로)과 김진향한복·스토프테일러(옥암로 43 같은 건물·라인) → 부토니에(신흥로)·벨리노 에스티로(미항로)·하당미진사 → 차량 10~15분 이동해 남악신도시 단한복·루쏘소 목포남악점까지 묶기 좋습니다.'
+        detail: '하당·옥암권에서 표미진우리옷·결한복(백년대로)과 김진향한복·스토프테일러(옥암로 43 같은 건물·라인) → 부토니에(신흥로)·벨리노 에스티로(미항로)·하당미진사 → 차량 10~15분 이동해 남악신도시 단한복·루쏘소 목포남악점까지 묶기 좋습니다.',
+        shopIds: ['mp-hb-pyomijin', 'mp-hb-gyeol', 'mp-hb-kimjinhyang', 'mp-st-stoff', 'mp-st-boutonnier', 'mp-st-bellino', 'mp-hb-dan', 'mp-st-lussoso']
       },
       {
         title: '코스 B · 원도심 장인·백년가게 동선',
-        detail: '영산로 일대 유진테일러(백년가게)·신영라사와 항동 고전한복집을 중심으로 클래식 비스포크 정장·혼주복을 차분히 비교하는 코스입니다.'
+        detail: '영산로 일대 유진테일러(백년가게)·신영라사와 항동 고전한복집을 중심으로 클래식 비스포크 정장·혼주복을 차분히 비교하는 코스입니다.',
+        shopIds: ['mp-st-yujin', 'mp-st-shinyoung', 'mp-hb-gojeon']
       }
     ]
   }
@@ -617,12 +624,28 @@ export function getShopAreaCluster(shop) {
   return '목포:원도심';
 }
 
+const fmtWon = v => (typeof v === 'number' && Number.isFinite(v) ? `${v.toLocaleString('ko-KR')}원` : '미입력');
+const todayIsoKst = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+
+export function summarizeAttireQuotes(quoteMap = {}) {
+  const entries = Object.entries(quoteMap || {}).filter(([, q]) => q && (q.total != null || q.deposit != null || q.fittingFee != null || q.note));
+  const totalVals = entries.map(([, q]) => q.total).filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  const depositVals = entries.map(([, q]) => q.deposit).filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  return {
+    count: entries.length,
+    pricedCount: totalVals.length,
+    totalSum: totalVals.length ? totalVals.reduce((a, b) => a + b, 0) : null,
+    depositSum: depositVals.reduce((a, b) => a + b, 0)
+  };
+}
+
 let attireSubTab = 'all';
 let attireCityFilter = 'all';
 let attireAreaFilter = 'all';
 let attireServiceFilter = 'all'; // 'all' | 'custom' | 'rental'
 let attireFavOnly = false;
 let attireNoteOnly = false;
+let attireQuoteOnly = false;
 let attireSearchQuery = '';
 let attireViewMode = 'cards'; // 'cards' | 'table'
 let attireVisibleLimit = ATTIRE_PAGE_SIZE;
@@ -645,6 +668,7 @@ export function focusAttireSearch(query = '') {
   attireServiceFilter = 'all';
   attireFavOnly = false;
   attireNoteOnly = false;
+  attireQuoteOnly = false;
   attireSearchQuery = String(query || '');
   attireVisibleLimit = ATTIRE_PAGE_SIZE;
 }
@@ -655,6 +679,7 @@ export function resetAttireFilters() {
   attireServiceFilter = 'all';
   attireFavOnly = false;
   attireNoteOnly = false;
+  attireQuoteOnly = false;
   attireSearchQuery = '';
   attireVisibleLimit = ATTIRE_PAGE_SIZE;
 }
@@ -667,10 +692,12 @@ export function filterAttireShops({
   query = '',
   favoritesOnly = false,
   notesOnly = false,
+  quotesOnly = false,
   prefs = {}
 } = {}) {
   const favSet = new Set(prefs.attireFavorites || []);
   const noteMap = prefs.attireNotes || {};
+  const quoteMap = prefs.attireQuotes || {};
   const tokens = String(query || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const normalizedArea = area && area !== 'all'
     ? (ATTIRE_AREA_CLUSTERS.find(c => c.id === area || c.label === area)?.id || area)
@@ -685,7 +712,9 @@ export function filterAttireShops({
     if (service === 'rental' && !shop.services.some(s => /대여|촬영한복/.test(s))) return false;
     if (favoritesOnly && !favSet.has(shop.id)) return false;
     if (notesOnly && !(noteMap[shop.id] || '').trim()) return false;
+    if (quotesOnly && !quoteMap[shop.id]) return false;
     if (tokens.length) {
+      const aq = quoteMap[shop.id];
       const hay = [
         shop.name,
         shop.city,
@@ -699,7 +728,8 @@ export function filterAttireShops({
         shop.priceNote,
         shop.hoursNote,
         shop.instagram,
-        noteMap[shop.id] || ''
+        noteMap[shop.id] || '',
+        aq?.note || ''
       ].join(' ').toLocaleLowerCase();
       if (!tokens.every(tok => hay.includes(tok))) return false;
     }
@@ -715,9 +745,20 @@ function kakaoMapUrl(shop) {
   return `https://map.kakao.com/?q=${encodeURIComponent(`${shop.city} ${shop.name}`)}`;
 }
 
+function formatQuoteLine(q) {
+  if (!q) return '';
+  return [
+    q.total != null ? `총 ${fmtWon(q.total)}` : '',
+    q.deposit != null ? `계약금 ${fmtWon(q.deposit)}` : '',
+    q.fittingFee != null ? `피팅비 ${fmtWon(q.fittingFee)}` : '',
+    q.note || ''
+  ].filter(Boolean).join(' · ');
+}
+
 function buildFavoritesCopyText(prefs) {
   const favSet = new Set(prefs.attireFavorites || []);
   const noteMap = prefs.attireNotes || {};
+  const quoteMap = prefs.attireQuotes || {};
   const list = favSet.size
     ? ATTIRE_SHOPS.filter(s => favSet.has(s.id))
     : ATTIRE_SHOPS.filter(s => s.category === (attireSubTab === 'hanbok' || attireSubTab === 'suit' ? attireSubTab : s.category));
@@ -731,13 +772,14 @@ function buildFavoritesCopyText(prefs) {
     lines.push(`• [${cityTag} · ${cat}] ${s.name} (${s.services.join('/')})`);
     lines.push(`  주소: ${s.address}`);
     lines.push(`  전화: ${s.phone || '전화번호 미확인 · 네이버 플레이스 확인'}${s.phoneNote && s.phone ? ` (${s.phoneNote})` : ''}`);
+    if (quoteMap[s.id]) lines.push(`  실견적: ${formatQuoteLine(quoteMap[s.id])}`);
     if (noteMap[s.id]?.trim()) lines.push(`  메모: ${noteMap[s.id].trim()}`);
   }
   lines.push('', `※ 웹 공개 정보 확인 기준일: ${ATTIRE_VERIFIED_ON} (방문 전 영업시간·휴무·예약 여부 확인 권장)`);
   return lines.join('\n');
 }
 
-function buildCompareCopyText(shops, noteMap = {}) {
+function buildCompareCopyText(shops, noteMap = {}, quoteMap = {}) {
   const lines = [`⚖️ [목포·순천 한복·예복 비교표 (${shops.length}곳)]`, ''];
   for (const s of shops) {
     const cat = s.category === 'hanbok' ? '한복' : '양복·예복';
@@ -746,6 +788,7 @@ function buildCompareCopyText(shops, noteMap = {}) {
     lines.push(`  - 서비스: ${s.services.join(', ')}`);
     lines.push(`  - 특징: ${s.summary}`);
     if (s.priceNote) lines.push(`  - 가격 참고: ${s.priceNote}`);
+    if (quoteMap[s.id]) lines.push(`  - 내 실견적: ${formatQuoteLine(quoteMap[s.id])}`);
     lines.push(`  - 주소: ${s.address}`);
     lines.push(`  - 연락처: ${s.phone || '전화번호 미확인 · 네이버 플레이스 확인'}`);
     if (noteMap[s.id]?.trim()) lines.push(`  - 내 메모: ${noteMap[s.id].trim()}`);
@@ -833,33 +876,265 @@ function openShopMemoModal(ctx, shop) {
   }
 }
 
+function openAttireQuoteModal(ctx, shop) {
+  const cur = ctx.getPrefs().attireQuotes?.[shop.id] || { total: null, deposit: null, fittingFee: null, note: '' };
+  let saving = false;
+  const totalInput = E('input', { type: 'number', id: 'attire-quote-total', min: '0', max: '1000000000', step: '1000', placeholder: '예: 1200000 (맞춤/대여 총 견적)' });
+  totalInput.value = cur.total ?? '';
+  const depInput = E('input', { type: 'number', id: 'attire-quote-deposit', min: '0', max: '1000000000', step: '1000', placeholder: '예: 300000 (선택)' });
+  depInput.value = cur.deposit ?? '';
+  const fitInput = E('input', { type: 'number', id: 'attire-quote-fitting', min: '0', max: '1000000000', step: '1000', placeholder: '예: 30000 (당일계약 면제 시 0)' });
+  fitInput.value = cur.fittingFee ?? '';
+  const noteInput = E('input', { type: 'text', id: 'attire-quote-note', maxlength: '300', placeholder: '예: 영국 원단 + 셔츠 1 + 촬영복 2벌 + 리폼 포함' });
+  noteInput.value = cur.note || '';
+
+  const numOrNull = node => (node.value.trim() === '' ? null : Math.round(Number(node.value)));
+  const snap = () => JSON.stringify([totalInput.value, depInput.value, fitInput.value, noteInput.value]);
+  const initial = snap();
+
+  const submit = E('button', { type: 'submit', class: 'button' }, '실견적 저장');
+  const hasExisting = Boolean(ctx.getPrefs().attireQuotes?.[shop.id]);
+  const form = E('form', { class: 'editor-form' },
+    E('div', { class: 'attire-memo-shop-banner' },
+      E('strong', {}, shop.name),
+      E('span', { class: 'small muted' }, `${shop.address}${shop.phone ? ` · ${shop.phone}` : ''}`)),
+    E('p', { class: 'form-note' }, '방문 상담이나 전화로 받은 실제 견적을 기록하면 3곳 나란히 비교표와 6대 통합 예산(‘예물·예복·한복·예단’)에 바로 연동됩니다. 이 기기 개인 설정에만 보관됩니다.'),
+    E('label', { class: 'field', for: totalInput.id }, '총 견적 금액 (원)', totalInput),
+    E('div', { class: 'field-row' },
+      E('label', { class: 'field', for: depInput.id }, '계약금 (원 · 선택)', depInput),
+      E('label', { class: 'field', for: fitInput.id }, '피팅비 (원 · 무료면 0)', fitInput)),
+    E('label', { class: 'field', for: noteInput.id }, '포함 구성 · 조건 메모 (선택)', noteInput),
+    E('div', { class: 'form-actions' },
+      hasExisting ? button('실견적 삭제', async () => {
+        if (saving) return;
+        saving = true; submit.disabled = true;
+        try {
+          const latest = ctx.getPrefs();
+          const prev = structuredClone(latest.attireQuotes?.[shop.id] || null);
+          const nextQuotes = { ...(latest.attireQuotes || {}) };
+          delete nextQuotes[shop.id];
+          const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, attireQuotes: nextQuotes }));
+          if (ok) {
+            ctx.closeDialog();
+            ctx.render();
+            ctx.toast(`‘${shop.name}’ 실견적을 삭제했습니다.`, prev ? {
+              undoLabel: '되돌리기',
+              onUndo: () => ctx.queuePreference(async () => {
+                const curP = ctx.getPrefs();
+                const restored = await ctx.savePrefs({ ...curP, attireQuotes: { ...(curP.attireQuotes || {}), [shop.id]: prev } });
+                if (restored) { ctx.render(); ctx.toast(`‘${shop.name}’ 실견적을 복구했습니다.`); }
+                return restored;
+              })
+            } : false);
+          }
+        } finally { saving = false; submit.disabled = false; }
+      }, 'button quiet') : null,
+      button('취소', () => ctx.requestClose(), 'button quiet'),
+      submit));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (saving) return;
+    saving = true; submit.disabled = true;
+    try {
+      const total = numOrNull(totalInput);
+      const deposit = numOrNull(depInput);
+      const fittingFee = numOrNull(fitInput);
+      const note = noteInput.value.trim();
+      const latest = ctx.getPrefs();
+      const nextQuotes = { ...(latest.attireQuotes || {}) };
+      if (total === null && deposit === null && fittingFee === null && !note) {
+        delete nextQuotes[shop.id];
+      } else {
+        nextQuotes[shop.id] = {
+          total,
+          deposit,
+          fittingFee,
+          ...(note ? { note } : {}),
+          checkedOn: todayIsoKst()
+        };
+      }
+      const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, attireQuotes: nextQuotes }));
+      if (ok) {
+        ctx.closeDialog();
+        ctx.render();
+        ctx.toast(`‘${shop.name}’ 실견적을 저장했습니다.`);
+      }
+    } catch (error) {
+      ctx.toast(error.message || '실견적을 저장하지 못했습니다.', true);
+    } finally {
+      saving = false; submit.disabled = false;
+    }
+  });
+
+  if (ctx.showDialog(`💰 ${shop.name} · 실견적 기록`, form)) {
+    ctx.setEditorState({ isDirty: () => saving || snap() !== initial, isSaving: () => saving });
+    totalInput.focus();
+  }
+}
+
+function openAttireBookingModal(ctx, shop) {
+  const scheduleId = `vsched-attire-${shop.id}`;
+  const currentList = activeVendorSchedules(ctx.getPrefs());
+  const existing = currentList.find(item => item.id === scheduleId) || null;
+  let saving = false;
+
+  const dateInput = E('input', { type: 'date', id: 'attire-book-date', required: true });
+  dateInput.value = existing?.date || (shop.category === 'suit' ? '2026-12-20' : '2027-03-07');
+  const timeInput = E('input', { type: 'time', id: 'attire-book-time' });
+  const existingTimeMatch = (existing?.note || '').match(/\b([01]\d|2[0-3]):([0-5]\d)\b/);
+  timeInput.value = existingTimeMatch ? existingTimeMatch[0] : '14:00';
+  const noteInput = E('input', { type: 'text', id: 'attire-book-note', maxlength: '300', placeholder: '예: 양가 어머님 동반 피팅 · 주차장 이용 · 피팅비 확인' });
+  noteInput.value = existing?.note || `${shop.address}${shop.phone ? ` · ${shop.phone}` : ''}`;
+
+  const buildCalSpec = () => ({
+    uid: scheduleId,
+    summary: `[${shop.category === 'hanbok' ? '한복' : '맞춤예복'}] ${shop.name} 피팅·상담`,
+    date: dateInput.value,
+    time: timeInput.value || '14:00',
+    location: `${shop.name} (${shop.address})`,
+    description: noteInput.value.trim() || `${shop.city} ${shop.district} · ${shop.services.join('/')}`
+  });
+
+  const snap = () => JSON.stringify([dateInput.value, timeInput.value, noteInput.value]);
+  const initial = snap();
+  const submit = E('button', { type: 'submit', class: 'button' }, existing ? '예약 일정 수정' : '업체 일정 보드에 저장');
+
+  const form = E('form', { class: 'editor-form' },
+    E('div', { class: 'attire-memo-shop-banner' },
+      E('strong', {}, shop.name),
+      E('span', { class: 'small muted' }, `${shop.address}${shop.phone ? ` · ${shop.phone}` : ''}`)),
+    E('p', { class: 'form-note' }, '저장하면 ‘결혼 정보 > 업체 일정’과 홈 통합 마스터 캘린더에 자동 연동됩니다. 바로 .ics 캘린더 파일로 내려받을 수도 있어요.'),
+    E('div', { class: 'field-row' },
+      E('label', { class: 'field', for: dateInput.id }, '피팅·상담 예약일', dateInput),
+      E('label', { class: 'field', for: timeInput.id }, '방문 시각 (캘린더용)', timeInput)),
+    E('label', { class: 'field', for: noteInput.id }, '예약 메모', noteInput),
+    E('div', { class: 'attire-booking-cal-row' },
+      button('📥 캘린더(.ics) 저장', () => {
+        try {
+          const spec = buildCalSpec();
+          downloadText(scheduleCalendar(spec), `attire-${shop.id}-${spec.date}.ics`, 'text/calendar;charset=utf-8');
+          ctx.toast(`‘${shop.name}’ 피팅 일정(.ics)을 저장했습니다.`);
+        } catch (err) { ctx.toast(err.message || '날짜를 먼저 선택해 주세요.', true); }
+      }, 'button quiet small-copy-btn'),
+      button('📅 Google 캘린더 열기 ↗', () => {
+        try {
+          window.open(scheduleGoogleCalendarUrl(buildCalSpec()), '_blank', 'noopener,noreferrer');
+        } catch (err) { ctx.toast(err.message || '날짜를 먼저 선택해 주세요.', true); }
+      }, 'button quiet small-copy-btn')),
+    E('div', { class: 'form-actions' },
+      existing ? button('예약 삭제', async () => {
+        if (saving) return;
+        saving = true; submit.disabled = true;
+        try {
+          const latest = ctx.getPrefs();
+          const curScheds = activeVendorSchedules(latest);
+          const nextScheds = curScheds.filter(s => s.id !== scheduleId);
+          const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, vendorSchedules: nextScheds }));
+          if (ok) { ctx.closeDialog(); ctx.render(); ctx.toast(`‘${shop.name}’ 피팅 예약을 삭제했습니다.`); }
+        } finally { saving = false; submit.disabled = false; }
+      }, 'button quiet') : null,
+      button('취소', () => ctx.requestClose(), 'button quiet'),
+      submit));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (saving) return;
+    saving = true; submit.disabled = true;
+    try {
+      const dateStr = dateInput.value.trim();
+      if (!dateStr) throw new Error('방문 예약일을 선택해 주세요.');
+      const timeStr = timeInput.value.trim();
+      const memoBody = noteInput.value.trim();
+      const fullNote = [timeStr ? `예약 ${timeStr}` : '', memoBody].filter(Boolean).join(' · ').slice(0, 500);
+      const entry = {
+        id: scheduleId,
+        category: '💍 예물·예복·한복',
+        name: `${shop.name} (${shop.category === 'hanbok' ? '한복' : '예복'} 피팅)`,
+        date: dateStr,
+        done: Boolean(existing?.done),
+        ...(fullNote ? { note: fullNote } : {})
+      };
+      const latest = ctx.getPrefs();
+      const curScheds = activeVendorSchedules(latest);
+      const existsIdx = curScheds.findIndex(s => s.id === scheduleId);
+      const nextScheds = existsIdx >= 0
+        ? curScheds.map((s, idx) => (idx === existsIdx ? entry : s))
+        : [...curScheds, entry];
+      const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, vendorSchedules: nextScheds }));
+      if (ok) {
+        ctx.closeDialog();
+        ctx.render();
+        ctx.toast(`‘${shop.name}’ 피팅 예약(${dateStr})을 통합 업체 일정에 등록했습니다.`);
+      }
+    } catch (error) {
+      ctx.toast(error.message || '피팅 예약을 저장하지 못했습니다.', true);
+    } finally {
+      saving = false; submit.disabled = false;
+    }
+  });
+
+  if (ctx.showDialog(`📅 ${shop.name} · 피팅 예약 일정`, form)) {
+    ctx.setEditorState({ isDirty: () => saving || snap() !== initial, isSaving: () => saving });
+    dateInput.focus();
+  }
+}
+
 function openAttireCompareModal(ctx, compareShops, onRemove, onClear) {
-  const noteMap = ctx.getPrefs().attireNotes || {};
+  const prefs = ctx.getPrefs();
+  const noteMap = prefs.attireNotes || {};
+  const quoteMap = prefs.attireQuotes || {};
+  const pricedTotals = compareShops.map(s => quoteMap[s.id]?.total).filter(v => typeof v === 'number' && v >= 0);
+  const lowestTotal = pricedTotals.length >= 2 ? Math.min(...pricedTotals) : null;
+
   const rows = [
-    ['지역 · 생활권', s => `${s.district === '남악신도시' ? '목포·남악' : s.city} · ${s.district}`],
-    ['분류', s => (s.category === 'hanbok' ? '👘 한복 (웨딩·혼주)' : '🤵 양복·맞춤예복')],
-    ['취급 서비스', s => s.services.join(' · ')],
-    ['특징 요약', s => s.summary],
-    ['가격·조건 참고', s => s.priceNote || '공개 가격표 없음 (방문·전화 문의)'],
-    ['운영·예약 참고', s => s.hoursNote || '방문 전 예약·휴무 확인 권장'],
-    ['주소', s => E('div', { class: 'attire-compare-addr' },
-      E('span', {}, s.address),
-      button('복사', () => ctx.copyVenueAddress(s.address, `${s.name} 주소`), 'text-button attire-inline-copy'))],
-    ['연락처', s => s.phone
-      ? E('a', { href: `tel:${s.phone.replace(/[^0-9+]/g, '')}`, class: 'attire-phone-link' }, s.phone)
-      : E('span', { class: 'muted' }, s.phoneNote || '전화번호 미확인 · 플레이스 확인')],
-    ['내 상담 메모', s => noteMap[s.id]?.trim()
-      ? E('span', {}, noteMap[s.id].trim())
-      : E('span', { class: 'muted' }, '기록 없음')],
-    ['바로가기', s => E('div', { class: 'attire-compare-links' },
-      externalLink('네이버 지도 ↗', naverMapUrl(s), 'text-button'),
-      externalLink('카카오맵 ↗', kakaoMapUrl(s), 'text-button'),
-      s.website ? externalLink('홈페이지 ↗', s.website, 'text-button') : null,
-      s.kakao ? externalLink('카톡 ↗', s.kakao, 'text-button') : null)]
+    ['지역 · 생활권', s => ({ node: `${s.district === '남악신도시' ? '목포·남악' : s.city} · ${s.district}` })],
+    ['분류', s => ({ node: s.category === 'hanbok' ? '👘 한복 (웨딩·혼주)' : '🤵 양복·맞춤예복' })],
+    ['취급 서비스', s => ({ node: s.services.join(' · ') })],
+    ['특징 요약', s => ({ node: s.summary })],
+    ['내 실견적', s => {
+      const q = quoteMap[s.id];
+      const isBest = lowestTotal !== null && q?.total === lowestTotal;
+      return {
+        cls: isBest ? 'is-best-budget' : '',
+        node: q
+          ? E('div', { class: 'attire-compare-quote-cell' },
+            E('strong', {}, q.total != null ? `${fmtWon(q.total)}${isBest ? ' 🏆 최저' : ''}` : '금액 미입력'),
+            q.deposit != null || q.fittingFee != null
+              ? E('span', { class: 'small muted' }, [q.deposit != null ? `계약금 ${fmtWon(q.deposit)}` : '', q.fittingFee != null ? `피팅비 ${fmtWon(q.fittingFee)}` : ''].filter(Boolean).join(' · '))
+              : null,
+            q.note ? E('span', { class: 'small muted' }, q.note) : null)
+          : E('span', { class: 'muted' }, '미기록')
+      };
+    }],
+    ['공개 가격 참고', s => ({ node: s.priceNote || '공개 가격표 없음 (방문·전화 문의)' })],
+    ['운영·예약 참고', s => ({ node: s.hoursNote || '방문 전 예약·휴무 확인 권장' })],
+    ['주소', s => ({
+      node: E('div', { class: 'attire-compare-addr' },
+        E('span', {}, s.address),
+        button('복사', () => ctx.copyVenueAddress(s.address, `${s.name} 주소`), 'text-button attire-inline-copy'))
+    })],
+    ['연락처', s => ({
+      node: s.phone
+        ? E('a', { href: `tel:${s.phone.replace(/[^0-9+]/g, '')}`, class: 'attire-phone-link' }, s.phone)
+        : E('span', { class: 'muted' }, s.phoneNote || '전화번호 미확인 · 플레이스 확인')
+    })],
+    ['내 상담 메모', s => ({
+      node: noteMap[s.id]?.trim()
+        ? E('span', {}, noteMap[s.id].trim())
+        : E('span', { class: 'muted' }, '기록 없음')
+    })],
+    ['바로가기', s => ({
+      node: E('div', { class: 'attire-compare-links' },
+        externalLink('네이버 지도 ↗', naverMapUrl(s), 'text-button'),
+        externalLink('카카오맵 ↗', kakaoMapUrl(s), 'text-button'),
+        s.website ? externalLink('홈페이지 ↗', s.website, 'text-button') : null,
+        s.kakao ? externalLink('카톡 ↗', s.kakao, 'text-button') : null)
+    })]
   ];
 
   const body = E('div', { class: 'attire-compare-modal' },
-    E('p', { class: 'small muted' }, '선택한 매장의 위치·서비스·연락처·상담 메모를 한눈에 비교합니다. 같은 생활권 매장을 묶어 반나절 투어로 예약해 보세요.'),
+    E('p', { class: 'small muted' }, '선택한 매장의 위치·서비스·내 실견적·연락처·상담 메모를 한눈에 비교합니다. 같은 생활권 매장을 묶어 반나절 투어로 예약해 보세요.'),
     E('div', { class: 'attire-table-wrap' },
       E('table', { class: 'attire-compare-table' },
         E('thead', {},
@@ -881,11 +1156,12 @@ function openAttireCompareModal(ctx, compareShops, onRemove, onClear) {
           rows.map(([label, getter]) => E('tr', {},
             E('th', { scope: 'row' }, label),
             ...compareShops.map(s => {
-              const val = getter(s);
-              return E('td', { class: 'small' }, val);
+              const cell = getter(s);
+              return E('td', { class: 'small' + (cell.cls ? ` ${cell.cls}` : '') }, cell.node);
             })))))),
     E('div', { class: 'form-actions' },
-      button('📋 비교표 텍스트 복사', () => ctx.copyTextToClipboard(buildCompareCopyText(compareShops, noteMap), '한복·예복 비교표를 복사했습니다.', '한복·예복 비교표 복사'), 'button quiet'),
+      button('🖨️ 비교표 A4 인쇄', () => printAttireCompareSheet(compareShops, { noteMap, quoteMap, verifiedOn: ATTIRE_VERIFIED_ON }), 'button quiet'),
+      button('📋 비교표 텍스트 복사', () => ctx.copyTextToClipboard(buildCompareCopyText(compareShops, noteMap, quoteMap), '한복·예복 비교표를 복사했습니다.', '한복·예복 비교표 복사'), 'button quiet'),
       button('비교함 비우기', () => { ctx.closeDialog(); onClear(); }, 'button quiet'),
       button('닫기', () => ctx.closeDialog(), 'button')));
 
@@ -910,7 +1186,16 @@ export function renderAttire(ctx) {
   const compareSet = new Set(compareIds);
   const compareShops = compareIds.map(id => ATTIRE_SHOPS.find(s => s.id === id)).filter(Boolean);
   const noteMap = prefs.attireNotes || {};
+  const quoteMap = prefs.attireQuotes || {};
+  const quoteSummary = summarizeAttireQuotes(quoteMap);
   const checkSet = new Set(prefs.attireChecks || []);
+  const vendorScheds = activeVendorSchedules(prefs);
+  const bookingByShopId = new Map();
+  for (const vs of vendorScheds) {
+    if (vs.id?.startsWith('vsched-attire-')) {
+      bookingByShopId.set(vs.id.slice('vsched-attire-'.length), vs);
+    }
+  }
 
   const totalCount = ATTIRE_SHOPS.length;
   const hanbokCount = ATTIRE_SHOPS.filter(s => s.category === 'hanbok').length;
@@ -928,6 +1213,42 @@ export function renderAttire(ctx) {
     if (ctx.setSubTabHash) ctx.setSubTabHash('attire', nextTab);
     else ctx.render();
     ctx.getMain().querySelector(`.subtab-btn[data-subtab="${nextTab}"]`)?.focus({ preventScroll: true });
+  };
+
+  const syncAttireQuotesToBudget = () => {
+    if (quoteSummary.totalSum === null) {
+      ctx.toast('먼저 1곳 이상 업체에 실견적 총액을 입력해 주세요.', true);
+      return;
+    }
+    const prevPlan = structuredClone(ctx.getPrefs().budgetPlan || {});
+    const nextPlan = structuredClone(prevPlan);
+    const curRings = nextPlan.rings || { planned: null, actual: null, note: '' };
+    const shopNames = Object.keys(quoteMap)
+      .filter(id => quoteMap[id]?.total != null)
+      .map(id => ATTIRE_SHOPS.find(s => s.id === id)?.name)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(', ');
+    nextPlan.rings = {
+      planned: curRings.planned ?? quoteSummary.totalSum,
+      actual: quoteSummary.totalSum,
+      note: shopNames ? `한복·예복 실견적 연동 (${shopNames})` : '한복·예복 실견적 연동'
+    };
+    ctx.queuePreference(async () => {
+      const ok = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: nextPlan });
+      if (ok) {
+        ctx.render();
+        ctx.toast(`한복·예복 실견적 합계(${fmtWon(quoteSummary.totalSum)})를 통합 예산 ‘예물·예복·한복’에 반영했습니다.`, {
+          undoLabel: '되돌리기',
+          onUndo: () => ctx.queuePreference(async () => {
+            const restored = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: prevPlan });
+            if (restored) { ctx.render(); ctx.toast('통합 예산 반영을 되돌렸습니다.'); }
+            return restored;
+          })
+        });
+      }
+      return ok;
+    });
   };
 
   const toggleFav = shopId => {
@@ -1060,9 +1381,19 @@ export function renderAttire(ctx) {
       E('strong', { class: 'prenatal-kpi-val' }, `${suitCount}곳`),
       E('span', { class: 'small muted' }, '순천 6 · 목포/남악 7')),
     E('article', { class: 'prenatal-kpi-card' },
-      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 비교 · 체크'),
+      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 비교 · 견적'),
       E('strong', { class: 'prenatal-kpi-val' }, `관심 ${favSet.size} · 비교 ${compareShops.length}/3`),
-      E('span', { class: 'small muted' }, `체크 ${checkDone}/${checkTotal} · 메모 ${Object.keys(noteMap).length}`)));
+      E('span', { class: 'small muted' }, `실견적 ${quoteSummary.count} · 체크 ${checkDone}/${checkTotal}`)));
+
+  const isRingsSynced = quoteSummary.totalSum !== null && prefs.budgetPlan?.rings?.actual === quoteSummary.totalSum;
+  const quoteSyncBar = quoteSummary.totalSum !== null ? E('section', { class: 'attire-budget-sync-bar', role: 'region', 'aria-label': '한복·예복 실견적 통합 예산 연동' },
+    E('div', { class: 'attire-budget-sync-copy' },
+      E('strong', {}, `💰 기록한 한복·예복 실견적 ${quoteSummary.pricedCount}곳 합계 ${fmtWon(quoteSummary.totalSum)}`),
+      E('span', { class: 'small muted' }, `${quoteSummary.depositSum ? `기납부 계약금 ${fmtWon(quoteSummary.depositSum)} · ` : ''}통합 예산표 ‘예물·예복·한복·예단’ 항목에 바로 반영할 수 있어요.`)),
+    E('div', { class: 'attire-budget-sync-actions' },
+      isRingsSynced ? E('span', { class: 'spec-chip direct budget-synced-badge' }, '✓ 통합 예산표 반영됨') : null,
+      button(isRingsSynced ? '예산표 다시 반영' : '💰 통합 예산표(예복·한복) 반영', syncAttireQuotesToBudget, isRingsSynced ? 'button quiet small-copy-btn' : 'button small-copy-btn'),
+      button('📊 예산표 보기 →', () => ctx.navigateToRoute('tips', 'budget'), 'button quiet small-copy-btn'))) : null;
 
   const subTabBar = enhanceTablistKeyboard(E('div', { class: 'subtab-bar prenatal-subtabs', role: 'tablist', 'aria-label': '한복·예복 세부 메뉴' },
     [
@@ -1083,6 +1414,8 @@ export function renderAttire(ctx) {
     const isFav = favSet.has(shop.id);
     const isCompared = compareSet.has(shop.id);
     const memo = (noteMap[shop.id] || '').trim();
+    const quote = quoteMap[shop.id] || null;
+    const booking = bookingByShopId.get(shop.id) || null;
     const isHanbok = shop.category === 'hanbok';
     const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
     const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
@@ -1098,7 +1431,8 @@ export function renderAttire(ctx) {
         E('div', { class: 'attire-card-badges' },
           E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
           E('span', { class: `attire-cat-pill is-${shop.category}` }, isHanbok ? '👘 한복' : '🤵 양복·예복'),
-          E('span', { class: 'spec-chip' }, shop.district)),
+          E('span', { class: 'spec-chip' }, shop.district),
+          booking?.date ? E('span', { class: 'spec-chip direct attire-booked-chip' }, `📅 예약 ${booking.date}`) : null),
         E('div', { class: 'attire-card-top-actions' },
           E('button', {
             type: 'button',
@@ -1121,6 +1455,9 @@ export function renderAttire(ctx) {
           shop.services.map(tag => E('span', { class: 'badge attire-service-badge' }, tag)))),
       E('p', { class: 'small attire-shop-summary' }, shop.summary),
       shop.priceNote ? E('p', { class: 'small attire-price-callout' }, `💰 ${shop.priceNote}`) : null,
+      quote ? E('div', { class: 'attire-private-quote-box' },
+        E('strong', { class: 'small' }, `💳 내 실견적${quote.checkedOn ? ` (${quote.checkedOn})` : ''}`),
+        E('p', { class: 'small' }, formatQuoteLine(quote))) : null,
       E('div', { class: 'attire-meta-block' },
         E('div', { class: 'attire-meta-row' },
           E('span', { class: 'attire-meta-label' }, '📍 주소'),
@@ -1146,6 +1483,8 @@ export function renderAttire(ctx) {
         shop.website ? externalLink('🌐 홈페이지 ↗', shop.website, 'button quiet small-copy-btn') : null,
         shop.kakao ? externalLink('💬 카톡 ↗', shop.kakao, 'button quiet small-copy-btn') : null,
         shop.instagram ? externalLink(`📷 @${shop.instagram} ↗`, `https://www.instagram.com/${shop.instagram}/`, 'button quiet small-copy-btn') : null,
+        button(quote ? '💰 실견적 수정' : '💰 실견적', () => openAttireQuoteModal(ctx, shop), 'button quiet small-copy-btn'),
+        button(booking ? '📅 예약 수정' : '📅 피팅 예약', () => openAttireBookingModal(ctx, shop), 'button quiet small-copy-btn'),
         button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn')),
       E('p', { class: 'small muted attire-source-line' }, `출처: ${shop.source}`));
   };
@@ -1159,12 +1498,13 @@ export function renderAttire(ctx) {
             E('th', {}, '지역 · 분류'),
             E('th', {}, '업체명 · 서비스'),
             E('th', {}, '주소'),
-            E('th', {}, '연락처'),
+            E('th', {}, '연락처 · 실견적'),
             E('th', {}, '바로가기'))),
         E('tbody', {},
           shops.map(shop => {
             const isFav = favSet.has(shop.id);
             const isCompared = compareSet.has(shop.id);
+            const quote = quoteMap[shop.id];
             const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
             const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
             return E('tr', { 'data-attire-id': shop.id, class: (isFav ? 'is-fav' : '') + (isCompared ? ' is-compared' : '') },
@@ -1196,10 +1536,12 @@ export function renderAttire(ctx) {
               E('td', { class: 'small' },
                 shop.phone
                   ? E('a', { href: phoneHref, class: 'attire-phone-link' }, shop.phone)
-                  : E('span', { class: 'muted' }, '플레이스 확인')),
+                  : E('span', { class: 'muted' }, '플레이스 확인'),
+                quote?.total != null ? E('div', { class: 'small' }, `💰 ${fmtWon(quote.total)}`) : null),
               E('td', {},
                 E('div', { class: 'attire-table-actions' },
                   externalLink('지도 ↗', naverMapUrl(shop), 'text-button'),
+                  button(quote ? '견적✓' : '견적', () => openAttireQuoteModal(ctx, shop), 'text-button'),
                   button(noteMap[shop.id] ? '메모✓' : '메모', () => openShopMemoModal(ctx, shop), 'text-button'))));
           }))));
   };
@@ -1240,7 +1582,7 @@ export function renderAttire(ctx) {
           E('div', {},
             E('p', { class: 'eyebrow' }, 'HALF-DAY FITTING ROUTES'),
             E('h2', {}, '🗺️ 목포 · 순천 반나절 피팅 투어 추천 동선'),
-            E('p', { class: 'small muted' }, '같은 생활권 업체를 2~3곳씩 묶어 예약하면 이동 피로를 크게 줄이고 원단·견적을 바로 비교할 수 있습니다.'))),
+            E('p', { class: 'small muted' }, '같은 생활권 업체를 2~3곳씩 묶어 예약하면 이동 피로를 크게 줄일 수 있습니다. 아래 업체 칩을 누르면 바로 해당 매장으로 이동합니다.'))),
         E('div', { class: 'attire-tour-grid' },
           ATTIRE_TOUR_ROUTES.map(route => E('section', { class: 'attire-tour-box' },
             E('div', { class: 'attire-tour-head' },
@@ -1248,7 +1590,22 @@ export function renderAttire(ctx) {
               E('span', { class: 'badge' }, route.badge)),
             route.clusters.map(c => E('div', { class: 'attire-tour-cluster' },
               E('strong', { class: 'small' }, c.title),
-              E('p', { class: 'small muted' }, c.detail))))))),
+              E('p', { class: 'small muted' }, c.detail),
+              c.shopIds?.length ? E('div', { class: 'attire-tour-shop-chips' },
+                c.shopIds.map(sid => {
+                  const s = ATTIRE_SHOPS.find(item => item.id === sid);
+                  if (!s) return null;
+                  return E('button', {
+                    type: 'button',
+                    class: 'attire-tour-shop-chip',
+                    'data-tour-shop': s.id,
+                    onclick: () => {
+                      focusAttireSearch(s.name);
+                      if (ctx.setSubTabHash) ctx.setSubTabHash('attire', 'all');
+                      else ctx.render();
+                    }
+                  }, `${s.category === 'hanbok' ? '👘' : '🤵'} ${s.name} →`);
+                })) : null)))))),
 
       E('article', { class: 'prenatal-card' },
         E('div', { class: 'prenatal-card-head' },
@@ -1293,6 +1650,7 @@ export function renderAttire(ctx) {
         query: attireSearchQuery,
         favoritesOnly: attireFavOnly,
         notesOnly: attireNoteOnly,
+        quotesOnly: attireQuoteOnly,
         prefs
       });
       const activeAreaLabel = ATTIRE_AREA_CLUSTERS.find(c => c.id === attireAreaFilter)?.label || '';
@@ -1302,6 +1660,7 @@ export function renderAttire(ctx) {
         attireServiceFilter === 'custom' ? '맞춤·예복' : attireServiceFilter === 'rental' ? '대여 가능' : '',
         attireFavOnly ? '관심만' : '',
         attireNoteOnly ? '메모 있음' : '',
+        attireQuoteOnly ? '실견적 있음' : '',
         attireSearchQuery.trim() ? `검색 “${attireSearchQuery.trim()}”` : ''
       ].filter(Boolean);
 
@@ -1373,7 +1732,7 @@ export function renderAttire(ctx) {
       ...attrs
     }, label);
 
-    const hasFilter = attireCityFilter !== 'all' || attireAreaFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || Boolean(attireSearchQuery.trim());
+    const hasFilter = attireCityFilter !== 'all' || attireAreaFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || attireQuoteOnly || Boolean(attireSearchQuery.trim());
 
     const controls = E('section', { class: 'attire-controls-bar is-sticky-toolbar', 'aria-label': '한복·예복 검색 및 필터' },
       E('div', { class: 'attire-controls-row' },
@@ -1402,7 +1761,8 @@ export function renderAttire(ctx) {
           filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
-          filterChip(`📝 메모 있음 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip(`💰 실견적 (${quoteSummary.count})`, attireQuoteOnly, () => { attireQuoteOnly = !attireQuoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-quotes-filter': 'true' }),
+          filterChip(`📝 메모 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
         searchInput),
       statusLine);
@@ -1414,7 +1774,7 @@ export function renderAttire(ctx) {
       resultsWrap,
       E('div', { class: 'prenatal-sources-box attire-disclaimer-box' },
         E('strong', { class: 'small' }, `ℹ️ 공개 정보 기준일: ${ATTIRE_VERIFIED_ON} · 방문 전 전화·플레이스 확인 권장`),
-        E('p', { class: 'small muted' }, '남악신도시 매장(단한복 목포점, 루쏘소 목포남악점)은 행정구역상 무안군 삼향읍이지만 목포 생활권으로 함께 분류했습니다. 관심 표시(♡), 비교함(⚖️), 상담 메모는 이 기기 브라우저(wedding:v1:preferences)에만 개인 보관됩니다.')));
+        E('p', { class: 'small muted' }, '남악신도시 매장(단한복 목포점, 루쏘소 목포남악점)은 행정구역상 무안군 삼향읍이지만 목포 생활권으로 함께 분류했습니다. 관심 표시(♡), 비교함(⚖️), 실견적, 피팅 예약, 상담 메모는 이 기기 브라우저(wedding:v1:preferences)에만 개인 보관됩니다.')));
   }
 
   const compareTray = showCompareTray ? E('aside', {
@@ -1438,7 +1798,7 @@ export function renderAttire(ctx) {
 
   const header = ctx.pageHeader(
     '목포 · 순천 한복 & 양복·예복',
-    `순천 ${suncheonTotal}곳 · 목포·남악 ${mokpoTotal}곳, 총 ${totalCount}곳을 생활권별로 비교하고 관심·상담 메모·최대 3곳 나란히 비교를 관리해요.`,
+    `순천 ${suncheonTotal}곳 · 목포·남악 ${mokpoTotal}곳, 총 ${totalCount}곳을 생활권별로 비교하고 실견적·피팅 예약·최대 3곳 나란히 비교를 관리해요.`,
     E('div', { class: 'page-actions' },
       button(favSet.size ? `📋 관심 업체 ${favSet.size}곳 복사` : '📋 업체 목록 복사', () => ctx.copyTextToClipboard(buildFavoritesCopyText(ctx.getPrefs()), '한복·예복 업체 요약을 복사했습니다.', '한복·예복 업체 복사'), 'button quiet'),
       button('💬 상담 질문집 복사', () => ctx.copyTextToClipboard(buildQuestionsCopyText(), '한복·예복 상담 질문집을 복사했습니다.', '상담 질문집 복사'), 'button quiet')),
@@ -1449,6 +1809,7 @@ export function renderAttire(ctx) {
   return [
     header,
     kpiStrip,
+    quoteSyncBar,
     subTabBar,
     bodyPanel,
     compareTray

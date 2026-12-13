@@ -58,10 +58,17 @@
       "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
     },
     {
-      "name": "신혼여행 · 딥가이드",
+      "name": "세부·보홀 신혼여행",
       "short_name": "신혼여행",
-      "description": "40개 신혼여행 후보 비교 및 세부·발리·하와이·괌 딥가이드",
+      "description": "2027-06-06~06-11 세부·보홀 4박 6일 패키지 5선 및 리조트·동선 백과",
       "url": "./#/honeymoon",
+      "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+    },
+    {
+      "name": "목포·순천 한복·예복",
+      "short_name": "한복·예복",
+      "description": "순천 16곳 · 목포/남악 13곳 한복·맞춤예복 비교 및 준비 체크",
+      "url": "./#/attire",
       "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
     }
   ]

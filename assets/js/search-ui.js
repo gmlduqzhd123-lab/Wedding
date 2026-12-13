@@ -1,7 +1,7 @@
-import { E, button } from './dom.js?v=wedding-features-90';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-90';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-90';
-import { ATTIRE_SHOPS } from './attire-ui.js?v=wedding-features-90';
+import { E, button } from './dom.js?v=wedding-features-91';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-91';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-91';
+import { ATTIRE_SHOPS } from './attire-ui.js?v=wedding-features-91';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -20,8 +20,10 @@ const STATIC_COMMANDS = [
   { id: 'nav-invitation', category: '메뉴', icon: '💌', title: '모바일 청첩장', subtitle: '예식 일시·오시는 길·초대 문구·QR·이미지 저장', keywords: '청첩장 초대장 계좌 혼주 오시는길 지도 약도 qr 공유 rsvp 순천아모르', route: 'invitation' },
   { id: 'nav-story', category: '메뉴', icon: '📖', title: '우리의 일대기', subtitle: '첫 만남부터 결혼까지 타임라인 기록', keywords: '일대기 스토리 이야기 연애 기록', route: 'story' },
   { id: 'nav-albums', category: '메뉴', icon: '📷', title: '포토 앨범', subtitle: '웨딩 사진 앨범·대표 커버 지정', keywords: '포토 앨범 사진 갤러리 대표 커버 웨딩사진', route: 'albums' },
-  { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 안내 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 착장 시안 · A4 인쇄', keywords: '스튜디오 라크마 lacma 촬영 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 누브라 준비물 착장 시안 a4 인쇄 062-714-1970', route: 'studios' },
-  { id: 'nav-attire', category: '한복·예복', icon: '👘', title: '목포·순천 한복 & 양복·예복 (29곳 비교)', subtitle: '순천 16곳(한복 10·양복 6) · 목포/남악 13곳(한복 6·양복 7) · 관심·메모·준비 체크', keywords: '목포 순천 남악 한복 양복 예복 맞춤 정장 테일러 혼주 턱시도 비스포크 구구한복 태태한복 표미진 단한복 포튼가먼트 루쏘소 맨투맨 유진테일러 부토니에 벨리노 스토프테일러', route: 'attire', subTab: 'all' },
+  { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 브리핑·동선 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 위약금 기준', keywords: '스튜디오 라크마 lacma 촬영 브리핑 동선 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 062-714-1970', route: 'studios', subTab: 'briefing' },
+  { id: 'nav-studios-prep', category: '스튜디오', icon: '🎒', title: '라크마 촬영 준비물 · 착장 시안 · A4 인쇄', subtitle: '신랑·신부 필수 준비물 14개 체크 · 착장별 헤어/소품/포즈 시안 보드', keywords: '라크마 촬영 준비물 누브라 양말 구두 간식 착장 시안 드레스 포즈 a4 인쇄 체크리스트', route: 'studios', subTab: 'prep' },
+  { id: 'nav-studios-archive', category: '스튜디오', icon: '🗂️', title: '참고 스튜디오 30곳 비교 아카이브 (샘플 60장)', subtitle: '확정 전 검토했던 30개 스튜디오 장단점·추가금·2곳 비교·개인 메모', keywords: '참고 스튜디오 30곳 아카이브 샘플 사진 비교 포에버마인 그사순 릴리움 원규', route: 'studios', subTab: 'archive' },
+  { id: 'nav-attire', category: '한복·예복', icon: '👘', title: '목포·순천 한복 & 양복·예복 (29곳 비교)', subtitle: '순천 16곳(한복 10·양복 6) · 목포/남악 13곳(한복 6·양복 7) · 실견적·3곳 비교·예약', keywords: '목포 순천 남악 한복 양복 예복 맞춤 정장 테일러 혼주 턱시도 비스포크 구구한복 태태한복 표미진 단한복 포튼가먼트 루쏘소 맨투맨 유진테일러 부토니에 벨리노 스토프테일러 실견적 피팅 예약', route: 'attire', subTab: 'all' },
   { id: 'nav-attire-hanbok', category: '한복·예복', icon: '👘', title: '목포·순천 웨딩·혼주 한복 16곳', subtitle: '순천 10곳(구구·태태·더날·다채·우화·순천주단·윤슬·끌리다·예인·다홍치마) · 목포/남악 6곳(표미진·단한복·김진향·결·예술·고전)', keywords: '한복 혼주한복 웨딩한복 대여 맞춤 순천 목포 남악 구구한복 태태한복 더날한복 다채 우화한복 순천주단 윤슬한복 한복에끌리다 예인한복 다홍치마 표미진 단한복 김진향 결한복 예술한복 고전한복', route: 'attire', subTab: 'hanbok' },
   { id: 'nav-attire-suit', category: '한복·예복', icon: '🤵', title: '목포·순천 맞춤양복·예복 13곳', subtitle: '순천 6곳(포튼가먼트·루쏘소·맨투맨·해리슨·우정·남성라사) · 목포/남악 7곳(루쏘소·부토니에·벨리노·유진·하당미진사·신영·스토프)', keywords: '양복 예복 정장 맞춤정장 비스포크 턱시도 테일러 신랑예복 혼주정장 순천 목포 남악 포튼가먼트 루쏘소 맨투맨양복점 해리슨테일러 우정양복점 남성라사 부토니에 벨리노에스티로 유진테일러 백년가게 하당미진사 신영라사 스토프테일러', route: 'attire', subTab: 'suit' },
   { id: 'nav-attire-guide', category: '한복·예복', icon: '✅', title: '한복·예복 준비 체크리스트 & 목포·순천 투어 동선', subtitle: '10단계 시기별 체크 · 순천/목포 반나절 피팅 동선 · 방문 상담 필수 질문 8선', keywords: '한복 예복 체크리스트 피팅 투어 동선 상담 질문 가봉 리폼 픽업 반납 피팅비', route: 'attire', subTab: 'guide' },
@@ -104,15 +106,21 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
   // Mokpo & Suncheon Hanbok / Bespoke Suit directory (29 shops)
   for (const shop of ATTIRE_SHOPS) {
     const memo = prefs?.attireNotes?.[shop.id] || '';
-    const hay = `${shop.name} ${shop.city} ${shop.category === 'hanbok' ? '한복 혼주' : '양복 예복 정장 테일러 턱시도'} ${shop.district} ${shop.address} ${shop.phone || ''} ${shop.services.join(' ')} ${shop.summary} ${shop.priceNote || ''} ${memo}`;
+    const aq = prefs?.attireQuotes?.[shop.id];
+    const aqHay = aq ? `${aq.note || ''} 실견적` : '';
+    const hay = `${shop.name} ${shop.city} ${shop.category === 'hanbok' ? '한복 혼주' : '양복 예복 정장 테일러 턱시도'} ${shop.district} ${shop.address} ${shop.phone || ''} ${shop.services.join(' ')} ${shop.summary} ${shop.priceNote || ''} ${memo} ${aqHay}`;
     if (matches(hay)) {
       const cityTag = shop.district === '남악신도시' ? '목포·남악' : shop.city;
       push({
         id: `attire-${shop.id}`,
-        category: `${cityTag} · ${shop.category === 'hanbok' ? '한복' : '양복·예복'}`,
+        category: aq ? `${cityTag} · 실견적` : `${cityTag} · ${shop.category === 'hanbok' ? '한복' : '양복·예복'}`,
         icon: shop.category === 'hanbok' ? '👘' : '🤵',
         title: shop.name,
-        subtitle: [shop.district, shop.services.join('/'), shop.phone || '플레이스 확인'].filter(Boolean).join(' · '),
+        subtitle: [
+          shop.district,
+          shop.services.join('/'),
+          aq?.total != null ? `실견적 ${Math.round(aq.total / 10000).toLocaleString('ko-KR')}만` : (shop.phone || '플레이스 확인')
+        ].filter(Boolean).join(' · '),
         route: 'attire',
         subTab: 'all',
         focusAttireQuery: shop.name
@@ -130,7 +138,8 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         icon: '🎨',
         title: o.label,
         subtitle: [o.hair, o.props, o.poses].filter(Boolean).join(' · ') || '라크마 촬영 시안 카드',
-        route: 'studios'
+        route: 'studios',
+        subTab: 'prep'
       });
     }
   }

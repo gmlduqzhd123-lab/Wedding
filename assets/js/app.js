@@ -1,5 +1,5 @@
-import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-90';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-90';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-91';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-91';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,10 +11,10 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-90';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-90';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-90';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-90';
+} from './ui-shell.js?v=wedding-features-91';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-91';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-91';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-91';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -44,27 +44,27 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { studios: null, attire: null, ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  content: () => import('./content.js?v=wedding-features-90'),
-  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-90'),
-  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-90'),
-  bgm: () => import('./bgm.js?v=wedding-features-90'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-90'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-90'),
-  preferences: () => import('./preferences.js?v=wedding-features-90'),
-  storage: () => import('./storage.js?v=wedding-features-90'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-90'),
-  manager: () => import('./manager-ui.js?v=wedding-features-90'),
-  studios: () => import('./studio-ui.js?v=wedding-features-90'),
-  attire: () => import('./attire-ui.js?v=wedding-features-90'),
-  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-90'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-90')]).then(([mod]) => mod),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-90'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-90'),
-  tips: () => import('./planning-ui.js?v=wedding-features-90'),
-  editor: () => import('./editor-ui.js?v=wedding-features-90'),
-  search: () => import('./search-ui.js?v=wedding-features-90'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-90'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-90'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-90')
+  content: () => import('./content.js?v=wedding-features-91'),
+  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-91'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-91'),
+  bgm: () => import('./bgm.js?v=wedding-features-91'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-91'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-91'),
+  preferences: () => import('./preferences.js?v=wedding-features-91'),
+  storage: () => import('./storage.js?v=wedding-features-91'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-91'),
+  manager: () => import('./manager-ui.js?v=wedding-features-91'),
+  studios: () => import('./studio-ui.js?v=wedding-features-91'),
+  attire: () => import('./attire-ui.js?v=wedding-features-91'),
+  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-91'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-91')]).then(([mod]) => mod),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-91'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-91'),
+  tips: () => import('./planning-ui.js?v=wedding-features-91'),
+  editor: () => import('./editor-ui.js?v=wedding-features-91'),
+  search: () => import('./search-ui.js?v=wedding-features-91'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-91'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-91'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-91')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -115,6 +115,8 @@ const pendingWriteTasks = new Set();
 let lastWriteFailed = false;
 let waitingSw = null;
 let dockSpyObserver = null;
+let honeymoonArchiveDeferred = false;
+let archiveHydratePromise = null;
 const toast = createToastController({ dialog, getConflictReview: () => conflictReview });
 const shellEffects = createShellEffects({
   main,
@@ -225,7 +227,7 @@ async function sharePrivateBackup() {
 async function openManager() {
   if (guestMode) return;
   try {
-    const mod = await loadModule('manager');
+    const [mod] = await Promise.all([loadModule('manager'), ensureFullSiteLoaded()]);
     mod.openManager(moduleCtx());
   } catch (error) {
     toast(error.message || '내용 관리 창을 열지 못했습니다.', true);
@@ -290,6 +292,8 @@ function moduleCtx() {
     toggleGuestPreview,
     loadModule,
     confirmAction,
+    hasDeferredHoneymoonArchive: () => honeymoonArchiveDeferred,
+    ensureFullSiteLoaded,
     getContent: () => content,
     getBaseContent: () => baseContent,
     getIsDraft: () => isDraft,
@@ -1071,7 +1075,7 @@ function showDialog(title, body) {
 async function openEditor(type, item = null) {
   if (guestMode) return;
   try {
-    const mod = await loadModule('editor');
+    const [mod] = await Promise.all([loadModule('editor'), ensureFullSiteLoaded()]);
     return mod.openEditor(moduleCtx(), type, item);
   } catch (error) {
     toast(error.message || '편집기를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', true);
@@ -1366,7 +1370,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-90')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-91')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -1387,15 +1391,71 @@ function registerAppServiceWorker() {
     .catch(() => {});
 }
 
+async function computeContentRevision(data) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(data)))))
+    .map(value => value.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function ensureFullSiteLoaded() {
+  if (!honeymoonArchiveDeferred) return true;
+  if (!archiveHydratePromise) {
+    archiveHydratePromise = (async () => {
+      const [res, contentMod] = await Promise.all([fetch('./data/honeymoon-archive.json'), loadModule('content')]);
+      if (!res.ok) {
+        const fullRes = await fetch('./data/site.json');
+        if (!fullRes.ok) throw new Error('보관된 여행지 자료를 불러오지 못했습니다.');
+        const fullParsed = contentMod.parseContent(await fullRes.text());
+        baseContent = fullParsed;
+        baseRevision = await computeContentRevision(baseContent);
+        if (!isDraft) content = structuredClone(baseContent);
+        honeymoonArchiveDeferred = false;
+        syncMemoryPrefs();
+        return true;
+      }
+      const archive = await res.json();
+      const archivedTrips = Array.isArray(archive?.trips) ? archive.trips : [];
+      const orderIds = Array.isArray(archive?.order) ? archive.order : [];
+      const byId = new Map([...(baseContent?.honeymoon || []), ...archivedTrips].map(t => [t.id, t]));
+      const ordered = [];
+      for (const tid of orderIds) {
+        if (byId.has(tid)) { ordered.push(byId.get(tid)); byId.delete(tid); }
+      }
+      for (const rest of byId.values()) ordered.push(rest);
+      const mergedBase = contentMod.validateContent({ ...baseContent, honeymoon: ordered });
+      baseContent = mergedBase;
+      baseRevision = await computeContentRevision(baseContent);
+      if (!isDraft) {
+        content = structuredClone(baseContent);
+      } else {
+        const curIds = new Set((content.honeymoon || []).map(t => t.id));
+        const missing = archivedTrips.filter(t => !curIds.has(t.id));
+        if (missing.length) content = contentMod.validateContent({ ...content, honeymoon: [...content.honeymoon, ...missing] });
+      }
+      honeymoonArchiveDeferred = false;
+      syncMemoryPrefs();
+      return true;
+    })().catch(error => {
+      archiveHydratePromise = null;
+      throw error;
+    });
+  }
+  return archiveHydratePromise;
+}
+
 async function fetchInitialSiteText() {
   if (urlGuestMode) {
     const guestRes = await fetch('./data/guest-site.json');
-    if (guestRes.ok) return { text: await guestRes.text(), isGuestPayload: true };
+    if (guestRes.ok) return { text: await guestRes.text(), isGuestPayload: true, isPlannerLite: false };
     if (guestRes.status !== 404) throw new Error('콘텐츠 파일을 불러오지 못했습니다.');
+  } else if (!readStorage(DRAFT_KEY)) {
+    const liteRes = await fetch('./data/planner-site.json');
+    if (liteRes.ok) return { text: await liteRes.text(), isGuestPayload: false, isPlannerLite: true };
+    if (liteRes.status !== 404) throw new Error('콘텐츠 파일을 불러오지 못했습니다.');
   }
   const siteResponse = await fetch('./data/site.json');
   if (!siteResponse.ok) throw new Error('콘텐츠 파일을 불러오지 못했습니다.');
-  return { text: await siteResponse.text(), isGuestPayload: false };
+  return { text: await siteResponse.text(), isGuestPayload: false, isPlannerLite: false };
 }
 
 async function init() {
@@ -1411,7 +1471,8 @@ async function init() {
     ]);
     const activeContentMod = siteResult.isGuestPayload ? null : (contentMod || await loadModule('content'));
     baseContent = siteResult.isGuestPayload ? parseGuestContent(siteResult.text) : activeContentMod.parseContent(siteResult.text);
-    baseRevision = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(baseContent))))).map(value => value.toString(16).padStart(2, '0')).join('');
+    honeymoonArchiveDeferred = Boolean(siteResult.isPlannerLite);
+    baseRevision = await computeContentRevision(baseContent);
     content = structuredClone(baseContent);
     let notice = '';
     const saved = readStorage(DRAFT_KEY);
@@ -1420,8 +1481,26 @@ async function init() {
       catch { notice = '저장된 초안을 읽지 못해 공개본을 표시합니다. 기존 초안은 지우지 않았습니다.'; }
     }
     if (prefMod) {
-      try { syncMemoryPrefs(prefMod.validatePreferences(guestMode ? {} : JSON.parse(readStorage(PREF_KEY) || '{}'))); }
-      catch { prefs = prefMod.validatePreferences({}); notice = '개인 설정을 읽지 못했습니다. 기존 저장 데이터는 지우지 않았습니다.'; }
+      try {
+        const rawPrefs = prefMod.validatePreferences(guestMode ? {} : JSON.parse(readStorage(PREF_KEY) || '{}'));
+        if (honeymoonArchiveDeferred) {
+          const loadedTripIds = new Set((baseContent.honeymoon || []).map(t => t.id));
+          const referencedTripIds = [
+            rawPrefs.tripSelected,
+            ...(rawPrefs.tripCompare || []),
+            ...(rawPrefs.tripFavorites || []),
+            ...Object.keys(rawPrefs.tripNotes || {}),
+            ...Object.keys(rawPrefs.tripQuotes || {})
+          ].filter(Boolean);
+          if (referencedTripIds.some(tid => !loadedTripIds.has(tid))) {
+            await ensureFullSiteLoaded();
+          }
+        }
+        syncMemoryPrefs(rawPrefs);
+      } catch {
+        prefs = prefMod.validatePreferences({});
+        notice = '개인 설정을 읽지 못했습니다. 기존 저장 데이터는 지우지 않았습니다.';
+      }
     } else {
       prefs = {};
     }

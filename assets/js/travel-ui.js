@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-90';
-import { safeUrl, validDate } from './content.js?v=wedding-features-90';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-90';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-90';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-91';
+import { safeUrl, validDate } from './content.js?v=wedding-features-91';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-91';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-91';
 import {
   COST_LABELS,
   budgetSummary,
@@ -22,7 +22,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-90';
+} from './travel.js?v=wedding-features-91';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-90';
+} from './travel-tools-ui.js?v=wedding-features-91';
 
 export { tripFlightBadge };
 
@@ -1347,7 +1347,8 @@ function renderTripCard(ctx, item) {
 }
 
 function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onOpenPacking } = {}) {
-  if (!hiddenTripsAll.length) return null;
+  const deferredArchive = Boolean(ctx.hasDeferredHoneymoonArchive?.());
+  if (!hiddenTripsAll.length && !deferredArchive) return null;
   const isOpen = archiveDestinationsExpanded;
   const subGroups = [
     ['cebu', '🧳 세부 자유여행 참고'],
@@ -1373,6 +1374,10 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
     ? archiveRegionFilter
     : '';
 
+  const summaryLabel = hiddenTripsAll.length
+    ? `📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (${hiddenTripsAll.length}곳)`
+    : '📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (보관함 · 클릭 시 불러오기)';
+
   return E('details', {
     class: 'disclosure honeymoon-archive-drawer',
     'data-view-key': 'honeymoon-archive',
@@ -1383,36 +1388,47 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
       const nextOpen = ev.currentTarget.open;
       if (nextOpen === archiveDestinationsExpanded) return;
       archiveDestinationsExpanded = nextOpen;
+      if (nextOpen && ctx.hasDeferredHoneymoonArchive?.()) {
+        ctx.render();
+        ctx.ensureFullSiteLoaded?.()
+          .then(() => { if (ctx.currentRoute() === 'honeymoon') ctx.render(); })
+          .catch(err => ctx.toast(err.message || '보관된 여행지 자료를 불러오지 못했습니다.', true));
+        return;
+      }
       ctx.render();
     }
   },
     E('summary', { class: 'more-destinations-summary' },
-      E('span', { class: 'more-destinations-title' }, `📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (${hiddenTripsAll.length}곳)`),
+      E('span', { class: 'more-destinations-title' }, summaryLabel),
       E('span', { class: 'spec-chip' }, isOpen ? '접기' : '보관함')),
     isOpen ? E('div', { class: 'more-destinations-body' },
-      E('p', { class: 'small muted' }, '신혼여행을 2027-06-06(일)~06-11(금) 세부·보홀 패키지로 확정해 기존 타 지역 후보와 자유여행 참고안은 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 확인할 때만 열어 보세요.'),
-      subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 및 자유여행 참고 필터' },
-        E('button', {
-          type: 'button',
-          class: 'button quiet trip-filter-chip',
-          'data-archive-region': 'all',
-          'aria-pressed': String(archiveRegionFilter === 'all'),
-          onclick: () => { archiveRegionFilter = 'all'; archiveDestinationsExpanded = true; ctx.render(); }
-        }, `전체 (${hiddenTripsAll.length})`),
-        ...subGroups.map(g => E('button', {
-          type: 'button',
-          class: 'button quiet trip-filter-chip',
-          'data-archive-region': g.key,
-          'aria-pressed': String(archiveRegionFilter === g.key),
-          onclick: () => { archiveRegionFilter = archiveRegionFilter === g.key ? 'all' : g.key; archiveDestinationsExpanded = true; ctx.render(); }
-        }, `${g.label} (${g.items.length})`))) : null,
-      deepGuideRegion ? E('div', { class: 'more-deep-guides-stack' },
-        renderDestinationDeepGuideDisclosure(ctx, deepGuideRegion, {
-          onFocusTrip,
-          onOpenPacking
-        })) : null,
-      E('section', { class: 'travel-grid more-travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') },
-        shownArchived.map(item => renderTripCard(ctx, item)))) : null);
+      !hiddenTripsAll.length && deferredArchive
+        ? E('p', { class: 'small muted', role: 'status' }, '보관된 이전 여행지 참고 자료를 불러오는 중입니다…')
+        : [
+          E('p', { class: 'small muted' }, '신혼여행을 2027-06-06(일)~06-11(금) 세부·보홀 패키지로 확정해 기존 타 지역 후보와 자유여행 참고안은 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 확인할 때만 열어 보세요.'),
+          subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 및 자유여행 참고 필터' },
+            E('button', {
+              type: 'button',
+              class: 'button quiet trip-filter-chip',
+              'data-archive-region': 'all',
+              'aria-pressed': String(archiveRegionFilter === 'all'),
+              onclick: () => { archiveRegionFilter = 'all'; archiveDestinationsExpanded = true; ctx.render(); }
+            }, `전체 (${hiddenTripsAll.length})`),
+            ...subGroups.map(g => E('button', {
+              type: 'button',
+              class: 'button quiet trip-filter-chip',
+              'data-archive-region': g.key,
+              'aria-pressed': String(archiveRegionFilter === g.key),
+              onclick: () => { archiveRegionFilter = archiveRegionFilter === g.key ? 'all' : g.key; archiveDestinationsExpanded = true; ctx.render(); }
+            }, `${g.label} (${g.items.length})`))) : null,
+          deepGuideRegion ? E('div', { class: 'more-deep-guides-stack' },
+            renderDestinationDeepGuideDisclosure(ctx, deepGuideRegion, {
+              onFocusTrip,
+              onOpenPacking
+            })) : null,
+          E('section', { class: 'travel-grid more-travel-grid' + (tripCompactMode ? ' is-compact-grid' : '') },
+            shownArchived.map(item => renderTripCard(ctx, item)))
+        ]) : null);
 }
 
 function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } = {}) {

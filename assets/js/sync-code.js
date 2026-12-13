@@ -1,4 +1,4 @@
-import { validatePreferences } from './preferences.js?v=wedding-features-90';
+import { validatePreferences } from './preferences.js?v=wedding-features-91';
 
 export const SYNC_CODE_PREFIX = 'WEDDING-SYNC-V1:';
 const MAX_ENCODED_CHARS = 524288;
@@ -74,12 +74,13 @@ export function summarizePreferenceCounts(prefs = {}) {
   const shootOutfits = (p.shootBrief?.outfits || []).length;
   const bgmCount = Object.keys(p.ceremonyBgm || {}).length;
   const tripQuotes = Object.keys(p.tripQuotes || {}).length;
-  const notes = Object.keys(p.notes || {}).length + Object.keys(p.tripNotes || {}).length + Object.keys(p.tipNotes || {}).length + Object.keys(p.checklistNotes || {}).length + Object.keys(p.attireNotes || {}).length + tripQuotes + bgmCount + shootOutfits;
+  const attireQuotes = Object.keys(p.attireQuotes || {}).length;
+  const notes = Object.keys(p.notes || {}).length + Object.keys(p.tripNotes || {}).length + Object.keys(p.tipNotes || {}).length + Object.keys(p.checklistNotes || {}).length + Object.keys(p.attireNotes || {}).length + tripQuotes + attireQuotes + bgmCount + shootOutfits;
   const schedules = (p.vendorSchedules || []).length;
   const dayOps = (p.weddingDayRoles || []).length + (p.weddingDayEnvelopes || []).length;
   const hasBudget = Object.keys(p.budgetPlan || {}).length > 0;
   const totalItems = guests + gifts + homeItems + checks + notes + schedules + dayOps + (hasBudget ? 1 : 0);
-  return { guests, gifts, homeItems, checks, notes, schedules, dayOps, hasBudget, shootOutfits, bgmCount, tripQuotes, totalItems };
+  return { guests, gifts, homeItems, checks, notes, schedules, dayOps, hasBudget, shootOutfits, bgmCount, tripQuotes, attireQuotes, totalItems };
 }
 
 export async function encodeSyncCode(prefs = {}) {

@@ -16,8 +16,8 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-90';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-90';
+} from './ledger.js?v=wedding-features-91';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-91';
 
 export {
   guestListSummary,
@@ -452,9 +452,46 @@ export function collectMasterTimeline({ content = {}, prefs = {}, studio = null,
     done: Boolean(lachmaVendor?.done)
   });
 
+  // 1b. Hanbok & Bespoke Suit recommended milestones
+  const attireCheckSet = new Set(prefs?.attireChecks || []);
+  const suitMeasureDate = shiftIsoDate(shootDate, -45);
+  if (suitMeasureDate) {
+    const suitDone = attireCheckSet.has('att-01') && attireCheckSet.has('att-02');
+    const suitDaysLeft = kstDayDiff(suitMeasureDate, now);
+    push({
+      id: 'master-attire-suit-measure',
+      date: suitMeasureDate,
+      category: '🤵 한복·예복',
+      title: '신랑 맞춤예복 상담·채촌 권장 마감 (촬영 6주 전)',
+      detail: '2027-02-03 라크마 촬영용 맞춤예복 제작·가봉(4~6주) 및 촬영용 대여복 확정 권장',
+      location: '목포·순천 맞춤예복 매장',
+      route: 'attire',
+      subTab: 'suit',
+      done: suitDone,
+      urgent: !suitDone && suitDaysLeft !== null && suitDaysLeft <= 10 && suitDaysLeft >= -7
+    });
+  }
+
   // 2. Wedding ceremony
   const inv = content?.invitation || {};
   if (inv.date && VALID_YMD.test(inv.date)) {
+    const hanbokTourDate = shiftIsoDate(inv.date, -90);
+    if (hanbokTourDate) {
+      const hanbokDone = attireCheckSet.has('att-04') && attireCheckSet.has('att-05');
+      const hanbokDaysLeft = kstDayDiff(hanbokTourDate, now);
+      push({
+        id: 'master-attire-hanbok-tour',
+        date: hanbokTourDate,
+        category: '👘 한복·예복',
+        title: '양가 혼주·웨딩 한복 피팅 투어 권장 시기 (본식 3개월 전)',
+        detail: '순천·목포 생활권별 2~3곳 예약 비교 · 양가 어머님 색감·원단 톤 조율',
+        location: '목포·순천 한복 매장',
+        route: 'attire',
+        subTab: 'hanbok',
+        done: hanbokDone,
+        urgent: !hanbokDone && hanbokDaysLeft !== null && hanbokDaysLeft <= 10 && hanbokDaysLeft >= -7
+      });
+    }
     const names = [inv.partner1, inv.partner2].map(v => (v || '').trim()).filter(Boolean).join(' & ');
     push({
       id: 'master-wedding-day',
@@ -1006,6 +1043,14 @@ export function cashFlowSettlementSummary({ prefs = {}, content = {}, now = new 
 
   const snapPlan = pickPlanAmount('snap');
   const ringsPlan = pickPlanAmount('rings');
+  const attireQuoteVals = Object.values(prefs?.attireQuotes || {});
+  const attireKnownTotals = attireQuoteVals.map(q => q?.total).filter(known);
+  const attireTotalSum = attireKnownTotals.length ? attireKnownTotals.reduce((a, b) => a + b, 0) : null;
+  const attireDepositSum = attireQuoteVals.map(q => q?.deposit).filter(known).reduce((a, b) => a + b, 0);
+  const ringsTotal = ringsPlan.amount !== null ? ringsPlan.amount : attireTotalSum;
+  const ringsBasis = ringsPlan.amount !== null
+    ? (attireDepositSum > 0 ? `${ringsPlan.basis} · 계약금 연동` : ringsPlan.basis)
+    : (attireTotalSum !== null ? `한복·예복 실견적 ${attireKnownTotals.length}곳` : '미입력');
 
   const rawRows = [
     { key: 'venue', label: '🏛️ 웨딩홀 · 식대', total: venueTotal, deposit: venueDeposit, basis: venueBasis },
@@ -1013,7 +1058,7 @@ export function cashFlowSettlementSummary({ prefs = {}, content = {}, now = new 
     { key: 'honeymoon', label: '✈️ 신혼여행 (2인)', total: honeyTotal, deposit: 0, basis: honeyBasis },
     { key: 'living', label: '🏠 혼수 · 가전 · 가구', total: livingTotal, deposit: livingDeposit, basis: livingBasis },
     { key: 'snap', label: '🎥 본식 스냅 · 진행', total: snapPlan.amount, deposit: 0, basis: snapPlan.basis },
-    { key: 'rings', label: '💍 예물 · 예복 · 한복', total: ringsPlan.amount, deposit: 0, basis: ringsPlan.basis }
+    { key: 'rings', label: '💍 예물 · 예복 · 한복', total: ringsTotal, deposit: attireDepositSum, basis: ringsBasis }
   ];
 
   const rows = rawRows.map(r => ({

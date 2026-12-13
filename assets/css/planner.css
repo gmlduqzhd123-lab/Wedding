@@ -3029,6 +3029,15 @@ body.is-dark-theme:not(.is-guest-mode) .button.quiet:hover {
   border-color: var(--green);
   color: var(--green-dark);
 }
+body.is-dark-theme:not(.is-guest-mode) .button.quiet.trip-filter-chip[aria-pressed="true"],
+body.is-dark-theme:not(.is-guest-mode) .button.quiet.trip-filter-chip[aria-selected="true"],
+body.is-dark-theme:not(.is-guest-mode) .button.quiet.trip-filter-chip.is-active,
+body.is-dark-theme:not(.is-guest-mode) .button.quiet.trip-filter-chip.active,
+body.is-dark-theme:not(.is-guest-mode) .tip-categories .button.quiet[aria-pressed="true"] {
+  background: var(--green-solid);
+  border-color: var(--green);
+  color: #ffffff;
+}
 body.is-dark-theme:not(.is-guest-mode) .subtab-btn:hover {
   background: rgba(255, 255, 255, 0.06);
 }
@@ -6389,6 +6398,154 @@ body.has-compare-tray .toast {
   html.is-dark-theme:not(.is-guest-mode) .attire-shop-card.is-compared,
   body.is-dark-theme:not(.is-guest-mode) .attire-shop-card.is-compared {
     border-color: #4a7859;
+  }
+}
+
+/* v91: Attire Quote/Booking/Budget Sync/Tour Chips + Unified Mobile Planner Slim Headers */
+.attire-budget-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--olive-soft);
+  border: 1px solid var(--olive-line);
+}
+.attire-budget-sync-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.attire-budget-sync-copy strong {
+  font-size: 14px;
+  color: var(--green-dark);
+}
+.attire-budget-sync-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.attire-private-quote-box {
+  display: grid;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--olive-soft);
+  border: 1px solid var(--olive-line);
+  color: var(--green-dark);
+}
+.attire-private-quote-box p {
+  margin: 0;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.attire-booking-cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.attire-tour-shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.attire-tour-shop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--olive-line);
+  background: var(--olive-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.attire-tour-shop-chip:hover {
+  border-color: var(--green-solid);
+}
+.attire-compare-quote-cell {
+  display: grid;
+  gap: 2px;
+}
+.attire-compare-table td.is-best-budget {
+  background: var(--olive-soft);
+  color: var(--green-dark);
+}
+
+/* Unified mobile slim headers & compact KPI strips across ceremony/prenatal/tips/studios */
+@media (max-width: 680px) {
+  body:not(.is-guest-mode) .page-header {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+  body:not(.is-guest-mode) .page-header .eyebrow {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+  body:not(.is-guest-mode) .page-header h1 {
+    font-size: clamp(19px, 5vw, 22px);
+    line-height: 1.24;
+  }
+  body:not(.is-guest-mode) .page-header .lead {
+    font-size: 12.8px;
+    line-height: 1.48;
+    margin-top: 4px;
+  }
+  body:not(.is-guest-mode) .prenatal-kpi-strip,
+  body:not(.is-guest-mode) .ledger-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  body:not(.is-guest-mode) .prenatal-kpi-card,
+  body:not(.is-guest-mode) .ledger-kpi-card {
+    padding: 8px 10px;
+    gap: 2px;
+    border-radius: 13px;
+  }
+  body:not(.is-guest-mode) .prenatal-kpi-label {
+    font-size: 11px;
+  }
+  body:not(.is-guest-mode) .prenatal-kpi-val,
+  body:not(.is-guest-mode) .ledger-kpi-card strong {
+    font-size: 14px;
+  }
+  body:not(.is-guest-mode) .subtab-bar {
+    margin-bottom: 10px;
+  }
+  .attire-budget-sync-bar {
+    padding: 10px 12px;
+  }
+}
+
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .attire-budget-sync-bar,
+  body.is-dark-theme:not(.is-guest-mode) .attire-budget-sync-bar,
+  html.is-dark-theme:not(.is-guest-mode) .attire-private-quote-box,
+  body.is-dark-theme:not(.is-guest-mode) .attire-private-quote-box,
+  html.is-dark-theme:not(.is-guest-mode) .attire-tour-shop-chip,
+  body.is-dark-theme:not(.is-guest-mode) .attire-tour-shop-chip,
+  html.is-dark-theme:not(.is-guest-mode) .attire-compare-table td.is-best-budget,
+  body.is-dark-theme:not(.is-guest-mode) .attire-compare-table td.is-best-budget {
+    background: #213026;
+    border-color: #3d5d48;
+    color: #c8edd3;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .attire-budget-sync-copy strong,
+  body.is-dark-theme:not(.is-guest-mode) .attire-budget-sync-copy strong {
+    color: #b7e2c3;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .attire-private-quote-box p,
+  body.is-dark-theme:not(.is-guest-mode) .attire-private-quote-box p {
+    color: #e4e9e5;
   }
 }
 
