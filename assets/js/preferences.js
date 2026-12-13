@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-89';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-90';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -55,6 +55,10 @@ export function validatePreferences(input) {
   if (input.benefitChecks !== undefined) result.benefitChecks = ids(input.benefitChecks);
   if (input.cebuRoadmapChecks !== undefined) result.cebuRoadmapChecks = ids(input.cebuRoadmapChecks);
   if (input.attireFavorites !== undefined) result.attireFavorites = ids(input.attireFavorites);
+  if (input.attireCompare !== undefined) {
+    result.attireCompare = ids(input.attireCompare);
+    if (result.attireCompare.length > 3) throw new Error('한복·예복 비교는 세 곳까지 선택해 주세요.');
+  }
   if (input.attireChecks !== undefined) result.attireChecks = ids(input.attireChecks);
   if (input.benefitNote !== undefined) {
     if (typeof input.benefitNote !== 'string' || input.benefitNote.length > 1000) throw new Error('혼인신고·혜택 개인 메모는 1,000자 이하로 입력해 주세요.');
@@ -544,6 +548,8 @@ export function mergePreferences(currentInput, incomingInput) {
     const list = mergeIdList(cur[key], inc[key], 1000);
     if (list !== undefined) merged[key] = list;
   }
+  const attireCompare = mergeIdList(cur.attireCompare, inc.attireCompare, 3);
+  if (attireCompare !== undefined) merged.attireCompare = attireCompare;
   const mergeTextNote = (prevRaw, nextRaw, maxLen) => {
     const prev = String(prevRaw || '').trim();
     const next = String(nextRaw || '').trim();

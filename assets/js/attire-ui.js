@@ -1,4 +1,4 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-89';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-90';
 
 export const ATTIRE_VERIFIED_ON = '2026-12-13';
 
@@ -591,16 +591,47 @@ export const ATTIRE_TOUR_ROUTES = [
   }
 ];
 
+export const ATTIRE_PAGE_SIZE = 8;
+
+export const ATTIRE_AREA_CLUSTERS = [
+  { id: '순천:조례·왕지', city: '순천', label: '조례·왕지' },
+  { id: '순천:신대', city: '순천', label: '신대' },
+  { id: '순천:중앙·원도심', city: '순천', label: '중앙·원도심' },
+  { id: '순천:연향·팔마', city: '순천', label: '연향·팔마' },
+  { id: '목포:하당·옥암', city: '목포', label: '하당·옥암' },
+  { id: '목포:남악', city: '목포', label: '남악' },
+  { id: '목포:원도심', city: '목포', label: '목포 원도심' }
+];
+
+export function getShopAreaCluster(shop) {
+  if (!shop) return '';
+  const dist = String(shop.district || '');
+  if (shop.city === '순천') {
+    if (/신대|해룡/.test(dist)) return '순천:신대';
+    if (/조례|왕지/.test(dist)) return '순천:조례·왕지';
+    if (/연향|팔마/.test(dist)) return '순천:연향·팔마';
+    return '순천:중앙·원도심';
+  }
+  if (/남악/.test(dist)) return '목포:남악';
+  if (/하당|옥암/.test(dist)) return '목포:하당·옥암';
+  return '목포:원도심';
+}
+
 let attireSubTab = 'all';
 let attireCityFilter = 'all';
+let attireAreaFilter = 'all';
 let attireServiceFilter = 'all'; // 'all' | 'custom' | 'rental'
 let attireFavOnly = false;
 let attireNoteOnly = false;
 let attireSearchQuery = '';
 let attireViewMode = 'cards'; // 'cards' | 'table'
+let attireVisibleLimit = ATTIRE_PAGE_SIZE;
 
 export function setAttireSubTab(tab) {
-  if (['all', 'hanbok', 'suit', 'guide'].includes(tab)) attireSubTab = tab;
+  if (['all', 'hanbok', 'suit', 'guide'].includes(tab)) {
+    attireSubTab = tab;
+    attireVisibleLimit = ATTIRE_PAGE_SIZE;
+  }
 }
 
 export function getAttireSubTab() {
@@ -610,23 +641,28 @@ export function getAttireSubTab() {
 export function focusAttireSearch(query = '') {
   attireSubTab = 'all';
   attireCityFilter = 'all';
+  attireAreaFilter = 'all';
   attireServiceFilter = 'all';
   attireFavOnly = false;
   attireNoteOnly = false;
   attireSearchQuery = String(query || '');
+  attireVisibleLimit = ATTIRE_PAGE_SIZE;
 }
 
 export function resetAttireFilters() {
   attireCityFilter = 'all';
+  attireAreaFilter = 'all';
   attireServiceFilter = 'all';
   attireFavOnly = false;
   attireNoteOnly = false;
   attireSearchQuery = '';
+  attireVisibleLimit = ATTIRE_PAGE_SIZE;
 }
 
 export function filterAttireShops({
   category = 'all',
   city = 'all',
+  area = 'all',
   service = 'all',
   query = '',
   favoritesOnly = false,
@@ -636,11 +672,15 @@ export function filterAttireShops({
   const favSet = new Set(prefs.attireFavorites || []);
   const noteMap = prefs.attireNotes || {};
   const tokens = String(query || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const normalizedArea = area && area !== 'all'
+    ? (ATTIRE_AREA_CLUSTERS.find(c => c.id === area || c.label === area)?.id || area)
+    : 'all';
 
   return ATTIRE_SHOPS.filter(shop => {
     if (category === 'hanbok' && shop.category !== 'hanbok') return false;
     if (category === 'suit' && shop.category !== 'suit') return false;
     if (city !== 'all' && shop.city !== city) return false;
+    if (normalizedArea !== 'all' && getShopAreaCluster(shop) !== normalizedArea) return false;
     if (service === 'custom' && !shop.services.some(s => /맞춤|예복|비스포크/.test(s))) return false;
     if (service === 'rental' && !shop.services.some(s => /대여|촬영한복/.test(s))) return false;
     if (favoritesOnly && !favSet.has(shop.id)) return false;
@@ -697,6 +737,24 @@ function buildFavoritesCopyText(prefs) {
   return lines.join('\n');
 }
 
+function buildCompareCopyText(shops, noteMap = {}) {
+  const lines = [`⚖️ [목포·순천 한복·예복 비교표 (${shops.length}곳)]`, ''];
+  for (const s of shops) {
+    const cat = s.category === 'hanbok' ? '한복' : '양복·예복';
+    const cityTag = s.district === '남악신도시' ? '목포·남악' : s.city;
+    lines.push(`■ ${s.name} (${cityTag} · ${s.district} · ${cat})`);
+    lines.push(`  - 서비스: ${s.services.join(', ')}`);
+    lines.push(`  - 특징: ${s.summary}`);
+    if (s.priceNote) lines.push(`  - 가격 참고: ${s.priceNote}`);
+    lines.push(`  - 주소: ${s.address}`);
+    lines.push(`  - 연락처: ${s.phone || '전화번호 미확인 · 네이버 플레이스 확인'}`);
+    if (noteMap[s.id]?.trim()) lines.push(`  - 내 메모: ${noteMap[s.id].trim()}`);
+    lines.push('');
+  }
+  lines.push(`※ 기준일: ${ATTIRE_VERIFIED_ON} · 방문 전 예약·피팅비·영업시간 확인 권장`);
+  return lines.join('\n');
+}
+
 function buildQuestionsCopyText() {
   return [
     '💬 [목포·순천 한복 · 맞춤예복 방문 상담 필수 질문집]',
@@ -733,10 +791,23 @@ function openShopMemoModal(ctx, shop) {
         saving = true; submit.disabled = true;
         try {
           const latest = ctx.getPrefs();
+          const prevMemo = latest.attireNotes?.[shop.id] || '';
           const nextNotes = { ...(latest.attireNotes || {}) };
           delete nextNotes[shop.id];
           const ok = await ctx.queuePreference(() => ctx.savePrefs({ ...latest, attireNotes: nextNotes }));
-          if (ok) { ctx.closeDialog(); ctx.render(); ctx.toast(`‘${shop.name}’ 메모를 삭제했습니다.`); }
+          if (ok) {
+            ctx.closeDialog();
+            ctx.render();
+            ctx.toast(`‘${shop.name}’ 메모를 삭제했습니다.`, prevMemo ? {
+              undoLabel: '되돌리기',
+              onUndo: () => ctx.queuePreference(async () => {
+                const cur = ctx.getPrefs();
+                const restored = await ctx.savePrefs({ ...cur, attireNotes: { ...(cur.attireNotes || {}), [shop.id]: prevMemo } });
+                if (restored) { ctx.render(); ctx.toast(`‘${shop.name}’ 메모를 복구했습니다.`); }
+                return restored;
+              })
+            } : false);
+          }
         } finally { saving = false; submit.disabled = false; }
       }, 'button quiet') : null,
       button('취소', () => ctx.requestClose(), 'button quiet'),
@@ -762,6 +833,65 @@ function openShopMemoModal(ctx, shop) {
   }
 }
 
+function openAttireCompareModal(ctx, compareShops, onRemove, onClear) {
+  const noteMap = ctx.getPrefs().attireNotes || {};
+  const rows = [
+    ['지역 · 생활권', s => `${s.district === '남악신도시' ? '목포·남악' : s.city} · ${s.district}`],
+    ['분류', s => (s.category === 'hanbok' ? '👘 한복 (웨딩·혼주)' : '🤵 양복·맞춤예복')],
+    ['취급 서비스', s => s.services.join(' · ')],
+    ['특징 요약', s => s.summary],
+    ['가격·조건 참고', s => s.priceNote || '공개 가격표 없음 (방문·전화 문의)'],
+    ['운영·예약 참고', s => s.hoursNote || '방문 전 예약·휴무 확인 권장'],
+    ['주소', s => E('div', { class: 'attire-compare-addr' },
+      E('span', {}, s.address),
+      button('복사', () => ctx.copyVenueAddress(s.address, `${s.name} 주소`), 'text-button attire-inline-copy'))],
+    ['연락처', s => s.phone
+      ? E('a', { href: `tel:${s.phone.replace(/[^0-9+]/g, '')}`, class: 'attire-phone-link' }, s.phone)
+      : E('span', { class: 'muted' }, s.phoneNote || '전화번호 미확인 · 플레이스 확인')],
+    ['내 상담 메모', s => noteMap[s.id]?.trim()
+      ? E('span', {}, noteMap[s.id].trim())
+      : E('span', { class: 'muted' }, '기록 없음')],
+    ['바로가기', s => E('div', { class: 'attire-compare-links' },
+      externalLink('네이버 지도 ↗', naverMapUrl(s), 'text-button'),
+      externalLink('카카오맵 ↗', kakaoMapUrl(s), 'text-button'),
+      s.website ? externalLink('홈페이지 ↗', s.website, 'text-button') : null,
+      s.kakao ? externalLink('카톡 ↗', s.kakao, 'text-button') : null)]
+  ];
+
+  const body = E('div', { class: 'attire-compare-modal' },
+    E('p', { class: 'small muted' }, '선택한 매장의 위치·서비스·연락처·상담 메모를 한눈에 비교합니다. 같은 생활권 매장을 묶어 반나절 투어로 예약해 보세요.'),
+    E('div', { class: 'attire-table-wrap' },
+      E('table', { class: 'attire-compare-table' },
+        E('thead', {},
+          E('tr', {},
+            E('th', { scope: 'col' }, '항목'),
+            ...compareShops.map(s => E('th', { scope: 'col', 'data-compare-col': s.id },
+              E('div', { class: 'attire-compare-col-head' },
+                E('strong', {}, s.name),
+                E('button', {
+                  type: 'button',
+                  class: 'text-button small',
+                  'aria-label': `${s.name} 비교함에서 빼기`,
+                  onclick: () => {
+                    onRemove(s.id);
+                    ctx.closeDialog();
+                  }
+                }, '✕ 빼기')))))),
+        E('tbody', {},
+          rows.map(([label, getter]) => E('tr', {},
+            E('th', { scope: 'row' }, label),
+            ...compareShops.map(s => {
+              const val = getter(s);
+              return E('td', { class: 'small' }, val);
+            })))))),
+    E('div', { class: 'form-actions' },
+      button('📋 비교표 텍스트 복사', () => ctx.copyTextToClipboard(buildCompareCopyText(compareShops, noteMap), '한복·예복 비교표를 복사했습니다.', '한복·예복 비교표 복사'), 'button quiet'),
+      button('비교함 비우기', () => { ctx.closeDialog(); onClear(); }, 'button quiet'),
+      button('닫기', () => ctx.closeDialog(), 'button')));
+
+  ctx.showDialog(`⚖️ 한복 · 예복 나란히 비교 (${compareShops.length}/3)`, body);
+}
+
 export function renderAttire(ctx) {
   if (ctx.isGuestMode()) {
     return ctx.guestRestrictedView(
@@ -776,6 +906,9 @@ export function renderAttire(ctx) {
 
   const prefs = ctx.getPrefs();
   const favSet = new Set(prefs.attireFavorites || []);
+  const compareIds = (prefs.attireCompare || []).filter(id => ATTIRE_SHOPS.some(s => s.id === id)).slice(0, 3);
+  const compareSet = new Set(compareIds);
+  const compareShops = compareIds.map(id => ATTIRE_SHOPS.find(s => s.id === id)).filter(Boolean);
   const noteMap = prefs.attireNotes || {};
   const checkSet = new Set(prefs.attireChecks || []);
 
@@ -787,6 +920,9 @@ export function renderAttire(ctx) {
   const checkDone = ATTIRE_CHECK_ITEMS.filter(([id]) => checkSet.has(id)).length;
   const checkTotal = ATTIRE_CHECK_ITEMS.length;
 
+  const showCompareTray = attireSubTab !== 'guide' && compareShops.length > 0;
+  document.body.classList.toggle('has-compare-tray', showCompareTray);
+
   const switchSubTab = nextTab => {
     setAttireSubTab(nextTab);
     if (ctx.setSubTabHash) ctx.setSubTabHash('attire', nextTab);
@@ -795,44 +931,138 @@ export function renderAttire(ctx) {
   };
 
   const toggleFav = shopId => {
+    const shop = ATTIRE_SHOPS.find(s => s.id === shopId);
     ctx.queuePreference(async () => {
       const latest = ctx.getPrefs();
       const set = new Set(latest.attireFavorites || []);
-      if (set.has(shopId)) set.delete(shopId); else set.add(shopId);
+      const wasFav = set.has(shopId);
+      if (wasFav) set.delete(shopId); else set.add(shopId);
       const ok = await ctx.savePrefs({ ...latest, attireFavorites: [...set] });
-      if (ok && ctx.currentRoute() === 'attire') ctx.render();
+      if (ok && ctx.currentRoute() === 'attire') {
+        ctx.render();
+        if (wasFav) {
+          ctx.toast(`‘${shop?.name || '업체'}’ 관심 표시를 해제했습니다.`, {
+            undoLabel: '되돌리기',
+            onUndo: () => ctx.queuePreference(async () => {
+              const cur = ctx.getPrefs();
+              const restoredSet = new Set(cur.attireFavorites || []);
+              restoredSet.add(shopId);
+              const restored = await ctx.savePrefs({ ...cur, attireFavorites: [...restoredSet] });
+              if (restored && ctx.currentRoute() === 'attire') {
+                ctx.render();
+                ctx.toast(`‘${shop?.name || '업체'}’ 관심 표시를 복구했습니다.`);
+              }
+              return restored;
+            })
+          });
+        }
+      }
+      return ok;
+    });
+  };
+
+  const toggleCompare = shopId => {
+    const shop = ATTIRE_SHOPS.find(s => s.id === shopId);
+    ctx.queuePreference(async () => {
+      const latest = ctx.getPrefs();
+      const cur = (latest.attireCompare || []).filter(id => ATTIRE_SHOPS.some(s => s.id === id));
+      const exists = cur.includes(shopId);
+      if (!exists && cur.length >= 3) {
+        ctx.toast('비교함은 최대 3곳까지 담을 수 있습니다. 기존 1곳을 뺀 뒤 추가해 주세요.', true);
+        return false;
+      }
+      const next = exists ? cur.filter(id => id !== shopId) : [...cur, shopId];
+      const ok = await ctx.savePrefs({ ...latest, attireCompare: next });
+      if (ok && ctx.currentRoute() === 'attire') {
+        ctx.render();
+        if (exists) {
+          ctx.toast(`‘${shop?.name || '업체'}’을(를) 비교함에서 뺐습니다.`, {
+            undoLabel: '되돌리기',
+            onUndo: () => ctx.queuePreference(async () => {
+              const curPrefs = ctx.getPrefs();
+              const curList = (curPrefs.attireCompare || []).filter(id => id !== shopId).slice(0, 2);
+              const restored = await ctx.savePrefs({ ...curPrefs, attireCompare: [...curList, shopId] });
+              if (restored && ctx.currentRoute() === 'attire') ctx.render();
+              return restored;
+            })
+          });
+        } else {
+          ctx.toast(`‘${shop?.name || '업체'}’을(를) 비교함에 담았습니다 (${next.length}/3).`);
+        }
+      }
+      return ok;
+    });
+  };
+
+  const clearCompare = () => {
+    ctx.queuePreference(async () => {
+      const latest = ctx.getPrefs();
+      const prev = [...(latest.attireCompare || [])];
+      if (!prev.length) return true;
+      const ok = await ctx.savePrefs({ ...latest, attireCompare: [] });
+      if (ok && ctx.currentRoute() === 'attire') {
+        ctx.render();
+        ctx.toast('한복·예복 비교함을 비웠습니다.', {
+          undoLabel: '되돌리기',
+          onUndo: () => ctx.queuePreference(async () => {
+            const cur = ctx.getPrefs();
+            const restored = await ctx.savePrefs({ ...cur, attireCompare: prev.slice(0, 3) });
+            if (restored && ctx.currentRoute() === 'attire') {
+              ctx.render();
+              ctx.toast(`비교함 ${prev.length}곳을 복구했습니다.`);
+            }
+            return restored;
+          })
+        });
+      }
       return ok;
     });
   };
 
   const toggleCheck = (cid, checked) => {
+    const checkItem = ATTIRE_CHECK_ITEMS.find(([id]) => id === cid);
     ctx.queuePreference(async () => {
       const latest = ctx.getPrefs();
       const set = new Set(latest.attireChecks || []);
       if (checked) set.add(cid); else set.delete(cid);
       const ok = await ctx.savePrefs({ ...latest, attireChecks: [...set] });
-      if (ok && ctx.currentRoute() === 'attire') ctx.render();
+      if (ok && ctx.currentRoute() === 'attire') {
+        ctx.render();
+        if (!checked) {
+          ctx.toast(`‘${checkItem?.[2] || '준비 항목'}’ 체크를 해제했습니다.`, {
+            undoLabel: '되돌리기',
+            onUndo: () => ctx.queuePreference(async () => {
+              const cur = ctx.getPrefs();
+              const restoredSet = new Set(cur.attireChecks || []);
+              restoredSet.add(cid);
+              const restored = await ctx.savePrefs({ ...cur, attireChecks: [...restoredSet] });
+              if (restored && ctx.currentRoute() === 'attire') ctx.render();
+              return restored;
+            })
+          });
+        }
+      }
       return ok;
     });
   };
 
-  const kpiStrip = E('section', { class: 'prenatal-kpi-strip', 'aria-label': '목포·순천 한복 및 양복 현황 요약' },
+  const kpiStrip = E('section', { class: 'prenatal-kpi-strip attire-kpi-strip', 'aria-label': '목포·순천 한복 및 양복 현황 요약' },
     E('article', { class: 'prenatal-kpi-card is-primary' },
-      E('span', { class: 'prenatal-kpi-label' }, '📍 목포·순천 등록 업체'),
+      E('span', { class: 'prenatal-kpi-label' }, '📍 등록 업체'),
       E('strong', { class: 'prenatal-kpi-val' }, `총 ${totalCount}곳`),
-      E('span', { class: 'small muted' }, `순천 ${suncheonTotal}곳 · 목포/남악 ${mokpoTotal}곳`)),
+      E('span', { class: 'small muted' }, `순천 ${suncheonTotal} · 목포/남악 ${mokpoTotal}`)),
     E('article', { class: 'prenatal-kpi-card' },
       E('span', { class: 'prenatal-kpi-label' }, '👘 웨딩·혼주 한복'),
       E('strong', { class: 'prenatal-kpi-val' }, `${hanbokCount}곳`),
-      E('span', { class: 'small muted' }, '순천 10곳 · 목포/남악 6곳')),
+      E('span', { class: 'small muted' }, '순천 10 · 목포/남악 6')),
     E('article', { class: 'prenatal-kpi-card' },
       E('span', { class: 'prenatal-kpi-label' }, '🤵 양복·맞춤예복'),
       E('strong', { class: 'prenatal-kpi-val' }, `${suitCount}곳`),
-      E('span', { class: 'small muted' }, '순천 6곳 · 목포/남악 7곳')),
+      E('span', { class: 'small muted' }, '순천 6 · 목포/남악 7')),
     E('article', { class: 'prenatal-kpi-card' },
-      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 준비 체크'),
-      E('strong', { class: 'prenatal-kpi-val' }, `관심 ${favSet.size} · ${checkDone}/${checkTotal}`),
-      E('span', { class: 'small muted' }, `상담 메모 ${Object.keys(noteMap).length}곳 기록됨`)));
+      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 비교 · 체크'),
+      E('strong', { class: 'prenatal-kpi-val' }, `관심 ${favSet.size} · 비교 ${compareShops.length}/3`),
+      E('span', { class: 'small muted' }, `체크 ${checkDone}/${checkTotal} · 메모 ${Object.keys(noteMap).length}`)));
 
   const subTabBar = enhanceTablistKeyboard(E('div', { class: 'subtab-bar prenatal-subtabs', role: 'tablist', 'aria-label': '한복·예복 세부 메뉴' },
     [
@@ -851,15 +1081,17 @@ export function renderAttire(ctx) {
 
   const renderShopCard = shop => {
     const isFav = favSet.has(shop.id);
+    const isCompared = compareSet.has(shop.id);
     const memo = (noteMap[shop.id] || '').trim();
     const isHanbok = shop.category === 'hanbok';
     const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
     const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
 
     return E('article', {
-      class: 'attire-shop-card' + (isFav ? ' is-fav' : '') + (isHanbok ? ' is-hanbok' : ' is-suit'),
+      class: 'attire-shop-card' + (isFav ? ' is-fav' : '') + (isCompared ? ' is-compared' : '') + (isHanbok ? ' is-hanbok' : ' is-suit'),
       'data-attire-id': shop.id,
       'data-attire-city': shop.city,
+      'data-attire-area': getShopAreaCluster(shop),
       'data-attire-cat': shop.category
     },
       E('div', { class: 'attire-card-top' },
@@ -867,13 +1099,22 @@ export function renderAttire(ctx) {
           E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
           E('span', { class: `attire-cat-pill is-${shop.category}` }, isHanbok ? '👘 한복' : '🤵 양복·예복'),
           E('span', { class: 'spec-chip' }, shop.district)),
-        E('button', {
-          type: 'button',
-          class: 'attire-fav-btn' + (isFav ? ' is-active' : ''),
-          'aria-pressed': String(isFav),
-          'aria-label': `${shop.name} 관심 업체 ${isFav ? '해제' : '저장'}`,
-          onclick: () => toggleFav(shop.id)
-        }, isFav ? '♥ 관심' : '♡ 관심')),
+        E('div', { class: 'attire-card-top-actions' },
+          E('button', {
+            type: 'button',
+            class: 'attire-compare-btn' + (isCompared ? ' is-active' : ''),
+            'data-attire-compare': shop.id,
+            'aria-pressed': String(isCompared),
+            'aria-label': `${shop.name} 비교함 ${isCompared ? '빼기' : '담기'}`,
+            onclick: () => toggleCompare(shop.id)
+          }, isCompared ? '⚖️ 비교 중' : '⚖️ 비교'),
+          E('button', {
+            type: 'button',
+            class: 'attire-fav-btn' + (isFav ? ' is-active' : ''),
+            'aria-pressed': String(isFav),
+            'aria-label': `${shop.name} 관심 업체 ${isFav ? '해제' : '저장'}`,
+            onclick: () => toggleFav(shop.id)
+          }, isFav ? '♥ 관심' : '♡ 관심'))),
       E('div', { class: 'attire-card-title-row' },
         E('h3', {}, shop.name),
         E('div', { class: 'attire-service-tags' },
@@ -914,7 +1155,7 @@ export function renderAttire(ctx) {
       E('table', { class: 'attire-table' },
         E('thead', {},
           E('tr', {},
-            E('th', {}, '관심'),
+            E('th', {}, '관심 · 비교'),
             E('th', {}, '지역 · 분류'),
             E('th', {}, '업체명 · 서비스'),
             E('th', {}, '주소'),
@@ -923,16 +1164,27 @@ export function renderAttire(ctx) {
         E('tbody', {},
           shops.map(shop => {
             const isFav = favSet.has(shop.id);
+            const isCompared = compareSet.has(shop.id);
             const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
             const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
-            return E('tr', { 'data-attire-id': shop.id, class: isFav ? 'is-fav' : '' },
-              E('td', {}, E('button', {
-                type: 'button',
-                class: 'attire-fav-btn is-compact' + (isFav ? ' is-active' : ''),
-                'aria-pressed': String(isFav),
-                'aria-label': `${shop.name} 관심 토글`,
-                onclick: () => toggleFav(shop.id)
-              }, isFav ? '♥' : '♡')),
+            return E('tr', { 'data-attire-id': shop.id, class: (isFav ? 'is-fav' : '') + (isCompared ? ' is-compared' : '') },
+              E('td', {},
+                E('div', { class: 'attire-table-toggles' },
+                  E('button', {
+                    type: 'button',
+                    class: 'attire-fav-btn is-compact' + (isFav ? ' is-active' : ''),
+                    'aria-pressed': String(isFav),
+                    'aria-label': `${shop.name} 관심 토글`,
+                    onclick: () => toggleFav(shop.id)
+                  }, isFav ? '♥' : '♡'),
+                  E('button', {
+                    type: 'button',
+                    class: 'attire-compare-btn is-compact' + (isCompared ? ' is-active' : ''),
+                    'data-attire-compare': shop.id,
+                    'aria-pressed': String(isCompared),
+                    'aria-label': `${shop.name} 비교함 토글`,
+                    onclick: () => toggleCompare(shop.id)
+                  }, isCompared ? '⚖️✓' : '⚖️'))),
               E('td', {},
                 E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
                 ' ',
@@ -1019,6 +1271,15 @@ export function renderAttire(ctx) {
     const catPool = ATTIRE_SHOPS.filter(s => activeCategory === 'all' || s.category === activeCategory);
     const scInCat = catPool.filter(s => s.city === '순천').length;
     const mpInCat = catPool.filter(s => s.city === '목포').length;
+    const cityPool = attireCityFilter === 'all' ? catPool : catPool.filter(s => s.city === attireCityFilter);
+
+    const visibleClusters = ATTIRE_AREA_CLUSTERS
+      .filter(c => attireCityFilter === 'all' || c.city === attireCityFilter)
+      .map(c => ({ ...c, count: cityPool.filter(s => getShopAreaCluster(s) === c.id).length }))
+      .filter(c => c.count > 0);
+    if (attireAreaFilter !== 'all' && !visibleClusters.some(c => c.id === attireAreaFilter)) {
+      attireAreaFilter = 'all';
+    }
 
     const resultsWrap = E('div', { class: 'attire-results-wrap', id: 'attire-results-wrap' });
     const statusLine = E('p', { class: 'small muted attire-result-count', 'aria-live': 'polite' });
@@ -1027,22 +1288,25 @@ export function renderAttire(ctx) {
       const filtered = filterAttireShops({
         category: activeCategory,
         city: attireCityFilter,
+        area: attireAreaFilter,
         service: attireServiceFilter,
         query: attireSearchQuery,
         favoritesOnly: attireFavOnly,
         notesOnly: attireNoteOnly,
         prefs
       });
+      const activeAreaLabel = ATTIRE_AREA_CLUSTERS.find(c => c.id === attireAreaFilter)?.label || '';
       const activeFilters = [
         attireCityFilter !== 'all' ? (attireCityFilter === '목포' ? '목포·남악' : attireCityFilter) : '',
+        activeAreaLabel ? `생활권 ${activeAreaLabel}` : '',
         attireServiceFilter === 'custom' ? '맞춤·예복' : attireServiceFilter === 'rental' ? '대여 가능' : '',
         attireFavOnly ? '관심만' : '',
         attireNoteOnly ? '메모 있음' : '',
         attireSearchQuery.trim() ? `검색 “${attireSearchQuery.trim()}”` : ''
       ].filter(Boolean);
-      statusLine.textContent = `표시 중 ${filtered.length}곳 / 현재 탭 ${catPool.length}곳${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`;
 
       if (!filtered.length) {
+        statusLine.textContent = `표시 중 0곳 / 현재 탭 ${catPool.length}곳${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`;
         resultsWrap.replaceChildren(
           E('div', { class: 'empty-state attire-empty' },
             E('span', { class: 'empty-mark', 'aria-hidden': 'true' }, '👘'),
@@ -1052,10 +1316,40 @@ export function renderAttire(ctx) {
         return;
       }
       if (attireViewMode === 'table') {
+        statusLine.textContent = `표시 중 ${filtered.length}곳 / 현재 탭 ${catPool.length}곳${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`;
         resultsWrap.replaceChildren(renderTable(filtered));
-      } else {
-        resultsWrap.replaceChildren(E('div', { class: 'attire-shop-grid' }, filtered.map(renderShopCard)));
+        return;
       }
+
+      const searching = Boolean(attireSearchQuery.trim());
+      const shown = searching ? filtered : filtered.slice(0, attireVisibleLimit);
+      const remaining = filtered.length - shown.length;
+      statusLine.textContent = remaining > 0
+        ? `표시 중 ${shown.length}곳 / 일치 ${filtered.length}곳 (현재 탭 ${catPool.length}곳)${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`
+        : `표시 중 ${filtered.length}곳 / 현재 탭 ${catPool.length}곳${activeFilters.length ? ` · 조건: ${activeFilters.join(', ')}` : ''}`;
+
+      const nodes = [E('div', { class: 'attire-shop-grid' }, shown.map(renderShopCard))];
+      if (!searching && remaining > 0) {
+        const nextStep = Math.min(ATTIRE_PAGE_SIZE, remaining);
+        nodes.push(E('div', { class: 'attire-load-more-bar' },
+          button(`더 보기 (+${nextStep}곳 · 남은 ${remaining}곳)`, () => {
+            attireVisibleLimit += ATTIRE_PAGE_SIZE;
+            drawResults();
+          }, 'button'),
+          button(`전체 ${filtered.length}곳 펼치기`, () => {
+            attireVisibleLimit = filtered.length;
+            drawResults();
+          }, 'button quiet')));
+      } else if (!searching && filtered.length > ATTIRE_PAGE_SIZE) {
+        nodes.push(E('div', { class: 'attire-load-more-bar is-expanded' },
+          E('span', { class: 'small muted' }, `전체 ${filtered.length}곳을 모두 보고 있어요.`),
+          button(`처음 ${ATTIRE_PAGE_SIZE}곳만 접어 보기`, () => {
+            attireVisibleLimit = ATTIRE_PAGE_SIZE;
+            drawResults();
+            document.querySelector('.attire-controls-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 'text-button')));
+      }
+      resultsWrap.replaceChildren(...nodes);
     };
 
     const searchInput = E('input', {
@@ -1071,30 +1365,44 @@ export function renderAttire(ctx) {
       drawResults();
     });
 
-    const filterChip = (label, active, onClick) => E('button', {
+    const filterChip = (label, active, onClick, attrs = {}) => E('button', {
       type: 'button',
-      class: 'trip-filter-chip' + (active ? ' is-active' : ''),
+      class: 'button quiet trip-filter-chip' + (active ? ' is-active' : ''),
       'aria-pressed': String(active),
-      onclick: onClick
+      onclick: onClick,
+      ...attrs
     }, label);
 
-    const hasFilter = attireCityFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || Boolean(attireSearchQuery.trim());
+    const hasFilter = attireCityFilter !== 'all' || attireAreaFilter !== 'all' || attireServiceFilter !== 'all' || attireFavOnly || attireNoteOnly || Boolean(attireSearchQuery.trim());
 
-    const controls = E('section', { class: 'attire-controls-bar', 'aria-label': '한복·예복 검색 및 필터' },
+    const controls = E('section', { class: 'attire-controls-bar is-sticky-toolbar', 'aria-label': '한복·예복 검색 및 필터' },
       E('div', { class: 'attire-controls-row' },
         E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '지역 필터' },
-          filterChip(`전체 지역 (${catPool.length})`, attireCityFilter === 'all', () => { attireCityFilter = 'all'; ctx.render(); }),
-          filterChip(`순천 (${scInCat})`, attireCityFilter === '순천', () => { attireCityFilter = '순천'; ctx.render(); }),
-          filterChip(`목포·남악 (${mpInCat})`, attireCityFilter === '목포', () => { attireCityFilter = '목포'; ctx.render(); })),
+          filterChip(`전체 지역 (${catPool.length})`, attireCityFilter === 'all', () => { attireCityFilter = 'all'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip(`순천 (${scInCat})`, attireCityFilter === '순천', () => { attireCityFilter = '순천'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip(`목포·남악 (${mpInCat})`, attireCityFilter === '목포', () => { attireCityFilter = '목포'; attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); })),
         E('div', { class: 'attire-view-toggle', role: 'group', 'aria-label': '보기 방식' },
-          filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; drawResults(); ctx.render(); }),
-          filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; drawResults(); ctx.render(); }))),
+          filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; ctx.render(); }),
+          filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; ctx.render(); }))),
+      E('div', { class: 'attire-area-row', role: 'group', 'aria-label': '생활권 빠른 필터' },
+        E('span', { class: 'small muted attire-area-label' }, '📍 생활권'),
+        filterChip('전체', attireAreaFilter === 'all', () => { attireAreaFilter = 'all'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }, { 'data-attire-area': 'all' }),
+        ...visibleClusters.map(c => filterChip(
+          `${c.label} (${c.count})`,
+          attireAreaFilter === c.id,
+          () => {
+            attireAreaFilter = attireAreaFilter === c.id ? 'all' : c.id;
+            attireVisibleLimit = ATTIRE_PAGE_SIZE;
+            ctx.render();
+          },
+          { 'data-attire-area': c.id, 'data-attire-area-label': c.label }
+        ))),
       E('div', { class: 'attire-controls-row' },
         E('div', { class: 'attire-chip-group', role: 'group', 'aria-label': '서비스 및 개인 필터' },
-          filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; ctx.render(); }),
-          filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; ctx.render(); }),
-          filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; ctx.render(); }),
-          filterChip(`📝 메모 있음 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; ctx.render(); }),
+          filterChip('맞춤·예복', attireServiceFilter === 'custom', () => { attireServiceFilter = attireServiceFilter === 'custom' ? 'all' : 'custom'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip('대여 가능', attireServiceFilter === 'rental', () => { attireServiceFilter = attireServiceFilter === 'rental' ? 'all' : 'rental'; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip(`♥ 관심만 (${favSet.size})`, attireFavOnly, () => { attireFavOnly = !attireFavOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
+          filterChip(`📝 메모 있음 (${Object.keys(noteMap).length})`, attireNoteOnly, () => { attireNoteOnly = !attireNoteOnly; attireVisibleLimit = ATTIRE_PAGE_SIZE; ctx.render(); }),
           hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
         searchInput),
       statusLine);
@@ -1106,20 +1414,43 @@ export function renderAttire(ctx) {
       resultsWrap,
       E('div', { class: 'prenatal-sources-box attire-disclaimer-box' },
         E('strong', { class: 'small' }, `ℹ️ 공개 정보 기준일: ${ATTIRE_VERIFIED_ON} · 방문 전 전화·플레이스 확인 권장`),
-        E('p', { class: 'small muted' }, '남악신도시 매장(단한복 목포점, 루쏘소 목포남악점)은 행정구역상 무안군 삼향읍이지만 목포 생활권으로 함께 분류했습니다. 관심 표시(♡)와 상담 메모는 이 기기 브라우저(wedding:v1:preferences)에만 개인 보관됩니다.')));
+        E('p', { class: 'small muted' }, '남악신도시 매장(단한복 목포점, 루쏘소 목포남악점)은 행정구역상 무안군 삼향읍이지만 목포 생활권으로 함께 분류했습니다. 관심 표시(♡), 비교함(⚖️), 상담 메모는 이 기기 브라우저(wedding:v1:preferences)에만 개인 보관됩니다.')));
   }
 
+  const compareTray = showCompareTray ? E('aside', {
+    class: 'compare-floating-tray attire-compare-tray',
+    role: 'region',
+    'aria-label': '한복·예복 비교함'
+  },
+    E('div', { class: 'compare-tray-info' },
+      E('strong', { class: 'compare-tray-title' }, `⚖️ 비교함 (${compareShops.length}/3)`),
+      E('div', { class: 'compare-tray-chips' },
+        compareShops.map(s => E('span', { class: 'compare-tray-chip' },
+          s.name,
+          E('button', {
+            type: 'button',
+            'aria-label': `${s.name} 비교함에서 제거`,
+            onclick: () => toggleCompare(s.id)
+          }, '×'))))),
+    E('div', { class: 'compare-tray-actions' },
+      button('⚖️ 나란히 비교 보기', () => openAttireCompareModal(ctx, compareShops, toggleCompare, clearCompare), 'button small-copy-btn'),
+      button('비우기', clearCompare, 'button quiet small-copy-btn'))) : null;
+
+  const header = ctx.pageHeader(
+    '목포 · 순천 한복 & 양복·예복',
+    `순천 ${suncheonTotal}곳 · 목포·남악 ${mokpoTotal}곳, 총 ${totalCount}곳을 생활권별로 비교하고 관심·상담 메모·최대 3곳 나란히 비교를 관리해요.`,
+    E('div', { class: 'page-actions' },
+      button(favSet.size ? `📋 관심 업체 ${favSet.size}곳 복사` : '📋 업체 목록 복사', () => ctx.copyTextToClipboard(buildFavoritesCopyText(ctx.getPrefs()), '한복·예복 업체 요약을 복사했습니다.', '한복·예복 업체 복사'), 'button quiet'),
+      button('💬 상담 질문집 복사', () => ctx.copyTextToClipboard(buildQuestionsCopyText(), '한복·예복 상담 질문집을 복사했습니다.', '상담 질문집 복사'), 'button quiet')),
+    'HANBOK & SUIT'
+  );
+  header.classList.add('attire-slim-header');
+
   return [
-    ctx.pageHeader(
-      '목포 · 순천 한복 & 양복·예복',
-      `순천 ${suncheonTotal}곳(한복 10 · 양복 6)과 목포·남악 ${mokpoTotal}곳(한복 6 · 양복 7), 총 ${totalCount}곳의 한복·맞춤예복 매장을 한눈에 비교하고 관심 업체·상담 메모·준비 체크리스트를 관리하세요.`,
-      E('div', { class: 'page-actions' },
-        button(favSet.size ? `📋 관심 업체 ${favSet.size}곳 복사` : '📋 업체 목록 복사', () => ctx.copyTextToClipboard(buildFavoritesCopyText(ctx.getPrefs()), '한복·예복 업체 요약을 복사했습니다.', '한복·예복 업체 복사'), 'button quiet'),
-        button('💬 상담 질문집 복사', () => ctx.copyTextToClipboard(buildQuestionsCopyText(), '한복·예복 상담 질문집을 복사했습니다.', '상담 질문집 복사'), 'button quiet')),
-      'HANBOK & SUIT'
-    ),
+    header,
     kpiStrip,
     subTabBar,
-    bodyPanel
+    bodyPanel,
+    compareTray
   ];
 }

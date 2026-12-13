@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-89';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-89';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-89';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-89';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-89';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-90';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-90';
+import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-90';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-90';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-90';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-89';
+} from './planning.js?v=wedding-features-90';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -365,6 +365,11 @@ export function renderHomeDashboard(ctx) {
         E('p', { class: 'small muted' }, shootSched ? `🗓️ ${shootSched.date} (${shootSched.weekday}) ${shootSched.time} (${weddingDday(shootSched.date)})${totalPrepCount ? ` · 준비물 ${donePrepCount}/${totalPrepCount}` : ''}${hasLachmaMemo ? ' · 메모 있음' : ''}` : '광주 남구 중앙로 117 · 공식 촬영 가이드'),
         linkButton('라크마 촬영 안내 보기 →', '#/studios', true)),
       E('article', { class: 'dashboard-card' },
+        E('span', { class: 'small muted' }, '👘 한복 · 맞춤예복'),
+        E('strong', {}, `목포·순천 29곳${(prefs.attireFavorites || []).length ? ` · 관심 ${(prefs.attireFavorites || []).length}곳` : ''}`),
+        E('p', { class: 'small muted' }, `순천 16곳 · 목포/남악 13곳 · 준비 체크 ${(prefs.attireChecks || []).length}/10${Object.keys(prefs.attireNotes || {}).length ? ` · 메모 ${Object.keys(prefs.attireNotes || {}).length}곳` : ''}`),
+        linkButton('한복·예복 비교 보기 →', '#/attire', true)),
+      E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
         E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),
         E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06(일)~06.11(금) · ${cebuTrips.length || content.honeymoon.length}개 패키지 · 관심 ${tripFavCount}곳`),
@@ -377,11 +382,16 @@ export function renderHomeDashboard(ctx) {
         giftSummary.totalRecords ? E('p', { class: 'small muted' }, `💌 축의금 장부: ${giftSummary.totalRecords}건 · ${won(giftSummary.totalAmount)} · 식권 ${giftSummary.totalMealTickets}매`) : (!hSum.totalCount && bHas ? E('p', { class: 'small muted' }, `미입력: 목표 ${budget.planned.missing}개 · 실제·견적 ${budget.actual.missing}개`) : null),
         button('예산 계산기 이동 →', () => ctx.navigateToRoute('tips', 'budget'), 'button quiet')),
       E('article', { class: 'dashboard-card' },
-        E('span', { class: 'small muted' }, '✅ 다음 할 일 & 하객 현황'),
+        E('span', { class: 'small muted' }, '💍 본식 식순 · 하객·당일 운영'),
+        E('strong', {}, gSummary.totalRecords ? `하객 ${gSummary.totalRecords}건 · 참석 ${gSummary.attendingHeadcount}명` : '순천아모르 12단계 주례 없는 식순'),
+        E('p', { class: 'small muted' }, gSummary.totalRecords ? `불참 제외 예상 ${gSummary.possibleHeadcount}명 · 발송 ${gSummary.sentCount}/${gSummary.totalRecords}` : `본식 체크 ${(prefs.ceremonyChecks || []).length}/${CEREMONY_PREP_ITEMS.length} · BGM ${Object.values(prefs.ceremonyBgm || {}).filter(v => v?.ready).length}/9곡 준비`),
+        button('본식 식순·하객 이동 →', () => ctx.navigateToRoute('ceremony', gSummary.totalRecords ? 'guests' : 'rundown'), 'button quiet')),
+      E('article', { class: 'dashboard-card' },
+        E('span', { class: 'small muted' }, '✅ 다음 할 일 & 일정'),
         E('strong', {}, nextItem ? nextItem.label : '모든 할 일 완료 🎉'),
         nextVendor ? E('p', { class: 'small' }, `📅 다가오는 일정: ${nextVendor.name}${nextVendor.date ? ` (${nextVendor.date} · ${weddingDday(nextVendor.date)})` : ''}`) : null,
-        gSummary.totalRecords ? E('p', { class: 'small muted' }, `👥 하객 ${gSummary.totalRecords}건 · 참석 ${gSummary.attendingHeadcount}명 (예상 ${gSummary.possibleHeadcount}명 · 발송 ${gSummary.sentCount}/${gSummary.totalRecords})`) : E('p', { class: 'small muted' }, `체크리스트 전체 ${allItems.length}개 중 ${doneCount}개 완료 (${Math.round((doneCount / allItems.length) * 100)}%)`),
-        gSummary.totalRecords ? button('하객 명단 이동 →', () => ctx.navigateToRoute('ceremony', 'guests'), 'button quiet') : button('체크리스트 보기 ↓', () => $('#home-checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'button quiet'))));
+        E('p', { class: 'small muted' }, `체크리스트 전체 ${allItems.length}개 중 ${doneCount}개 완료 (${Math.round((doneCount / allItems.length) * 100)}%)`),
+        button('체크리스트 보기 ↓', () => $('#home-checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'button quiet'))));
 }
 
 export function renderHomeMasterTimeline(ctx) {

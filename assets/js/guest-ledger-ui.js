@@ -1,8 +1,8 @@
-import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-89';
-import { formatDate } from './content.js?v=wedding-features-89';
-import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES, savePreferenceRollback } from './preferences.js?v=wedding-features-89';
-import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-89';
-import { renderSideRatioBar } from './charts.js?v=wedding-features-89';
+import { E, button, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-90';
+import { formatDate } from './content.js?v=wedding-features-90';
+import { GUEST_SIDES, GUEST_GROUPS, INVITE_STATUSES, RSVP_STATUSES, savePreferenceRollback } from './preferences.js?v=wedding-features-90';
+import { guestListSummary, guestsToCsv, parseGuestsCsv, parseQuickGuestText, syncGuestsFromCsv, RSVP_FORM_GUIDE_TEXT, estimateBanquetTables, crossCheckGuestsAndGifts } from './planning.js?v=wedding-features-90';
+import { renderSideRatioBar } from './charts.js?v=wedding-features-90';
 import {
   printDedicatedSheet,
   openThankYouModal,
@@ -11,7 +11,7 @@ import {
   openQuickGiftEntryModal,
   renderGiftLedgerBoard,
   focusGiftSearch
-} from './gift-ledger-ui.js?v=wedding-features-89';
+} from './gift-ledger-ui.js?v=wedding-features-90';
 
 export { openThankYouModal, openBatchThankYouModal, openGiftEditor, openQuickGiftEntryModal, renderGiftLedgerBoard, focusGiftSearch };
 
@@ -803,7 +803,7 @@ export function renderGuestListBoard(ctx) {
       ]
     }),
     crossStripSlot,
-    E('div', { class: 'ledger-filter-bar guest-board-toolbar' },
+    E('div', { class: 'ledger-filter-bar guest-board-toolbar is-sticky-toolbar' },
       sideBar,
       E('div', { class: 'ledger-filter-controls' }, search.wrap, inviteSelect, rsvpSelect, resetWrap, countNode)),
     listWrap);

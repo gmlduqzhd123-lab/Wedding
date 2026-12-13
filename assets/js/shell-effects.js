@@ -1,5 +1,5 @@
-import { invitationLiveCountdown } from './content-core.js?v=wedding-features-89';
-import { $, E } from './dom.js?v=wedding-features-89';
+import { invitationLiveCountdown } from './content-core.js?v=wedding-features-90';
+import { $, E } from './dom.js?v=wedding-features-90';
 
 const LARGE_TEXT_KEY = 'wedding:v1:largeText';
 const THEME_KEY = 'wedding:v1:theme';
@@ -85,7 +85,13 @@ export function createShellEffects({ main, getGuestMode, currentRoute, toast, ge
     if (getGuestMode()) return;
     darkTheme = !darkTheme;
     try { localStorage.setItem(THEME_KEY, darkTheme ? 'dark' : 'light'); } catch {}
+    document.documentElement.classList.add('is-theme-switching');
     syncThemeUi();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('is-theme-switching');
+      });
+    });
     toast(darkTheme ? '🌙 야간 다크 보태니컬 테마로 전환했습니다. (하객 청첩장은 항상 밝은 화지 톤 유지)' : '☀️ 주간 라이트 보태니컬 테마로 전환했습니다.');
   }
 

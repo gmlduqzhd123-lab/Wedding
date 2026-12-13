@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-89';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-89';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-89';
-import { quoteReview } from './travel.js?v=wedding-features-89';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-89';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-90';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-90';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-90';
+import { quoteReview } from './travel.js?v=wedding-features-90';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-90';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -16,10 +16,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-89';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './travel-ui.js?v=wedding-features-89';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-89';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-89';
+} from './planning.js?v=wedding-features-90';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './travel-ui.js?v=wedding-features-90';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-90';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-90';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 
@@ -1109,7 +1109,7 @@ export function renderTips(ctx) {
     content.tips.length
       ? E('section', { class: 'tips-directory' },
         catBar,
-        E('div', { class: 'directory-controls' },
+        E('div', { class: 'directory-controls is-sticky-toolbar' },
           search.wrap,
           E('div', { class: 'directory-filters' },
             E('label', { class: 'check-label', for: 'tip-favorites-only' }, favCheck, '관심 꿀팁만 보기'),

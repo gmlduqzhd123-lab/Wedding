@@ -319,6 +319,7 @@ try {
   assert(dockTargets.includes('inv-sec-schedule') && dockTargets.includes('inv-sec-location'), 'Guest quick dock must include Scroll-Spy targets');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.guest-quick-dock .guest-dock-text-btn'))`), true, 'Guest quick dock must always include Large Text toggle button');
   assert.equal(await cdp.eval(`document.documentElement.scrollWidth <= window.innerWidth`), true, 'Guest mobile zero overflow');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.invitation-map-actions .button').length === 5 && document.querySelector('.invitation-map-actions')?.innerText.includes('티맵 길안내')`), true, 'Guest invitation must show unified 5-button map nav bar including T map');
   await cdp.waitFor(`() => document.querySelectorAll('.invitation-extra-guides .invitation-guide-item').length >= 3 && document.querySelector('.invitation-extra-guides')?.innerText.includes('59·100·101')`);
   await cdp.waitFor(`() => { const img = document.querySelector('.invitation-venue-map-img'); return Boolean(img && img.complete && img.naturalWidth >= 800 && img.src.includes('venue-map.png')); }`);
   await cdp.eval(`document.querySelector('.invitation-venue-map-btn').click()`);
@@ -360,7 +361,7 @@ try {
       m.querySelector('summary').click();
     });
   })()`);
-  assert(mobHomeGuard.hdrH <= 105, `Mobile sticky header must stay <=105px (2 rows), got: ${mobHomeGuard.hdrH}`);
+  assert(mobHomeGuard.hdrH <= 64, `Mobile planner sticky header must stay <=64px (single top row), got: ${mobHomeGuard.hdrH}`);
   assert.equal(mobHomeGuard.clipped, false, `Mobile overflow menu dropdown must never clip off-screen (left=${mobHomeGuard.left}, right=${mobHomeGuard.right}, vw=${mobHomeGuard.innerWidth})`);
   const mobMenuTrap = await cdp.eval(`(() => {
     const btn = document.querySelector('#mobile-menu-btn');
@@ -407,6 +408,10 @@ try {
   await setViewport(1280, 900);
   await new Promise(r => setTimeout(r, 80));
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.main-nav .nav-group-sep')) && !document.querySelector('.main-nav .nav-group-sep').hidden`), true, 'Planner desktop nav shows group separator');
+  const desktopNavOverflow = await cdp.eval(`(() => { const n = document.querySelector('.main-nav'); return n ? Math.max(0, n.scrollWidth - n.clientWidth) : -1; })()`);
+  assert.equal(desktopNavOverflow, 0, `Desktop 1280px planner nav must fit 10 tabs in 1 row with 0px overflow, got: ${desktopNavOverflow}px`);
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.hero.is-planner-compact'))`), true, 'Planner home uses compact command hero');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.dashboard-grid .dashboard-card').length`), 6, 'Planner home dashboard renders balanced 6 cards (3x2)');
   assert.equal(await cdp.eval(`document.querySelectorAll('.home-section-nav .home-jump-chip').length`), 5, 'Home quick-jump nav renders 5 chips');
   assert(await cdp.eval(`Boolean(document.querySelector('#home-phase-focus.phase-focus-card'))`), 'Phase focus card renders');
   assert.equal(await cdp.eval(`document.querySelectorAll('.checklist-stage-details[open]').length`), 1, 'Only focus checklist stage open by default');
@@ -881,8 +886,12 @@ try {
   await cdp.eval(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('현장 호명 체크 모드')).click()`);
   await cdp.waitFor(`() => Boolean(document.querySelector('.photo-call-board')) && document.querySelector('.photo-call-head')?.innerText.includes('촬영 완료 1 /')`);
 
+  // v90: #/studios 3-way subtabs (briefing / prep / archive)
   await cdp.eval(`location.hash = '#/studios'`);
-  await cdp.waitFor(`() => Boolean(document.querySelector('.studio-archive-drawer')) && Boolean(document.querySelector('#shoot-prep-pending-only')) && Boolean(document.querySelector('.shoot-brief-board'))`);
+  await cdp.waitFor(`() => document.querySelector('[data-studio-tab="briefing"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('.lachma-deep-guide'))`);
+  // Switch to 'prep' subtab for 4-outfit starter template, reorder, A4 print & shoot prep checklist
+  await cdp.eval(`document.querySelector('[data-studio-tab="prep"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-studio-tab="prep"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#shoot-prep-pending-only')) && Boolean(document.querySelector('.shoot-brief-board'))`);
   // Round 10: Lachma Shoot Brief Board 4-outfit starter template fill
   await cdp.eval(`[...document.querySelectorAll('.shoot-brief-board button')].find(b => b.textContent.includes('기본 착장 4종 템플릿 채우기')).click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.shoot-outfit-card').length === 4`);
@@ -911,9 +920,9 @@ try {
   await cdp.eval(`document.querySelector('#shoot-prep-pending-only').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.lachma-prep-check-item').length === ${shootTotal}`);
 
-  // 30-studio archive: 2-way compare, favorite toggle, memo modal, search
-  await cdp.eval(`document.querySelector('.studio-archive-drawer summary').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.studio-archive-card').length === 30`);
+  // Switch to 'archive' subtab: 30-studio archive opens automatically with 2-way compare, favorite toggle, memo modal, search
+  await cdp.eval(`document.querySelector('[data-studio-tab="archive"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-studio-tab="archive"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.studio-archive-card').length === 30`);
   await cdp.eval(`document.querySelectorAll('.studio-archive-card')[0].querySelector('button[aria-pressed]').click()`);
   await cdp.waitFor(`() => document.querySelector('.studio-archive-drawer')?.open === true && Boolean(document.querySelector('.studio-archive-compare'))`);
   await cdp.eval(`document.querySelectorAll('.studio-archive-card')[1].querySelector('button[aria-pressed]').click()`);
@@ -925,14 +934,38 @@ try {
   await cdp.eval(`(() => { const inp = document.querySelector('#studio-archive-search'); inp.value = '포에버마인'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.studio-archive-card').length === 2`);
 
-  // v89: Mokpo & Suncheon Hanbok / Bespoke Suit directory (#/attire): 29 shops, subtabs, city filters, search, favorites, memo, checklist, table view
+  // v90: Mokpo & Suncheon Hanbok / Bespoke Suit directory (#/attire): 8-card default pagination + expand to 29, living-area clusters, 3-shop compare tray & modal, Undo, subtabs, search, favorites, memo, checklist, table view
   await cdp.eval(`location.hash = '#/attire'`);
-  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 29`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 8 && Boolean(document.querySelector('.attire-load-more-bar'))`);
   assert.equal(await cdp.eval(`document.querySelectorAll('.prenatal-kpi-card').length`), 4, 'Attire tab must render 4 KPI cards');
+  // Expand all 29 shops via load-more bar
+  await cdp.eval(`[...document.querySelectorAll('.attire-load-more-bar button')].find(b => b.textContent.includes('전체 29곳')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  // Living-area cluster filter (남악 -> 2 shops)
+  await cdp.eval(`document.querySelector('[data-attire-area="목포:남악"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 2`);
+  await cdp.eval(`document.querySelector('[data-attire-area="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
+  // 3-shop compare tray, side-by-side modal, and clear with Undo
+  await cdp.eval(`document.querySelectorAll('.attire-shop-card [data-attire-compare]')[0].click()`);
+  await cdp.waitFor(`() => document.querySelector('.attire-compare-tray')?.innerText.includes('비교함 (1/3)') && document.body.classList.contains('has-compare-tray')`);
+  await cdp.eval(`document.querySelectorAll('.attire-shop-card [data-attire-compare]')[1].click()`);
+  await cdp.waitFor(`() => document.querySelector('.attire-compare-tray')?.innerText.includes('비교함 (2/3)')`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent.includes('나란히 비교 보기')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.attire-compare-table [data-compare-col]').length === 2`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent === '비우기').click()`);
+  await cdp.waitFor(`() => !document.querySelector('.attire-compare-tray') && Boolean(document.querySelector('.toast-undo-btn'))`);
+  await cdp.eval(`document.querySelector('.toast-undo-btn').click()`);
+  await cdp.waitFor(`() => document.querySelector('.attire-compare-tray')?.innerText.includes('비교함 (2/3)')`);
+  await cdp.eval(`[...document.querySelectorAll('.attire-compare-tray button')].find(b => b.textContent === '비우기').click()`);
+  await cdp.waitFor(`() => !document.querySelector('.attire-compare-tray')`);
+  // Subtabs: hanbok (8 paginated -> 16), suit (8 paginated -> 13), guide (10 checks + 2 tour boxes)
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="hanbok"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 16`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8 && document.querySelector('.attire-result-count')?.innerText.includes('16곳')`);
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="suit"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 13`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8 && document.querySelector('.attire-result-count')?.innerText.includes('13곳')`);
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="guide"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item').length === 10 && document.querySelectorAll('.attire-tour-box').length === 2`);
   await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
@@ -941,21 +974,21 @@ try {
   await cdp.eval(`document.querySelector('.attire-check-item input[type="checkbox"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-check-item.is-done').length === 0`);
   await cdp.eval(`document.querySelector('.subtab-btn[data-subtab="all"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
   await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('순천')).click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 16`);
+  await cdp.waitFor(`() => document.querySelector('.attire-result-count')?.innerText.includes('16곳')`);
   await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('목포')).click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 13`);
+  await cdp.waitFor(`() => document.querySelector('.attire-result-count')?.innerText.includes('13곳')`);
   await cdp.eval(`[...document.querySelectorAll('.attire-controls-bar .trip-filter-chip')].find(b => b.textContent.startsWith('전체 지역')).click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  await cdp.waitFor(`() => document.querySelector('.attire-result-count')?.innerText.includes('29곳')`);
   // Search verified phone shop vs unverified phone shop (must NOT emit tel: link for 스토프테일러)
   await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '벨리노'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && Boolean(document.querySelector('.attire-shop-card a[href^="tel:"]'))`);
   await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '스토프테일러'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 1 && !document.querySelector('.attire-shop-card a[href^="tel:"]')`);
-  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
-  // Favorite + consultation memo + table view toggle
+  // Search 포튼가먼트 -> favorite + consultation memo
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = '포튼가먼트'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card[data-attire-id="sc-st-foton"]').length === 1`);
   await cdp.eval(`document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-fav-btn').click()`);
   await cdp.waitFor(`() => document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"]')?.classList.contains('is-fav')`);
   assert.deepEqual(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').attireFavorites`), ['sc-st-foton'], 'Attire favorite must persist to wedding:v1:preferences');
@@ -963,10 +996,13 @@ try {
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#attire-memo-input'))`);
   await cdp.eval(`(() => { const ta = document.querySelector('#attire-memo-input'); ta.value = '1월 초 가봉 상담 예약'; ta.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#dialog-actions [type="submit"]').click(); })()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.attire-shop-card[data-attire-id="sc-st-foton"] .attire-memo-preview')?.innerText.includes('1월 초 가봉')`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#attire-search'); inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
+  // Table view toggle shows all 29 rows
   await cdp.eval(`[...document.querySelectorAll('.attire-view-toggle .trip-filter-chip')].find(b => b.textContent.includes('표')).click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-table tbody tr').length === 29`);
   await cdp.eval(`[...document.querySelectorAll('.attire-view-toggle .trip-filter-chip')].find(b => b.textContent.includes('카드')).click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
+  await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
 
   // Verify Round 8 prenatal-badges flex-wrap layout fix + Home items bulk .ics & filter reset
   await cdp.eval(`location.hash = '#/prenatal/hospital'`);
@@ -1074,13 +1110,15 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.album-onboarding-card').length === 3`);
   console.log('E2E PASS 7/8: Invitation dark contrast + print guard + 390px preview + BGM + OG preview + Storage/Preflight + Story/Album onboarding + Draft revert OK');
 
-  // 8. 22-view Dark Mode bright-box + WCAG AA contrast guard + Light Mode rose label guard + zero overflow in 1280px & 390px
+  // 8. 24-view Dark Mode bright-box + WCAG AA contrast guard + Light Mode rose label guard + zero overflow in 1280px & 390px
   const darkAuditViews = [
     ['home', 'home'],
     ['invitation', 'invitation'],
     ['story', 'story'],
     ['albums', 'albums'],
-    ['studios', 'studios'],
+    ['studios/briefing', 'studios'],
+    ['studios/prep', 'studios'],
+    ['studios/archive', 'studios'],
     ['attire/all', 'attire'],
     ['attire/hanbok', 'attire'],
     ['attire/suit', 'attire'],
@@ -1211,7 +1249,7 @@ try {
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   })()`);
   assert(roseCr >= 4.5, `Light-mode .invitation-sub contrast must be >= 4.5:1, got: ${roseCr.toFixed(2)}`);
-  console.log('E2E PASS 8/8: 22-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
+  console.log('E2E PASS 8/8: 24-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
 
   assert.deepEqual(consoleErrors, [], 'Browser console errors detected:\n' + consoleErrors.join('\n'));
   console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);

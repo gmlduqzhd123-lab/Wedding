@@ -2165,6 +2165,7 @@ a.spec-chip:hover {
     padding: 6px 12px;
   }
   .header-inner { padding: 8px 12px; gap: 6px 8px; }
+  body:not(.is-guest-mode) .main-nav-wrap { display: none; }
   .brand { font-size: 14px; gap: 7px; min-width: 0; }
   .brand small { display: none; }
   .brand-mark { width: 28px; height: 28px; font-size: 12.5px; border-radius: 9px; }
@@ -2329,10 +2330,19 @@ a.spec-chip:hover {
     margin-left: auto;
     margin-right: auto;
   }
-  .invitation-map-actions .button:first-child {
-    flex: 1 1 100%;
+  .invitation-map-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
-  .invitation-map-actions .button:not(:first-child),
+  .invitation-map-actions .button {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 12.2px;
+  }
+  .invitation-map-actions .button:first-child {
+    grid-column: 1 / -1;
+  }
   .invitation-cal-actions .button,
   .invitation-share-foot .button {
     flex: 1 1 calc(50% - 4px);
@@ -3116,11 +3126,20 @@ body.is-mobile-menu-open { overflow: hidden; }
 }
 .account-number-code {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-  font-size: 0.96rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--ink-soft);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
   word-break: break-all;
+}
+body.is-large-text .account-number-code {
+  font-size: 1.18rem;
+}
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
 }
 @media (max-width: 520px) {
   .invitation-bgm-preset-btn { font-size: 0.74rem; padding: 5px 8px; }

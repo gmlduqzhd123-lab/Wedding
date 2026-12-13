@@ -1,6 +1,6 @@
-import { triggerBlobDownload } from './dom.js?v=wedding-features-89';
-import { formatDate, weddingDday, safeUrl } from './content-core.js?v=wedding-features-89';
-import { isInAppBrowser, formatKoreanTimeLabel, wrapCardMessageLines } from './invitation-card.js?v=wedding-features-89';
+import { triggerBlobDownload } from './dom.js?v=wedding-features-90';
+import { formatDate, weddingDday, safeUrl } from './content-core.js?v=wedding-features-90';
+import { isInAppBrowser, formatKoreanTimeLabel, wrapCardMessageLines } from './invitation-card.js?v=wedding-features-90';
 
 export { triggerBlobDownload };
 
@@ -146,7 +146,7 @@ async function loadImageSafe(src) {
 async function loadQrSvgImage(url) {
   if (!url) return null;
   try {
-    const { renderQrSvgString } = await import('./qrcode.js?v=wedding-features-89');
+    const { renderQrSvgString } = await import('./qrcode.js?v=wedding-features-90');
     const svgMarkup = renderQrSvgString(url, { margin: 2 });
     const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
     const blobUrl = URL.createObjectURL(blob);

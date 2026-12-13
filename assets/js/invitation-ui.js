@@ -1,6 +1,6 @@
-import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content-core.js?v=wedding-features-89';
-import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-89';
-import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-89';
+import { formatDate, weddingDday, invitationCountdownInfo, extractPhoneNumber, extractAccountNumber, parseAccountLine, safeUrl } from './content-core.js?v=wedding-features-90';
+import { invitationCalendar, googleCalendarUrl } from './calendar.js?v=wedding-features-90';
+import { E, S, button, linkButton, externalLink, image, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-90';
 import {
   formatKoreanTimeLabel,
   renderInvitationCornerMarks,
@@ -9,7 +9,7 @@ import {
   renderInvitationHeroVisual,
   renderInvitationCalendar,
   isKakaoInApp
-} from './invitation-card.js?v=wedding-features-89';
+} from './invitation-card.js?v=wedding-features-90';
 
 async function exportInvitationCardPng(ctx, info, albums, options = {}) {
   try {
@@ -330,24 +330,27 @@ export function renderInvitationView(ctx) {
   const info = content.invitation;
   const dday = weddingDday(info.date);
   const hasContent = Object.values(info).some(Boolean);
-  const mapLink = externalLink('오시는 길 (네이버 지도) ↗', info.mapUrl, 'button');
+  const mapLink = externalLink('🗺️ 네이버 지도 ↗', info.mapUrl, 'button');
   const searchKeyword = (info.venue || info.address || '').replace(/\s+\d+층$/, '').trim();
   const kakaoSearchUrl = searchKeyword ? `https://map.kakao.com/link/search/${encodeURIComponent(searchKeyword)}` : '';
-  const kakaoLink = kakaoSearchUrl ? externalLink('카카오맵 ↗', kakaoSearchUrl, 'button quiet') : null;
-  const googleMapLink = searchKeyword ? externalLink('구글 지도 ↗', `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchKeyword)}`, 'button quiet') : null;
+  const kakaoLink = kakaoSearchUrl ? externalLink('💛 카카오맵 ↗', kakaoSearchUrl, 'button quiet') : null;
+  const googleMapLink = searchKeyword ? externalLink('📍 구글 지도 ↗', `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchKeyword)}`, 'button quiet') : null;
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
   const isIos = /iPhone|iPad|iPod/i.test(ua);
-  const tmapBtn = (searchKeyword && (isAndroid || isIos)) ? button('티맵 앱 ↗', () => {
+  const tmapBtn = searchKeyword ? button('🧭 티맵 길안내 ↗', () => {
     const q = encodeURIComponent(searchKeyword);
     if (isAndroid) {
       location.href = `intent://search?name=${q}#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=${encodeURIComponent(kakaoSearchUrl)};end`;
-    } else {
+    } else if (isIos) {
       ctx.toast('티맵 앱이 설치된 기기에서 열립니다. 미설치 시 네이버·카카오 지도를 이용해 주세요.');
       location.href = `tmap://search?name=${q}`;
+    } else {
+      ctx.copyVenueAddress(info.address || info.venue, '티맵 검색용 예식장 주소');
+      ctx.toast('티맵 앱은 모바일에서 바로 실행됩니다. 예식장 주소를 복사했으니 모바일 티맵·네이버 지도에서 이용해 주세요.');
     }
   }, 'button quiet') : null;
-  const copyAddrBtn = (info.address || info.venue) ? button('주소 복사', () => ctx.copyVenueAddress(info.address || info.venue), 'button quiet') : null;
+  const copyAddrBtn = (info.address || info.venue) ? button('📋 주소 복사', () => ctx.copyVenueAddress(info.address || info.venue), 'button quiet') : null;
   let gcalBtn = null, icsBtn = null;
   try {
     const gcalHref = googleCalendarUrl(info);

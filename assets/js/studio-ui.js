@@ -1,7 +1,15 @@
-import { $, E, button, externalLink, image, downloadText, searchBox } from './dom.js?v=wedding-features-89';
-import { weddingDday } from './content.js?v=wedding-features-89';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-89';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-89';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-90';
+import { weddingDday } from './content.js?v=wedding-features-90';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-90';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-90';
+
+let studioSubTab = 'briefing';
+export function setStudioSubTab(tab) {
+  if (['briefing', 'prep', 'archive'].includes(tab)) studioSubTab = tab;
+}
+export function getStudioSubTab() {
+  return studioSubTab;
+}
 
 function copyLachmaGuideSummary(ctx, studio) {
   const g = studio?.deepGuide;
@@ -483,11 +491,101 @@ function renderShootBriefBoard(ctx, studio) {
       }))));
 }
 
-function renderLachmaDeepGuide(ctx, studio, compact = false) {
+function renderShootPrepSection(ctx, studio) {
   const g = studio?.deepGuide;
-  if (!g) return null;
+  if (!g?.prepChecklist?.length) return null;
   const guestMode = ctx.isGuestMode();
   const prefs = ctx.getPrefs();
+  const checkedSet = new Set(prefs.shootChecklist || []);
+  const allPrepIds = g.prepChecklist.flatMap((grp, gi) => (grp.items || []).map((_, ii) => `shoot-${gi}-${ii}`));
+  const donePrepCount = allPrepIds.filter(k => checkedSet.has(k)).length;
+  const totalPrepCount = allPrepIds.length;
+  const remainingPrepCount = totalPrepCount - donePrepCount;
+  const prepPct = totalPrepCount ? Math.round((donePrepCount / totalPrepCount) * 100) : 0;
+  const prepPendingBox = !guestMode ? E('input', { type: 'checkbox', id: 'shoot-prep-pending-only' }) : null;
+  if (prepPendingBox) {
+    prepPendingBox.checked = shootPrepPendingOnly;
+    prepPendingBox.addEventListener('change', () => {
+      shootPrepPendingOnly = prepPendingBox.checked;
+      ctx.render();
+      $('#shoot-prep-pending-only')?.focus({ preventScroll: true });
+    });
+  }
+  const prepDisplayGroups = g.prepChecklist.map((group, gi) => {
+    const entries = (group.items || []).map((item, ii) => ({ id: `shoot-${gi}-${ii}`, label: item }));
+    const visible = (!guestMode && shootPrepPendingOnly) ? entries.filter(e => !checkedSet.has(e.id)) : entries;
+    return { category: group.category, entries: visible };
+  }).filter(grp => grp.entries.length > 0);
+  const togglePrepItem = (itemId, label, box) => {
+    const prevList = [...(ctx.getPrefs().shootChecklist || [])];
+    const next = new Set(prevList);
+    const checked = box.checked;
+    if (checked) next.add(itemId); else next.delete(itemId);
+    ctx.queuePreference(async () => {
+      const saved = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: [...next] });
+      if (saved) {
+        ctx.render();
+        if (!checked) {
+          ctx.toast(`‘${label.slice(0, 24)}’ 준비 체크를 해제했습니다.`, {
+            onUndo: () => ctx.queuePreference(async () => {
+              const ok = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: prevList });
+              if (ok) ctx.render();
+              return ok;
+            })
+          });
+        }
+      } else box.checked = checkedSet.has(itemId);
+      return saved;
+    });
+  };
+  return E('div', { class: 'lachma-section' },
+    E('div', { class: 'lachma-prep-head' },
+      E('h3', { class: 'lachma-subtitle' }, '🎒 신랑 & 신부 필수 준비사항 (공식 안내 & 2월 겨울 대비)'),
+      !guestMode ? E('div', { class: 'lachma-prep-controls' },
+        E('span', { class: 'badge' }, `준비물 점검 ${donePrepCount}/${totalPrepCount} (${prepPct}%)`),
+        donePrepCount > 0 ? button('준비물 체크 초기화', async () => {
+          if (!await ctx.confirmAction({ title: '촬영 준비물 초기화', message: '라크마 촬영 준비물 체크 상태를 모두 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
+          const prevList = [...(ctx.getPrefs().shootChecklist || [])];
+          ctx.queuePreference(async () => {
+            const saved = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: [] });
+            if (saved) {
+              ctx.render();
+              ctx.toast('촬영 준비물 체크를 초기화했습니다.', {
+                onUndo: () => ctx.queuePreference(async () => {
+                  const ok = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: prevList });
+                  if (ok) ctx.render();
+                  return ok;
+                })
+              });
+            }
+            return saved;
+          });
+        }, 'button quiet small-copy-btn') : null) : null),
+    !guestMode ? E('div', { class: 'packing-filter-row shoot-prep-filter-row' },
+      E('label', { class: 'check-label', for: 'shoot-prep-pending-only' }, prepPendingBox, `미챙긴 항목만 보기 (${remainingPrepCount}개 남음)`),
+      remainingPrepCount > 0
+        ? button('📋 남은 준비물 카톡 복사', () => {
+          const payload = buildRemainingShootPrepText(studio, prefs.shootChecklist || []);
+          if (payload) ctx.copyTextToClipboard(payload, `남은 촬영 준비물 ${remainingPrepCount}개를 복사했습니다.`, '남은 촬영 준비물 복사');
+        }, 'button quiet small-copy-btn')
+        : E('span', { class: 'badge' }, '🎉 촬영 준비물 완료!')) : null,
+    prepDisplayGroups.length
+      ? E('div', { class: 'lachma-prep-grid' }, prepDisplayGroups.map(group => E('article', { class: 'lachma-prep-card' },
+        E('strong', {}, group.category),
+        guestMode ? E('ul', { class: 'lachma-prep-list' }, group.entries.map(e => E('li', { class: 'small' }, e.label))) :
+          E('ul', { class: 'lachma-prep-check-list' }, group.entries.map(e => {
+            const box = E('input', { type: 'checkbox', 'aria-label': `${group.category} - ${e.label}` });
+            box.checked = checkedSet.has(e.id);
+            box.addEventListener('change', () => togglePrepItem(e.id, e.label, box));
+            return E('li', { class: 'lachma-prep-check-item' + (box.checked ? ' done' : '') },
+              E('label', { class: 'checklist-label' }, box, E('span', { class: 'small' }, e.label)));
+          })))))
+      : E('p', { class: 'small muted' }, '🎉 모든 촬영 준비물을 챙겼습니다! ‘미챙긴 항목만 보기’를 해제하면 전체 목록을 볼 수 있어요.'));
+}
+
+function renderLachmaDeepGuide(ctx, studio, compact = false, mode = 'briefing') {
+  const g = studio?.deepGuide;
+  if (!g) return null;
   const sched = g.schedule || {};
   const info = g.officialInfo || {};
   const dday = sched.date ? weddingDday(sched.date) : null;
@@ -510,44 +608,14 @@ function renderLachmaDeepGuide(ctx, studio, compact = false) {
     shootIcsBtn
   ].filter(Boolean);
   const visitLocations = (g.locations || []).filter(loc => !loc.isReference);
-  const checkedSet = new Set(prefs.shootChecklist || []);
-  const allPrepIds = (g.prepChecklist || []).flatMap((grp, gi) => (grp.items || []).map((_, ii) => `shoot-${gi}-${ii}`));
-  const donePrepCount = allPrepIds.filter(k => checkedSet.has(k)).length;
-  const totalPrepCount = allPrepIds.length;
-  const remainingPrepCount = totalPrepCount - donePrepCount;
-  const prepPct = totalPrepCount ? Math.round((donePrepCount / totalPrepCount) * 100) : 0;
-  const prepPendingBox = !guestMode ? E('input', { type: 'checkbox', id: 'shoot-prep-pending-only' }) : null;
-  if (prepPendingBox) {
-    prepPendingBox.checked = shootPrepPendingOnly;
-    prepPendingBox.addEventListener('change', () => {
-      shootPrepPendingOnly = prepPendingBox.checked;
-      ctx.render();
-      $('#shoot-prep-pending-only')?.focus({ preventScroll: true });
-    });
-  }
-  const prepDisplayGroups = (g.prepChecklist || []).map((group, gi) => {
-    const entries = (group.items || []).map((item, ii) => ({ id: `shoot-${gi}-${ii}`, label: item }));
-    const visible = (!guestMode && shootPrepPendingOnly) ? entries.filter(e => !checkedSet.has(e.id)) : entries;
-    return { category: group.category, entries: visible };
-  }).filter(grp => grp.entries.length > 0);
-  const togglePrepItem = (itemId, box) => {
-    const next = new Set(ctx.getPrefs().shootChecklist || []);
-    if (box.checked) next.add(itemId); else next.delete(itemId);
-    ctx.queuePreference(async () => {
-      const saved = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: [...next] });
-      if (saved) {
-        const activeMemo = $('.selected-studio-card textarea');
-        const keepFocus = document.activeElement === activeMemo;
-        const draftMemo = activeMemo?.value;
-        ctx.render();
-        const nextMemo = $('.selected-studio-card textarea');
-        if (nextMemo && draftMemo !== undefined && draftMemo !== (ctx.getPrefs().notes?.[studio.id] || '')) nextMemo.value = draftMemo;
-        if (keepFocus) nextMemo?.focus({ preventScroll: true });
-      } else box.checked = checkedSet.has(itemId);
-      return saved;
-    });
-  };
   const notesList = Array.isArray(g.collectionNotes) ? g.collectionNotes : (g.collectionNotes ? [g.collectionNotes] : []);
+
+  if (mode === 'prep') {
+    return E('div', { class: 'lachma-deep-guide', 'aria-label': `${studio.name} 촬영 준비물 및 착장 시안` },
+      renderShootPrepSection(ctx, studio),
+      !compact ? renderShootBriefBoard(ctx, studio) : null);
+  }
+
   return E('div', { class: 'lachma-deep-guide' + (compact ? ' compact' : ''), 'aria-label': `${studio.name} 확정 촬영 일정 및 공식 촬영 안내` },
     E('div', { class: 'lachma-schedule-banner' },
       E('div', { class: 'lachma-schedule-main' },
@@ -585,40 +653,6 @@ function renderLachmaDeepGuide(ctx, studio, compact = false) {
       E('h3', { class: 'lachma-subtitle' }, '🚨 촬영 및 방문 필독사항 · 당일 현금 비용'),
       g.officialNotices.cashBanner ? E('div', { class: 'lachma-cash-banner' }, g.officialNotices.cashBanner) : null,
       E('ul', { class: 'lachma-notice-list' }, g.officialNotices.items.map(item => E('li', { class: 'small' + (/\[필독\]|★/.test(item) ? ' is-critical' : '') }, item)))) : null,
-    (g.prepChecklist || []).length ? E('div', { class: 'lachma-section' },
-      E('div', { class: 'lachma-prep-head' },
-        E('h3', { class: 'lachma-subtitle' }, '🎒 신랑 & 신부 필수 준비사항 (공식 안내 & 2월 겨울 대비)'),
-        !guestMode ? E('div', { class: 'lachma-prep-controls' },
-          E('span', { class: 'badge' }, `준비물 점검 ${donePrepCount}/${totalPrepCount} (${prepPct}%)`),
-          donePrepCount > 0 ? button('준비물 체크 초기화', async () => {
-            if (!await ctx.confirmAction({ title: '촬영 준비물 초기화', message: '라크마 촬영 준비물 체크 상태를 모두 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
-            ctx.queuePreference(async () => {
-              const saved = await ctx.savePrefs({ ...ctx.getPrefs(), shootChecklist: [] });
-              if (saved) { ctx.render(); ctx.toast('촬영 준비물 체크를 초기화했습니다.'); }
-              return saved;
-            });
-          }, 'button quiet small-copy-btn') : null) : null),
-      !guestMode ? E('div', { class: 'packing-filter-row shoot-prep-filter-row' },
-        E('label', { class: 'check-label', for: 'shoot-prep-pending-only' }, prepPendingBox, `미챙긴 항목만 보기 (${remainingPrepCount}개 남음)`),
-        remainingPrepCount > 0
-          ? button('📋 남은 준비물 카톡 복사', () => {
-            const payload = buildRemainingShootPrepText(studio, prefs.shootChecklist || []);
-            if (payload) ctx.copyTextToClipboard(payload, `남은 촬영 준비물 ${remainingPrepCount}개를 복사했습니다.`, '남은 촬영 준비물 복사');
-          }, 'button quiet small-copy-btn')
-          : E('span', { class: 'badge' }, '🎉 촬영 준비물 완료!')) : null,
-      prepDisplayGroups.length
-        ? E('div', { class: 'lachma-prep-grid' }, prepDisplayGroups.map(group => E('article', { class: 'lachma-prep-card' },
-          E('strong', {}, group.category),
-          guestMode ? E('ul', { class: 'lachma-prep-list' }, group.entries.map(e => E('li', { class: 'small' }, e.label))) :
-            E('ul', { class: 'lachma-prep-check-list' }, group.entries.map(e => {
-              const box = E('input', { type: 'checkbox', 'aria-label': `${group.category} - ${e.label}` });
-              box.checked = checkedSet.has(e.id);
-              box.addEventListener('change', () => togglePrepItem(e.id, box));
-              return E('li', { class: 'lachma-prep-check-item' + (box.checked ? ' done' : '') },
-                E('label', { class: 'checklist-label' }, box, E('span', { class: 'small' }, e.label)));
-            })))))
-        : E('p', { class: 'small muted' }, '🎉 모든 촬영 준비물을 챙겼습니다! ‘미챙긴 항목만 보기’를 해제하면 전체 목록을 볼 수 있어요.')) : null,
-    !compact ? renderShootBriefBoard(ctx, studio) : null,
     (g.timetable || []).length ? E('div', { class: 'lachma-section' },
       E('h3', { class: 'lachma-subtitle' }, '⏰ 2월 3일 (수) 12:00 촬영 당일 동선 타임테이블'),
       E('ol', { class: 'timetable-list lachma-timetable' }, g.timetable.map(row => E('li', { class: 'timetable-row' + (row.time.includes('12:00') ? ' highlight' : '') },
@@ -686,8 +720,12 @@ function studioProsCons(studio) {
       E('p', { class: 'small' }, studio.cons || '미기재')));
 }
 
-function renderLachmaStudioCard(ctx, studio) {
+function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
   const guestMode = ctx.isGuestMode();
+  if (mode === 'prep') {
+    return E('section', { class: 'selected-studio-card', 'aria-label': `${studio.name} 촬영 준비물 및 착장 시안` },
+      studio.deepGuide ? renderLachmaDeepGuide(ctx, studio, false, 'prep') : null);
+  }
   const memo = E('textarea', { maxlength: '1000', 'aria-label': `${studio.name} 개인 메모`, placeholder: '마음에 든 장면이나 촬영 당일 꼭 챙길 내용을 남겨요.' });
   memo.value = ctx.getPrefs().notes?.[studio.id] || '';
   memo.addEventListener('input', () => {
@@ -720,14 +758,15 @@ function renderLachmaStudioCard(ctx, studio) {
     E('p', { class: 'small muted studio-sample-caption' }, '제공된 라크마 스튜디오 대표 샘플 사진입니다. 두 사람의 개인 포토 앨범과는 별도로 구분됩니다.'),
     studioProsCons(studio),
     !guestMode ? E('label', { class: 'field studio-memo-field' }, E('span', {}, '우리의 메모 ', E('span', { class: 'muted small' }, '· 이 기기에 저장')), memo) : null,
-    studio.deepGuide ? renderLachmaDeepGuide(ctx, studio) : renderStudioOfficialLocation(ctx, studio));
+    studio.deepGuide ? renderLachmaDeepGuide(ctx, studio, false, 'briefing') : renderStudioOfficialLocation(ctx, studio));
 }
 
 let archiveQuery = '';
 let archiveFilter = 'all';
-let archiveDrawerOpen = false;
+let archiveDrawerOpen = true;
 
 export function openStudioArchiveSearch(query = '') {
+  studioSubTab = 'archive';
   archiveDrawerOpen = true;
   archiveFilter = 'all';
   archiveQuery = String(query || '');
@@ -753,10 +792,22 @@ function renderStudioArchiveCompare(ctx, allStudios) {
     E('div', { class: 'trip-comparison-head' },
       E('strong', {}, `⚖️ 스튜디오 나란히 비교 (${pair.length}/2)`),
       button('비교 비우기', () => {
+        const prevLeft = prefs.left || '';
+        const prevRight = prefs.right || '';
         ctx.queuePreference(async () => {
           const next = { ...ctx.getPrefs(), left: '', right: '' };
           const ok = await ctx.savePrefs(next);
-          if (ok) { archiveDrawerOpen = true; ctx.render(); ctx.toast('스튜디오 비교함을 비웠습니다.'); }
+          if (ok) {
+            archiveDrawerOpen = true;
+            ctx.render();
+            ctx.toast('스튜디오 비교함을 비웠습니다.', {
+              onUndo: () => ctx.queuePreference(async () => {
+                const restored = await ctx.savePrefs({ ...ctx.getPrefs(), left: prevLeft, right: prevRight });
+                if (restored) ctx.render();
+                return restored;
+              })
+            });
+          }
           return ok;
         });
       }, 'button quiet small-copy-btn')),
@@ -784,6 +835,7 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
   });
 
   const toggleFav = studio => {
+    const prevFavs = [...(ctx.getPrefs().favorites || [])];
     ctx.queuePreference(async () => {
       const cur = new Set(ctx.getPrefs().favorites || []);
       const added = !cur.has(studio.id);
@@ -792,7 +844,16 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
       if (saved) {
         archiveDrawerOpen = true;
         ctx.render();
-        ctx.toast(added ? `‘${studio.name}’을 관심 스튜디오에 추가했습니다.` : `‘${studio.name}’ 관심 표시를 해제했습니다.`);
+        ctx.toast(
+          added ? `‘${studio.name}’을 관심 스튜디오에 추가했습니다.` : `‘${studio.name}’ 관심 표시를 해제했습니다.`,
+          added ? false : {
+            onUndo: () => ctx.queuePreference(async () => {
+              const ok = await ctx.savePrefs({ ...ctx.getPrefs(), favorites: prevFavs });
+              if (ok) ctx.render();
+              return ok;
+            })
+          }
+        );
       }
       return saved;
     });
@@ -911,10 +972,10 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
 
   draw();
   const drawer = E('details', { class: 'disclosure studio-archive-drawer', 'aria-label': '보관된 전체 스튜디오 참고 자료' },
-    E('summary', {}, `📚 보관된 전체 스튜디오 참고 자료 보기 (${allStudios.length}곳 · 대표 샘플 ${allStudios.length * 2}장)`),
+    E('summary', {}, `📚 보관된 전체 스튜디오 참고 자료 (${allStudios.length}곳 · 대표 샘플 ${allStudios.length * 2}장)`),
     E('div', { class: 'studio-archive-body' },
       E('p', { class: 'small muted' }, '확정 전 검토했던 전체 30개 스튜디오의 대표 샘플(60장), 장단점, 추가금 및 제공 연락처 출처 한계(공동 번호·지점 미구분 포함)를 그대로 보존하고 있습니다. 개인 포토 앨범과는 분리됩니다.'),
-      E('div', { class: 'studio-archive-toolbar' },
+      E('div', { class: 'studio-archive-toolbar is-sticky-toolbar' },
         search.wrap,
         chipBar,
         countEl),
@@ -937,12 +998,50 @@ export function renderStudios(ctx) {
     ctx.pageHeader('라크마 스튜디오 촬영 안내', '확정된 촬영 일정과 당일 방문 동선, 필수 준비물을 확인해요.', null, 'OUR STUDIO · LACMA'),
     ctx.empty('라크마 스튜디오 정보를 찾을 수 없어요.', '스튜디오 자료를 다시 불러와 주세요.', '스튜디오 다시 불러오기', ctx.loadStudios, true)
   ];
+
+  const urlSubTab = ctx.currentSubTab?.();
+  if (['briefing', 'prep', 'archive'].includes(urlSubTab)) studioSubTab = urlSubTab;
+
+  const prefs = ctx.getPrefs();
+  const checkedSet = new Set(prefs.shootChecklist || []);
+  const allPrepIds = (activeLachma.deepGuide?.prepChecklist || []).flatMap((grp, gi) => (grp.items || []).map((_, ii) => `shoot-${gi}-${ii}`));
+  const donePrepCount = allPrepIds.filter(k => checkedSet.has(k)).length;
+  const totalPrepCount = allPrepIds.length;
+  const outfitCount = (prefs.shootBrief?.outfits || []).length;
+
+  const switchSubTab = nextTab => {
+    setStudioSubTab(nextTab);
+    if (nextTab === 'archive') archiveDrawerOpen = true;
+    if (ctx.setSubTabHash) ctx.setSubTabHash('studios', nextTab);
+    else ctx.render();
+    ctx.getMain().querySelector(`.subtab-btn[data-studio-tab="${nextTab}"]`)?.focus({ preventScroll: true });
+  };
+
+  const subTabBar = enhanceTablistKeyboard(E('div', { class: 'subtab-bar prenatal-subtabs studio-subtabs', role: 'tablist', 'aria-label': '스튜디오 세부 메뉴' },
+    [
+      ['briefing', '📸 촬영 브리핑·동선', activeLachma.deepGuide?.schedule?.shortLabel || '2/3(수) 12:00'],
+      ['prep', '🎒 준비물·착장 시안', `${donePrepCount}/${totalPrepCount}${outfitCount ? ` · ${outfitCount}벌` : ''}`],
+      ['archive', '🗂️ 참고 스튜디오', `${allStudios.length}곳`]
+    ].map(([id, label, badgeText]) => E('button', {
+      type: 'button',
+      role: 'tab',
+      class: 'subtab-btn' + (studioSubTab === id ? ' is-active' : ''),
+      'data-studio-tab': id,
+      'aria-selected': String(studioSubTab === id),
+      onclick: () => switchSubTab(id)
+    }, label, E('span', { class: 'subtab-badge' }, badgeText)))));
+
+  if (studioSubTab === 'archive') archiveDrawerOpen = true;
+  const activePanel = studioSubTab === 'archive'
+    ? renderStudioArchiveDrawer(ctx, allStudios, activeLachma.id)
+    : renderLachmaStudioCard(ctx, activeLachma, studioSubTab);
+
   return [
-    ctx.pageHeader('라크마 스튜디오 촬영 안내', '확정된 촬영 일정과 당일 방문 동선, 필수 준비물, 대표 샘플을 한곳에 모았습니다.',
+    ctx.pageHeader('라크마 스튜디오 촬영 안내', '확정된 촬영 일정과 당일 방문 동선, 필수 준비물·착장 시안, 참고 30곳을 깔끔하게 나눠 확인해요.',
       E('div', { class: 'page-actions' },
         button('⚡ 촬영 당일 현장 모드', () => ctx.openShootDayMode?.(), 'button')),
       'OUR STUDIO · LACMA'),
-    renderLachmaStudioCard(ctx, activeLachma),
-    renderStudioArchiveDrawer(ctx, allStudios, activeLachma.id)
+    subTabBar,
+    activePanel
   ];
 }

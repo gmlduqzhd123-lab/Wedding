@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-89';
-import { safeUrl, validDate } from './content.js?v=wedding-features-89';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-89';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-89';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-90';
+import { safeUrl, validDate } from './content.js?v=wedding-features-90';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-90';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-90';
 import {
   COST_LABELS,
   budgetSummary,
@@ -22,7 +22,7 @@ import {
   isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-89';
+} from './travel.js?v=wedding-features-90';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-89';
+} from './travel-tools-ui.js?v=wedding-features-90';
 
 export { tripFlightBadge };
 
@@ -447,8 +447,20 @@ function selectedTripSummary(ctx) {
   const pq = prefs.tripQuotes?.[item.id] || null;
   const pqInfo = pq ? formatTripQuoteDelta(item, pq) : null;
   const qReview = quoteReview(item);
+  const existingBudgetHoney = prefs.budgetPlan?.honeymoon || null;
+  const expectedPlanned = Number.isFinite(item.budget) && item.budget > 0 ? item.budget : existingBudgetHoney?.planned ?? null;
+  const expectedActual = (pqInfo?.effectiveTotal !== null && pqInfo?.effectiveTotal !== undefined)
+    ? pqInfo.effectiveTotal
+    : ((qReview.complete && qReview.total !== null) ? qReview.total : existingBudgetHoney?.actual ?? null);
+  const isBudgetSynced = Boolean(
+    existingBudgetHoney &&
+    existingBudgetHoney.planned === expectedPlanned &&
+    existingBudgetHoney.actual === expectedActual &&
+    String(existingBudgetHoney.note || '').includes(item.title)
+  );
   const syncTripToBudget = () => {
-    const curPlan = structuredClone(ctx.getPrefs().budgetPlan || {});
+    const prevBudgetPlan = structuredClone(ctx.getPrefs().budgetPlan || {});
+    const curPlan = structuredClone(prevBudgetPlan);
     const curHoney = curPlan.honeymoon || { planned: null, actual: null, note: '' };
     const plannedVal = Number.isFinite(item.budget) && item.budget > 0 ? item.budget : curHoney.planned;
     const actualVal = (pqInfo?.effectiveTotal !== null && pqInfo?.effectiveTotal !== undefined)
@@ -463,7 +475,16 @@ function selectedTripSummary(ctx) {
       const saved = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: curPlan });
       if (saved) {
         ctx.render();
-        ctx.toast(`최종 선택 신혼여행(${item.title} · ${won(plannedVal)}${actualVal ? ` / 실견적 ${won(actualVal)}` : ''})을 통합 예산 계산기에 반영했습니다.`);
+        ctx.toast(
+          `최종 선택 패키지(${won(plannedVal)}${actualVal ? ` / 실견적 ${won(actualVal)}` : ''})를 통합 예산표에 반영했습니다.`,
+          {
+            onUndo: () => ctx.queuePreference(async () => {
+              const ok = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: prevBudgetPlan });
+              if (ok) { ctx.render(); ctx.toast('통합 예산 반영을 되돌렸습니다.'); }
+              return ok;
+            })
+          }
+        );
       }
       return saved;
     });
@@ -486,7 +507,9 @@ function selectedTripSummary(ctx) {
     }
   };
   return E('section', { class: 'selected-trip' },
-    E('h2', {}, '최종 선택 · ' + item.title),
+    E('div', { class: 'selected-trip-head-row' },
+      E('h2', {}, '최종 선택 · ' + item.title),
+      isBudgetSynced ? E('span', { class: 'spec-chip direct' }, '✓ 통합 예산표 반영됨') : null),
     E('p', {}, `${item.startDate || '미정'} 한국 출발 → ${item.endDate || '미정'} 한국 도착 · 2인 계획예산 ${won(item.budget)}`),
     E('div', { class: 'selected-trip-status' }, tripBudgetStatus(item), tripQuoteStatus(item), tripStayStatus(item)),
     pqInfo ? E('p', { class: 'checklist-item-note small' }, `🧾 내 실견적(개인 기록): ${pqInfo.summaryText}`) : null,
@@ -509,7 +532,8 @@ function selectedTripSummary(ctx) {
         }
         card.scrollIntoView({ block: 'start' });
       }, 'button quiet'),
-      button('💰 통합 예산(신혼여행)에 반영', syncTripToBudget, 'button quiet'),
+      button(isBudgetSynced ? '✓ 통합 예산 재반영' : '💰 통합 예산(신혼여행)에 반영', syncTripToBudget, 'button quiet'),
+      isBudgetSynced ? button('📊 예산표 바로 보기 →', () => ctx.navigateToRoute('tips', 'budget'), 'button quiet') : null,
       validDate(item.startDate) ? button('📅 캘린더(.ics) 저장', exportSelectedTripIcs, 'button quiet') : null,
       button('📋 상담·공유 요약 복사', () => ctx.copyTextToClipboard(buildSelectedTripSummaryText(item, note, pq), '최종 선택 신혼여행 요약을 복사했습니다.', '신혼여행 요약 복사'), 'button quiet'),
       button('💬 여행사 상담 질문집', () => openAgencyQuestionsModal(ctx, item), 'button quiet')));
