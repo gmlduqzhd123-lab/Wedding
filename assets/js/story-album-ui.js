@@ -1,6 +1,6 @@
-import { formatDate } from './content.js?v=wedding-features-93';
-import { dateSpan } from './travel.js?v=wedding-features-93';
-import { $, E, button, image, searchBox } from './dom.js?v=wedding-features-93';
+import { formatDate } from './content.js?v=wedding-features-94';
+import { dateSpan } from './travel.js?v=wedding-features-94';
+import { $, E, button, image, searchBox } from './dom.js?v=wedding-features-94';
 
 let storySort = 'asc';
 let storyYearFilter = 'all';

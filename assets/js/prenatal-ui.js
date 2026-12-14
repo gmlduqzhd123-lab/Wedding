@@ -1,6 +1,6 @@
-import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-93';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-93';
-import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-93';
+import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-94';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-94';
+import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-94';
 
 export { PRENATAL_CHECK_ITEMS };
 
@@ -513,7 +513,7 @@ export function renderPrenatal(ctx) {
       E('article', { class: 'prenatal-card' },
         E('div', { class: 'prenatal-local-top' },
           E('span', { class: 'spec-chip direct' }, '국가 지원 최대 13만 원'),
-          E('h3', {}, '👩‍🦰 여성 주요 산전검사 항목')),
+          E('h2', {}, '👩‍🦰 여성 주요 산전검사 항목')),
         E('ul', { class: 'prenatal-bullet-list small' },
           E('li', {}, E('strong', {}, '가임력 필수 (국가 지원): '), '난소기능검사(AMH 혈액검사 · 난소 예비력 확인), 부인과 초음파(자궁근종·용종·난소낭종 등 구조 확인)'),
           E('li', {}, E('strong', {}, '항체·감염 혈액검사: '), '풍진 항체(IgG/IgM), B형간염 항원·항체, A형간염·수두 항체, 매독·에이즈(HIV) 선별검사'),
@@ -522,7 +522,7 @@ export function renderPrenatal(ctx) {
       E('article', { class: 'prenatal-card' },
         E('div', { class: 'prenatal-local-top' },
           E('span', { class: 'spec-chip direct' }, '국가 지원 최대 5만 원'),
-          E('h3', {}, '👨 남성 주요 산전검사 항목')),
+          E('h2', {}, '👨 남성 주요 산전검사 항목')),
         E('ul', { class: 'prenatal-bullet-list small' },
           E('li', {}, E('strong', {}, '가임력 필수 (국가 지원): '), '정액검사 (정자 수·운동성·정자정밀형태검사 Strict Morphology 포함 여부 확인 권장)'),
           E('li', {}, E('strong', {}, '항체·감염 혈액검사: '), 'B형간염·A형간염 항원·항체, 매독·에이즈(HIV) 등 성매개감염병 선별검사'),
@@ -530,7 +530,7 @@ export function renderPrenatal(ctx) {
           E('li', {}, E('strong', {}, '생활 관리 포인트: '), '검사 및 임신 준비 3개월 전부터 금연·절주·고온(사우나·잦은 반신욕) 줄이기가 권장됩니다.')))),
 
     E('section', { class: 'prenatal-card', 'aria-labelledby': 'prenatal-prep-tips-title' },
-      E('h3', { id: 'prenatal-prep-tips-title' }, '🧳 병원 방문 전 실전 준비 팁'),
+      E('h2', { id: 'prenatal-prep-tips-title' }, '🧳 병원 방문 전 실전 준비 팁'),
       E('div', { class: 'prenatal-summary-3col' },
         E('div', { class: 'prenatal-mini-card' },
           E('span', { class: 'prenatal-mini-kicker' }, '여성 예약 팁'),
@@ -548,7 +548,7 @@ export function renderPrenatal(ctx) {
     E('section', { class: 'prenatal-card prenatal-checklist-card', 'aria-labelledby': 'prenatal-checklist-title' },
       E('div', { class: 'lachma-prep-head' },
         E('div', {},
-          E('h3', { id: 'prenatal-checklist-title' }, `✅ 우리 두 사람 산전검사 진행 체크 (${checkDone}/${checkTotal} 완료 · ${pct}%)`),
+          E('h2', { id: 'prenatal-checklist-title' }, `✅ 우리 두 사람 산전검사 진행 체크 (${checkDone}/${checkTotal} 완료 · ${pct}%)`),
           E('p', { class: 'small muted' }, '체크 상태는 이 기기의 개인 설정에만 저장되며 개인 백업에 함께 포함됩니다.')),
         checkDone > 0 ? button('체크 초기화', async () => {
           if (!await ctx.confirmAction({ title: '산전검사 체크 초기화', message: '산전검사 진행 체크 표시를 모두 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
@@ -569,7 +569,7 @@ export function renderPrenatal(ctx) {
       }))),
 
     E('section', { class: 'prenatal-card prenatal-note-card', 'aria-labelledby': 'prenatal-note-title' },
-      E('h3', { id: 'prenatal-note-title' }, '📝 산전검사 예약·문의 개인 메모'),
+      E('h2', { id: 'prenatal-note-title' }, '📝 산전검사 예약·문의 개인 메모'),
       E('p', { class: 'small muted' }, '예약 날짜, 전화 문의 내용, 보건소 접수일 등을 간단히 기록해 두세요. 이 기기의 개인 설정에만 저장되며 공개 사이트·하객 화면에는 노출되지 않습니다.'),
       E('label', { class: 'field', for: noteField.id }, '진행 메모 (최대 1,000자)', noteField),
       E('div', { class: 'page-actions prenatal-note-actions' }, saveNoteBtn, clearNoteBtn),

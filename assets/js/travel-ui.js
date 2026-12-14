@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-93';
-import { safeUrl, validDate } from './content.js?v=wedding-features-93';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-93';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-93';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-94';
+import { safeUrl, validDate } from './content.js?v=wedding-features-94';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-94';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-94';
 import {
   COST_LABELS,
   budgetSummary,
@@ -17,12 +17,9 @@ import {
   tripFlightBadge,
   tripRegionInfo,
   isConfirmedHoneymoonTrip,
-  isPoolvillaTrip,
-  isNoShoppingTrip,
-  isSemiPackageTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-93';
+} from './travel.js?v=wedding-features-94';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,9 +33,43 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-93';
+} from './travel-tools-ui.js?v=wedding-features-94';
+import {
+  tripFilterState,
+  defaultTripPageStep,
+  tripStyleInfo,
+  tripRegionKey,
+  matchesTripQuickFilter,
+  matchesTripAgency,
+  activeTripFilterCount,
+  hasActiveTripFilters,
+  resetTripFilters,
+  matchesTripPool,
+  matchesAllTripFilters
+} from './travel-filters.js?v=wedding-features-94';
+import {
+  youtubeVideoId,
+  isYoutubeUrl,
+  youtubeThumbUrl,
+  openYoutubeModal,
+  youtubeThumbBanner
+} from './youtube-ui.js?v=wedding-features-94';
 
-export { tripFlightBadge };
+export {
+  tripFlightBadge,
+  defaultTripPageStep,
+  tripStyleInfo,
+  tripRegionKey,
+  activeTripFilterCount,
+  hasActiveTripFilters,
+  resetTripFilters,
+  matchesAllTripFilters,
+  youtubeVideoId,
+  isYoutubeUrl,
+  youtubeThumbUrl,
+  openYoutubeModal,
+  youtubeThumbBanner
+};
 
 const SUPPORTED_DEEP_GUIDES = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
 const VALID_WORKSPACE_TABS = ['guide', 'plans', 'tools'];
@@ -75,7 +106,7 @@ export async function openDestinationDeepGuide(ctx, regionKey = 'cebu', tabKey =
   if (targetKey !== 'cebu') {
     honeymoonWorkspaceTab = 'plans';
     archiveDestinationsExpanded = true;
-    archiveRegionFilter = targetKey;
+    tripFilterState.archiveRegionFilter = targetKey;
   } else {
     honeymoonWorkspaceTab = 'guide';
   }
@@ -83,23 +114,10 @@ export async function openDestinationDeepGuide(ctx, regionKey = 'cebu', tabKey =
 }
 
 let tripSort = 'recommended';
-let tripFavoritesOnly = false;
-let withTripNoteOnly = false;
-let withTripQuoteOnly = false;
-let tripQuickFilter = 'all';
-let tripRegionFilter = 'all';
-let tripAgencyFilter = 'all';
-let tripSearchQuery = '';
 let overviewExpanded = false;
 let compareDiffOnly = false;
 let tripCompactMode = true;
-let tripVisibleLimit = null;
 let archiveDestinationsExpanded = false;
-let archiveRegionFilter = 'all';
-
-export function defaultTripPageStep(width = typeof window !== 'undefined' ? window.innerWidth : 1280) {
-  return width <= 680 ? 6 : 12;
-}
 
 function sortTripList(trips) {
   return tripSort === 'recommended'
@@ -116,17 +134,17 @@ export function ensureTripVisible(ctx, tripId) {
     changed = true;
   }
   if (!isActiveCebuTrip(target)) {
-    if (!archiveDestinationsExpanded || archiveRegionFilter !== 'all') changed = true;
+    if (!archiveDestinationsExpanded || tripFilterState.archiveRegionFilter !== 'all') changed = true;
     archiveDestinationsExpanded = true;
-    archiveRegionFilter = 'all';
+    tripFilterState.archiveRegionFilter = 'all';
     return changed;
   }
   const step = defaultTripPageStep();
-  if (tripVisibleLimit === null) tripVisibleLimit = step;
+  if (tripFilterState.visibleLimit === null) tripFilterState.visibleLimit = step;
   const orderedActive = sortedTrips(ctx).filter(isActiveCebuTrip);
   const idx = orderedActive.findIndex(item => item.id === tripId);
-  if (idx >= tripVisibleLimit) {
-    tripVisibleLimit = Math.ceil((idx + 1) / step) * step;
+  if (idx >= tripFilterState.visibleLimit) {
+    tripFilterState.visibleLimit = Math.ceil((idx + 1) / step) * step;
     changed = true;
   }
   return changed;
@@ -134,183 +152,13 @@ export function ensureTripVisible(ctx, tripId) {
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 
-export function tripStyleInfo(item) {
-  const title = (item.title || '').trim(), id = item.id || '';
-  const bracketMatch = title.match(/^\[([^\]]{1,24})\]/);
-  if (bracketMatch || /^pkg-/.test(id) || /(패키지|세미패키지|올인클루시브)/.test(title)) {
-    const rawTag = bracketMatch ? bracketMatch[1].trim() : '';
-    let agencyKey = 'package', agencyLabel = '패키지';
-    if (rawTag.startsWith('하나투어') || /-hanatour$/.test(id)) { agencyKey = 'hanatour'; agencyLabel = '하나투어'; }
-    else if (rawTag.startsWith('모두투어') || /-modetour$/.test(id)) { agencyKey = 'modetour'; agencyLabel = '모두투어'; }
-    else if (rawTag.includes('인터파크') || /-interpark$/.test(id)) { agencyKey = 'interpark'; agencyLabel = 'NOL 인터파크투어'; }
-    else if (rawTag.startsWith('노랑풍선') || /-ybtour$/.test(id)) { agencyKey = 'ybtour'; agencyLabel = '노랑풍선'; }
-    else if (rawTag.startsWith('교원투어') || rawTag.includes('여행이지') || /-kyowon$/.test(id)) { agencyKey = 'kyowon'; agencyLabel = '교원투어 여행이지'; }
-    else if (rawTag) {
-      const brand = rawTag.replace(/\s*(허니문|시그니처|세미패키지|패키지|직판|특전|단독|TOP\s*PICK).*$/i, '').trim() || rawTag;
-      agencyKey = `custom:${brand}`;
-      agencyLabel = brand;
-    }
-    const subType = /세미패키지|반자유|우리끼리/.test(title) ? '반자유·세미패키지' : /올인클루시브/.test(title) ? '올인클루시브 패키지' : '허니문 패키지';
-    return { isPackage: true, agencyKey, agencyLabel, subType, shortBadge: `📦 ${agencyLabel}`, badge: `📦 ${agencyLabel} · ${subType}` };
-  }
-  const hasCheckedQuote = Boolean(item.plan?.quote?.checkedOn);
-  return {
-    isPackage: false,
-    agencyKey: 'fit',
-    agencyLabel: '자유여행',
-    subType: '직접 구성 가안',
-    shortBadge: '🧳 자유여행 가안',
-    badge: hasCheckedQuote ? '🧳 자유여행 · 날짜지정 직접조회' : '🧳 자유여행 · 직접 구성 가안'
-  };
-}
-
-export function tripRegionKey(item) {
-  return tripRegionInfo(item).key;
-}
-
 function tripClimateBadge(item) {
   return climateBadgeInfo(item).label;
-}
-
-function matchesTripQuickFilter(item, key = tripQuickFilter) {
-  if (key === 'package') return tripStyleInfo(item).isPackage;
-  if (key === 'fit') return !tripStyleInfo(item).isPackage;
-  if (key === 'semi') return isSemiPackageTrip(item);
-  if (key === 'direct') return tripFlightBadge(item).direct;
-  if (key === 'dry') return climateBadgeInfo(item).dry;
-  if (key === 'under45m') return item.budget !== null && item.budget <= 4500000;
-  if (key === 'under6m') return item.budget !== null && item.budget <= 6000000;
-  if (key === 'mid6to8m') return item.budget !== null && item.budget > 6000000 && item.budget <= 8000000;
-  if (key === 'over8m') return item.budget !== null && item.budget > 8000000;
-  if (key === 'poolvilla') return isPoolvillaTrip(item);
-  if (key === 'noshopping') return isNoShoppingTrip(item);
-  if (key === 'longstay') return stayReview(item).nights >= 6;
-  return true;
-}
-
-function matchesTripAgency(item, agencyFilter = tripAgencyFilter) {
-  if (agencyFilter === 'all') return true;
-  const style = tripStyleInfo(item);
-  if (agencyFilter === 'fit') return !style.isPackage;
-  if (agencyFilter === 'package-all') return style.isPackage;
-  return style.agencyKey === agencyFilter;
-}
-
-export function activeTripFilterCount(guestMode = false) {
-  return [
-    !guestMode && tripFavoritesOnly,
-    !guestMode && withTripNoteOnly,
-    !guestMode && withTripQuoteOnly,
-    tripQuickFilter !== 'all',
-    tripRegionFilter !== 'all',
-    tripAgencyFilter !== 'all',
-    Boolean(tripSearchQuery.trim())
-  ].filter(Boolean).length;
-}
-
-export function hasActiveTripFilters(guestMode = false) {
-  return activeTripFilterCount(guestMode) > 0;
-}
-
-export function resetTripFilters() {
-  tripFavoritesOnly = false;
-  withTripNoteOnly = false;
-  withTripQuoteOnly = false;
-  tripQuickFilter = 'all';
-  tripRegionFilter = 'all';
-  tripAgencyFilter = 'all';
-  tripSearchQuery = '';
-  tripVisibleLimit = defaultTripPageStep();
-  archiveRegionFilter = 'all';
-}
-
-function matchesTripPool(ctx, item, omitKey = '') {
-  const guestMode = ctx.isGuestMode();
-  const prefs = ctx.getPrefs();
-  if (!guestMode && omitKey !== 'favorites' && tripFavoritesOnly && !prefs.tripFavorites?.includes(item.id)) return false;
-  if (!guestMode && omitKey !== 'notes' && withTripNoteOnly && !prefs.tripNotes?.[item.id]?.trim()) return false;
-  if (!guestMode && omitKey !== 'quotes' && withTripQuoteOnly && !prefs.tripQuotes?.[item.id]) return false;
-  if (omitKey !== 'quick' && !matchesTripQuickFilter(item, tripQuickFilter)) return false;
-  if (omitKey !== 'region' && tripRegionFilter !== 'all' && tripRegionKey(item) !== tripRegionFilter) return false;
-  if (omitKey !== 'agency' && !matchesTripAgency(item, tripAgencyFilter)) return false;
-  if (omitKey !== 'search') {
-    const q = tripSearchQuery.trim().toLocaleLowerCase();
-    if (q) {
-      const hay = `${item.title} ${item.country || ''} ${item.pros || ''} ${item.cons || ''} ${(item.plan?.stays || []).map(s => s.region).join(' ')} ${item.plan?.lodgingNotes || ''} ${item.plan?.experiences || ''}`.toLocaleLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-  }
-  return true;
-}
-
-export function matchesAllTripFilters(ctx, item) {
-  return matchesTripPool(ctx, item, '');
 }
 
 export function sortedTrips(ctx) {
   const trips = (ctx.getContent()?.honeymoon || []).filter(item => matchesAllTripFilters(ctx, item));
   return sortTripList(trips);
-}
-
-export function youtubeVideoId(raw) {
-  try {
-    const parsed = new URL(raw), host = parsed.hostname.toLocaleLowerCase();
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.slice(1).split('/')[0];
-      return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
-    }
-    if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
-      const v = parsed.searchParams.get('v');
-      if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
-      const parts = parsed.pathname.split('/').filter(Boolean);
-      if (['shorts', 'embed', 'live'].includes(parts[0]) && /^[A-Za-z0-9_-]{11}$/.test(parts[1] || '')) return parts[1];
-    }
-  } catch {}
-  return '';
-}
-
-export function isYoutubeUrl(raw) {
-  try {
-    const host = new URL(raw).hostname.toLocaleLowerCase();
-    return host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com');
-  } catch {
-    return false;
-  }
-}
-
-export function youtubeThumbUrl(raw) {
-  const id = youtubeVideoId(raw);
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
-}
-
-export function openYoutubeModal(ctx, rawUrl, title) {
-  const url = safeUrl(rawUrl), id = youtubeVideoId(url);
-  if (!url || !id) return;
-  const body = E('div', { class: 'yt-modal-player' },
-    E('div', { class: 'yt-iframe-wrap' },
-      E('iframe', {
-        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
-        title: `${title} 유튜브 영상 플레이어`,
-        allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
-        allowfullscreen: true,
-        referrerpolicy: 'strict-origin-when-cross-origin',
-        loading: 'eager'
-      })),
-    E('div', { class: 'yt-modal-foot' },
-      E('p', { class: 'small muted' }, '일부 채널은 업로더 설정에 따라 외부 사이트 내 재생이 제한될 수 있습니다. 화면이 나오지 않으면 아래 버튼으로 유튜브에서 바로 열 수 있어요.'),
-      externalLink('유튜브 새 탭에서 열기 ↗', url, 'button quiet')));
-  ctx.showDialog(title, body);
-}
-
-export function youtubeThumbBanner(rawUrl, title) {
-  const url = safeUrl(rawUrl), thumb = youtubeThumbUrl(url);
-  if (!url || !thumb) return null;
-  const img = E('img', { class: 'yt-thumb-img', src: thumb, alt: `${title} 유튜브 썸네일`, loading: 'lazy', decoding: 'async', width: '480', height: '270' });
-  img.addEventListener('error', () => { img.hidden = true; });
-  return E('a', { class: 'yt-thumb-banner', href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${title} 유튜브 영상 새 탭에서 재생` },
-    img,
-    E('span', { class: 'yt-play-icon', 'aria-hidden': 'true' }, '▶'),
-    E('span', { class: 'yt-badge', 'aria-hidden': 'true' }, 'YouTube ↗'));
 }
 
 export function formatTripQuoteDelta(item, pq) {
@@ -680,7 +528,7 @@ function toggleTripPrefAction(ctx, itemId, key, { toastLabel = '' } = {}) {
 
 export function updateTripChoices(ctx) {
   if (ctx.currentRoute() !== 'honeymoon') return;
-  if (tripFavoritesOnly || withTripNoteOnly || withTripQuoteOnly) { ctx.render(); return; }
+  if (tripFilterState.favoritesOnly || tripFilterState.withNoteOnly || tripFilterState.withQuoteOnly) { ctx.render(); return; }
   const main = ctx.getMain();
   const content = ctx.getContent();
   const prefs = ctx.getPrefs();
@@ -731,7 +579,7 @@ export function updateTripChoices(ctx) {
   }
   const localRegion = $('#local-calc-region'), localCalc = renderLocalSpendingSimulator(ctx, selectedTrip);
   if (localRegion) localRegion.replaceChildren(...(localCalc ? [localCalc] : []));
-  const packRegion = $('#packing-list-region'), packList = renderHoneymoonPackingList(ctx, { selectedTrip, activeRegion: tripRegionFilter });
+  const packRegion = $('#packing-list-region'), packList = renderHoneymoonPackingList(ctx, { selectedTrip, activeRegion: tripFilterState.regionFilter });
   if (packRegion) packRegion.replaceChildren(...(packList ? [packList] : []));
   if (anchor?.isConnected) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
 }
@@ -1067,13 +915,13 @@ function tripSortControl(ctx) {
     ['ybtour', `📦 노랑풍선 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'ybtour').length})`],
     ['kyowon', `📦 교원투어 여행이지 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'kyowon').length})`],
     ...extraAgencies.map(([key, label]) => [key, `📦 ${label} (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === key).length})`])
-  ].filter(([key]) => key === 'all' || tripAgencyFilter === key || activeTrips.some(item => matchesTripAgency(item, key)));
+  ].filter(([key]) => key === 'all' || tripFilterState.agencyFilter === key || activeTrips.some(item => matchesTripAgency(item, key)));
   const agencySelect = E('select', { id: 'trip-agency-filter', 'aria-label': '세부 여행 형태 및 여행사 필터' }, agencyOptions.map(([value, label]) => E('option', { value }, label)));
-  agencySelect.value = agencyOptions.some(([v]) => v === tripAgencyFilter) ? tripAgencyFilter : 'all';
+  agencySelect.value = agencyOptions.some(([v]) => v === tripFilterState.agencyFilter) ? tripFilterState.agencyFilter : 'all';
   agencySelect.addEventListener('change', () => {
     const before = agencySelect.getBoundingClientRect().top;
-    tripAgencyFilter = agencySelect.value;
-    tripVisibleLimit = defaultTripPageStep();
+    tripFilterState.agencyFilter = agencySelect.value;
+    tripFilterState.visibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-agency-filter');
     target?.focus({ preventScroll: true });
@@ -1081,13 +929,13 @@ function tripSortControl(ctx) {
   });
   const search = searchBox({
     id: 'trip-search',
-    value: tripSearchQuery,
+    value: tripFilterState.searchQuery,
     placeholder: '세부·보홀 패키지 검색 (예: 사우스팜, 크림슨, 아모리타, 헤난, 비그랜드, 다구간, 노쇼핑)',
     ariaLabel: '세부·보홀 신혼여행 패키지 검색',
     onInput: (val, el) => {
       const before = el.getBoundingClientRect().top, start = el.selectionStart, end = el.selectionEnd;
-      tripSearchQuery = val;
-      tripVisibleLimit = defaultTripPageStep();
+      tripFilterState.searchQuery = val;
+      tripFilterState.visibleLimit = defaultTripPageStep();
       ctx.render();
       const target = $('#trip-search');
       if (target) {
@@ -1098,33 +946,33 @@ function tripSortControl(ctx) {
     }
   });
   const favCheck = E('input', { type: 'checkbox', id: 'trip-favorites-only' });
-  favCheck.checked = tripFavoritesOnly;
+  favCheck.checked = tripFilterState.favoritesOnly;
   favCheck.addEventListener('change', () => {
     const before = favCheck.getBoundingClientRect().top;
-    tripFavoritesOnly = favCheck.checked;
-    tripVisibleLimit = defaultTripPageStep();
+    tripFilterState.favoritesOnly = favCheck.checked;
+    tripFilterState.visibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-favorites-only');
     target?.focus({ preventScroll: true });
     if (target) window.scrollBy(0, target.getBoundingClientRect().top - before);
   });
   const noteCheck = E('input', { type: 'checkbox', id: 'trip-notes-only' });
-  noteCheck.checked = withTripNoteOnly;
+  noteCheck.checked = tripFilterState.withNoteOnly;
   noteCheck.addEventListener('change', () => {
     const before = noteCheck.getBoundingClientRect().top;
-    withTripNoteOnly = noteCheck.checked;
-    tripVisibleLimit = defaultTripPageStep();
+    tripFilterState.withNoteOnly = noteCheck.checked;
+    tripFilterState.visibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-notes-only');
     target?.focus({ preventScroll: true });
     if (target) window.scrollBy(0, target.getBoundingClientRect().top - before);
   });
   const quoteCheck = E('input', { type: 'checkbox', id: 'trip-quotes-only' });
-  quoteCheck.checked = withTripQuoteOnly;
+  quoteCheck.checked = tripFilterState.withQuoteOnly;
   quoteCheck.addEventListener('change', () => {
     const before = quoteCheck.getBoundingClientRect().top;
-    withTripQuoteOnly = quoteCheck.checked;
-    tripVisibleLimit = defaultTripPageStep();
+    tripFilterState.withQuoteOnly = quoteCheck.checked;
+    tripFilterState.visibleLimit = defaultTripPageStep();
     ctx.render();
     const target = $('#trip-quotes-only');
     target?.focus({ preventScroll: true });
@@ -1133,9 +981,9 @@ function tripSortControl(ctx) {
   const filterSource = activeTrips;
   const hasSubset = key => {
     const matched = filterSource.filter(item => matchesTripQuickFilter(item, key)).length;
-    return (matched > 0 && matched < filterSource.length) || tripQuickFilter === key;
+    return (matched > 0 && matched < filterSource.length) || tripFilterState.quickFilter === key;
   };
-  const hasAny = key => filterSource.some(item => matchesTripQuickFilter(item, key)) || tripQuickFilter === key;
+  const hasAny = key => filterSource.some(item => matchesTripQuickFilter(item, key)) || tripFilterState.quickFilter === key;
   const quickFilters = [
     ['all', `전체 (${quickPool.length})`],
     ...(hasSubset('fit') ? [['fit', `🧳 자유여행 (${quickPool.filter(item => matchesTripQuickFilter(item, 'fit')).length})`]] : []),
@@ -1156,12 +1004,12 @@ function tripSortControl(ctx) {
       type: 'button',
       class: 'button quiet trip-filter-chip',
       'data-trip-filter': key,
-      'aria-pressed': String(tripQuickFilter === key),
+      'aria-pressed': String(tripFilterState.quickFilter === key),
       onclick: () => {
-        tripQuickFilter = tripQuickFilter === key && key !== 'all' ? 'all' : key;
-        tripVisibleLimit = defaultTripPageStep();
+        tripFilterState.quickFilter = tripFilterState.quickFilter === key && key !== 'all' ? 'all' : key;
+        tripFilterState.visibleLimit = defaultTripPageStep();
         ctx.render();
-        main.querySelector(`[data-trip-filter="${tripQuickFilter}"]`)?.focus({ preventScroll: true });
+        main.querySelector(`[data-trip-filter="${tripFilterState.quickFilter}"]`)?.focus({ preventScroll: true });
       }
     }, label)));
   const activeVisibleCount = sortedTrips(ctx).filter(isActiveCebuTrip).length;
@@ -1363,15 +1211,15 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
     items: hiddenTripsAll.filter(item => tripRegionKey(item) === key)
   })).filter(g => g.items.length > 0);
 
-  if (archiveRegionFilter !== 'all' && !subGroups.some(g => g.key === archiveRegionFilter)) {
-    archiveRegionFilter = 'all';
+  if (tripFilterState.archiveRegionFilter !== 'all' && !subGroups.some(g => g.key === tripFilterState.archiveRegionFilter)) {
+    tripFilterState.archiveRegionFilter = 'all';
   }
-  const shownArchived = archiveRegionFilter === 'all'
+  const shownArchived = tripFilterState.archiveRegionFilter === 'all'
     ? hiddenTripsAll
-    : hiddenTripsAll.filter(item => tripRegionKey(item) === archiveRegionFilter);
+    : hiddenTripsAll.filter(item => tripRegionKey(item) === tripFilterState.archiveRegionFilter);
 
-  const deepGuideRegion = archiveRegionFilter !== 'all' && ['bali', 'hawaii', 'guam', 'nhatrang', 'danang'].includes(archiveRegionFilter)
-    ? archiveRegionFilter
+  const deepGuideRegion = tripFilterState.archiveRegionFilter !== 'all' && ['bali', 'hawaii', 'guam', 'nhatrang', 'danang'].includes(tripFilterState.archiveRegionFilter)
+    ? tripFilterState.archiveRegionFilter
     : '';
 
   const summaryLabel = hiddenTripsAll.length
@@ -1411,15 +1259,15 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
               type: 'button',
               class: 'button quiet trip-filter-chip',
               'data-archive-region': 'all',
-              'aria-pressed': String(archiveRegionFilter === 'all'),
-              onclick: () => { archiveRegionFilter = 'all'; archiveDestinationsExpanded = true; ctx.render(); }
+              'aria-pressed': String(tripFilterState.archiveRegionFilter === 'all'),
+              onclick: () => { tripFilterState.archiveRegionFilter = 'all'; archiveDestinationsExpanded = true; ctx.render(); }
             }, `전체 (${hiddenTripsAll.length})`),
             ...subGroups.map(g => E('button', {
               type: 'button',
               class: 'button quiet trip-filter-chip',
               'data-archive-region': g.key,
-              'aria-pressed': String(archiveRegionFilter === g.key),
-              onclick: () => { archiveRegionFilter = archiveRegionFilter === g.key ? 'all' : g.key; archiveDestinationsExpanded = true; ctx.render(); }
+              'aria-pressed': String(tripFilterState.archiveRegionFilter === g.key),
+              onclick: () => { tripFilterState.archiveRegionFilter = tripFilterState.archiveRegionFilter === g.key ? 'all' : g.key; archiveDestinationsExpanded = true; ctx.render(); }
             }, `${g.label} (${g.items.length})`))) : null,
           deepGuideRegion ? E('div', { class: 'more-deep-guides-stack' },
             renderDestinationDeepGuideDisclosure(ctx, deepGuideRegion, {
@@ -1521,14 +1369,14 @@ export function renderHoneymoon(ctx) {
   const allHiddenTrips = content.honeymoon.filter(item => !isActiveCebuTrip(item));
   const activeVisibleTrips = sortedTrips(ctx).filter(isActiveCebuTrip);
   const pageStep = defaultTripPageStep();
-  if (tripVisibleLimit === null) tripVisibleLimit = pageStep;
-  const shownTrips = activeVisibleTrips.slice(0, tripVisibleLimit);
+  if (tripFilterState.visibleLimit === null) tripFilterState.visibleLimit = pageStep;
+  const shownTrips = activeVisibleTrips.slice(0, tripFilterState.visibleLimit);
   const remaining = activeVisibleTrips.length - shownTrips.length;
-  const emptyMsg = tripFavoritesOnly && !withTripNoteOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+  const emptyMsg = tripFilterState.favoritesOnly && !tripFilterState.withNoteOnly && !tripFilterState.withQuoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
     ? '세부·보홀 패키지 중 등록한 관심 항목이 없습니다.'
-    : withTripNoteOnly && !tripFavoritesOnly && !withTripQuoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+    : tripFilterState.withNoteOnly && !tripFilterState.favoritesOnly && !tripFilterState.withQuoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
       ? '세부·보홀 패키지 중 메모를 남긴 항목이 없습니다.'
-      : withTripQuoteOnly && !tripFavoritesOnly && !withTripNoteOnly && tripQuickFilter === 'all' && tripAgencyFilter === 'all' && !tripSearchQuery.trim()
+      : tripFilterState.withQuoteOnly && !tripFilterState.favoritesOnly && !tripFilterState.withNoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
         ? '세부·보홀 패키지 중 실견적을 기록한 항목이 없습니다.'
         : '선택한 조건에 맞는 세부·보홀 패키지가 없습니다.';
 
@@ -1554,18 +1402,18 @@ export function renderHoneymoon(ctx) {
     : (remaining > 0
       ? E('div', { class: 'list-pager-bar' },
         button(`세부·보홀 패키지 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
-          tripVisibleLimit += pageStep;
+          tripFilterState.visibleLimit += pageStep;
           ctx.render();
         }, 'button quiet'),
         remaining > pageStep ? button(`세부·보홀 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
-          tripVisibleLimit = activeVisibleTrips.length;
+          tripFilterState.visibleLimit = activeVisibleTrips.length;
           ctx.render();
         }, 'text-button') : null)
       : (activeVisibleTrips.length > pageStep
         ? E('div', { class: 'list-pager-bar' },
           E('span', { class: 'small muted' }, `필터된 세부·보홀 패키지 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
           button(`처음 ${pageStep}곳만 보기`, () => {
-            tripVisibleLimit = pageStep;
+            tripFilterState.visibleLimit = pageStep;
             ctx.render();
             $('.travel-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 'text-button'))

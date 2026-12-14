@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-93';
+const CACHE_VERSION = 'wedding-features-94';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -44,7 +44,10 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/home-dashboard-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/manager-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/studio-ui.js?v=${CACHE_VERSION}`,
+  `./assets/js/attire-data.js?v=${CACHE_VERSION}`,
   `./assets/js/attire-ui.js?v=${CACHE_VERSION}`,
+  `./assets/js/travel-filters.js?v=${CACHE_VERSION}`,
+  `./assets/js/youtube-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/travel-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/travel-tools-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guide-print.js?v=${CACHE_VERSION}`,
@@ -96,10 +99,16 @@ self.addEventListener('message', event => {
   if (type === 'WARM_PLANNER_CACHE') {
     event.waitUntil(
       caches.open(CACHE_NAME).then(async cache => {
-        for (const url of PLANNER_PRECACHE_URLS) {
-          const hit = await cache.match(url);
-          if (!hit) await cache.add(url).catch(() => {});
-        }
+        const queue = [...PLANNER_PRECACHE_URLS];
+        const worker = async () => {
+          while (queue.length) {
+            const url = queue.shift();
+            if (!url) break;
+            const hit = await cache.match(url);
+            if (!hit) await cache.add(url).catch(() => {});
+          }
+        };
+        await Promise.all(Array.from({ length: 6 }, worker));
       })
     );
   }

@@ -1,7 +1,7 @@
-import { E, button } from './dom.js?v=wedding-features-93';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-93';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-93';
-import { ATTIRE_SHOPS } from './attire-ui.js?v=wedding-features-93';
+import { E, button } from './dom.js?v=wedding-features-94';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-94';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-94';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-94';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',

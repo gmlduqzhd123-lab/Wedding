@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-93';
-import { weddingDday } from './content.js?v=wedding-features-93';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-93';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-93';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-94';
+import { weddingDday } from './content.js?v=wedding-features-94';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-94';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-94';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -441,7 +441,7 @@ function renderShootBriefBoard(ctx, studio) {
   return E('div', { class: 'lachma-section shoot-brief-board', 'aria-label': '라크마 촬영 시안 및 착장 보드' },
     E('div', { class: 'lachma-prep-head' },
       E('div', {},
-        E('h3', { class: 'lachma-subtitle' }, '🎨 촬영 시안 · 착장별 헤어·소품·포즈 & 후속 일정'),
+        E('h2', { class: 'lachma-subtitle' }, '🎨 촬영 시안 · 착장별 헤어·소품·포즈 & 후속 일정'),
         E('p', { class: 'small muted' }, '촬영 당일 루나메이크업·라크마 작가님께 바로 보여줄 시안과 원본·셀렉·수정본 진행 상황을 이 기기에 정리해요.')),
       E('div', { class: 'lachma-prep-controls' },
         button('✏️ 무드·후속일정 편집', () => openShootBriefMoodModal(ctx), 'button quiet small-copy-btn'),
@@ -540,7 +540,7 @@ function renderShootPrepSection(ctx, studio) {
   };
   return E('div', { class: 'lachma-section' },
     E('div', { class: 'lachma-prep-head' },
-      E('h3', { class: 'lachma-subtitle' }, '🎒 신랑 & 신부 필수 준비사항 (공식 안내 & 2월 겨울 대비)'),
+      E('h2', { class: 'lachma-subtitle' }, '🎒 신랑 & 신부 필수 준비사항 (공식 안내 & 2월 겨울 대비)'),
       !guestMode ? E('div', { class: 'lachma-prep-controls' },
         E('span', { class: 'badge' }, `준비물 점검 ${donePrepCount}/${totalPrepCount} (${prepPct}%)`),
         donePrepCount > 0 ? button('준비물 체크 초기화', async () => {

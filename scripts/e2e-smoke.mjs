@@ -295,7 +295,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
-  assert(!requestedUrls.some(u => u.includes('attire-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-ui.js, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -1186,6 +1186,8 @@ try {
   ];
   const brightBoxFailures = [];
   const darkContrastFailures = [];
+  const headingFailures = [];
+  const unlabeledFailures = [];
   for (const [hashPath, expectedRoute] of darkAuditViews) {
     await cdp.eval(`location.hash = '#/${hashPath}'`);
     await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === '${expectedRoute}' && !document.querySelector('.loading-state')`);
@@ -1232,13 +1234,43 @@ try {
           if (ratio < 4.5) lowCr.push(el.tagName.toLowerCase() + '.' + String(el.className || 'nav').trim().split(/\\s+/)[0] + ':' + ratio.toFixed(2));
         }
       }
-      return { bright: [...new Set(bright)], lowCr: [...new Set(lowCr)] };
+      const hLevels = [...document.querySelectorAll('#main h1, #main h2, #main h3, #main h4, #main h5, #main h6')]
+        .filter(h => { const r = h.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+        .map(h => Number(h.tagName[1]));
+      const hBad = [];
+      const h1s = hLevels.filter(n => n === 1).length;
+      if (h1s !== 1) hBad.push('h1=' + h1s);
+      for (let i = 1; i < hLevels.length; i++) {
+        if (hLevels[i] - hLevels[i - 1] > 1) hBad.push('h' + hLevels[i - 1] + '->h' + hLevels[i]);
+      }
+      const unlabeled = [];
+      for (const el of document.querySelectorAll('#main button, #main a[href], #main summary')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const name = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim();
+        if (!name) unlabeled.push(el.tagName.toLowerCase() + '.' + String(el.className || ''));
+      }
+      for (const el of document.querySelectorAll('#main input:not([type="hidden"]), #main select, #main textarea')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const ok = Boolean(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label') || (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')));
+        if (!ok) unlabeled.push(el.tagName.toLowerCase() + '#' + (el.id || el.className || 'anon'));
+      }
+      return { bright: [...new Set(bright)], lowCr: [...new Set(lowCr)], hBad: [...new Set(hBad)], unlabeled: [...new Set(unlabeled)] };
     })()`);
     if (audit.bright.length) brightBoxFailures.push(`${hashPath}: ${audit.bright.join(', ')}`);
     if (audit.lowCr.length) darkContrastFailures.push(`${hashPath}: ${audit.lowCr.join(', ')}`);
+    if (audit.hBad.length) headingFailures.push(`${hashPath}: ${audit.hBad.join(', ')}`);
+    if (audit.unlabeled.length) unlabeledFailures.push(`${hashPath}: ${audit.unlabeled.join(', ')}`);
   }
   assert.deepEqual(brightBoxFailures, [], 'Dark-mode bright/cream surfaces detected:\n' + brightBoxFailures.join('\n'));
   assert.deepEqual(darkContrastFailures, [], 'Dark-mode WCAG AA contrast failures (<4.5:1):\n' + darkContrastFailures.join('\n'));
+  assert.deepEqual(headingFailures, [], 'WCAG heading hierarchy violations detected:\n' + headingFailures.join('\n'));
+  assert.deepEqual(unlabeledFailures, [], 'Unlabeled visible controls/inputs detected:\n' + unlabeledFailures.join('\n'));
 
   const allRoutes = ['home', 'invitation', 'story', 'albums', 'studios', 'attire', 'honeymoon', 'ceremony', 'prenatal', 'tips'];
   await cdp.eval(`document.querySelector('#theme-toggle-btn').click()`);
@@ -1321,7 +1353,32 @@ try {
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   })()`);
   assert(roseCr >= 4.5, `Light-mode .invitation-sub contrast must be >= 4.5:1, got: ${roseCr.toFixed(2)}`);
-  console.log('E2E PASS 8/8: 24-view Dark Mode zero bright-box + WCAG AA contrast guard + 1280px/390px zero overflow OK');
+  // v94: 360px small-mobile zero overflow + >=36px tap targets on dashboard, attire guide, studio archive, schedule
+  await setViewport(360, 740);
+  await cdp.eval(`location.hash = '#/home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('.dashboard-card .button'))`);
+  assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '360px overflow on #/home');
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.dashboard-card .button')?.getBoundingClientRect().height || 0) >= 36`), true, '360px home dashboard card button must meet >=36px tap height');
+  await cdp.eval(`location.hash = '#/attire/guide'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && Boolean(document.querySelector('.attire-tour-shop-chip'))`);
+  assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '360px overflow on #/attire/guide');
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.attire-tour-shop-chip')?.getBoundingClientRect().height || 0) >= 36`), true, '360px attire tour shop chip must meet >=36px tap height');
+  await cdp.eval(`location.hash = '#/studios/archive'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'studios' && Boolean(document.querySelector('.studio-archive-drawer > summary'))`);
+  assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '360px overflow on #/studios/archive');
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.studio-archive-drawer > summary')?.getBoundingClientRect().height || 0) >= 36`), true, '360px studio archive drawer summary must meet >=36px tap height');
+  await cdp.eval(`location.hash = '#/tips/schedule'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'tips' && Boolean(document.querySelector('.checklist-note-btn'))`);
+  assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '360px overflow on #/tips/schedule');
+  assert.equal(await cdp.eval(`Math.round(document.querySelector('.checklist-note-btn')?.getBoundingClientRect().height || 0) >= 36`), true, '360px schedule checklist-note-btn must meet >=36px tap height');
+  // v94: 768px tablet compact planner header (<=95px) + zero overflow
+  await setViewport(768, 1024);
+  await cdp.eval(`location.hash = '#/home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home'`);
+  assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '768px tablet overflow on #/home');
+  const tabletHdrH = await cdp.eval(`Math.round(document.querySelector('.site-header').getBoundingClientRect().height)`);
+  assert(tabletHdrH <= 95, `768px tablet planner header must stay compact (<=95px), got: ${tabletHdrH}px`);
+  console.log('E2E PASS 8/8: 24-view Dark Mode + WCAG AA + Heading/Label A11y + 1280/768/390/360px zero overflow & >=36px taps OK');
 
   assert.deepEqual(consoleErrors, [], 'Browser console errors detected:\n' + consoleErrors.join('\n'));
   console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);

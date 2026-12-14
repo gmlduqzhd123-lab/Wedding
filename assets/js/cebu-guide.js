@@ -1,5 +1,5 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-93';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-93';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-94';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-94';
 export { buildDestinationPrintSheetData, printDestinationDeepGuide };
 
 export const CEBU_ZONE_OVERVIEW = [
@@ -1413,7 +1413,7 @@ export function openCebuCheatSheetModal(ctx) {
   if (!ctx?.showDialog) return;
   const body = E('div', { class: 'cebu-modal-stack' },
     E('p', { class: 'small muted' }, '현지에서 가장 자주 꺼내 보는 입장료·통행료·적정 팁·한국 귀국 면세 핵심만 1장에 압축했습니다. (2026 기준 · 확정가 아님)'),
-    E('h4', { class: 'cebu-subhead' }, '🎟️ 주요 관광지 입장료 (현금)'),
+    E('h2', { class: 'cebu-subhead' }, '🎟️ 주요 관광지 입장료 (현금)'),
     E('div', { class: 'cebu-table-wrap' },
       E('table', { class: 'cebu-data-table' },
         E('thead', {}, E('tr', {}, E('th', { scope: 'col' }, '명소'), E('th', { scope: 'col' }, '운영'), E('th', { scope: 'col' }, '참고 입장료'))),
@@ -1421,7 +1421,7 @@ export function openCebuCheatSheetModal(ctx) {
           E('th', { scope: 'row' }, a.name),
           E('td', {}, a.hours),
           E('td', {}, E('strong', {}, a.fee))))))),
-    E('h4', { class: 'cebu-subhead' }, '🪙 필리핀 적정 팁 & 한국 귀국 면세'),
+    E('h2', { class: 'cebu-subhead' }, '🪙 필리핀 적정 팁 & 한국 귀국 면세'),
     E('div', { class: 'cebu-practical-grid' },
       E('article', { class: 'cebu-info-card' },
         E('strong', {}, '🪙 현지 적정 팁 (PHP)'),
@@ -1714,7 +1714,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
 
     return E('div', { class: 'cebu-deep-pane' },
       E('div', { class: 'cebu-itinerary-head cebu-section-bar' },
-        E('h4', { class: 'cebu-subhead' }, `🏨 세부 · 보홀 패키지 검증 리조트 (${filtered.length}/${CEBU_RESORT_CATALOG.length}곳)`),
+        E('h2', { class: 'cebu-subhead' }, `🏨 세부 · 보홀 패키지 검증 리조트 (${filtered.length}/${CEBU_RESORT_CATALOG.length}곳)`),
         E('div', { class: 'cebu-resort-toolbar-right' },
           sortSelect,
           E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부·보홀 리조트 보기 방식' },
@@ -1811,7 +1811,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
   const renderItinerariesTab = () => {
     const activePlan = CEBU_SAMPLE_ITINERARIES.find(it => it.key === selectedItineraryKey) || CEBU_SAMPLE_ITINERARIES[0];
     return E('div', { class: 'cebu-deep-pane' },
-      E('h4', { class: 'cebu-subhead' }, '📦 세부 · 보홀 4박 6일 (6/6 일 ~ 6/11 금) 패키지 3대 동선 패턴'),
+      E('h2', { class: 'cebu-subhead' }, '📦 세부 · 보홀 4박 6일 (6/6 일 ~ 6/11 금) 패키지 3대 동선 패턴'),
       E('div', { class: 'cebu-budget-tier-grid' }, CEBU_BOHOL_PACKAGE_PATTERNS.map(p => E('article', { class: 'cebu-info-card' },
         E('div', { class: 'cebu-info-card-head' },
           E('strong', {}, p.title),
@@ -1872,7 +1872,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
   };
 
   const renderToursTab = () => E('div', { class: 'cebu-deep-pane' },
-    E('h4', { class: 'cebu-subhead' }, `🤿 세부 · 보홀 대표 투어 & 액티비티 ${CEBU_TOURS_AND_DINING.tours.length}선 · 6월 스콜 대비`),
+    E('h2', { class: 'cebu-subhead' }, `🤿 세부 · 보홀 대표 투어 & 액티비티 ${CEBU_TOURS_AND_DINING.tours.length}선 · 6월 스콜 대비`),
     E('div', { class: 'cebu-tour-grid' }, CEBU_TOURS_AND_DINING.tours.map(t => E('article', { class: 'cebu-info-card' },
       E('div', { class: 'cebu-info-card-head' },
         E('strong', {}, t.name),
@@ -1921,7 +1921,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
       ? CEBU_TOURS_AND_DINING.dining
       : CEBU_TOURS_AND_DINING.dining.filter(d => d.category === diningCategoryFilter);
     return E('div', { class: 'cebu-deep-pane' },
-      E('h4', { class: 'cebu-subhead' }, `🍽️ 미쉐린 가이드 필리핀 · 막탄 · 세부시티 맛집 & 선셋바 ${CEBU_TOURS_AND_DINING.dining.length}선`),
+      E('h2', { class: 'cebu-subhead' }, `🍽️ 미쉐린 가이드 필리핀 · 막탄 · 세부시티 맛집 & 선셋바 ${CEBU_TOURS_AND_DINING.dining.length}선`),
       E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '세부 맛집 분류 필터' },
         diningCats.map(([key, label]) => E('button', {
           type: 'button',
@@ -2030,7 +2030,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
         E('strong', { class: 'cebu-itinerary-title' }, '🚨 세부·보홀 긴급 연락처 · 주세부 대한민국 분관 · 24시간 대형병원'),
         button('📋 긴급 연락처 6곳 복사', () => ctx.copyTextToClipboard(buildCebuEmergencyCardText(), '세부 긴급 연락처·병원 정보를 복사했습니다.', '세부 긴급 연락처 복사'), 'button quiet small-copy-btn')),
       E('div', { class: 'cebu-emergency-grid' }, CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.map(renderCebuEmergencyCard))),
-    E('h4', { class: 'cebu-subhead' }, '🛂 필리핀 입국 · eTravel · 세관 필수 수칙'),
+    E('h2', { class: 'cebu-subhead' }, '🛂 필리핀 입국 · eTravel · 세관 필수 수칙'),
     E('div', { class: 'cebu-practical-grid' }, CEBU_PRACTICAL_GUIDE.essentials.map(item => E('article', { class: 'cebu-info-card' },
       E('strong', {}, item.title),
       E('p', { class: 'small' }, item.body)))),
@@ -2063,11 +2063,11 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
 
   const renderChecklistTab = () => E('div', { class: 'cebu-deep-pane' },
     renderCebuDDayBar(ctx),
-    E('h4', { class: 'cebu-subhead' }, '✅ 세부 · 보홀 4박 6일 패키지 계약 전 핵심 체크 6가지'),
+    E('h2', { class: 'cebu-subhead' }, '✅ 세부 · 보홀 4박 6일 패키지 계약 전 핵심 체크 6가지'),
     E('div', { class: 'cebu-practical-grid' }, CEBU_PACKAGE_CHECKPOINTS.map(cp => E('article', { class: 'cebu-info-card' },
       E('strong', {}, cp.label),
       E('p', { class: 'small' }, cp.detail)))),
-    E('h4', { class: 'cebu-subhead' }, '📅 출발 D-180 → 6/6 당일 세부·보홀 패키지 예약 로드맵'),
+    E('h2', { class: 'cebu-subhead' }, '📅 출발 D-180 → 6/6 당일 세부·보홀 패키지 예약 로드맵'),
     E('p', { class: 'small muted' }, '단계를 마치면 체크하세요. 이 브라우저의 개인 설정(wedding:v1:preferences)에만 저장되고 공개 사이트에는 올라가지 않습니다.'),
     (() => {
       const prog = buildCebuDDayProgress('', getCebuRoadmapChecks(ctx));
@@ -2095,7 +2095,7 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
           E('p', { class: 'small' }, step.detail));
       }));
     })(),
-    E('h4', { class: 'cebu-subhead' }, `💬 세부·보홀 패키지 예약 전 필수 상담 질문 ${CEBU_AGENCY_QUESTIONS.length}가지`),
+    E('h2', { class: 'cebu-subhead' }, `💬 세부·보홀 패키지 예약 전 필수 상담 질문 ${CEBU_AGENCY_QUESTIONS.length}가지`),
     E('p', { class: 'small muted' }, '6/10 0.5박 동선·세부IN/보홀OUT 다구간·가이드 경비(USD 60)·NO쇼핑·오션젯 좌석·우기 페리 결항 대처까지 빠짐없이 확인하세요.'),
     E('ol', { class: 'cebu-questions-list' }, CEBU_AGENCY_QUESTIONS.map(q => E('li', { class: 'small' }, q))),
     E('div', { class: 'page-actions' },

@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-93';
-import { formatDate } from './content.js?v=wedding-features-93';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-93';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-93';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-93';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-94';
+import { formatDate } from './content.js?v=wedding-features-94';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-94';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-94';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-94';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -780,7 +780,7 @@ export function renderCeremony(ctx) {
         dots,
         E('article', { class: 'live-cue-stage', style: `font-size:${fontScale}%` },
           E('span', { class: 'badge' }, `STEP ${no}`),
-          E('h3', { class: 'live-cue-title' }, title),
+          E('h2', { class: 'live-cue-title' }, title),
           E('p', { class: 'live-cue-check' }, `📌 현장 체크: ${cue}`),
           bgmCueNode,
           E('div', { class: 'live-cue-scripts' }, scripts.map(line => E('p', { class: 'live-cue-line' }, line)))),
@@ -957,7 +957,7 @@ export function renderCeremony(ctx) {
     E('div', { class: 'ceremony-grid' },
       E('article', { class: 'ceremony-box' },
         mobileFold('ceremony-timetable', [
-          E('h3', {}, `⏰ ${baseTime} 본식 기준 당일 타임테이블`),
+          E('h2', {}, `⏰ ${baseTime} 본식 기준 당일 타임테이블`),
           E('span', { class: 'mobile-fold-hint small muted' }, `${timeline.length}개 일정 · ${timeline[0]?.[0] || ''}~${timeline[timeline.length - 1]?.[0] || ''}`)
         ], [
           E('ol', { class: 'timetable-list' }, timeline.map(([t, title, desc]) => E('li', { class: 'timetable-row' + (t === baseTime ? ' highlight' : '') },
@@ -968,7 +968,7 @@ export function renderCeremony(ctx) {
         ], { className: 'ceremony-box-fold' })),
       E('article', { class: 'ceremony-box' },
         mobileFold('ceremony-order', [
-          E('h3', {}, `📋 ${isNoOfficiant ? '순천아모르 주례 없는 예식 12단계 식순' : '일반 예식 식순 가이드'}`),
+          E('h2', {}, `📋 ${isNoOfficiant ? '순천아모르 주례 없는 예식 12단계 식순' : '일반 예식 식순 가이드'}`),
           E('span', { class: 'mobile-fold-hint small muted' }, `${orderSteps.length}단계${cPlan.note ? ' · 진행 메모 있음' : ''}`)
         ], [
           E('ol', { class: 'ceremony-order-list' }, orderSteps.map(step => E('li', {}, step))),
@@ -1018,7 +1018,7 @@ export function renderCeremony(ctx) {
               E('div', { class: 'region-matrix-tags' },
                 E('span', { class: 'lachma-step-badge' }, cPlan.vows ? '직접 다듬은 문안' : '신랑·신부 함께 낭독 · 기본 예문'),
                 E('span', { class: 'spec-chip' }, `⏱️ ${vowsDuration.label}`)),
-              E('h3', {}, cPlan.vows ? '💍 혼인서약서 (신랑·신부 함께 낭독)' : '💍 혼인서약서 (수정 예정)')),
+              E('h2', {}, cPlan.vows ? '💍 혼인서약서 (신랑·신부 함께 낭독)' : '💍 혼인서약서 (수정 예정)')),
             E('div', { class: 'lachma-official-links' },
               button('📋 복사', () => ctx.copyTextToClipboard(vowsText, '혼인서약서 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
               button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'vows'), 'button quiet small-copy-btn'))),
@@ -1031,7 +1031,7 @@ export function renderCeremony(ctx) {
               E('div', { class: 'region-matrix-tags' },
                 E('span', { class: 'lachma-step-badge' }, cPlan.declaration ? '직접 다듬은 문안' : `${declSpeakerLabel} · 기본 예문`),
                 E('span', { class: 'spec-chip' }, `⏱️ ${declDuration.label}`)),
-              E('h3', {}, cPlan.declaration ? `📜 성혼선언문 (${declSpeakerLabel})` : '📜 성혼선언문 (수정 예정)')),
+              E('h2', {}, cPlan.declaration ? `📜 성혼선언문 (${declSpeakerLabel})` : '📜 성혼선언문 (수정 예정)')),
             E('div', { class: 'lachma-official-links' },
               button('📋 복사', () => ctx.copyTextToClipboard(declText, '성혼선언문 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
               button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'declaration'), 'button quiet small-copy-btn'))),

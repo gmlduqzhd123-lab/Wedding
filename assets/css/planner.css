@@ -1107,6 +1107,7 @@
 }
 .ceremony-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; min-width: 0; }
 .ceremony-box { padding: 18px 20px; border-radius: 18px; background: var(--surface-tint); border: 1px solid var(--line); min-width: 0; }
+.ceremony-box h2,
 .ceremony-box h3 { font-size: 15.5px; margin-bottom: 12px; color: var(--green-dark); }
 .timetable-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .timetable-row {
@@ -1172,6 +1173,7 @@
   min-width: 0;
 }
 .ceremony-paper-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.ceremony-paper-head h2,
 .ceremony-paper-head h3 { font-family: var(--display); font-size: 17px; margin: 6px 0 0; color: var(--ink); }
 .ceremony-paper-text {
   margin: 0;
@@ -2120,6 +2122,7 @@
   gap: 8px;
   align-content: start;
 }
+.prenatal-callout-box h3,
 .prenatal-callout-box h4 {
   margin: 0;
   font-size: 15px;
@@ -5777,6 +5780,7 @@ body.has-compare-tray .scroll-top-btn {
 }
 .mobile-fold[open] > .mobile-fold-summary::after { transform: translateY(-50%) rotate(180deg); }
 .mobile-fold > .mobile-fold-summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.mobile-fold > .mobile-fold-summary h2,
 .mobile-fold > .mobile-fold-summary h3,
 .mobile-fold > .mobile-fold-summary h4 { margin: 0; }
 .mobile-fold-hint { font-size: 12.5px; font-weight: 600; color: var(--green-dark); }
@@ -5796,6 +5800,7 @@ body.has-compare-tray .scroll-top-btn {
   .prenatal-badges-fold[open] > .mobile-fold-body,
   .prenatal-hours-fold[open] > .mobile-fold-body { margin-top: 8px; }
   .ceremony-box { padding: 12px 14px; }
+  .ceremony-box h2,
   .ceremony-box h3 { font-size: 15px; margin-bottom: 0; }
 
   /* 현장 진행 포인트 4장: 세로 4단 → 가로 스와이프 1줄 */
@@ -5972,6 +5977,7 @@ body.has-compare-tray .scroll-top-btn {
   gap: 8px;
   flex-wrap: wrap;
 }
+.attire-card-title-row h2,
 .attire-card-title-row h3 {
   margin: 0;
   font-family: var(--display);
@@ -7035,6 +7041,56 @@ body.has-compare-tray .toast {
   }
   .readiness-summary {
     min-height: 36px;
+  }
+  .checklist-note-btn,
+  .text-button.checklist-note-btn {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+  }
+  .studio-archive-drawer > summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .attire-tour-shop-chip {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+  .dashboard-card .button {
+    min-height: 36px;
+    padding: 7px 13px;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 1020px) {
+  body:not(.is-guest-mode) .header-inner {
+    padding: 8px 16px;
+    gap: 6px 10px;
+  }
+  body:not(.is-guest-mode) .brand small {
+    display: none;
+  }
+  body:not(.is-guest-mode) .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  body:not(.is-guest-mode) .header-actions .button {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  body:not(.is-guest-mode) .main-nav {
+    padding: 0 2px;
+    gap: 5px;
+  }
+  body:not(.is-guest-mode) .main-nav a {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    line-height: 1.3;
   }
 }
 
