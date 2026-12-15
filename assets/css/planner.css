@@ -392,7 +392,6 @@
 }
 .travel-comparison th { background: var(--surface-tint); color: var(--green-dark); font-weight: 700; }
 .travel-comparison th:first-child { width: 22%; }
-.compare-card { min-width: 0; }
 .trip-spec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 13px; }
 .trip-budget-visual {
   padding: 13px 15px;
@@ -448,8 +447,6 @@
   gap: 5px 10px;
   font-size: 12.5px;
 }
-.studio-intro { margin-bottom: 22px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.studio-quick-filters { margin: 10px 0 14px; }
 .studio-spec-chips { margin: 10px 0 12px; }
 .studio-pros-cons { margin: 12px 0; }
 .studio-pros-cons p { margin-top: 4px; line-height: 1.6; }
@@ -618,10 +615,6 @@
 .travel-overview strong { display: block; font-size: 13px; }
 .travel-overview .text-button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .travel-overview p { white-space: normal; }
-.overview-disclosure { margin-top: 10px; }
-.overview-disclosure > summary { cursor: pointer; color: var(--green-dark); min-height: 36px; padding: 4px 0; }
-.overview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.overview-stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .overview-row-top { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
 .overview-row-top .muted { white-space: nowrap; flex-shrink: 0; }
 .overview-row-top strong { margin-left: auto; color: var(--green-dark); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
@@ -635,7 +628,6 @@
 .travel-tools select { width: auto; max-width: 100%; min-height: 41px; }
 .trip-result-count { font-weight: 700; color: var(--green-dark); margin-left: auto; white-space: nowrap; }
 .trip-quick-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.trip-region-filters { padding-bottom: 4px; border-bottom: 1px dashed var(--line); }
 .trip-filter-chip { padding: 7px 14px; min-height: 36px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
 .trip-filter-chip[aria-pressed="true"],
 .trip-filter-chip[aria-selected="true"] {
@@ -857,9 +849,6 @@
   flex-direction: column;
   gap: 6px;
 }
-.dashboard-card-label { font-size: 12px; font-weight: 700; color: var(--green); }
-.dashboard-card-value { font-family: var(--display); font-size: 16.5px; color: var(--ink); line-height: 1.4; }
-.dashboard-card-sub { margin-bottom: 6px; line-height: 1.5; }
 .dashboard-card .button { margin-top: auto; align-self: flex-start; min-height: 34px; padding: 6px 13px; font-size: 12px; }
 
 .checklist-summary-pill {
@@ -911,7 +900,6 @@
 }
 .stage-head { justify-content: flex-start; }
 .stage-head h3, .checklist-stage-head h3 { font-size: 15.5px; }
-.checklist-stage-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .checklist-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 .checklist-item {
   padding: 8px 10px;
@@ -1328,7 +1316,6 @@
   min-width: 0;
 }
 .lachma-deep-guide.compact { margin-top: 8px; padding: 14px 16px; gap: 12px; }
-.lachma-card-details { margin: 12px 0; min-width: 0; }
 .lachma-schedule-banner {
   padding: 13px 15px;
   border-radius: 16px;
@@ -1499,7 +1486,6 @@
   display: grid;
   gap: 5px;
 }
-.fee-extra-note { margin: 8px 0 0; line-height: 1.5; }
 .lachma-timetable .timetable-row { grid-template-columns: 110px 1fr; }
 .lachma-deep-guide.compact .lachma-location-grid,
 .lachma-deep-guide.compact .lachma-prep-grid,
@@ -1680,18 +1666,6 @@
   align-items: center;
   gap: 7px;
   min-width: 0;
-}
-.ledger-inline-select {
-  width: auto;
-  max-width: 100%;
-  padding: 6px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  font: inherit;
-  font-size: 12.5px;
-  color: var(--ink);
-  min-height: 33px;
 }
 .ledger-inline-check {
   display: inline-flex;
@@ -2575,8 +2549,6 @@
   .ledger-row { padding: 12px; }
   .ledger-row-controls { width: 100%; }
   .vendor-schedule-item { flex-direction: column; }
-  .overview-head p { margin-top: 4px; }
-  .overview-stats .spec-chip { font-size: 11px; padding: 3px 8px; }
   .lachma-penalty-table { font-size: 11.8px; }
   .lachma-penalty-table th, .lachma-penalty-table td { padding: 6px 5px; }
 }
@@ -3490,7 +3462,7 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
 
 /* Migrated Planner-Only Print Sheets */
 @media print {
-  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .core-guide-header-actions, .core-guide-tabs, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions, .confirmed-cebu-actions, .honeymoon-archive-drawer {
+  .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions, .confirmed-cebu-actions, .honeymoon-archive-drawer {
     display: none !important;
   }
   .home-dashboard, .home-timeline, .home-checklist, .wedding-budget-calc, .ceremony-planner, .private-ledger-section, .travel-card, .selected-trip, .travel-comparison, .honeymoon-packing, .selected-studio-card, .vendor-schedule-board, .lachma-deep-guide, .journey-ribbon, .prenatal-card, .prenatal-kpi-card, .benefit-calc-box {
@@ -3507,7 +3479,6 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
     break-inside: avoid;
   }
   body.print-honeymoon-summary .travel-grid,
-  body.print-honeymoon-summary .travel-overview:not(:has(.overview-disclosure[open])),
   body.print-honeymoon-summary .travel-overview-compact:not([open]),
   body.print-honeymoon-summary .no-results-box {
     display: none !important;
@@ -4274,7 +4245,6 @@ body.has-compare-tray .scroll-top-btn {
   .vendor-filter-bar,
   .packing-filter-row,
   .ledger-crosscheck-strip,
-  .honeymoon-matrix-section,
   .honeymoon-recommender,
   .honeymoon-local-calc,
   .region-packing-banner,
@@ -4283,121 +4253,22 @@ body.has-compare-tray .scroll-top-btn {
   }
 }
 
-/* ===== Round 7: Honeymoon Region Matrix, 30s Recommender, Local Spending & 3-Way Compare ===== */
-.honeymoon-matrix-section,
+/* ===== Round 7: 30s Recommender, Local Spending & 3-Way Compare ===== */
 .honeymoon-recommender,
 .honeymoon-local-calc {
   margin-bottom: 16px;
 }
-.matrix-body,
 .recommender-body,
 .local-calc-body {
   display: grid;
   gap: 14px;
   margin-top: 12px;
 }
-.region-matrix-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 10px;
-}
-.region-matrix-card {
-  display: grid;
-  gap: 5px;
-  align-content: start;
-  text-align: left;
-  padding: 12px 13px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
-}
-.region-matrix-card:hover {
-  border-color: var(--olive);
-  transform: translateY(-1px);
-}
-.region-matrix-card.is-selected {
-  border-color: var(--green-solid);
-  background: var(--olive-soft);
-  box-shadow: 0 0 0 2px rgba(59, 89, 68, 0.14);
-}
-.region-matrix-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.region-matrix-price {
-  font-family: var(--display);
-  font-size: 0.96rem;
-  color: var(--green-dark);
-}
 .region-matrix-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 2px;
-}
-.region-matrix-detail {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--surface-tint);
-  border: 1px solid var(--line);
-  display: grid;
-  gap: 12px;
-}
-.region-matrix-detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.region-bar-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 9px;
-}
-.region-bar-row {
-  display: grid;
-  gap: 4px;
-}
-.region-bar-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
-.region-bar-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.region-bar-val {
-  margin-left: auto;
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.region-bar-track {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--paper-warm);
-  overflow: hidden;
-}
-.region-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--green);
-}
-.region-bar-fill.is-fit {
-  background: var(--rose-accent-dark);
 }
 
 .recommender-controls {
@@ -4530,8 +4401,6 @@ body.has-compare-tray .scroll-top-btn {
 }
 
 @media screen {
-  html.is-dark-theme:not(.is-guest-mode) .region-matrix-card,
-  body.is-dark-theme:not(.is-guest-mode) .region-matrix-card,
   html.is-dark-theme:not(.is-guest-mode) .recommender-card,
   body.is-dark-theme:not(.is-guest-mode) .recommender-card,
   html.is-dark-theme:not(.is-guest-mode) .local-calc-stat,
@@ -4539,23 +4408,12 @@ body.has-compare-tray .scroll-top-btn {
     background: #1c241f;
     border-color: #2c3830;
   }
-  html.is-dark-theme:not(.is-guest-mode) .region-matrix-card.is-selected,
-  body.is-dark-theme:not(.is-guest-mode) .region-matrix-card.is-selected,
   html.is-dark-theme:not(.is-guest-mode) .region-packing-banner,
   body.is-dark-theme:not(.is-guest-mode) .region-packing-banner,
   html.is-dark-theme:not(.is-guest-mode) .travel-comparison td.is-best-budget,
   body.is-dark-theme:not(.is-guest-mode) .travel-comparison td.is-best-budget {
     background: #213026;
     border-color: #3d5d48;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .region-matrix-detail,
-  body.is-dark-theme:not(.is-guest-mode) .region-matrix-detail {
-    background: #18201b;
-    border-color: #2c3830;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .region-bar-track,
-  body.is-dark-theme:not(.is-guest-mode) .region-bar-track {
-    background: #252f29;
   }
   html.is-dark-theme:not(.is-guest-mode) .studio-archive-compare,
   body.is-dark-theme:not(.is-guest-mode) .studio-archive-compare {
@@ -4914,128 +4772,9 @@ body.has-compare-tray .scroll-top-btn {
   .action-more-menu {
     display: none !important;
   }
-  body.print-honeymoon-summary .core-dest-guide,
-  body.print-honeymoon-summary .more-destinations-section {
-    display: none !important;
-  }
 }
 
-/* ===== Honeymoon Core 4 Destination Guide & More Destinations Drawer ===== */
-.core-dest-guide {
-  display: grid;
-  gap: 14px;
-  padding: 18px 20px;
-  margin-bottom: 16px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 8px 24px -18px rgba(34, 48, 39, 0.25);
-}
-.core-guide-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 14px;
-}
-.core-guide-title {
-  margin: 0 0 4px;
-  font-family: var(--display);
-  font-size: 1.12rem;
-  color: var(--ink);
-}
-.core-guide-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.core-guide-tab {
-  display: grid;
-  gap: 5px;
-  align-content: start;
-  text-align: left;
-  padding: 12px 13px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface-tint);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
-}
-.core-guide-tab:hover {
-  border-color: var(--olive);
-  transform: translateY(-1px);
-}
-.core-guide-tab.is-active {
-  border-color: var(--green-solid);
-  background: var(--olive-soft);
-  box-shadow: 0 0 0 2px rgba(59, 89, 68, 0.14);
-}
-.core-guide-tab-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.core-guide-tab-price {
-  font-family: var(--display);
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--green-dark);
-}
-.core-guide-tab-tag {
-  font-size: 12.5px;
-  line-height: 1.42;
-  color: var(--ink-soft);
-  word-break: keep-all;
-}
-.core-guide-tab-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-}
-.core-guide-panel {
-  display: grid;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--surface-tint);
-  border: 1px solid var(--line);
-}
-.core-guide-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 12px;
-}
-.core-guide-panel-title h3 {
-  margin: 0 0 3px;
-  font-family: var(--display);
-  font-size: 1.06rem;
-  color: var(--ink);
-}
-.core-guide-tagline {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--green-dark);
-}
-.core-guide-panel-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.core-guide-vibe {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--ink);
-  word-break: keep-all;
-}
+/* ===== Honeymoon Guide Shared Grid & More Destinations Archive Drawer ===== */
 .core-guide-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5076,31 +4815,6 @@ body.has-compare-tray .scroll-top-btn {
   color: var(--ink);
   word-break: keep-all;
 }
-.core-guide-all-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.core-guide-panel.is-all-card .core-guide-grid {
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-.matrix-intro-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-}
-.matrix-intro-row p {
-  margin: 0;
-}
-.trip-more-jump {
-  border-style: dashed;
-}
-.more-destinations-section {
-  margin: 18px 0 20px;
-}
 .more-destinations-summary {
   display: flex;
   flex-wrap: wrap;
@@ -5117,76 +4831,17 @@ body.has-compare-tray .scroll-top-btn {
 .more-destinations-body > p {
   margin: 0;
 }
-.more-region-notes {
-  margin: 0;
-  padding: 10px 14px 10px 26px;
-  border-radius: 12px;
-  background: var(--surface-tint);
-  border: 1px solid var(--line);
-  display: grid;
-  gap: 4px;
-  color: var(--ink);
-}
 .more-travel-grid {
   margin-top: 2px;
 }
 
-@media (max-width: 960px) {
-  .core-guide-tabs,
-  .core-guide-all-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 720px) {
-  .core-dest-guide {
-    padding: 14px 14px;
-  }
-  .core-guide-grid,
-  .core-guide-all-grid {
+  .core-guide-grid {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 520px) {
-  .core-guide-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .core-guide-tab {
-    padding: 10px 10px;
-    gap: 4px;
-  }
-  .core-guide-tab-tag {
-    display: none;
-  }
-  .core-guide-tab-price {
-    font-size: 0.86rem;
   }
 }
 
 @media screen {
-  html.is-dark-theme:not(.is-guest-mode) .core-dest-guide,
-  body.is-dark-theme:not(.is-guest-mode) .core-dest-guide {
-    background: #18201b;
-    border-color: #2c3830;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-tab,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-tab,
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-panel,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-panel,
-  html.is-dark-theme:not(.is-guest-mode) .more-region-notes,
-  body.is-dark-theme:not(.is-guest-mode) .more-region-notes {
-    background: #1c241f;
-    border-color: #2c3830;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-tab.is-active,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-tab.is-active {
-    background: #213026;
-    border-color: #3d5d48;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-tab-price,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-tab-price,
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-tagline,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-tagline,
   html.is-dark-theme:not(.is-guest-mode) .core-guide-cell h4,
   body.is-dark-theme:not(.is-guest-mode) .core-guide-cell h4 {
     color: #9ad4ab;
@@ -5423,13 +5078,6 @@ body.has-compare-tray .scroll-top-btn {
   align-items: center;
   gap: 6px;
 }
-.core-guide-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
 .core-guide-table {
   width: 100%;
   min-width: 640px;
@@ -5464,11 +5112,6 @@ body.has-compare-tray .scroll-top-btn {
   color: var(--green-dark);
   font-weight: 700;
   white-space: nowrap;
-}
-.core-table-col-head {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
 }
 .trip-private-quote-box {
   display: grid;
@@ -5556,9 +5199,7 @@ body.has-compare-tray .scroll-top-btn {
   html.is-dark-theme:not(.is-guest-mode) .ceremony-bgm-row,
   body.is-dark-theme:not(.is-guest-mode) .ceremony-bgm-row,
   html.is-dark-theme:not(.is-guest-mode) .story-prompts-section,
-  body.is-dark-theme:not(.is-guest-mode) .story-prompts-section,
-  html.is-dark-theme:not(.is-guest-mode) .core-guide-table-wrap,
-  body.is-dark-theme:not(.is-guest-mode) .core-guide-table-wrap {
+  body.is-dark-theme:not(.is-guest-mode) .story-prompts-section {
     background: #18201b;
     border-color: #2c3830;
   }
@@ -7089,6 +6730,10 @@ body.has-compare-tray .toast {
     min-height: 36px;
     padding: 7px 13px;
   }
+  .live-cue-dot {
+    min-width: 36px;
+    height: 36px;
+  }
 }
 
 @media (min-width: 681px) and (max-width: 1020px) {
@@ -7133,12 +6778,15 @@ body.has-compare-tray .toast {
   .attire-tour-shop-chips,
   .attire-mobile-filter-toggle,
   .attire-compare-tray,
-  .attire-pager {
+  .attire-load-more-bar,
+  .attire-table-actions,
+  .attire-table-toggles {
     display: none !important;
   }
   .attire-shop-card,
-  .attire-tour-card,
-  .attire-kpi-card {
+  .attire-tour-box,
+  .attire-tour-cluster,
+  .attire-kpi-strip {
     box-shadow: none !important;
     border: 1px solid #cccccc !important;
     break-inside: avoid;

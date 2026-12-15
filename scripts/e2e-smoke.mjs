@@ -1371,6 +1371,15 @@ try {
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'tips' && Boolean(document.querySelector('.checklist-note-btn'))`);
   assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '360px overflow on #/tips/schedule');
   assert.equal(await cdp.eval(`Math.round(document.querySelector('.checklist-note-btn')?.getBoundingClientRect().height || 0) >= 36`), true, '360px schedule checklist-note-btn must meet >=36px tap height');
+  // v96: 360px Live MC cue-sheet step dots must meet >=36px tap target
+  await cdp.eval(`location.hash = '#/ceremony/rundown'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'ceremony' && [...document.querySelectorAll('button')].some(b => b.textContent.includes('라이브 큐시트'))`);
+  await cdp.eval(`(() => { [...document.querySelectorAll('button')].find(b => b.textContent.includes('라이브 큐시트'))?.click(); })()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('.live-cue-dot'))`);
+  const minCueDotH = await cdp.eval(`Math.min(...[...document.querySelectorAll('.live-cue-dot')].map(el => Math.round(el.getBoundingClientRect().height)))`);
+  assert(minCueDotH >= 36, `360px live-cue-dot must be >=36px tall, got: ${minCueDotH}px`);
+  await cdp.eval(`document.querySelector('#close-dialog')?.click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
   // v94: 768px tablet compact planner header (<=95px) + zero overflow
   await setViewport(768, 1024);
   await cdp.eval(`location.hash = '#/home'`);

@@ -249,46 +249,11 @@
   display: grid;
   gap: 14px;
 }
-.confirmed-cebu-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-.confirmed-cebu-title-wrap {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  flex: 1 1 320px;
-}
-.confirmed-cebu-eyebrow {
-  margin: 0;
-}
-.confirmed-cebu-title {
-  margin: 0;
-  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
-  line-height: 1.28;
-  color: var(--ink);
-  word-break: keep-all;
-}
-.confirmed-cebu-sub {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--muted);
-  word-break: keep-all;
-}
 .confirmed-cebu-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-}
-.confirmed-cebu-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
 }
 .confirmed-cebu-summary-grid .core-guide-cell h3 {
   margin: 0 0 6px;
@@ -446,13 +411,6 @@
 .cebu-oceanjet-card {
   border-color: var(--border-accent);
   background: var(--surface-card);
-}
-.cebu-rhythm-callout {
-  margin-bottom: 2px;
-}
-.cebu-plans-heading {
-  margin-top: 24px;
-  margin-bottom: 12px;
 }
 .cebu-zone-overview-grid,
 .cebu-emergency-grid,
@@ -648,8 +606,6 @@
     border-color: #538a65;
     color: #ffffff;
   }
-  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-title,
-  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-title,
   html.is-dark-theme:not(.is-guest-mode) .cebu-sub-drawer-summary,
   body.is-dark-theme:not(.is-guest-mode) .cebu-sub-drawer-summary,
   html.is-dark-theme:not(.is-guest-mode) .cebu-data-table tbody th,
@@ -657,10 +613,6 @@
   html.is-dark-theme:not(.is-guest-mode) .cebu-phrase-card strong,
   body.is-dark-theme:not(.is-guest-mode) .cebu-phrase-card strong {
     color: #f0f5f1;
-  }
-  html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-sub,
-  body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-sub {
-    color: #b7c4ba;
   }
   html.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-summary-grid .core-guide-cell h3,
   body.is-dark-theme:not(.is-guest-mode) .confirmed-cebu-summary-grid .core-guide-cell h3,
@@ -1983,12 +1935,13 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .cebu-guide-search-row,
   .cebu-guide-search-chips,
   .cebu-resort-toolbar-right,
-  .cebu-glance-actions,
-  .cebu-itinerary-tabs,
-  .cebu-map-actions,
+  .cebu-resort-filter-stack,
+  .cebu-attr-filters,
+  .cebu-zone-filters,
+  .cebu-table-cmp-btn,
+  .cebu-plan-row-actions,
+  .cebu-course-row-btn,
   .cebu-emergency-actions,
-  .cebu-kpi-actions,
-  .cebu-roadmap-actions,
   .cebu-deep-toolbar,
   .cebu-itinerary-actions,
   .cebu-resort-actions,
@@ -1999,11 +1952,17 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .cebu-kpi-card,
   .cebu-info-card,
   .cebu-resort-card,
-  .cebu-day-card,
+  .cebu-day-row,
   .cebu-emergency-card,
-  .cebu-roadmap-step,
+  .cebu-roadmap-row,
   .cebu-glance-board,
-  .cebu-map-panel {
+  .cebu-route-map-card,
+  .cebu-6n7d-day,
+  .cebu-zone-card,
+  .cebu-oceanjet-card,
+  .cebu-food-card,
+  .cebu-souvenir-card,
+  .cebu-phrase-card {
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -2011,7 +1970,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .cebu-table-wrap {
+  .cebu-table-wrap,
+  .cebu-plans-matrix-wrap {
     overflow: visible !important;
   }
 }
