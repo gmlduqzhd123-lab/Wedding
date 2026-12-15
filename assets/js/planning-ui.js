@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-94';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-94';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-94';
-import { quoteReview } from './travel.js?v=wedding-features-94';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-94';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-95';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-95';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-95';
+import { quoteReview } from './travel.js?v=wedding-features-95';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-95';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -16,10 +16,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-94';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-94';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-94';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-94';
+} from './planning.js?v=wedding-features-95';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-95';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-95';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-95';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 

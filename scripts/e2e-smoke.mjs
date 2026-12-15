@@ -1378,7 +1378,100 @@ try {
   assert(await cdp.eval(`document.documentElement.scrollWidth - window.innerWidth`) <= 0, '768px tablet overflow on #/home');
   const tabletHdrH = await cdp.eval(`Math.round(document.querySelector('.site-header').getBoundingClientRect().height)`);
   assert(tabletHdrH <= 95, `768px tablet planner header must stay compact (<=95px), got: ${tabletHdrH}px`);
-  console.log('E2E PASS 8/8: 24-view Dark Mode + WCAG AA + Heading/Label A11y + 1280/768/390/360px zero overflow & >=36px taps OK');
+  // v95: 390px mobile compare-tray non-overlap (dock <-> tray <-> scroll-top-btn) + >=28px chip remove button
+  await setViewport(390, 844);
+  await cdp.eval(`location.hash = '#/attire/all'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-compare-btn').length >= 2`);
+  await cdp.eval(`(() => { document.querySelectorAll('.attire-compare-btn')[0]?.click(); })()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.compare-floating-tray'))`);
+  await cdp.eval(`(() => { document.querySelectorAll('.attire-compare-btn')[1]?.click(); })()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.compare-tray-chip').length >= 2`);
+  await cdp.eval(`window.scrollTo(0, 560)`);
+  await cdp.waitFor(`() => !document.querySelector('#scroll-top-btn').hidden`);
+  const trayOverlap = await cdp.eval(`(() => {
+    const dock = document.querySelector('#planner-bottom-dock')?.getBoundingClientRect();
+    const tray = document.querySelector('.compare-floating-tray')?.getBoundingClientRect();
+    const topBtn = document.querySelector('#scroll-top-btn')?.getBoundingClientRect();
+    const rmBtn = document.querySelector('.compare-tray-chip button')?.getBoundingClientRect();
+    const ov = (a, b) => Boolean(a && b && a.width > 0 && b.width > 0 && !(a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1));
+    return {
+      trayOverlapsDock: ov(tray, dock),
+      topBtnOverlapsTray: ov(topBtn, tray),
+      topBtnOverlapsDock: ov(topBtn, dock),
+      rmBtnH: rmBtn ? Math.round(rmBtn.height) : 0
+    };
+  })()`);
+  assert.equal(trayOverlap.trayOverlapsDock, false, 'Mobile compare tray must not overlap bottom dock');
+  assert.equal(trayOverlap.topBtnOverlapsTray, false, 'Mobile scroll-top button must not overlap compare tray');
+  assert.equal(trayOverlap.topBtnOverlapsDock, false, 'Mobile scroll-top button must not overlap bottom dock');
+  assert(trayOverlap.rmBtnH >= 28, `Mobile compare tray remove button must be >=28px tall, got: ${trayOverlap.rmBtnH}px`);
+  await cdp.eval(`(() => { [...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent.includes('비우기'))?.click(); })()`);
+  await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray')`);
+  // v95: Light-mode WCAG AA contrast guard across 6 key routes + Dark-mode dialog contrast guard
+  await setViewport(1280, 800);
+  const lightContrastBad = [];
+  for (const [hp, rt] of [['home', 'home'], ['invitation', 'invitation'], ['attire/all', 'attire'], ['honeymoon', 'honeymoon'], ['ceremony/rundown', 'ceremony'], ['tips/budget', 'tips']]) {
+    await cdp.eval(`location.hash = '#/${hp}'`);
+    await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === '${rt}' && !document.querySelector('.loading-state')`);
+    await new Promise(res => setTimeout(res, 60));
+    const lows = await cdp.eval(`(() => {
+      const parseRgb = str => { const m = String(str || '').match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
+      const blend = (fg, bg) => ({ r: Math.round(fg.r * fg.a + bg.r * (1 - fg.a)), g: Math.round(fg.g * fg.a + bg.g * (1 - fg.a)), b: Math.round(fg.b * fg.a + bg.b * (1 - fg.a)), a: 1 });
+      const lum = c => [c.r, c.g, c.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const cr = (c1, c2) => { const l1 = lum(c1), l2 = lum(c2); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+      const effBg = el => {
+        const layers = []; let cur = el;
+        while (cur && cur !== document) { const c = parseRgb(getComputedStyle(cur).backgroundColor); if (c && c.a > 0.02) { layers.push(c); if (c.a >= 0.99) break; } cur = cur.parentElement; }
+        let out = parseRgb(getComputedStyle(document.body).backgroundColor) || { r: 250, g: 249, b: 245, a: 1 };
+        for (let i = layers.length - 1; i >= 0; i--) out = blend(layers[i], out);
+        return out;
+      };
+      const bad = [];
+      for (const el of document.querySelectorAll('#main .button, #main .badge, #main .spec-chip, #main .subtab-btn, #main .trip-filter-chip, #main .honeymoon-mode-tab')) {
+        const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
+        const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.2) continue;
+        if (!(el.textContent || '').trim()) continue;
+        const fg = parseRgb(cs.color), bg = effBg(el);
+        if (!fg || !bg) continue;
+        const ratio = cr(fg.a < 0.99 ? blend(fg, bg) : fg, bg);
+        if (ratio < 4.5) bad.push(el.tagName.toLowerCase() + '.' + String(el.className || '').split(/\\s+/)[0] + ':' + ratio.toFixed(2));
+      }
+      return [...new Set(bad)];
+    })()`);
+    if (lows.length) lightContrastBad.push(`${hp}: ${lows.join(', ')}`);
+  }
+  assert.deepEqual(lightContrastBad, [], 'Light-mode WCAG AA contrast failures (<4.5:1):\n' + lightContrastBad.join('\n'));
+  await cdp.eval(`location.hash = '#/home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home'`);
+  await cdp.eval(`if (!document.body.classList.contains('is-dark-theme')) document.querySelector('#theme-toggle-btn').click()`);
+  await cdp.waitFor(`() => document.body.classList.contains('is-dark-theme')`);
+  for (const [label, clickJs] of [
+    ['global-search', `document.querySelector('#global-search-btn').click()`],
+    ['content-manager', `document.querySelector('#manage-content').click()`],
+    ['couple-sync', `[...document.querySelectorAll('button')].find(b => b.textContent.includes('2인 동기화'))?.click()`]
+  ]) {
+    await cdp.eval(clickJs);
+    await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true`);
+    await new Promise(res => setTimeout(res, 120));
+    const dlgCheck = await cdp.eval(`(() => {
+      const dlg = document.querySelector('#editor-dialog[open]');
+      const bright = [];
+      for (const el of dlg.querySelectorAll('*')) {
+        if (el.closest('svg, .qr-preview-box') || el.matches('img, svg, canvas, input[type="checkbox"], input[type="radio"]')) continue;
+        const r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 14) continue;
+        const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const m = cs.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+        if (m && (m[4] === undefined || +m[4] > 0.6) && +m[1] > 200 && +m[2] > 195 && +m[3] > 185) bright.push(el.tagName + '.' + el.className);
+      }
+      return { overflowX: Math.round(dlg.scrollWidth - dlg.clientWidth), bright: [...new Set(bright)] };
+    })()`);
+    assert(dlgCheck.overflowX <= 0, `Dark modal ${label} overflowX: ${dlgCheck.overflowX}px`);
+    assert.deepEqual(dlgCheck.bright, [], `Dark modal ${label} bright surfaces: ${dlgCheck.bright.join(', ')}`);
+    await cdp.eval(`document.querySelector('#close-dialog').click()`);
+    await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
+  }
+  await cdp.eval(`if (document.body.classList.contains('is-dark-theme')) document.querySelector('#theme-toggle-btn').click()`);
+  console.log('E2E PASS 8/8: 24-view Dark+Light WCAG AA + Modal Dark + Heading/Label A11y + 1280/768/390/360px zero overflow & tray non-overlap OK');
 
   assert.deepEqual(consoleErrors, [], 'Browser console errors detected:\n' + consoleErrors.join('\n'));
   console.log(`ALL E2E SMOKE TESTS PASSED (${IS_DIST ? 'dist/' : 'source'}) WITH ZERO CONSOLE ERRORS!`);

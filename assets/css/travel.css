@@ -1974,3 +1974,46 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   }
 }
 
+@media print {
+  .honeymoon-mode-tabs,
+  .cebu-deep-tabs,
+  .cebu-sticky-nav,
+  .cebu-quick-bar,
+  .cebu-route-hub-chips,
+  .cebu-guide-search-row,
+  .cebu-guide-search-chips,
+  .cebu-resort-toolbar-right,
+  .cebu-glance-actions,
+  .cebu-itinerary-tabs,
+  .cebu-map-actions,
+  .cebu-emergency-actions,
+  .cebu-kpi-actions,
+  .cebu-roadmap-actions,
+  .cebu-deep-toolbar,
+  .cebu-itinerary-actions,
+  .cebu-resort-actions,
+  .confirmed-cebu-actions,
+  .density-toggle {
+    display: none !important;
+  }
+  .cebu-kpi-card,
+  .cebu-info-card,
+  .cebu-resort-card,
+  .cebu-day-card,
+  .cebu-emergency-card,
+  .cebu-roadmap-step,
+  .cebu-glance-board,
+  .cebu-map-panel {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #cccccc !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cebu-table-wrap {
+    overflow: visible !important;
+  }
+}
+
+

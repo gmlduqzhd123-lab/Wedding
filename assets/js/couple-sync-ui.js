@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-94';
-import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-94';
-import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-94';
+import { E, button } from './dom.js?v=wedding-features-95';
+import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-95';
+import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-95';
 
 const ROLLBACK_KEY = 'wedding:v1:prefRollback';
 

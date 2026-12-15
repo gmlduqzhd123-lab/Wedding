@@ -4639,10 +4639,30 @@ body.has-compare-tray .scroll-top-btn {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
   body:not(.is-guest-mode).has-compare-tray .scroll-top-btn {
-    bottom: calc(158px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(196px + env(safe-area-inset-bottom, 0px));
   }
   body:not(.is-guest-mode) .compare-floating-tray {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+  body:not(.is-guest-mode) .compare-tray-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1px;
+  }
+  body:not(.is-guest-mode) .compare-tray-chips::-webkit-scrollbar {
+    display: none;
+  }
+  body:not(.is-guest-mode) .compare-tray-chip {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 1px 4px 1px 10px;
+  }
+  body:not(.is-guest-mode) .compare-tray-chip button {
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 16px;
   }
   body:not(.is-guest-mode) .toast {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -6559,7 +6579,13 @@ body.has-compare-tray .toast {
 .compare-tray-chip button {
   background: none;
   border: 0;
-  padding: 0 2px;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
   color: inherit;
   font-size: 14px;
   line-height: 1;
@@ -6678,7 +6704,7 @@ body.has-compare-tray .toast {
     font-size: 11.5px;
   }
   body:not(.is-guest-mode).has-compare-tray .toast {
-    bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(196px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -7100,4 +7126,22 @@ body.has-compare-tray .toast {
 
 @media print {
   .mobile-fold > .mobile-fold-summary::after { display: none; }
+  .attire-controls-bar,
+  .attire-card-top-actions,
+  .attire-card-actions,
+  .attire-budget-sync-bar,
+  .attire-tour-shop-chips,
+  .attire-mobile-filter-toggle,
+  .attire-compare-tray,
+  .attire-pager {
+    display: none !important;
+  }
+  .attire-shop-card,
+  .attire-tour-card,
+  .attire-kpi-card {
+    box-shadow: none !important;
+    border: 1px solid #cccccc !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

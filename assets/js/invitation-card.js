@@ -1,5 +1,5 @@
-import { E, S, image } from './dom.js?v=wedding-features-94';
-import { formatDate } from './content-core.js?v=wedding-features-94';
+import { E, S, image } from './dom.js?v=wedding-features-95';
+import { formatDate } from './content-core.js?v=wedding-features-95';
 
 export function isKakaoInApp(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
   return /KAKAOTALK/i.test(ua || '');

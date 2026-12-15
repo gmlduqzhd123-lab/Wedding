@@ -554,12 +554,6 @@ body.is-scrolled .site-header {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hero-line {
-  width: 60px;
-  height: 1px;
-  background: var(--green);
-  margin-bottom: 18px;
-}
 
 /* Home Overview Strip & Menu Grid */
 .overview {
@@ -1383,7 +1377,6 @@ body.is-large-text .invitation .invitation-actions .button {
   font-size: 12.8px;
   min-height: 39px;
 }
-.invitation .calendar-note { margin-top: 16px; line-height: 1.75; }
 .calendar-update-note {
   max-width: 480px;
   margin: 12px auto 0;
@@ -1658,9 +1651,6 @@ body.is-large-text .invitation .invitation-actions.invitation-share-foot .button
   letter-spacing: -0.02em;
 }
 .album-info { padding: 24px; }
-.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.photo-grid img { width: 100%; height: 200px; object-fit: cover; border-radius: 14px; }
-.photo-grid a { display: block; }
 
 /* Shared Badges & Forms */
 .badge {
@@ -1722,7 +1712,6 @@ summary + * { margin-top: 18px; }
   text-align: center;
 }
 .no-results-box .no-results { padding: 0; }
-.source-notes { font-size: 12px; color: var(--muted); display: grid; gap: 10px; }
 
 /* Dialogs & Toasts */
 .editor-dialog {
@@ -1986,12 +1975,6 @@ a.spec-chip:hover {
   body.is-guest-mode[data-route="invitation"] .scroll-top-btn {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   }
-  body.has-compare-tray .main {
-    padding-bottom: 124px;
-  }
-  body.has-compare-tray .scroll-top-btn {
-    bottom: calc(114px + env(safe-area-inset-bottom, 0px));
-  }
 
   .hero { grid-template-columns: 1fr; padding: 18px 16px; border-radius: 22px; gap: 14px; }
   .hero h1 { font-size: clamp(18px, 5vw, 22px); }
@@ -2052,9 +2035,6 @@ a.spec-chip:hover {
   .story-card { padding: 20px; }
   .story-card.has-image { grid-template-columns: 1fr; }
   .story-card img { width: 100%; height: 240px; border-radius: 18px; }
-
-  .photo-grid { grid-template-columns: 1fr 1fr; }
-  .photo-grid img { height: 160px; }
 
   .draft-banner { padding: 10px 16px; font-size: 11.5px; align-items: flex-start; }
   .draft-banner .text-button { white-space: nowrap; }

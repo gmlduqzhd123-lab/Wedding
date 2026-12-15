@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-94';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-94';
-import { CHECKLIST_STAGES } from './preferences.js?v=wedding-features-94';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-94';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-94';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-95';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-95';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-95';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-95';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-95';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-94';
+} from './planning.js?v=wedding-features-95';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -618,3 +618,106 @@ export function renderHomeChecklist(ctx) {
       return details;
     })));
 }
+
+export function renderPlannerHome(ctx, { menus = [], menuIcons = {} } = {}) {
+  const content = ctx.getContent();
+  const info = content.invitation;
+  const names = [info.partner1, info.partner2].filter(Boolean).join(' & ');
+  const roleNames = [formatPartner(info.partner1, '신랑'), formatPartner(info.partner2, '신부')].filter(Boolean).join(' · ');
+  const dday = weddingDday(info.date);
+  const datePillText = info.date ? `${formatDate(info.date)}${info.time ? ` · ${info.time}` : ''}` : (roleNames || 'OUR WEDDING DIARY');
+  const venueBase = info.venue ? info.venue.replace(/\s+\d+층$/, '').trim() : '';
+  const venueFloor = info.venue?.match(/(\d+층)$/)?.[1] ? `${info.venue.match(/(\d+층)$/)[1]} 예식홀` : '';
+  const hero = E('section', { class: 'hero is-planner-compact' },
+    E('div', { class: 'hero-copy' },
+      E('div', { class: 'hero-badges' },
+        E('span', { class: 'hero-date-pill' }, datePillText),
+        dday ? E('span', { class: 'arch-date-chip is-inline-dday' }, dday) : null,
+        venueBase ? E('span', { class: 'hero-role-caption' }, `${venueBase}${venueFloor ? ` · ${venueFloor}` : ''}`) : null),
+      E('h1', {}, names ? `${names}, 결혼 준비 대시보드` : '함께 준비하는 우리의 결혼 기록')),
+    E('div', { class: 'hero-actions is-planner-actions' },
+      linkButton(info.date ? '모바일 청첩장 보기' : '예식 정보 채우기', '#/invitation'),
+      linkButton('본식 식순 · 하객', '#/ceremony', true),
+      linkButton('통합 예산 · 일정', '#/tips/budget', true)));
+  const statuses = homeMenuStatuses(ctx);
+  return [
+    hero,
+    renderHomeSectionNav(ctx),
+    renderPhaseFocusCard(ctx),
+    renderJourneyRibbon(ctx, info, dday),
+    renderHomeDashboard(ctx),
+    renderHomeMasterTimeline(ctx),
+    E('section', {},
+      E('div', { class: 'section-heading' },
+        E('div', {},
+          E('h2', { id: 'home-menu-title' }, '전체 메뉴 빠른 이동'),
+          E('p', {}, '필요한 준비 탭으로 한 번에 이동하세요.'))),
+      E('div', { class: 'menu-grid is-planner-compact' }, menus.map(([route, title, description]) =>
+        E('a', { class: 'menu-card is-compact', href: `#/${route}` },
+          E('div', { class: 'menu-compact-top' },
+            E('span', { class: 'menu-compact-icon', 'aria-hidden': 'true' }, menuIcons[route] || '•'),
+            E('h3', {}, title),
+            E('span', { class: 'menu-compact-arrow', 'aria-hidden': 'true' }, '↗')),
+          E('span', { class: 'small muted menu-compact-status' }, statuses[route] || description))))),
+    renderHomeChecklist(ctx)
+  ];
+}
+
+export function renderRecordActions(ctx, type, item) {
+  if (ctx.isGuestMode()) return null;
+  const content = ctx.getContent();
+  const main = ctx.getMain();
+  const reorder = [];
+  if (type === 'albums' && content.albums.length > 1) {
+    const index = content.albums.findIndex(album => album.id === item.id);
+    const move = async (target, label) => {
+      try {
+        const next = structuredClone(ctx.getContent());
+        [next.albums[index], next.albums[target]] = [next.albums[target], next.albums[index]];
+        await ctx.setDraft(next);
+        ctx.render();
+        const card = [...main.querySelectorAll('[data-record-id]')].find(node => node.dataset.recordId === item.id);
+        const buttonNode = card && [...card.querySelectorAll('.record-actions button')].find(node => node.textContent === label && !node.disabled);
+        (buttonNode || card?.querySelector('h2') || main).focus({ preventScroll: true });
+      } catch (error) { ctx.toast(error.message, true); }
+    };
+    const makeCoverAlbum = async () => {
+      try {
+        const next = structuredClone(ctx.getContent());
+        const [picked] = next.albums.splice(index, 1);
+        next.albums.unshift(picked);
+        await ctx.setDraft(next);
+        ctx.render();
+        ctx.toast(`‘${item.title}’을 청첩장 대표 앨범으로 지정했습니다.`);
+      } catch (error) { ctx.toast(error.message, true); }
+    };
+    if (index > 0 && item.images?.length) reorder.push(button('⭐ 대표 앨범으로', makeCoverAlbum, 'text-button'));
+    const prev = button('앨범 앞으로', () => move(index - 1, '앨범 앞으로'), 'text-button');
+    prev.disabled = index === 0;
+    const nextBtn = button('앨범 뒤로', () => move(index + 1, '앨범 뒤로'), 'text-button');
+    nextBtn.disabled = index === content.albums.length - 1;
+    reorder.push(prev, nextBtn);
+  }
+  return E('div', { class: 'record-actions' }, ...reorder, button('수정', () => ctx.openEditor(type, item), 'text-button'), button('삭제', async () => {
+    if (!await ctx.confirmAction({ title: '초안 기록 삭제', message: `‘${item.title}’ 기록을 이 기기의 초안에서 삭제할까요?`, confirmLabel: '삭제', danger: true })) return;
+    try {
+      const ids = ctx.displayedRecords(type).map(record => record.id), index = ids.indexOf(item.id);
+      const neighbors = [...ids.slice(index + 1), ...ids.slice(0, index).reverse()];
+      const next = structuredClone(ctx.getContent());
+      next[type] = next[type].filter(value => value.id !== item.id);
+      await ctx.setDraft(next);
+      ctx.render();
+      const remaining = ctx.displayedRecords(type);
+      ctx.focusRecord(type, neighbors.find(id => remaining.some(record => record.id === id)) || remaining[0]?.id);
+      const cleaned = (type === 'honeymoon' || type === 'tips') ? await ctx.queuePreference(async () => {
+        const storedBase = ctx.readRawPrefs(), nextPrefs = pruneContentPreferences(storedBase, ctx.getContent());
+        if (JSON.stringify(nextPrefs) === JSON.stringify(storedBase)) { ctx.syncMemoryPrefs(nextPrefs); return true; }
+        const saved = await ctx.savePrefs(nextPrefs, storedBase);
+        if (saved && type === 'honeymoon') ctx.updateTripChoices?.();
+        return saved;
+      }) : true;
+      if (cleaned) ctx.toast('초안에서 삭제했습니다.');
+    } catch (error) { ctx.toast(error.message, true); }
+  }, 'text-button'));
+}
+

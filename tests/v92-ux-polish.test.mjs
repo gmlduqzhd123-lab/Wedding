@@ -11,7 +11,8 @@ test('v92: mobile menu badge overflow fix, compact guest header, home hero dedup
   assert.ok(appJs.includes('mobBtn.hidden = compactGuestNav'), 'app.js must hide redundant mobile menu button in compact guest mode');
   assert.ok(appJs.includes('const compactMobileStatus ='), 'app.js must shorten long menu status badges inside 2-column mobile sheet');
   assert.ok(appJs.includes("bar.classList.toggle('can-scroll-right'"), 'app.js must sync horizontal scroll cues on .subtab-bar');
-  assert.ok(appJs.includes("linkButton('통합 예산 · 일정', '#/tips/budget', true)"), 'Planner home hero must avoid duplicating Phase Focus shoot guide button');
+  const homeDashJs = read('assets/js/home-dashboard-ui.js');
+  assert.ok(homeDashJs.includes("linkButton('통합 예산 · 일정', '#/tips/budget', true)"), 'Planner home hero must avoid duplicating Phase Focus shoot guide button');
 
   const appCss = read('assets/css/app.css');
   assert.ok(appCss.includes('.mobile-menu-tile {\n  overflow: hidden;'), 'app.css must prevent mobile menu tile badge bleed');

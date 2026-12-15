@@ -117,7 +117,7 @@ npm run photos -- --src <원본폴더> --album lachma-2027 --title "라크마 �
 npm run bump
 ```
 
-`check`는 콘텐츠 스키마, 게스트 경량 프로젝션, 30개 스튜디오·60개 이미지·연락처 매핑, 매니페스트 숏컷, 분할 CSS 토큰, 서비스 워커 프리캐시 목록, JavaScript 구문과 단위 테스트를 검사합니다. `e2e`는 의존성 없는 순수 Node.js + Headless Chrome CDP로 하객 경량 부팅, 다크 테마 격리, 전 9개 라우트 모바일/데스크톱 넘침, 검색·차트·큐시트·Undo·초안 복원을 자동 검증하며 GitHub Actions 배포 전 단계에서도 실행됩니다. `build`는 공개할 파일과 하객 전용 경량 데이터(`dist/data/guest-site.json`)를 `dist/`에 생성합니다. `share-card`는 현재 `data/site.json`(예식 일정·이름·대표 앨범 사진)을 바탕으로 카카오톡·SNS 공유용 `assets/share-card.png`(1200×630)를 로컬 Chromium으로 재생성합니다. `photos`는 원본 사진을 수정하지 않고 `assets/photos/<album>/`에 웹용 WebP/JPEG 사본을 생성하며 `--apply`로 `data/site.json`에 안전하게 반영합니다. `bump`는 `?v=` 캐시 버전과 `sw.js` `CACHE_VERSION`을 전 파일에 일괄 갱신합니다. 로컬 서버는 개발 도구이며 실제 서비스는 GitHub Pages만 사용합니다.
+`check`는 콘텐츠 스키마, 게스트 경량 프로젝션, 30개 스튜디오·60개 이미지·연락처 매핑, 매니페스트 숏컷, 분할 CSS 토큰, 서비스 워커 프리캐시 목록, JavaScript 구문과 단위 테스트를 검사합니다. `e2e`는 의존성 없는 순수 Node.js + Headless Chrome CDP로 하객 경량 부팅, 다크 테마 격리, 전 10개 라우트(24개 화면) 라이트·다크 WCAG 대비·헤딩/라벨 접근성·모달 다크모드·1280/768/390/360px 넘침·비교함 비겹침, 검색·차트·큐시트·Undo·초안 복원을 자동 검증하며 GitHub Actions 배포 전 단계에서도 실행됩니다. `build`는 공개할 파일과 하객 전용 경량 데이터(`dist/data/guest-site.json`)를 `dist/`에 생성합니다. `share-card`는 현재 `data/site.json`(예식 일정·이름·대표 앨범 사진)을 바탕으로 카카오톡·SNS 공유용 `assets/share-card.png`(1200×630)를 로컬 Chromium으로 재생성합니다. `photos`는 원본 사진을 수정하지 않고 `assets/photos/<album>/`에 웹용 WebP/JPEG 사본을 생성하며 `--apply`로 `data/site.json`에 안전하게 반영합니다. `bump`는 `?v=` 캐시 버전과 `sw.js` `CACHE_VERSION`을 전 파일에 일괄 갱신합니다. 로컬 서버는 개발 도구이며 실제 서비스는 GitHub Pages만 사용합니다.
 
 ## 파일 구조
 
