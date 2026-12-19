@@ -60,7 +60,7 @@ test('v101 #3 & #4: Mobile Bohol/Guide header polish & #/tips/tips compact list/
   const plannerCss = read('assets/css/planner.css');
 
   assert.ok(travelCss.includes('.bohol-direct-head .bohol-direct-actions') && travelCss.includes('.cebu-itinerary-head.cebu-section-bar'), 'travel.css must compact mobile .bohol-direct-head and .cebu-section-bar');
-  assert.ok(planningUi.includes("let tipViewMode = 'cards';") && planningUi.includes("'data-tip-view': 'list'") && planningUi.includes("is-list-view"), 'planning-ui.js must expose card/list view toggle for tips');
+  assert.ok(planningUi.includes("let tipViewMode = readUiState('tipViewMode', 'cards'") && planningUi.includes("'data-tip-view': 'list'") && planningUi.includes("is-list-view"), 'planning-ui.js must expose card/list view toggle for tips');
   assert.ok(plannerCss.includes('.tips-grid.is-list-view') && plannerCss.includes('.tip-card.is-list-row'), 'planner.css must style compact tips list view');
 });
 

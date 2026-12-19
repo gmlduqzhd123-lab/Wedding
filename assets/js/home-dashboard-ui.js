@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-101';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-101';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-101';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-101';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-101';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-102';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-102';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-102';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-102';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-102';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-101';
+} from './planning.js?v=wedding-features-102';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -254,10 +254,269 @@ export function homeMenuStatuses(ctx) {
   };
 }
 
+export function countShortlistItems(prefs = {}) {
+  const tripIds = new Set([
+    ...(prefs.tripSelected ? [prefs.tripSelected] : []),
+    ...(prefs.tripFavorites || []),
+    ...Object.keys(prefs.tripQuotes || {})
+  ]);
+  const boholIds = new Set([
+    ...(prefs.boholResortFavorites || []),
+    ...Object.entries(prefs.boholResortNotes || {}).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k]) => k)
+  ]);
+  const attireIds = new Set([
+    ...(prefs.attireFavorites || []),
+    ...Object.keys(prefs.attireQuotes || {})
+  ]);
+  const studioIds = new Set(prefs.favorites || []);
+  const tipIds = new Set(prefs.tipFavorites || []);
+  const trips = tripIds.size;
+  const boholResorts = boholIds.size;
+  const attire = attireIds.size;
+  const studios = studioIds.size;
+  const tips = tipIds.size;
+  return { trips, boholResorts, attire, studios, tips, total: trips + boholResorts + attire + studios + tips };
+}
+
+export function buildShortlistSummaryText(prefs = {}, { trips = [], boholResorts = [], attireShops = [], studios = [], tips = [] } = {}) {
+  const counts = countShortlistItems(prefs);
+  if (!counts.total) return '⭐ 아직 찜·실견적 항목이 없습니다. 각 탭에서 관심(♥)이나 실견적을 저장하면 한곳에 모아볼 수 있어요.';
+  const lines = [`⭐ [우리 커플 찜·견적 모아보기 · 총 ${counts.total}건]`];
+  const tripMap = new Map((trips || []).map(t => [t.id, t]));
+  const tripIds = [...new Set([
+    ...(prefs.tripSelected ? [prefs.tripSelected] : []),
+    ...(prefs.tripFavorites || []),
+    ...Object.keys(prefs.tripQuotes || {})
+  ])];
+  if (tripIds.length) {
+    lines.push('', `✈️ 세부·보홀 패키지 (${tripIds.length}건)`);
+    for (const id of tripIds) {
+      const item = tripMap.get(id);
+      const tags = [];
+      if (prefs.tripSelected === id) tags.push('최종선택');
+      if ((prefs.tripFavorites || []).includes(id)) tags.push('관심');
+      const q = prefs.tripQuotes?.[id];
+      if (q?.total != null) tags.push(`실견적 ${won(q.total)}`);
+      const note = prefs.tripNotes?.[id]?.trim();
+      lines.push(`• ${item?.title || id}${tags.length ? ` [${tags.join(' · ')}]` : ''}${note ? ` — ${note}` : ''}`);
+    }
+  }
+  const boholMap = new Map((boholResorts || []).map(r => [r.id, r]));
+  const boholIds = [...new Set([
+    ...(prefs.boholResortFavorites || []),
+    ...Object.entries(prefs.boholResortNotes || {}).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k]) => k)
+  ])];
+  if (boholIds.length) {
+    lines.push('', `🏝️ 보홀 팡라오 리조트 (${boholIds.length}건)`);
+    for (const id of boholIds) {
+      const item = boholMap.get(id);
+      const isFav = (prefs.boholResortFavorites || []).includes(id);
+      const note = prefs.boholResortNotes?.[id]?.trim();
+      lines.push(`• ${item?.name || id}${item?.areaLabel ? ` (${item.areaLabel})` : ''}${isFav ? ' [♥ 찜]' : ''}${note ? ` — ${note}` : ''}`);
+    }
+  }
+  const attireMap = new Map((attireShops || []).map(s => [s.id, s]));
+  const attireIds = [...new Set([
+    ...(prefs.attireFavorites || []),
+    ...Object.keys(prefs.attireQuotes || {})
+  ])];
+  if (attireIds.length) {
+    lines.push('', `👘 목포·순천 한복·예복 (${attireIds.length}건)`);
+    for (const id of attireIds) {
+      const item = attireMap.get(id);
+      const tags = [];
+      if ((prefs.attireFavorites || []).includes(id)) tags.push('관심');
+      const q = prefs.attireQuotes?.[id];
+      if (q?.total != null) tags.push(`실견적 ${won(q.total)}`);
+      const note = prefs.attireNotes?.[id]?.trim() || q?.note?.trim();
+      lines.push(`• ${item?.name || id}${item?.city ? ` (${item.city})` : ''}${tags.length ? ` [${tags.join(' · ')}]` : ''}${note ? ` — ${note}` : ''}`);
+    }
+  }
+  const studioMap = new Map((studios || []).map(s => [s.id, s]));
+  const studioIds = [...new Set(prefs.favorites || [])];
+  if (studioIds.length) {
+    lines.push('', `📸 참고 스튜디오 (${studioIds.length}건)`);
+    for (const id of studioIds) {
+      const item = studioMap.get(id);
+      const note = prefs.notes?.[id]?.trim();
+      lines.push(`• ${item?.name || id}${note ? ` — ${note}` : ''}`);
+    }
+  }
+  const tipMap = new Map((tips || []).map(t => [t.id, t]));
+  const tipIds = [...new Set(prefs.tipFavorites || [])];
+  if (tipIds.length) {
+    lines.push('', `💡 결혼 꿀팁 북마크 (${tipIds.length}건)`);
+    for (const id of tipIds) {
+      const item = tipMap.get(id);
+      const note = prefs.tipNotes?.[id]?.trim();
+      lines.push(`• ${item?.title || id}${note ? ` — ${note}` : ''}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+export async function openShortlistHubModal(ctx) {
+  if (ctx.isGuestMode()) return;
+  const prefs = ctx.getPrefs();
+  const content = ctx.getContent();
+  const counts = countShortlistItems(prefs);
+  let attireShops = [];
+  let boholResorts = [];
+  const needAttire = counts.attire > 0;
+  const needBohol = counts.boholResorts > 0;
+  const needStudios = counts.studios > 0 && ctx.getStudiosState?.().status !== 'ready';
+  await Promise.all([
+    needAttire ? import('./attire-data.js?v=wedding-features-102').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
+    needBohol ? import('./bohol-direct-data.js?v=wedding-features-102').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
+    needStudios ? ctx.loadStudios?.().catch(() => {}) : Promise.resolve()
+  ]);
+  const studiosList = ctx.getStudiosList?.() || [];
+  const tripMap = new Map((content.honeymoon || []).map(t => [t.id, t]));
+  const boholMap = new Map(boholResorts.map(r => [r.id, r]));
+  const attireMap = new Map(attireShops.map(s => [s.id, s]));
+  const studioMap = new Map(studiosList.map(s => [s.id, s]));
+  const tipMap = new Map((content.tips || []).map(t => [t.id, t]));
+
+  const goTo = (route, subTab = '') => {
+    ctx.closeDialog();
+    ctx.navigateToRoute(route, subTab);
+  };
+
+  const renderGroup = (icon, title, route, subTab, items) => {
+    if (!items.length) return null;
+    return E('section', { class: 'shortlist-group-card' },
+      E('div', { class: 'shortlist-group-head' },
+        E('strong', {}, `${icon} ${title} (${items.length})`),
+        button('탭으로 이동 →', () => goTo(route, subTab), 'text-button small')),
+      E('ul', { class: 'shortlist-item-list' }, items.map(it => E('li', { class: 'shortlist-item-row' },
+        E('div', { class: 'shortlist-item-copy' },
+          E('div', { class: 'shortlist-item-title-line' },
+            E('strong', {}, it.name),
+            ...it.badges.map(([cls, text]) => E('span', { class: `spec-chip ${cls}` }, text))),
+          it.meta ? E('span', { class: 'small muted' }, it.meta) : null,
+          it.note ? E('p', { class: 'shortlist-item-note small' }, `📝 ${it.note}`) : null),
+        button('보기', () => goTo(it.route || route, it.subTab ?? subTab), 'button quiet small-copy-btn')))));
+  };
+
+  const tripItems = [...new Set([
+    ...(prefs.tripSelected ? [prefs.tripSelected] : []),
+    ...(prefs.tripFavorites || []),
+    ...Object.keys(prefs.tripQuotes || {})
+  ])].map(id => {
+    const t = tripMap.get(id);
+    const q = prefs.tripQuotes?.[id];
+    const badges = [];
+    if (prefs.tripSelected === id) badges.push(['direct', '⭐ 최종 선택']);
+    if ((prefs.tripFavorites || []).includes(id)) badges.push(['', '♥ 관심']);
+    if (q?.total != null) badges.push(['highlight', `💰 실견적 ${won(q.total)}`]);
+    return {
+      name: t?.title || id,
+      meta: t?.budget ? `계획예산 ${won(t.budget)}${q?.agency ? ` · ${q.agency}` : ''}` : (q?.agency || ''),
+      note: prefs.tripNotes?.[id]?.trim() || q?.perks?.trim() || '',
+      badges
+    };
+  });
+
+  const boholItems = [...new Set([
+    ...(prefs.boholResortFavorites || []),
+    ...Object.entries(prefs.boholResortNotes || {}).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k]) => k)
+  ])].map(id => {
+    const r = boholMap.get(id);
+    const badges = [];
+    if ((prefs.boholResortFavorites || []).includes(id)) badges.push(['highlight', '♥ 리조트 찜']);
+    if (r?.areaLabel) badges.push(['', r.areaLabel]);
+    return {
+      name: r?.name || id,
+      meta: r ? `${r.tier} · ${r.fromTag}` : '',
+      note: prefs.boholResortNotes?.[id]?.trim() || '',
+      badges
+    };
+  });
+
+  const attireItems = [...new Set([
+    ...(prefs.attireFavorites || []),
+    ...Object.keys(prefs.attireQuotes || {})
+  ])].map(id => {
+    const s = attireMap.get(id);
+    const q = prefs.attireQuotes?.[id];
+    const badges = [];
+    if ((prefs.attireFavorites || []).includes(id)) badges.push(['', '♥ 관심']);
+    if (q?.total != null) badges.push(['highlight', `💰 실견적 ${won(q.total)}`]);
+    return {
+      name: s?.name || id,
+      meta: s ? `${s.city} · ${s.district} · ${s.category === 'hanbok' ? '한복' : '맞춤예복'}` : '',
+      note: prefs.attireNotes?.[id]?.trim() || q?.note?.trim() || '',
+      badges,
+      subTab: s?.category === 'hanbok' ? 'hanbok' : (s?.category === 'suit' ? 'suit' : 'all')
+    };
+  });
+
+  const studioItems = [...new Set(prefs.favorites || [])].map(id => {
+    const s = studioMap.get(id);
+    return {
+      name: s?.name || id,
+      meta: s?.location || '',
+      note: prefs.notes?.[id]?.trim() || '',
+      badges: [['', '♥ 참고 찜']]
+    };
+  });
+
+  const tipItems = [...new Set(prefs.tipFavorites || [])].map(id => {
+    const t = tipMap.get(id);
+    return {
+      name: t?.title || id,
+      meta: t?.category || '',
+      note: prefs.tipNotes?.[id]?.trim() || '',
+      badges: [['', '⭐ 북마크']]
+    };
+  });
+
+  const groups = [
+    renderGroup('✈️', '세부·보홀 패키지', 'honeymoon', 'plans', tripItems),
+    renderGroup('🏝️', '보홀 팡라오 리조트', 'honeymoon', 'bohol', boholItems),
+    renderGroup('👘', '목포·순천 한복·예복', 'attire', 'all', attireItems),
+    renderGroup('📸', '참고 스튜디오', 'studios', 'archive', studioItems),
+    renderGroup('💡', '결혼 꿀팁 북마크', 'tips', 'tips', tipItems)
+  ].filter(Boolean);
+
+  const summaryText = buildShortlistSummaryText(prefs, {
+    trips: content.honeymoon || [],
+    boholResorts,
+    attireShops,
+    studios: studiosList,
+    tips: content.tips || []
+  });
+
+  const body = E('div', { class: 'shortlist-hub-modal' },
+    E('div', { class: 'shortlist-summary-strip' },
+      E('span', { class: 'spec-chip direct' }, `전체 ${counts.total}건`),
+      E('span', { class: 'spec-chip' }, `✈️ 패키지 ${counts.trips}`),
+      E('span', { class: 'spec-chip' }, `🏝️ 보홀 리조트 ${counts.boholResorts}`),
+      E('span', { class: 'spec-chip' }, `👘 한복·예복 ${counts.attire}`),
+      E('span', { class: 'spec-chip' }, `📸 스튜디오 ${counts.studios}`),
+      E('span', { class: 'spec-chip' }, `💡 꿀팁 ${counts.tips}`)),
+    groups.length
+      ? E('div', { class: 'shortlist-section-stack' }, ...groups)
+      : E('div', { class: 'shortlist-empty-box' },
+        E('p', { class: 'small muted' }, '아직 찜하거나 실견적을 저장한 항목이 없습니다. 아래 탭에서 관심(♥)이나 실견적을 저장하면 이곳에 자동으로 모여 한눈에 비교·공유할 수 있어요.'),
+        E('div', { class: 'page-actions' },
+          button('✈️ 세부·보홀 패키지 보기', () => goTo('honeymoon', 'plans'), 'button quiet small-copy-btn'),
+          button('🏝️ 보홀 리조트 10곳', () => goTo('honeymoon', 'bohol'), 'button quiet small-copy-btn'),
+          button('👘 목포·순천 한복·예복', () => goTo('attire', 'all'), 'button quiet small-copy-btn'))),
+    E('div', { class: 'form-actions shortlist-modal-actions' },
+      counts.total
+        ? button('📋 전체 찜·견적 카톡 복사', () => ctx.copyTextToClipboard(summaryText, '전체 찜·견적 요약을 복사했습니다. 카카오톡 등에 붙여넣어 공유해 보세요.', '전체 찜·견적 요약 복사'), 'button')
+        : null,
+      button('닫기', () => ctx.closeDialog(), 'button quiet')));
+
+  ctx.showDialog('⭐ 우리 커플 찜·견적 모아보기', body);
+}
+
 export function renderHomeDashboard(ctx) {
   if (ctx.isGuestMode()) return null;
   const content = ctx.getContent();
   const prefs = ctx.getPrefs();
+  const shortlistCount = countShortlistItems(prefs);
   const selectedStudio = ctx.getStudiosState().activeLachma;
   const hasLachmaMemo = Boolean(prefs.notes?.['studio-09']?.trim());
   const donePrepCount = (prefs.shootChecklist || []).length;
@@ -313,6 +572,12 @@ export function renderHomeDashboard(ctx) {
         E('h2', { id: 'home-dashboard-title' }, '우리의 선택 & 예산 한눈에 보기'),
         E('p', {}, '스튜디오·한복/예복·세부·보홀 신혼여행·통합 예산·산전검사·하객·체크리스트 현황을 바로 확인하세요.')),
       E('div', { class: 'page-actions' },
+        E('button', {
+          type: 'button',
+          class: 'button quiet',
+          'data-open-shortlist': 'true',
+          onclick: () => openShortlistHubModal(ctx)
+        }, shortlistCount.total ? `⭐ 찜·견적 (${shortlistCount.total})` : '⭐ 찜·견적 모아보기'),
         button('💑 2인 동기화', () => ctx.openCoupleSync?.(), 'button quiet'),
         button('📋 준비 현황 요약 복사', () => copyPreparationSummary(ctx), 'button quiet'),
         actionOverflowMenu([

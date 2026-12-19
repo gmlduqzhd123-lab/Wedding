@@ -1,5 +1,6 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-101';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-102';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -14,7 +15,7 @@ import {
   BOHOL_DIRECT_CHECKLIST,
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText
-} from './bohol-direct-data.js?v=wedding-features-101';
+} from './bohol-direct-data.js?v=wedding-features-102';
 import {
   openBoholDirectGuideState,
   getBoholDirectState as getBoholUiState,
@@ -25,7 +26,7 @@ import {
   buildBoholDirectPrintConfig,
   buildBoholDirectPrintSheetData,
   renderBoholDirectHub
-} from './bohol-direct-ui.js?v=wedding-features-101';
+} from './bohol-direct-ui.js?v=wedding-features-102';
 export {
   buildDestinationPrintSheetData,
   printDestinationDeepGuide,
@@ -70,7 +71,7 @@ import {
   CEBU_PRACTICAL_GUIDE,
   CEBU_AGENCY_QUESTIONS,
   CEBU_PRINT_CONFIG
-} from './cebu-guide-data.js?v=wedding-features-101';
+} from './cebu-guide-data.js?v=wedding-features-102';
 export {
   CEBU_ZONE_OVERVIEW,
   CEBU_BOHOL_PACKAGE_PATTERNS,
@@ -102,7 +103,7 @@ let activeTab = 'resorts';
 let resortZoneFilter = 'all';
 let resortAttrFilter = 'all';
 let resortSortBy = 'recommended';
-let resortViewMode = 'table';
+let resortViewMode = readUiState('cebuResortViewMode', 'table', ['table', 'cards']);
 let routeMapExpanded = false;
 let diningCategoryFilter = 'all';
 let selectedItineraryKey = 'bohol';
@@ -809,14 +810,14 @@ export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onTog
               class: 'density-btn' + (resortViewMode === 'table' ? ' is-active' : ''),
               'data-cebu-resort-view': 'table',
               'aria-pressed': String(resortViewMode === 'table'),
-              onclick: () => { resortViewMode = 'table'; ctx.render(); }
+              onclick: () => { resortViewMode = 'table'; writeUiState('cebuResortViewMode', 'table'); ctx.render(); }
             }, '📊 비교표'),
             E('button', {
               type: 'button',
               class: 'density-btn' + (resortViewMode === 'cards' ? ' is-active' : ''),
               'data-cebu-resort-view': 'cards',
               'aria-pressed': String(resortViewMode === 'cards'),
-              onclick: () => { resortViewMode = 'cards'; ctx.render(); }
+              onclick: () => { resortViewMode = 'cards'; writeUiState('cebuResortViewMode', 'cards'); ctx.render(); }
             }, '🃏 카드')))),
       E('div', { class: 'cebu-resort-filter-stack' },
         E('div', { class: 'trip-quick-filters cebu-zone-filters', role: 'group', 'aria-label': '세부·보홀 리조트 권역 필터' },

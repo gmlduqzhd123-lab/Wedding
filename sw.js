@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-101';
+const CACHE_VERSION = 'wedding-features-102';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [

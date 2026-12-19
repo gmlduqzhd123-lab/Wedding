@@ -740,13 +740,15 @@ try {
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true'`);
   console.log('E2E PASS 3/8: v89 Slim Header, 4-KPI board, Flat Hub, 2-col clickable SVG map, 14 resorts, 6-day strips, 5-package matrix, 35-trip archive, PHP quick chips & 12+6 packing OK');
 
-  // v101: #/tips/tips compact list / card view toggle
+  // v101+v102: #/tips/tips compact list / card view toggle + device-local uiState memory
   await cdp.eval(`location.hash = '#/tips/tips'`);
   await cdp.waitFor(`() => document.querySelector('[data-tips-tab="tips"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('[data-tip-view="list"]'))`);
   await cdp.eval(`document.querySelector('[data-tip-view="list"]').click()`);
   await cdp.waitFor(`() => document.querySelector('#tips-results')?.classList.contains('is-list-view') && document.querySelectorAll('#tips-results .yt-thumb-banner').length === 0`);
+  assert.equal(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:uiState') || '{}').tipViewMode`), 'list', 'tipViewMode list must persist in wedding:v1:uiState');
   await cdp.eval(`document.querySelector('[data-tip-view="cards"]').click()`);
   await cdp.waitFor(`() => !document.querySelector('#tips-results')?.classList.contains('is-list-view') && document.querySelectorAll('#tips-results .yt-thumb-banner').length >= 1`);
+  assert.equal(await cdp.eval(`JSON.parse(localStorage.getItem('wedding:v1:uiState') || '{}').tipViewMode`), 'cards', 'tipViewMode cards must persist in wedding:v1:uiState');
 
   // 4. Budget SVG donut chart + CSV/summary export + Vendor schedule filters & bulk .ics
   await cdp.eval(`location.hash = '#/tips/budget'`);
@@ -970,9 +972,10 @@ try {
   await cdp.eval(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('현장 호명 체크 모드')).click()`);
   await cdp.waitFor(`() => Boolean(document.querySelector('.photo-call-board')) && document.querySelector('.photo-call-head')?.innerText.includes('촬영 완료 1 /')`);
 
-  // v90: #/studios 3-way subtabs (briefing / prep / archive)
+  // v90+v102: #/studios 3-way subtabs (briefing / prep / archive) + 2-column Lachma at-a-glance split
   await cdp.eval(`location.hash = '#/studios'`);
   await cdp.waitFor(`() => document.querySelector('[data-studio-tab="briefing"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('.lachma-deep-guide'))`);
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.studio-briefing-split .lachma-at-a-glance')) && document.querySelector('.lachma-at-a-glance')?.innerText.includes('루나메이크업') && document.querySelector('.lachma-at-a-glance')?.innerText.includes('25만')`), true, 'Studios briefing must render 2-col Lachma at-a-glance box');
   // Switch to 'prep' subtab for 4-outfit starter template, reorder, A4 print & shoot prep checklist
   await cdp.eval(`document.querySelector('[data-studio-tab="prep"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-studio-tab="prep"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#shoot-prep-pending-only')) && Boolean(document.querySelector('.shoot-brief-board'))`);
@@ -1023,7 +1026,9 @@ try {
   // v90: Mokpo & Suncheon Hanbok / Bespoke Suit directory (#/attire): 8-card default pagination + expand to 29, living-area clusters, 3-shop compare tray & modal, Undo, subtabs, search, favorites, memo, checklist, table view
   await cdp.eval(`location.hash = '#/attire'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 8 && Boolean(document.querySelector('.attire-load-more-bar'))`);
-  assert.equal(await cdp.eval(`document.querySelectorAll('.prenatal-kpi-card').length`), 4, 'Attire tab must render 4 KPI cards');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.attire-kpi-strip.is-slim-bar .attire-status-chip').length`), 4, 'Attire tab must render 1-row slim status bar with 4 chips');
+  const attireStripH = await cdp.eval(`Math.round(document.querySelector('.attire-kpi-strip.is-slim-bar')?.getBoundingClientRect().height || 0)`);
+  assert(attireStripH > 0 && attireStripH <= 64, `Attire slim status bar must stay compact <=64px, got: ${attireStripH}px`);
   const attireBarH = await cdp.eval(`Math.round(document.querySelector('.attire-controls-bar')?.getBoundingClientRect().height || 0)`);
   assert(attireBarH <= 165, `Desktop attire sticky toolbar must stay compact <=165px, got: ${attireBarH}px`);
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.attire-card-actions .action-more-menu a[role="menuitem"][target="_blank"]'))`), true, 'Attire cards with multiple channels must group secondary links into channel overflow menu');
@@ -1549,13 +1554,19 @@ try {
   }
   assert.deepEqual(lightContrastBad, [], 'Light-mode WCAG AA contrast failures (<4.5:1):\n' + lightContrastBad.join('\n'));
   await cdp.eval(`location.hash = '#/home'`);
-  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]'))`);
+  // v102: Shortlist Hub modal aggregates saved trips/bohol/attire/studios/tips & supports KakaoTalk summary copy
+  await cdp.eval(`document.querySelector('[data-open-shortlist]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('.shortlist-hub-modal')) && document.querySelectorAll('.shortlist-group-card').length >= 1`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
   await cdp.eval(`if (!document.body.classList.contains('is-dark-theme')) document.querySelector('#theme-toggle-btn').click()`);
   await cdp.waitFor(`() => document.body.classList.contains('is-dark-theme')`);
   for (const [label, clickJs] of [
     ['global-search', `document.querySelector('#global-search-btn').click()`],
     ['content-manager', `document.querySelector('#manage-content').click()`],
-    ['couple-sync', `[...document.querySelectorAll('button')].find(b => b.textContent.includes('2인 동기화'))?.click()`]
+    ['couple-sync', `[...document.querySelectorAll('button')].find(b => b.textContent.includes('2인 동기화'))?.click()`],
+    ['shortlist-hub', `document.querySelector('[data-open-shortlist]')?.click()`]
   ]) {
     await cdp.eval(clickJs);
     await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true`);

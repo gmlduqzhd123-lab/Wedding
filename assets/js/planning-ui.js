@@ -1,8 +1,9 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-101';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-101';
-import { quoteReview } from './travel.js?v=wedding-features-101';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-101';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-102';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-102';
+import { quoteReview } from './travel.js?v=wedding-features-102';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-102';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -16,10 +17,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-101';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-101';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-101';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-101';
+} from './planning.js?v=wedding-features-102';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-102';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-102';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-102';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 
@@ -927,7 +928,7 @@ function openTipNoteModal(ctx, item) {
 }
 
 let tipVisibleLimit = null;
-let tipViewMode = 'cards';
+let tipViewMode = readUiState('tipViewMode', 'cards', ['cards', 'list']);
 export function defaultTipPageStep(width = typeof window !== 'undefined' ? window.innerWidth : 1280) {
   return width <= 680 ? 6 : 12;
 }
@@ -1050,14 +1051,14 @@ export function renderTips(ctx) {
         class: 'density-btn' + (!isListView ? ' is-active' : ''),
         'data-tip-view': 'cards',
         'aria-pressed': String(!isListView),
-        onclick: () => { tipViewMode = 'cards'; draw(); }
+        onclick: () => { tipViewMode = 'cards'; writeUiState('tipViewMode', 'cards'); draw(); }
       }, '🃏 카드'),
       E('button', {
         type: 'button',
         class: 'density-btn' + (isListView ? ' is-active' : ''),
         'data-tip-view': 'list',
         'aria-pressed': String(isListView),
-        onclick: () => { tipViewMode = 'list'; draw(); }
+        onclick: () => { tipViewMode = 'list'; writeUiState('tipViewMode', 'list'); draw(); }
       }, '📋 리스트')
     );
     catBar.replaceChildren(...categories.map(cat => {

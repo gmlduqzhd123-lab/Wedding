@@ -1,4 +1,4 @@
-import { $, E } from './dom.js?v=wedding-features-101';
+import { $, E } from './dom.js?v=wedding-features-102';
 
 export const BACKUP_META_KEY = 'wedding:v1:backupMeta';
 
@@ -17,6 +17,61 @@ export function writeBackupMeta(patch, storage = typeof localStorage !== 'undefi
     const next = { ...readBackupMeta(storage), ...patch };
     storage.setItem(BACKUP_META_KEY, JSON.stringify(next));
   } catch {}
+}
+
+export const UI_STATE_KEY = 'wedding:v1:uiState';
+
+export function readUiState(key, fallback, allowed = null, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  try {
+    const raw = storage?.getItem(UI_STATE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !(key in parsed)) return fallback;
+    const val = parsed[key];
+    if (Array.isArray(allowed) && !allowed.includes(val)) return fallback;
+    return val;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeUiState(key, value, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  try {
+    if (!storage) return false;
+    let cur = {};
+    try {
+      const parsed = JSON.parse(storage.getItem(UI_STATE_KEY) || '{}');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) cur = parsed;
+    } catch {}
+    cur[key] = value;
+    storage.setItem(UI_STATE_KEY, JSON.stringify(cur));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function renderMobileQuickActions(prefs = {}, { shortlistTotal = null, onShortlist, onSync } = {}) {
+  const total = typeof shortlistTotal === 'number'
+    ? shortlistTotal
+    : (new Set([...(prefs.tripSelected ? [prefs.tripSelected] : []), ...(prefs.tripFavorites || []), ...Object.keys(prefs.tripQuotes || {})]).size
+      + new Set([...(prefs.boholResortFavorites || []), ...Object.entries(prefs.boholResortNotes || {}).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k]) => k)]).size
+      + new Set([...(prefs.attireFavorites || []), ...Object.keys(prefs.attireQuotes || {})]).size
+      + new Set(prefs.favorites || []).size
+      + new Set(prefs.tipFavorites || []).size);
+  return E('div', { class: 'mobile-menu-quick-actions', role: 'group', 'aria-label': '빠른 결혼 준비 도구' },
+    E('button', {
+      type: 'button',
+      class: 'button quiet',
+      'data-mobile-open-shortlist': 'true',
+      onclick: onShortlist
+    }, total ? `⭐ 찜·견적 (${total})` : '⭐ 찜·견적 모아보기'),
+    E('button', {
+      type: 'button',
+      class: 'button quiet',
+      'data-mobile-open-sync': 'true',
+      onclick: onSync
+    }, '💑 2인 동기화'));
 }
 
 export function hasSubstantialPrivateData(p) {

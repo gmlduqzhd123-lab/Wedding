@@ -1,7 +1,8 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-101';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-101';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-101';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-101';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-102';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-102';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-102';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-102';
 
 import {
   ATTIRE_VERIFIED_ON,
@@ -11,7 +12,7 @@ import {
   ATTIRE_TOUR_ROUTES,
   ATTIRE_PAGE_SIZE,
   ATTIRE_AREA_CLUSTERS
-} from './attire-data.js?v=wedding-features-101';
+} from './attire-data.js?v=wedding-features-102';
 
 export {
   ATTIRE_VERIFIED_ON,
@@ -60,7 +61,7 @@ let attireFavOnly = false;
 let attireNoteOnly = false;
 let attireQuoteOnly = false;
 let attireSearchQuery = '';
-let attireViewMode = 'cards'; // 'cards' | 'table'
+let attireViewMode = readUiState('attireViewMode', 'cards', ['cards', 'table']); // 'cards' | 'table'
 let attireVisibleLimit = ATTIRE_PAGE_SIZE;
 let attireMobileFiltersOpen = false;
 
@@ -781,23 +782,11 @@ export function renderAttire(ctx) {
     });
   };
 
-  const kpiStrip = E('section', { class: 'prenatal-kpi-strip attire-kpi-strip', 'aria-label': '목포·순천 한복 및 양복 현황 요약' },
-    E('article', { class: 'prenatal-kpi-card is-primary' },
-      E('span', { class: 'prenatal-kpi-label' }, '📍 등록 업체'),
-      E('strong', { class: 'prenatal-kpi-val' }, `총 ${totalCount}곳`),
-      E('span', { class: 'small muted' }, `순천 ${suncheonTotal} · 목포/남악 ${mokpoTotal}`)),
-    E('article', { class: 'prenatal-kpi-card' },
-      E('span', { class: 'prenatal-kpi-label' }, '👘 웨딩·혼주 한복'),
-      E('strong', { class: 'prenatal-kpi-val' }, `${hanbokCount}곳`),
-      E('span', { class: 'small muted' }, '순천 10 · 목포/남악 6')),
-    E('article', { class: 'prenatal-kpi-card' },
-      E('span', { class: 'prenatal-kpi-label' }, '🤵 양복·맞춤예복'),
-      E('strong', { class: 'prenatal-kpi-val' }, `${suitCount}곳`),
-      E('span', { class: 'small muted' }, '순천 6 · 목포/남악 7')),
-    E('article', { class: 'prenatal-kpi-card' },
-      E('span', { class: 'prenatal-kpi-label' }, '♥ 관심 · 비교 · 견적'),
-      E('strong', { class: 'prenatal-kpi-val' }, `관심 ${favSet.size} · 비교 ${compareShops.length}/3`),
-      E('span', { class: 'small muted' }, `실견적 ${quoteSummary.count} · 체크 ${checkDone}/${checkTotal}`)));
+  const kpiStrip = E('section', { class: 'attire-kpi-strip is-slim-bar', 'aria-label': '목포·순천 한복 및 양복 현황 요약' },
+    E('span', { class: 'spec-chip direct attire-status-chip' }, `📍 총 ${totalCount}곳 (순천 ${suncheonTotal} · 목포/남악 ${mokpoTotal})`),
+    E('span', { class: 'spec-chip attire-status-chip' }, `👘 한복 ${hanbokCount} · 🤵 양복 ${suitCount}`),
+    E('span', { class: 'spec-chip attire-status-chip' + (favSet.size || compareShops.length ? ' highlight' : '') }, `♥ 관심 ${favSet.size} · ⚖️ 비교 ${compareShops.length}/3`),
+    E('span', { class: 'spec-chip attire-status-chip' }, `💰 실견적 ${quoteSummary.count} · ✅ 체크 ${checkDone}/${checkTotal}`));
 
   const isRingsSynced = quoteSummary.totalSum !== null && prefs.budgetPlan?.rings?.actual === quoteSummary.totalSum;
   const quoteSyncBar = quoteSummary.totalSum !== null ? E('section', { class: 'attire-budget-sync-bar', role: 'region', 'aria-label': '한복·예복 실견적 통합 예산 연동' },
@@ -1195,8 +1184,8 @@ export function renderAttire(ctx) {
         searchInput,
         E('div', { class: 'attire-primary-right' },
           E('div', { class: 'attire-view-toggle', role: 'group', 'aria-label': '보기 방식' },
-            filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; ctx.render(); }),
-            filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; ctx.render(); })),
+            filterChip('🃏 카드', attireViewMode === 'cards', () => { attireViewMode = 'cards'; writeUiState('attireViewMode', 'cards'); ctx.render(); }),
+            filterChip('📊 표', attireViewMode === 'table', () => { attireViewMode = 'table'; writeUiState('attireViewMode', 'table'); ctx.render(); })),
           E('button', {
             type: 'button',
             class: 'button quiet trip-filter-chip attire-mobile-filter-toggle' + (mobileFiltersExpanded ? ' is-active' : ''),

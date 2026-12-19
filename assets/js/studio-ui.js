@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
-import { weddingDday } from './content.js?v=wedding-features-101';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-101';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-101';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
+import { weddingDday } from './content.js?v=wedding-features-102';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-102';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-102';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -742,6 +742,25 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
       return saved;
     });
   });
+  const sched = studio.deepGuide?.schedule;
+  const gInfo = studio.deepGuide?.officialInfo;
+  const locs = (studio.deepGuide?.locations || []).filter(l => !l.isReference);
+  const lunaLoc = locs[0] || null;
+  const lachmaLoc = locs[1] || null;
+  const shootDday = sched?.date ? weddingDday(sched.date) : '';
+  const atAGlanceBox = studio.deepGuide ? E('aside', { class: 'lachma-at-a-glance', 'aria-label': '라크마 촬영 당일 핵심 요약' },
+    E('div', { class: 'lachma-glance-head' },
+      E('strong', {}, '⚡ 당일 핵심 브리핑'),
+      shootDday ? E('span', { class: 'spec-chip direct' }, shootDday) : null),
+    E('dl', { class: 'lachma-glance-dl small' },
+      E('dt', {}, '촬영 일시'), E('dd', {}, sched?.label || '2027년 2월 3일 수요일 12:00'),
+      E('dt', {}, '1차 메이크업'), E('dd', {}, lunaLoc ? `${lunaLoc.name} (${lunaLoc.address})` : '루나메이크업 (광주 서구 천변좌로 432)'),
+      E('dt', {}, '2차 스튜디오'), E('dd', {}, lachmaLoc ? `${lachmaLoc.name} (${lachmaLoc.address})` : '라크마 스튜디오 (광주 남구 중앙로 117)'),
+      E('dt', {}, '당일 현금·휴무'), E('dd', {}, `헬퍼비 25만 원 (당일 현금) · ${gInfo?.hours || '수~일 10:00~19:00 · 월·화 휴무'}`)),
+    E('div', { class: 'lachma-glance-actions' },
+      lunaLoc?.naverMapUrl ? externalLink('🗺️ 루나 지도 ↗', lunaLoc.naverMapUrl, 'button quiet small-copy-btn') : null,
+      lachmaLoc?.naverMapUrl ? externalLink('🗺️ 라크마 지도 ↗', lachmaLoc.naverMapUrl, 'button quiet small-copy-btn') : null,
+      gInfo?.phone ? E('a', { href: `tel:${gInfo.phone.split('~')[0].replace(/[^\d+]/g, '')}`, class: 'button quiet small-copy-btn' }, '📞 전화') : null)) : null;
   return E('section', { class: 'selected-studio-card', 'aria-label': `${studio.name} 스튜디오 촬영 안내` },
     E('div', { class: 'selected-studio-head' },
       E('div', {},
@@ -753,13 +772,16 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
         studio.deepGuide?.officialInfo?.guideUrl ? externalLink('📄 공식 안내 원문 ↗', studio.deepGuide.officialInfo.guideUrl, 'button quiet') : null,
         button('사진 크게 보기', () => ctx.openPhotos(studio.name, studio.images.map(v => v.src), 0), 'button quiet'))),
     studioSpecChips(ctx, studio, false, { briefing: true }),
-    E('div', { class: 'studio-photos' }, studio.images.map((im, index) => E('button', {
-      type: 'button',
-      class: 'photo-open studio-photo-frame',
-      'aria-label': `${studio.name} 사진 ${index + 1} 원본 크게 보기`,
-      onclick: () => ctx.openPhotos(studio.name, studio.images.map(value => value.src), index)
-    }, image(im.src, `${studio.name} · ${im.file}`), E('span', { class: 'studio-photo-zoom', 'aria-hidden': 'true' }, '🔍 원본 보기')))),
-    E('p', { class: 'small muted studio-sample-caption' }, '제공된 라크마 스튜디오 대표 샘플 사진입니다. 두 사람의 개인 포토 앨범과는 별도로 구분됩니다.'),
+    E('div', { class: 'studio-briefing-split' + (atAGlanceBox ? '' : ' is-single') },
+      E('div', { class: 'studio-briefing-media' },
+        E('div', { class: 'studio-photos' }, studio.images.map((im, index) => E('button', {
+          type: 'button',
+          class: 'photo-open studio-photo-frame',
+          'aria-label': `${studio.name} 사진 ${index + 1} 원본 크게 보기`,
+          onclick: () => ctx.openPhotos(studio.name, studio.images.map(value => value.src), index)
+        }, image(im.src, `${studio.name} · ${im.file}`), E('span', { class: 'studio-photo-zoom', 'aria-hidden': 'true' }, '🔍 원본 보기')))),
+        E('p', { class: 'small muted studio-sample-caption' }, '제공된 라크마 스튜디오 대표 샘플 사진입니다. 개인 포토 앨범과는 별도로 구분됩니다.')),
+      atAGlanceBox),
     E('details', { class: 'disclosure lachma-policy-details', open: Boolean(savedMemo) },
       E('summary', {}, `📝 스튜디오 장단점 · 우리 개인 메모${savedMemo ? ' (작성됨)' : ''}`),
       E('div', { class: 'lachma-policy-body' },

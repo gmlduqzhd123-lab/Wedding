@@ -1,5 +1,6 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-101';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-102';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -17,7 +18,7 @@ import {
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText,
   buildBoholFavoriteResortsText
-} from './bohol-direct-data.js?v=wedding-features-101';
+} from './bohol-direct-data.js?v=wedding-features-102';
 
 export { buildBoholFavoriteResortsText };
 
@@ -38,16 +39,19 @@ const BOHOL_SHARED_EMERGENCY_FALLBACKS = [
 ];
 
 let boholSubTab = 'courses';
-let boholCourseVariant = 'balance';
+let boholCourseVariant = readUiState('boholCourseVariant', 'balance', ['balance', 'luxury-split', 'active-ocean']);
 let boholCourseDetailMode = false;
 let boholResortArea = 'all';
 let boholResortFavOnly = false;
-let boholResortViewMode = null;
+let boholResortViewMode = readUiState('boholResortViewMode', null, ['table', 'cards']);
 let boholHighlighted = false;
 
 export function setBoholSubTab(subTab = 'courses', variant = '') {
   boholSubTab = BOHOL_SUB_TABS.includes(subTab) ? subTab : 'courses';
-  if (variant && BOHOL_DIRECT_SUBCOURSES.some(c => c.key === variant)) boholCourseVariant = variant;
+  if (variant && BOHOL_DIRECT_SUBCOURSES.some(c => c.key === variant)) {
+    boholCourseVariant = variant;
+    writeUiState('boholCourseVariant', variant);
+  }
 }
 
 export function openBoholDirectGuideState(subTab = 'courses', variant = '') {
@@ -305,7 +309,7 @@ export function renderBoholDirectHub(ctx) {
             class: 'bohol-variant-btn' + (pressed ? ' is-active' : ''),
             'data-bohol-variant': c.key,
             'aria-pressed': String(pressed),
-            onclick: () => { boholCourseVariant = c.key; ctx.render(); }
+            onclick: () => { boholCourseVariant = c.key; writeUiState('boholCourseVariant', c.key); ctx.render(); }
           },
             E('strong', {}, c.label),
             E('span', { class: 'small' }, `${c.ratio} · ${c.stay}`));
@@ -452,14 +456,14 @@ export function renderBoholDirectHub(ctx) {
             class: 'density-btn' + (activeView === 'table' ? ' is-active' : ''),
             'data-bohol-resort-view': 'table',
             'aria-pressed': String(activeView === 'table'),
-            onclick: () => { boholResortViewMode = 'table'; ctx.render(); }
+            onclick: () => { boholResortViewMode = 'table'; writeUiState('boholResortViewMode', 'table'); ctx.render(); }
           }, '📊 비교표'),
           E('button', {
             type: 'button',
             class: 'density-btn' + (activeView === 'cards' ? ' is-active' : ''),
             'data-bohol-resort-view': 'cards',
             'aria-pressed': String(activeView === 'cards'),
-            onclick: () => { boholResortViewMode = 'cards'; ctx.render(); }
+            onclick: () => { boholResortViewMode = 'cards'; writeUiState('boholResortViewMode', 'cards'); ctx.render(); }
           }, '🃏 카드'))),
       favResorts.length
         ? E('div', { class: 'bohol-fav-summary-bar', role: 'region', 'aria-label': '보홀 관심 리조트 비교 및 공유 도구' },

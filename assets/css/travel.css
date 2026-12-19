@@ -2679,6 +2679,61 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   }
 }
 
+/* v102: Honeymoon Plans Above-the-Fold Compression (#1) */
+.honeymoon-tools-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.honeymoon-tools-strip > details {
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  margin: 0;
+}
+.honeymoon-tools-strip > details > summary {
+  min-height: 24px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--green-dark);
+  line-height: 1.35;
+  padding: 0;
+}
+.travel-overview-summary-title {
+  font-size: 13.5px;
+}
+html.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details,
+body.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details {
+  background: #18211c;
+  border-color: #2f4036;
+}
+html.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details > summary,
+body.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details > summary {
+  color: #a9dfba;
+}
+#selected-trip-region.is-unselected:empty {
+  display: none;
+  margin: 0;
+}
+.travel-tools {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+  .honeymoon-tools-strip {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .honeymoon-tools-strip > details > summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+}
+
 @media print {
   .honeymoon-mode-tabs,
   .cebu-deep-tabs,
