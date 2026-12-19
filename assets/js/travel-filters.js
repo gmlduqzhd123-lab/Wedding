@@ -6,7 +6,7 @@ import {
   isPoolvillaTrip,
   isNoShoppingTrip,
   isSemiPackageTrip
-} from './travel.js?v=wedding-features-99';
+} from './travel.js?v=wedding-features-100';
 
 export const tripFilterState = {
   favoritesOnly: false,

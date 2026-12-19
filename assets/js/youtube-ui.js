@@ -1,5 +1,5 @@
-import { E, externalLink } from './dom.js?v=wedding-features-99';
-import { safeUrl } from './content-core.js?v=wedding-features-99';
+import { E, externalLink } from './dom.js?v=wedding-features-100';
+import { safeUrl } from './content-core.js?v=wedding-features-100';
 
 export function youtubeVideoId(raw) {
   try {

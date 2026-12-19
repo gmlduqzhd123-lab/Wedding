@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
-import { safeUrl, validDate } from './content.js?v=wedding-features-99';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-99';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-99';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
+import { safeUrl, validDate } from './content.js?v=wedding-features-100';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-100';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-100';
 import {
   COST_LABELS,
   budgetSummary,
@@ -19,7 +19,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-99';
+} from './travel.js?v=wedding-features-100';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -34,7 +34,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-99';
+} from './travel-tools-ui.js?v=wedding-features-100';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -47,14 +47,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-99';
+} from './travel-filters.js?v=wedding-features-100';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-99';
+} from './youtube-ui.js?v=wedding-features-100';
 
 export {
   tripFlightBadge,
@@ -574,6 +574,7 @@ export function updateTripChoices(ctx) {
   if (glanceRegion) {
     glanceRegion.replaceChildren(renderCebuGlanceBoard(ctx, {
       selectedTrip,
+      activeMode: honeymoonWorkspaceTab,
       onSwitchMode: mode => {
         if (mode === 'tools') { setLocalCalcExpanded(true); setPackingExpanded(true); }
         syncWorkspaceMode(ctx, mode);
@@ -1554,6 +1555,7 @@ export function renderHoneymoon(ctx) {
     pageHead,
     E('div', { id: 'cebu-glance-region' }, renderCebuGlanceBoard(ctx, {
       selectedTrip,
+      activeMode: honeymoonWorkspaceTab,
       onSwitchMode: switchWorkspaceMode,
       onOpenQuestions: () => openAgencyQuestionsModal(ctx, selectedTrip),
       onCompareTrips: setCompareTrips

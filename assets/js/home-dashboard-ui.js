@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-99';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-99';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-99';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-99';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-99';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-100';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-100';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-100';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-100';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-100';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-99';
+} from './planning.js?v=wedding-features-100';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -226,47 +226,6 @@ export function renderPhaseFocusCard(ctx) {
           ctx.navigateToRoute(act.route, act.subTab || '', act.action || '');
         }, act.primary ? 'button' : 'button quiet')),
         fieldOpsBtn)));
-}
-
-export function renderJourneyRibbon(ctx, info, dday) {
-  if (ctx.isGuestMode()) return null;
-  const content = ctx.getContent();
-  const prefs = ctx.getPrefs();
-  const selectedStudio = ctx.getStudiosState().activeLachma;
-  const shootSched = selectedStudio?.deepGuide?.schedule;
-  const selectedTrip = content.honeymoon.find(t => t.id === prefs.tripSelected);
-  const allTrips = content.honeymoon || [];
-  const cebuTrips = allTrips.filter(isConfirmedHoneymoonTrip);
-  const activeTrips = cebuTrips.length ? cebuTrips : allTrips;
-  const firstTrip = activeTrips[0];
-  const uniformTripDates = activeTrips.length > 0 && firstTrip?.startDate && firstTrip?.endDate && activeTrips.every(t => t.startDate === firstTrip.startDate && t.endDate === firstTrip.endDate);
-  const allDirect = activeTrips.length > 0 && activeTrips.every(t => tripFlightBadge(t).direct);
-  const step1Date = shootSched?.date ? shootSched.date.replaceAll('-', '.') : '2027.02.03';
-  const step1Title = selectedStudio ? `${selectedStudio.name} 웨딩촬영` : '라크마 웨딩촬영';
-  const step1Sub = shootSched ? `${shootSched.weekday || ''} ${shootSched.time || ''}${shootSched.date ? ` · ${weddingDday(shootSched.date)}` : ''}`.trim() : `수요일 12:00 · ${weddingDday('2027-02-03')}`;
-  const step2Date = info.date ? info.date.replaceAll('-', '.') : '예식 일정';
-  const step2Title = info.date ? '본식 예식일' : '예식 정보 준비 중';
-  const step2Sub = [info.venue, info.time, dday].filter(Boolean).join(' · ') || '예식 날짜와 장소를 입력해 주세요';
-  const step3Date = selectedTrip?.startDate ? `${selectedTrip.startDate.replaceAll('-', '.')}${selectedTrip.endDate ? `~${selectedTrip.endDate.slice(5).replaceAll('-', '.')}` : ''}` : (uniformTripDates ? `${firstTrip.startDate.replaceAll('-', '.')}~${firstTrip.endDate.slice(5).replaceAll('-', '.')}` : '허니문 준비');
-  const step3Title = selectedTrip ? selectedTrip.title : (cebuTrips.length ? '🇵🇭 세부·보홀 패키지 (4박 6일)' : (activeTrips.length ? `신혼여행 후보 ${activeTrips.length}곳` : '첫 여행 후보 남기기'));
-  const step3Sub = selectedTrip
-    ? `2인 계획예산 ${won(selectedTrip.budget)} · 최종 선택`
-    : (cebuTrips.length ? `6/6(일)~6/11(금) · 세부·보홀 ${cebuTrips.length}개 패키지 비교 중` : (activeTrips.length ? (allDirect ? '전 노선 인천 직항 · 휴양 후보 비교 중' : '일정·예산·기후 나란히 비교하기') : '가고 싶은 여행지부터 모아 보기'));
-  return E('section', { class: 'journey-ribbon', 'aria-label': '우리의 3단계 웨딩 여정 타임라인' },
-    E('p', { class: 'journey-ribbon-head' }, '✨ 우리의 3단계 웨딩 여정 타임라인'),
-    E('div', { class: 'journey-ribbon-grid' },
-      E('a', { class: 'journey-step is-studio', href: '#/studios' },
-        E('span', { class: 'journey-step-tag' }, `STEP 1 · ${step1Date}`),
-        E('strong', { class: 'journey-step-title' }, step1Title),
-        E('span', { class: 'journey-step-sub' }, step1Sub)),
-      E('a', { class: 'journey-step is-ceremony', href: '#/invitation' },
-        E('span', { class: 'journey-step-tag' }, `STEP 2 · ${step2Date}`),
-        E('strong', { class: 'journey-step-title' }, step2Title),
-        E('span', { class: 'journey-step-sub' }, step2Sub)),
-      E('a', { class: 'journey-step is-honeymoon', href: '#/honeymoon' },
-        E('span', { class: 'journey-step-tag' }, `STEP 3 · ${step3Date}`),
-        E('strong', { class: 'journey-step-title' }, step3Title),
-        E('span', { class: 'journey-step-sub' }, step3Sub))));
 }
 
 export function homeMenuStatuses(ctx) {

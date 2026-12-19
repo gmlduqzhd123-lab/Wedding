@@ -460,76 +460,6 @@
 .studio-pros-cons p { margin-top: 4px; line-height: 1.6; }
 .trip-private-note, .tip-private-note { margin: 10px 0; }
 
-/* 3-Step Wedding Journey Timeline Ribbon */
-.journey-ribbon {
-  padding: 20px 24px;
-  margin: 0 0 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--card-shadow);
-}
-.journey-ribbon-head {
-  font-family: var(--display);
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--green);
-  margin-bottom: 12px;
-}
-.journey-ribbon-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.journey-step {
-  padding: 15px 18px;
-  border-radius: 16px;
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
-  min-width: 0;
-}
-.journey-step:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-shadow);
-  border-color: #bdd1c2;
-}
-.journey-step.is-ceremony {
-  background: var(--rose-soft);
-  border-color: var(--rose-line);
-}
-.journey-step.is-honeymoon {
-  background: var(--olive-soft);
-  border-color: var(--olive-line);
-}
-.journey-step-tag {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--green);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.journey-step.is-ceremony .journey-step-tag {
-  color: var(--rose-accent-dark);
-}
-.journey-step-title {
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-.journey-step-sub {
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Honeymoon Details, Statuses & Overview */
 .honeymoon-note { margin: 0 0 18px; }
 .travel-details {
@@ -2475,7 +2405,7 @@
 
 /* Planner Responsive Breakpoints (Preserving Cascade Order) */
 @media (max-width: 960px) {
-  .lachma-location-grid, .journey-ribbon-grid, .ceremony-papers-grid { grid-template-columns: 1fr; }
+  .lachma-location-grid, .ceremony-papers-grid { grid-template-columns: 1fr; }
   .amor-cue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -2545,7 +2475,6 @@
   .lachma-timetable .timetable-row { grid-template-columns: 1fr; }
   .travel-overview ol { columns: 1; }
   .travel-overview,
-  .journey-ribbon,
   .home-checklist,
   .wedding-budget-calc,
   .home-dashboard,
@@ -3473,7 +3402,7 @@ body.is-dark-theme:not(.is-guest-mode) .yt-thumb-banner {
   .trip-controls, .directory-controls, .trip-quick-filters, .travel-tools, .trip-video-links, .yt-inline-play, .yt-thumb-banner, .lachma-official-links, .lachma-loc-actions, .map-preview-open, .ceremony-doc-toolbar, .dashboard-backup-strip, .master-timeline-row > .button, .checklist-item-actions, .vendor-schedule-actions, .checklist-note-btn, .guest-board-toolbar, .gift-ledger-toolbar, .ledger-row-controls, .subtab-bar, .list-pager-bar, .studio-photo-zoom, .filter-reset-chip, .prenatal-quick-actions, .prenatal-link-row, .prenatal-note-actions, .prenatal-date-actions, .prenatal-date-inputs, .benefit-calc-inputs, .ledger-filter-controls, .phase-focus-actions, .checklist-controls, .checklist-head-actions, .more-region-chips, .region-packing-banner, .packing-filter-row, .cebu-deep-toolbar, .cebu-itinerary-actions, .cebu-resort-actions, .confirmed-cebu-actions, .honeymoon-archive-drawer {
     display: none !important;
   }
-  .home-dashboard, .home-timeline, .home-checklist, .wedding-budget-calc, .ceremony-planner, .private-ledger-section, .travel-card, .selected-trip, .travel-comparison, .honeymoon-packing, .selected-studio-card, .vendor-schedule-board, .lachma-deep-guide, .journey-ribbon, .prenatal-card, .prenatal-kpi-card, .benefit-calc-box {
+  .home-dashboard, .home-timeline, .home-checklist, .wedding-budget-calc, .ceremony-planner, .private-ledger-section, .travel-card, .selected-trip, .travel-comparison, .honeymoon-packing, .selected-studio-card, .vendor-schedule-board, .lachma-deep-guide, .prenatal-card, .prenatal-kpi-card, .benefit-calc-box {
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -7036,6 +6965,140 @@ body.has-compare-tray .toast {
   .attire-details-actions > .button {
     min-height: 36px;
     padding: 6px 10px;
+  }
+}
+
+/* v100: Prenatal / Benefits / Tips Diet, Studio Archive Pager & Remaining Mobile >=36px Targets */
+.prenatal-fold-drawer,
+.prenatal-sources-drawer {
+  margin-top: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.prenatal-sources-drawer {
+  background: var(--surface-subtle);
+}
+.prenatal-fold-drawer > summary,
+.prenatal-sources-drawer > summary {
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.prenatal-fold-body {
+  padding: 2px 16px 16px;
+  display: grid;
+  gap: 12px;
+}
+.benefit-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.tip-card.is-compact-tip {
+  padding: 16px 18px;
+}
+.tip-card.is-compact-tip .card-heading {
+  margin-bottom: 8px;
+}
+.tip-card.is-compact-tip h2 {
+  font-size: 17px;
+  line-height: 1.38;
+}
+.tip-body-fold {
+  margin-top: 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+  padding: 7px 11px;
+}
+.tip-body-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.tip-body-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.tip-body-more-label {
+  color: var(--green-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tip-body-fold[open] .tip-body-more-label {
+  display: none;
+}
+.tip-body-fold > .record-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-card);
+}
+.studio-archive-pager {
+  margin-top: 14px;
+}
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .prenatal-fold-drawer,
+  body.is-dark-theme:not(.is-guest-mode) .prenatal-fold-drawer,
+  html.is-dark-theme:not(.is-guest-mode) .prenatal-sources-drawer,
+  body.is-dark-theme:not(.is-guest-mode) .prenatal-sources-drawer,
+  html.is-dark-theme:not(.is-guest-mode) .tip-body-fold,
+  body.is-dark-theme:not(.is-guest-mode) .tip-body-fold {
+    background: #1a231d;
+    border-color: #2f3f35;
+    color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .prenatal-fold-drawer > summary,
+  body.is-dark-theme:not(.is-guest-mode) .prenatal-fold-drawer > summary,
+  html.is-dark-theme:not(.is-guest-mode) .prenatal-sources-drawer > summary,
+  body.is-dark-theme:not(.is-guest-mode) .prenatal-sources-drawer > summary {
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .tip-body-more-label,
+  body.is-dark-theme:not(.is-guest-mode) .tip-body-more-label {
+    color: #9ad4ab;
+  }
+}
+@media (max-width: 960px) {
+  .benefit-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .benefit-quick-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .prenatal-fold-drawer > summary,
+  .prenatal-sources-drawer > summary,
+  .honeymoon-local-calc > summary,
+  .honeymoon-packing > summary {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+  }
+  .prenatal-fold-body {
+    padding: 2px 12px 12px;
+  }
+  .tip-card.is-compact-tip {
+    padding: 14px 14px;
+  }
+  .tip-body-fold > summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+  .studio-archive-phone,
+  .studio-archive-dl a.text-button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 8px;
   }
 }
 

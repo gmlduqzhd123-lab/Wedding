@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-99';
-import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-99';
-import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-99';
-import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-99';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-99';
+import { $, E, button, linkButton, downloadJson } from './dom.js?v=wedding-features-100';
+import { parseContent, validateContent, MAX_IMPORT_BYTES, summarizeContentDiff } from './content.js?v=wedding-features-100';
+import { validatePreferences, parsePreferencesBackup, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-100';
+import { StorageConflict, mergeChanges } from './storage.js?v=wedding-features-100';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-100';
 
 function describeValue(value, path = '') {
   if (value === undefined) return '삭제됨';
@@ -27,6 +27,7 @@ function conflictLabel(ctx, path) {
     tripFavorites: '관심 여행지', tipFavorites: '관심 꿀팁', checklist: '결혼 준비 체크리스트', shootChecklist: '촬영 준비 체크리스트',
     shootBrief: '라크마 촬영 시안·착장 보드', ceremonyBgm: '본식 BGM 큐시트', tripQuotes: '신혼여행 개인 실견적',
     ceremonyChecks: '본식 식순 체크리스트', prenatalChecks: '산전검사 진행 체크리스트', cebuRoadmapChecks: '세부 예약 로드맵 체크', boholDirectChecks: '보홀 직항 체크리스트',
+    boholResortFavorites: '보홀 직항 관심 리조트', boholResortNotes: '보홀 직항 리조트 메모',
     attireFavorites: '관심 한복·예복 업체', attireCompare: '한복·예복 비교', attireChecks: '한복·예복 준비 체크리스트', attireNotes: '한복·예복 상담 메모', attireQuotes: '한복·예복 실견적',
     prenatalNote: '산전검사 개인 메모', prenatalSchedule: '산전검사 일정·지원금 기한',
     marriageRegDate: '혼인신고(예정)일', benefitChecks: '신혼부부 혜택 체크리스트', benefitNote: '혼인신고·혜택 메모', homeItems: '신혼집·혼수 품목 목록',

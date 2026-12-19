@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-99';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-99';
-import { quoteReview } from './travel.js?v=wedding-features-99';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-99';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-100';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-100';
+import { quoteReview } from './travel.js?v=wedding-features-100';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-100';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -16,10 +16,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-99';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-99';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-99';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-99';
+} from './planning.js?v=wedding-features-100';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-100';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-100';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-100';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 
@@ -1062,19 +1062,27 @@ export function renderTips(ctx) {
       const num = content.tips.findIndex(t => t.id === item.id) + 1;
       const hasYt = Boolean(youtubeVideoId(item.url));
       const note = !guestMode ? (prefs.tipNotes?.[item.id] || '') : '';
-      return E('article', { class: 'tip-card', 'data-record-id': item.id },
+      const bodyText = (item.body || '').trim();
+      const isLongBody = bodyText.length > 75;
+      return E('article', { class: 'tip-card is-compact-tip', 'data-record-id': item.id },
         E('div', { class: 'card-heading' },
           E('div', { class: 'tip-meta' }, E('span', { class: 'badge' }, item.category || '결혼 꿀팁'), E('span', { class: 'small muted' }, `#${String(num).padStart(2, '0')}${item.channel ? ` · ${item.channel}` : ''}`)),
           tipFavoriteButton(ctx, item)),
         youtubeThumbBanner(item.url, item.title),
         E('h2', {}, item.title),
-        item.body ? E('p', { class: 'record-body' }, item.body) : null,
+        bodyText
+          ? (isLongBody
+            ? E('details', { class: 'tip-body-fold' },
+              E('summary', { class: 'small muted' }, `${bodyText.slice(0, 62)}… `, E('span', { class: 'tip-body-more-label' }, '요약 펼치기 ▾')),
+              E('p', { class: 'record-body small' }, bodyText))
+            : E('p', { class: 'record-body small' }, bodyText))
+          : null,
         note ? E('p', { class: 'checklist-item-note small tip-private-note' }, `📝 실천 메모: ${note}`) : null,
         E('div', { class: 'tip-actions' },
           E('div', { class: 'tip-link-group' },
-            hasYt ? button('▶ 앱 내 재생', () => openYoutubeModal(ctx, item.url, item.title), 'button') : null,
-            externalLink(isYoutubeUrl(item.url) ? '유튜브 새 탭 ↗' : '참고 링크 열기 ↗', item.url, 'button quiet'),
-            !guestMode ? button(note ? '📝 메모 수정' : '📝 메모', () => openTipNoteModal(ctx, item), 'button quiet') : null),
+            hasYt ? button('▶ 재생', () => openYoutubeModal(ctx, item.url, item.title), 'button small-copy-btn') : null,
+            externalLink(isYoutubeUrl(item.url) ? '유튜브 ↗' : '참고 링크 ↗', item.url, 'button quiet small-copy-btn'),
+            !guestMode ? button(note ? '📝 메모 수정' : '📝 메모', () => openTipNoteModal(ctx, item), 'button quiet small-copy-btn') : null),
           ctx.recordActions('tips', item)));
     }) : [E('div', { class: 'no-results-box' },
       E('p', { class: 'no-results' }, tipFavoritesOnly && !withTipNoteOnly ? '등록한 관심 꿀팁이 없습니다.' : withTipNoteOnly && !tipFavoritesOnly ? '실천 메모를 남긴 꿀팁이 없습니다.' : '검색 조건에 맞는 결혼 정보 꿀팁이 없습니다.'),

@@ -13,7 +13,7 @@ const ID_RECORD_ARRAY_PATHS=[
   'weddingDayRoles','weddingDayEnvelopes','shootBrief.outfits'
 ];
 const ID_SET_ARRAY_PATHS=[
-  'favorites','tripFavorites','tipFavorites','attireFavorites',
+  'favorites','tripFavorites','tipFavorites','attireFavorites','boholResortFavorites',
   'checklist','packingList','shootChecklist',
   'ceremonyChecks','prenatalChecks','benefitChecks','cebuRoadmapChecks','boholDirectChecks','attireChecks'
 ];

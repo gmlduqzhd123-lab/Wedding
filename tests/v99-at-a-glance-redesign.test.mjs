@@ -19,19 +19,19 @@ test('v99 #1: Honeymoon promotes Bohol Direct to top-level 4-tab mode & defaults
   assert.ok(travelTools.includes('export function renderBoholDirectPanel('), 'travel-tools-ui.js must export lazy renderBoholDirectPanel');
   assert.ok(travelTools.includes('cebu-glance-board confirmed-cebu-hero is-slim'), 'renderCebuGlanceBoard must apply .is-slim compact class');
   assert.ok(cebuGuide.includes('let routeMapExpanded = false;'), '5-hub SVG route map must default to collapsed (routeMapExpanded = false)');
-  assert.ok(cebuGuide.includes('export function renderBoholDirectHub(ctx)'), 'cebu-guide.js must export standalone renderBoholDirectHub');
+  assert.ok(cebuGuide.includes('renderBoholDirectHub'), 'cebu-guide.js must re-export renderBoholDirectHub for compatibility');
   assert.ok(cebuGuide.includes("E('div', { class: 'bohol-tab-bridge' }"), 'itineraries tab must use slim .bohol-tab-bridge instead of nesting #bohol-direct-hub');
   assert.ok(travelCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'travel.css must lay out 4 desktop honeymoon workspace tabs');
 });
 
 test('v99 #2: Bohol Direct 6-day cards default to collapsed 1-screen summaries with expand-all toggle & drawers', () => {
-  const cebuGuide = read('assets/js/cebu-guide.js');
+  const boholUi = read('assets/js/bohol-direct-ui.js');
   const travelCss = read('assets/css/travel.css');
 
-  assert.ok(cebuGuide.includes('let boholCourseDetailMode = false;'), 'Bohol 6-day cards must default to summary mode (boholCourseDetailMode = false)');
-  assert.ok(cebuGuide.includes("'data-bohol-course-expand': 'true'"), 'Bohol courses header must expose expand/collapse-all toggle button');
-  assert.ok(cebuGuide.includes("E('details', { class: 'bohol-day-details', open: boholCourseDetailMode }"), 'Each Bohol day card must use collapsible .bohol-day-details');
-  const subDrawers = (cebuGuide.match(/class: 'cebu-sub-drawer bohol-sub-drawer'/g) || []).length;
+  assert.ok(boholUi.includes('let boholCourseDetailMode = false;'), 'Bohol 6-day cards must default to summary mode (boholCourseDetailMode = false)');
+  assert.ok(boholUi.includes("'data-bohol-course-expand': 'true'"), 'Bohol courses header must expose expand/collapse-all toggle button');
+  assert.ok(boholUi.includes("E('details', { class: 'bohol-day-details', open: boholCourseDetailMode }"), 'Each Bohol day card must use collapsible .bohol-day-details');
+  const subDrawers = (boholUi.match(/class: 'cebu-sub-drawer bohol-sub-drawer'/g) || []).length;
   assert.ok(subDrawers >= 3, `Bohol Direct must fold secondary blocks (TAG 10 steps, 0.5-night options, 4 malls) into >=3 drawers, found ${subDrawers}`);
   assert.ok(travelCss.includes('.bohol-day-grid') && travelCss.includes('repeat(3, minmax(0, 1fr))'), 'travel.css must lay out Bohol 6-day summary cards in a 3x2 desktop grid');
 });
@@ -69,6 +69,8 @@ test('v99 #5: Guest boot & sw.js precache stay completely decoupled from Bohol/C
 
   assert.ok(coreBlock.length > 0, 'sw.js must define CORE_PRECACHE_URLS');
   assert.equal(coreBlock.includes('bohol-direct-data.js'), false, 'sw.js CORE_PRECACHE_URLS must exclude bohol-direct-data.js');
+  assert.equal(coreBlock.includes('bohol-direct-ui.js'), false, 'sw.js CORE_PRECACHE_URLS must exclude bohol-direct-ui.js');
   assert.equal(coreBlock.includes('cebu-guide.js'), false, 'sw.js CORE_PRECACHE_URLS must exclude cebu-guide.js');
   assert.equal(appJs.includes('bohol-direct-data.js'), false, 'app.js must not eagerly import bohol-direct-data.js');
+  assert.equal(appJs.includes('bohol-direct-ui.js'), false, 'app.js must not eagerly import bohol-direct-ui.js');
 });

@@ -1,22 +1,31 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-99';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-100';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
   BOHOL_DIRECT_FLIGHTS,
   BOHOL_DIRECT_SUBCOURSES,
   BOHOL_DIRECT_RESORTS,
-  BOHOL_RESORT_NOTE,
   BOHOL_DIRECT_SPOTS,
   BOHOL_DIRECT_TRANSIT,
   BOHOL_DIRECT_DINING,
   BOHOL_DIRECT_MALLS,
   BOHOL_DIRECT_HOSPITALS,
   BOHOL_DIRECT_CHECKLIST,
-  BOHOL_DIRECT_OFFICIAL_LINKS,
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText
-} from './bohol-direct-data.js?v=wedding-features-99';
+} from './bohol-direct-data.js?v=wedding-features-100';
+import {
+  openBoholDirectGuideState,
+  getBoholDirectState as getBoholUiState,
+  scrollToBoholDirectHub,
+  getBoholDirectChecks,
+  getBoholResortFavorites,
+  getBoholResortNotes,
+  buildBoholDirectPrintConfig,
+  buildBoholDirectPrintSheetData,
+  renderBoholDirectHub
+} from './bohol-direct-ui.js?v=wedding-features-100';
 export {
   buildDestinationPrintSheetData,
   printDestinationDeepGuide,
@@ -32,7 +41,14 @@ export {
   BOHOL_DIRECT_HOSPITALS,
   BOHOL_DIRECT_CHECKLIST,
   buildBoholDirectItineraryText,
-  buildBoholDirectCheatSheetText
+  buildBoholDirectCheatSheetText,
+  scrollToBoholDirectHub,
+  getBoholDirectChecks,
+  getBoholResortFavorites,
+  getBoholResortNotes,
+  buildBoholDirectPrintConfig,
+  buildBoholDirectPrintSheetData,
+  renderBoholDirectHub
 };
 
 export const CEBU_ZONE_OVERVIEW = [
@@ -1127,53 +1143,7 @@ export function buildCebuPrintSheetData(itineraryKey = 'bohol') {
   return buildDestinationPrintSheetData(CEBU_PRINT_CONFIG, itineraryKey);
 }
 
-export function buildBoholDirectPrintConfig() {
-  const consulate = CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.find(c => /주세부|분관/.test(c.name));
-  const police = CEBU_SAFETY_AND_EMERGENCY.emergencyContacts.find(c => /911/.test(c.phone || c.name));
-  const virginSpot = BOHOL_DIRECT_SPOTS.find(s => s.name.includes('버진아일랜드'));
-  const whaleSpot = BOHOL_DIRECT_SPOTS.find(s => s.name.includes('고래상어'));
-  return {
-    title: '✈️ 보홀 직항(TAG) 4박 6일 신혼여행 완전정복 가이드',
-    subtitle: `${BOHOL_DIRECT_META.windowLabel} · 페리 없이 공항 10~20분 직행 · ${BOHOL_DIRECT_META.verifiedDate} 검증`,
-    itineraries: BOHOL_DIRECT_SUBCOURSES.map(c => ({
-      key: c.key,
-      title: `${c.label} (${c.ratio})`,
-      summary: `${c.stay} — ${c.summary}`,
-      days: c.days.map(d => ({
-        day: d.day,
-        title: d.title,
-        detail: `${d.slots.map(([time, text]) => `${time} ${text}`).join(' / ')} · 우천 대안: ${d.rainPlan}`
-      }))
-    })),
-    lastDayTitle: '보홀 팡라오 공항(TAG) 입·출국 5단계 절차 (900 PHP 공항세 확인 데스크 필수!)',
-    lastDayTimeline: [
-      ...BOHOL_DIRECT_FLIGHTS.arrivalSteps.map(s => `[입국] ${s}`),
-      ...BOHOL_DIRECT_FLIGHTS.departureSteps.map(s => `[출국] ${s}`)
-    ],
-    essentials: [
-      ...BOHOL_DIRECT_FLIGHTS.airportFacts,
-      ...BOHOL_DIRECT_FLIGHTS.halfDayOptions.map(o => ({ title: `🌙 ${o.title} (${o.cost})`, body: `${o.detail}` })),
-      ...(virginSpot ? [{ title: `🏝️ ${virginSpot.name} (${virginSpot.status})`, body: virginSpot.tip }] : []),
-      ...(whaleSpot ? [{ title: `🐋 ${whaleSpot.name} (${whaleSpot.status})`, body: whaleSpot.tip }] : []),
-      { title: '🚕 보홀 교통 · 환전 핵심', body: `${BOHOL_DIRECT_TRANSIT.ruleCallout} ${BOHOL_DIRECT_TRANSIT.moneyTip}` }
-    ],
-    emergencyContacts: [
-      ...BOHOL_DIRECT_HOSPITALS,
-      ...(consulate ? [consulate] : []),
-      ...(police ? [police] : [])
-    ],
-    questionsHeading: '보홀 직항 전용 출발·현지 체크리스트',
-    questions: BOHOL_DIRECT_CHECKLIST,
-    footerNote: BOHOL_DIRECT_META.disclaimer
-  };
-}
-
-export function buildBoholDirectPrintSheetData(variantKey = 'balance') {
-  return buildDestinationPrintSheetData(buildBoholDirectPrintConfig(), variantKey);
-}
-
 const VALID_TABS = ['resorts', 'itineraries', 'tours', 'dining', 'transport', 'safety', 'checklist'];
-const BOHOL_SUB_TABS = ['courses', 'flights', 'resorts', 'spots', 'transit', 'safety'];
 
 let activeTab = 'resorts';
 let resortZoneFilter = 'all';
@@ -1184,11 +1154,6 @@ let routeMapExpanded = false;
 let diningCategoryFilter = 'all';
 let selectedItineraryKey = 'bohol';
 let courseCSummaryExpanded = false;
-let boholSubTab = 'courses';
-let boholCourseVariant = 'balance';
-let boholCourseDetailMode = false;
-let boholResortArea = 'all';
-let boholResortViewMode = null;
 let stickySearchOpen = false;
 let guideSearchQuery = '';
 let deepOpen = true;
@@ -1299,34 +1264,13 @@ export function getCebuActiveTab() {
 export function openBoholDirectGuide(subTab = 'courses', variant = '') {
   activeTab = 'itineraries';
   selectedItineraryKey = 'bohol-direct';
-  if (BOHOL_SUB_TABS.includes(subTab)) boholSubTab = subTab;
-  if (variant && BOHOL_DIRECT_SUBCOURSES.some(c => c.key === variant)) boholCourseVariant = variant;
+  openBoholDirectGuideState(subTab, variant);
   deepOpen = true;
 }
 
-export function scrollToBoholDirectHub(behavior = 'smooth') {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return;
-  const align = mode => {
-    const hub = document.getElementById('bohol-direct-hub');
-    if (!hub) return;
-    syncCebuStickyNavState();
-    const hdrBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
-    const navEl = document.querySelector('.cebu-sticky-nav');
-    const navRect = navEl?.getBoundingClientRect();
-    const isDocked = Boolean(navRect && navRect.top <= hdrBottom + 14);
-    const estNavH = isDocked ? navRect.height : (window.innerWidth <= 680 ? 52 : 104);
-    const desiredTop = hdrBottom + estNavH + 12;
-    const diff = hub.getBoundingClientRect().top - desiredTop;
-    if (Math.abs(diff) > 6) {
-      window.scrollBy({ top: diff, behavior: mode });
-    }
-  };
-  align(behavior);
-  window.setTimeout(() => align('smooth'), 480);
-}
-
 export function getBoholDirectState() {
-  return { subTab: boholSubTab, variant: boholCourseVariant, resortArea: boholResortArea, selectedItineraryKey };
+  const ui = getBoholUiState();
+  return { subTab: ui.boholSubTab, variant: ui.boholCourseVariant, resortArea: ui.boholResortArea, selectedItineraryKey };
 }
 
 export function searchCebuEncyclopedia(query = '') {
@@ -1668,26 +1612,6 @@ async function toggleCebuRoadmapCheck(ctx, stepId) {
   }
 }
 
-export function getBoholDirectChecks(ctx) {
-  const list = ctx?.getPrefs?.()?.boholDirectChecks;
-  return Array.isArray(list) ? list : [];
-}
-
-async function toggleBoholDirectCheck(ctx, checkId) {
-  if (!ctx?.savePrefs || !ctx?.getPrefs) return;
-  const prefs = ctx.getPrefs();
-  const next = new Set(getBoholDirectChecks(ctx));
-  if (next.has(checkId)) next.delete(checkId);
-  else next.add(checkId);
-  const ok = await ctx.savePrefs({ ...prefs, boholDirectChecks: [...next] });
-  ctx.render();
-  if (ok) {
-    requestAnimationFrame(() => document.querySelector(`[data-bohol-check="${checkId}"]`)?.focus({ preventScroll: true }));
-  } else {
-    ctx.toast?.('보홀 직항 체크를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', true);
-  }
-}
-
 function renderCebuDDayBar(ctx) {
   const prog = buildCebuDDayProgress('', getCebuRoadmapChecks(ctx));
   const dLabel = prog.daysLeft > 0 ? `D-${prog.daysLeft}` : prog.daysLeft === 0 ? 'D-DAY' : `D+${Math.abs(prog.daysLeft)}`;
@@ -1840,321 +1764,6 @@ export function renderCebuRouteMap(ctx, { onSelectHub, onOpenBohol } = {}) {
           ctx.render();
           document.querySelector('.cebu-sticky-nav')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 'text-button small'))));
-}
-
-export function renderBoholDirectHub(ctx) {
-  const subTabs = [
-    ['courses', '🗓️ 4박6일 3테마'],
-    ['flights', '✈️ 직항·TAG공항'],
-    ['resorts', `🏨 팡라오 리조트 (${BOHOL_DIRECT_RESORTS.length})`],
-    ['spots', '🐢 투어·2026규정'],
-    ['transit', '🚕 교통·맛집·쇼핑'],
-    ['safety', `🏥 병원·체크 (${BOHOL_DIRECT_CHECKLIST.length})`]
-  ];
-
-  const renderCoursesPane = () => {
-    const active = BOHOL_DIRECT_SUBCOURSES.find(c => c.key === boholCourseVariant) || BOHOL_DIRECT_SUBCOURSES[0];
-    return E('div', { class: 'bohol-pane' },
-      E('div', { class: 'bohol-variant-tabs', role: 'group', 'aria-label': '보홀 직항 4박 6일 테마 코스 선택' },
-        BOHOL_DIRECT_SUBCOURSES.map(c => {
-          const pressed = c.key === active.key;
-          return E('button', {
-            type: 'button',
-            class: 'bohol-variant-btn' + (pressed ? ' is-active' : ''),
-            'data-bohol-variant': c.key,
-            'aria-pressed': String(pressed),
-            onclick: () => { boholCourseVariant = c.key; ctx.render(); }
-          },
-            E('strong', {}, c.label),
-            E('span', { class: 'small' }, `${c.ratio} · ${c.stay}`));
-        })),
-      E('div', { class: 'bohol-course-summary' },
-        E('div', {},
-          E('div', { class: 'bohol-course-head-line' },
-            E('h3', { class: 'bohol-itinerary-title' }, active.label),
-            E('span', { class: 'spec-chip highlight' }, active.badge)),
-          E('p', { class: 'small muted' }, `${active.stay} · ${active.ratio} · 추천: ${active.bestFor}`)),
-        E('div', { class: 'bohol-direct-actions' },
-          E('button', {
-            type: 'button',
-            class: 'button quiet small-copy-btn bohol-detail-toggle',
-            'data-bohol-course-expand': 'true',
-            'aria-pressed': String(boholCourseDetailMode),
-            onclick: () => { boholCourseDetailMode = !boholCourseDetailMode; ctx.render(); }
-          }, boholCourseDetailMode ? '요약으로 접기 ▲' : '전체 시간표 펼치기 ▼'),
-          button('📋 이 테마 일정표 복사', () => ctx.copyTextToClipboard(
-            buildBoholDirectItineraryText(active.key),
-            `보홀 직항 ${active.label} 일정표를 복사했습니다.`,
-            '보홀 직항 일정표 복사'
-          ), 'button quiet small-copy-btn'))),
-      E('ol', { class: 'bohol-day-grid' }, active.days.map(d => {
-        const firstTime = d.slots[0]?.[0] || '';
-        const lastTime = d.slots[d.slots.length - 1]?.[0] || '';
-        const timeRange = firstTime && lastTime && firstTime !== lastTime ? `${firstTime.split('~')[0]}~${lastTime.split('~').pop()}` : firstTime;
-        return E('li', { class: 'bohol-day-card' },
-          E('details', { class: 'bohol-day-details', open: boholCourseDetailMode },
-            E('summary', { class: 'bohol-day-summary' },
-              E('div', { class: 'bohol-day-head' },
-                E('span', { class: 'spec-chip highlight' }, d.day),
-                E('strong', {}, d.title)),
-              E('div', { class: 'bohol-day-preview small muted' },
-                E('span', {}, `${timeRange ? `🕒 ${timeRange} · ` : ''}일정 ${d.slots.length}구간 · 🌧️ 우천 대안 포함`),
-                E('span', { class: 'bohol-day-chevron', 'aria-hidden': 'true' }, '시간표 ▾'))),
-            E('div', { class: 'bohol-day-body' },
-              E('ul', { class: 'bohol-slot-list' }, d.slots.map(([time, text]) => E('li', { class: 'bohol-slot-card' },
-                E('span', { class: 'bohol-slot-time' }, time),
-                E('span', { class: 'small' }, text)))),
-              E('p', { class: 'small muted bohol-rain-note' }, `🌧️ 우천 대안: ${d.rainPlan}`))));
-      })));
-  };
-
-  const renderFlightsPane = () => E('div', { class: 'bohol-pane' },
-    E('div', { class: 'bohol-alert-stack' }, BOHOL_DIRECT_FLIGHTS.alerts.map(msg =>
-      E('p', { class: 'small bohol-alert-banner' }, msg))),
-    E('h3', { class: 'bohol-subhead' }, '🛫 한국 ↔ 보홀(TAG) 직항 항공사 · 터미널 비교 (참고)'),
-    E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '한국 보홀 직항 항공사 비교표' },
-      E('table', { class: 'cebu-data-table bohol-flights-table' },
-        E('thead', {}, E('tr', {},
-          E('th', { scope: 'col' }, '항공사 · 출발'),
-          E('th', { scope: 'col' }, '노선 · 터미널'),
-          E('th', { scope: 'col' }, '참고 운항 시각'),
-          E('th', { scope: 'col' }, '수하물 (참고)'),
-          E('th', { scope: 'col' }, '2026-12 상태 · 팁'))),
-        E('tbody', {}, BOHOL_DIRECT_FLIGHTS.airlines.map(a => E('tr', {},
-          E('th', { scope: 'row' }, a.carrier),
-          E('td', {}, a.route),
-          E('td', {}, a.schedule),
-          E('td', {}, a.baggage),
-          E('td', {}, E('strong', {}, a.status), ' — ', a.note)))))),
-    E('h3', { class: 'bohol-subhead' }, '🏢 보홀 팡라오 국제공항(TAG) 핵심 3가지'),
-    E('div', { class: 'cebu-budget-tier-grid' }, BOHOL_DIRECT_FLIGHTS.airportFacts.map(f => E('article', { class: 'cebu-info-card' },
-      E('strong', {}, f.title),
-      E('p', { class: 'small' }, f.body)))),
-    E('details', { class: 'cebu-sub-drawer bohol-sub-drawer' },
-      E('summary', { class: 'cebu-sub-drawer-summary' },
-        E('span', {}, '🛬 TAG 공항 입국 5단계 & 출국 5단계 절차 (900 PHP 확인 데스크 필수!)'),
-        E('span', { class: 'spec-chip' }, '10단계 보기')),
-      E('div', { class: 'cebu-sub-drawer-body' },
-        E('div', { class: 'cebu-practical-grid' },
-          E('div', { class: 'cebu-timeline-box' },
-            E('strong', {}, '🛬 TAG 도착 · 입국 5단계'),
-            E('ol', { class: 'cebu-timeline-strip' }, BOHOL_DIRECT_FLIGHTS.arrivalSteps.map(s => E('li', { class: 'small' }, s)))),
-          E('div', { class: 'cebu-timeline-box' },
-            E('strong', {}, '🛫 TAG 출국 5단계 (900 PHP 확인 데스크 필수!)'),
-            E('ol', { class: 'cebu-timeline-strip' }, BOHOL_DIRECT_FLIGHTS.departureSteps.map(s => E('li', { class: 'small' }, s))))))),
-    E('details', { class: 'cebu-sub-drawer bohol-sub-drawer' },
-      E('summary', { class: 'cebu-sub-drawer-summary' },
-        E('span', {}, '🌙 6/10(목) 12시 체크아웃 ~ 새벽 출국 (0.5박 3가지 옵션 비교)'),
-        E('span', { class: 'spec-chip' }, '레이트 · 라운지 · 스파')),
-      E('div', { class: 'cebu-sub-drawer-body' },
-        E('div', { class: 'cebu-budget-tier-grid' }, BOHOL_DIRECT_FLIGHTS.halfDayOptions.map(o => E('article', { class: 'cebu-info-card' },
-          E('strong', {}, o.title),
-          E('p', { class: 'small cebu-resort-budget' }, o.cost),
-          E('p', { class: 'small muted' }, `추천: ${o.bestFor}`),
-          E('p', { class: 'small' }, o.detail)))))));
-
-  const renderResortsPane = () => {
-    const areas = [
-      ['all', `전체 (${BOHOL_DIRECT_RESORTS.length})`],
-      ['alona', `알로나 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'alona').length})`],
-      ['dumaluan', `두말루안·볼로드 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'dumaluan').length})`],
-      ['doljo', `돌호 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'doljo').length})`],
-      ['danao', `다나오 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'danao').length})`]
-    ];
-    const rows = boholResortArea === 'all'
-      ? BOHOL_DIRECT_RESORTS
-      : BOHOL_DIRECT_RESORTS.filter(r => r.area === boholResortArea);
-    const activeView = boholResortViewMode || (typeof window !== 'undefined' && window.innerWidth <= 680 ? 'cards' : 'table');
-    return E('div', { class: 'bohol-pane' },
-      E('div', { class: 'bohol-resort-toolbar' },
-        E('div', { class: 'trip-quick-filters bohol-area-filters', role: 'group', 'aria-label': '보홀 팡라오 리조트 권역 필터' },
-          areas.map(([key, label]) => E('button', {
-            type: 'button',
-            class: 'button quiet trip-filter-chip',
-            'data-bohol-area': key,
-            'aria-pressed': String(boholResortArea === key),
-            onclick: () => { boholResortArea = key; ctx.render(); }
-          }, label))),
-        E('div', { class: 'density-toggle', role: 'group', 'aria-label': '보홀 리조트 보기 방식' },
-          E('button', {
-            type: 'button',
-            class: 'density-btn' + (activeView === 'table' ? ' is-active' : ''),
-            'data-bohol-resort-view': 'table',
-            'aria-pressed': String(activeView === 'table'),
-            onclick: () => { boholResortViewMode = 'table'; ctx.render(); }
-          }, '📊 비교표'),
-          E('button', {
-            type: 'button',
-            class: 'density-btn' + (activeView === 'cards' ? ' is-active' : ''),
-            'data-bohol-resort-view': 'cards',
-            'aria-pressed': String(activeView === 'cards'),
-            onclick: () => { boholResortViewMode = 'cards'; ctx.render(); }
-          }, '🃏 카드'))),
-      activeView === 'table'
-        ? E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '보홀 팡라오 10대 리조트 비교표' },
-          E('table', { class: 'cebu-data-table bohol-resort-table' },
-            E('thead', {}, E('tr', {},
-              E('th', { scope: 'col' }, '리조트명'),
-              E('th', { scope: 'col' }, '권역 · TAG 거리'),
-              E('th', { scope: 'col' }, '등급 · 타입'),
-              E('th', { scope: 'col' }, '핵심 시설 · 특징'),
-              E('th', { scope: 'col' }, '객실 · 추천 포인트'))),
-            E('tbody', {}, rows.map(r => E('tr', { 'data-bohol-resort': r.id },
-              E('th', { scope: 'row' },
-                E('div', { class: 'cebu-resort-row-name' }, r.name),
-                E('div', { class: 'cebu-table-links' }, externalLink('공식 ↗', r.url, 'text-button'))),
-              E('td', {}, `${r.areaLabel} (${r.fromTag})`),
-              E('td', {}, r.tier),
-              E('td', {}, r.highlight),
-              E('td', {}, r.roomTip, E('div', { class: 'small muted' }, r.bestFor)))))))
-        : E('div', { class: 'cebu-resort-grid bohol-resort-grid' }, rows.map(r => E('article', { class: 'cebu-info-card bohol-resort-card', 'data-bohol-resort': r.id },
-          E('div', { class: 'cebu-info-card-head' },
-            E('strong', {}, r.name),
-            E('span', { class: 'spec-chip' }, r.fromTag)),
-          E('p', { class: 'small cebu-resort-budget' }, `${r.areaLabel} · ${r.tier}`),
-          E('p', { class: 'small' }, E('strong', {}, '특징: '), r.highlight),
-          E('p', { class: 'small muted' }, E('strong', {}, '객실·추천: '), `${r.roomTip} — ${r.bestFor}`),
-          E('div', { class: 'cebu-resort-actions' }, externalLink('공식 홈페이지 ↗', r.url, 'button quiet small-copy-btn'))))),
-      E('p', { class: 'small bohol-alert-banner' }, BOHOL_RESORT_NOTE));
-  };
-
-  const renderSpotsPane = () => E('div', { class: 'bohol-pane' },
-    E('p', { class: 'small bohol-alert-banner' },
-      '🆕 2026 보홀 핵심 변경 2가지: ① 버진아일랜드(Puntod) 2026.02.03 재개장 — 모래톱 상점 금지(물·간식 지참), 2시간당 250명 제한, 산호친화 선크림 검사. ② 보홀 고래상어(릴라 등) 2026.11 재개 추진 — 먹이금지·거리 3~4m, 출발 전 실제 운영 여부 필수 확인!'),
-    E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '보홀 핵심 투어 및 명소 11곳 최신 표' },
-      E('table', { class: 'cebu-data-table bohol-spots-table' },
-        E('thead', {}, E('tr', {},
-          E('th', { scope: 'col' }, '명소 · 투어'),
-          E('th', { scope: 'col' }, '운영 시간'),
-          E('th', { scope: 'col' }, '참고 요금 (현금)'),
-          E('th', { scope: 'col' }, '2026 상태'),
-          E('th', { scope: 'col' }, '실전 팁 · 규정'))),
-        E('tbody', {}, BOHOL_DIRECT_SPOTS.map(sp => E('tr', {},
-          E('th', { scope: 'row' }, sp.name, E('div', { class: 'small muted' }, sp.kind)),
-          E('td', {}, sp.hours),
-          E('td', {}, E('strong', {}, sp.fee)),
-          E('td', {}, sp.status),
-          E('td', {}, sp.tip)))))));
-
-  const renderTransitPane = () => E('div', { class: 'bohol-pane' },
-    E('p', { class: 'small cebu-tip-callout' }, BOHOL_DIRECT_TRANSIT.ruleCallout),
-    E('div', { class: 'cebu-table-wrap is-sticky-first-col', role: 'region', 'aria-label': '보홀 팡라오 주요 이동 구간 참고 요금표' },
-      E('table', { class: 'cebu-data-table' },
-        E('thead', {}, E('tr', {},
-          E('th', { scope: 'col' }, '이동 구간'),
-          E('th', { scope: 'col' }, '소요 시간'),
-          E('th', { scope: 'col' }, '이동 수단'),
-          E('th', { scope: 'col' }, '참고 요금 (확정가 아님)'))),
-        E('tbody', {}, BOHOL_DIRECT_TRANSIT.routes.map(rt => E('tr', {},
-          E('th', { scope: 'row' }, rt.route),
-          E('td', {}, rt.time),
-          E('td', {}, rt.mode),
-          E('td', {}, rt.cost)))))),
-    E('p', { class: 'small bohol-alert-banner' }, BOHOL_DIRECT_TRANSIT.moneyTip),
-    E('h3', { class: 'bohol-subhead' }, `🍽️ 보홀 팡라오 검증 맛집 ${BOHOL_DIRECT_DINING.length}선 (2026-12 영업 확인)`),
-    E('div', { class: 'cebu-dining-grid' }, BOHOL_DIRECT_DINING.map(d => E('article', { class: 'cebu-info-card' },
-      E('div', { class: 'cebu-info-card-head' },
-        E('strong', {}, d.name),
-        E('span', { class: 'spec-chip' }, d.tag)),
-      E('p', { class: 'small muted' }, `${d.area} · ${d.hours}`),
-      E('p', { class: 'small' }, d.note)))),
-    E('details', { class: 'cebu-sub-drawer bohol-sub-drawer' },
-      E('summary', { class: 'cebu-sub-drawer-summary' },
-        E('span', {}, `🛍️ 보홀 쇼핑 · 마트 거점 ${BOHOL_DIRECT_MALLS.length}곳 (모아토 · 알투라스 · ICM · BQ몰)`),
-        E('span', { class: 'spec-chip' }, `${BOHOL_DIRECT_MALLS.length}곳`)),
-      E('div', { class: 'cebu-sub-drawer-body' },
-        E('div', { class: 'cebu-practical-grid' }, BOHOL_DIRECT_MALLS.map(m => E('article', { class: 'cebu-info-card' },
-          E('div', { class: 'cebu-info-card-head' },
-            E('strong', {}, m.name),
-            E('span', { class: 'spec-chip' }, `${m.area} · ${m.hours}`)),
-          E('p', { class: 'small' }, m.note)))))));
-
-  const renderBoholSafetyPane = () => {
-    const checkedSet = new Set(getBoholDirectChecks(ctx));
-    const doneCount = BOHOL_DIRECT_CHECKLIST.filter((_, idx) => checkedSet.has(`bohol-chk-${idx + 1}`)).length;
-    return E('div', { class: 'bohol-pane' },
-      E('h3', { class: 'bohol-subhead' }, '🏥 보홀 탁빌라란 24시간 병원 3곳 (팡라오 30~40분)'),
-      E('div', { class: 'cebu-emergency-grid bohol-emergency-grid' }, BOHOL_DIRECT_HOSPITALS.map(c => renderCebuEmergencyCard(c, 'bohol-hospital-card'))),
-      E('div', { class: 'bohol-checklist-head' },
-        E('h3', { class: 'bohol-subhead' }, `✅ 보홀 직항 전용 출발·현지 체크리스트 ${BOHOL_DIRECT_CHECKLIST.length}선`),
-        E('span', { class: 'spec-chip highlight' }, `${doneCount}/${BOHOL_DIRECT_CHECKLIST.length} 완료`)),
-      E('p', { class: 'small muted' }, '체크 상태는 이 브라우저 개인 설정(wedding:v1:preferences)에만 저장되며 2인 동기화에 함께 반영됩니다. 공개 사이트에는 올라가지 않습니다.'),
-      E('ol', { class: 'bohol-checklist' }, BOHOL_DIRECT_CHECKLIST.map((item, idx) => {
-        const checkId = `bohol-chk-${idx + 1}`;
-        const inputId = `bohol-direct-${checkId}`;
-        const isChecked = checkedSet.has(checkId);
-        return E('li', { class: 'bohol-checklist-row' + (isChecked ? ' is-checked' : '') },
-          E('input', {
-            type: 'checkbox',
-            id: inputId,
-            class: 'cebu-roadmap-checkbox',
-            checked: isChecked,
-            'data-bohol-check': checkId,
-            onchange: () => toggleBoholDirectCheck(ctx, checkId)
-          }),
-          E('label', { for: inputId, class: 'small' }, `${idx + 1}. ${item}`));
-      })),
-      E('div', { class: 'bohol-official-links' },
-        E('span', { class: 'small muted' }, '보홀 직항 공식 링크: '),
-        ...BOHOL_DIRECT_OFFICIAL_LINKS.map(([label, href]) => externalLink(`${label} ↗`, href, 'button quiet small-copy-btn'))));
-  };
-
-  const paneNode = boholSubTab === 'flights'
-    ? renderFlightsPane()
-    : boholSubTab === 'resorts'
-      ? renderResortsPane()
-      : boholSubTab === 'spots'
-        ? renderSpotsPane()
-        : boholSubTab === 'transit'
-          ? renderTransitPane()
-          : boholSubTab === 'safety'
-            ? renderBoholSafetyPane()
-            : renderCoursesPane();
-
-  const subTabBar = enhanceTablistKeyboard(E('div', {
-    class: 'bohol-sub-tabs',
-    role: 'tablist',
-    'aria-label': '보홀 직항 완전정복 가이드 세부 탭'
-  }, subTabs.map(([key, label]) => {
-    const selected = boholSubTab === key;
-    return E('button', {
-      type: 'button',
-      role: 'tab',
-      class: 'bohol-sub-tab' + (selected ? ' is-active' : ''),
-      'data-bohol-tab': key,
-      'aria-selected': String(selected),
-      tabindex: selected ? '0' : '-1',
-      onclick: () => {
-        boholSubTab = key;
-        ctx.render();
-        document.querySelector(`.bohol-sub-tab[data-bohol-tab="${key}"]`)?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
-      }
-    }, label);
-  })));
-
-  return E('section', {
-    id: 'bohol-direct-hub',
-    class: 'bohol-direct-hub' + (selectedItineraryKey === 'bohol-direct' ? ' is-highlighted' : ''),
-    'aria-label': '보홀 직항(TAG) 신혼여행 완전정복 가이드'
-  },
-    E('div', { class: 'bohol-direct-head' },
-      E('div', {},
-        E('h2', { class: 'cebu-subhead' }, '✈️ 보홀 직항(TAG) 신혼여행 완전정복 가이드'),
-        E('p', { class: 'small muted' }, `${BOHOL_DIRECT_META.windowLabel} · 페리 없이 공항 10~20분 직행 · ${BOHOL_DIRECT_META.verifiedDate} 검증`)),
-      E('div', { class: 'bohol-direct-actions' },
-        button('📋 보홀 직항 1장 치트시트 복사', () => ctx.copyTextToClipboard(
-          buildBoholDirectCheatSheetText(),
-          '보홀 직항 1장 치트시트를 복사했습니다.',
-          '보홀 직항 치트시트 복사'
-        ), 'button quiet small-copy-btn'),
-        button('🖨️ 보홀 직항 A4 인쇄', () => printDestinationDeepGuide(buildBoholDirectPrintConfig(), boholCourseVariant), 'button quiet small-copy-btn'))),
-    E('div', { class: 'bohol-kpi-grid' }, BOHOL_DIRECT_OVERVIEW.map(k => E('article', { class: 'bohol-kpi-card' },
-      E('span', { class: 'cebu-kpi-label' }, k.label),
-      E('strong', { class: 'bohol-kpi-val' }, k.value),
-      E('p', { class: 'small muted' }, k.sub)))),
-    subTabBar,
-    paneNode,
-    E('p', { class: 'small muted bohol-disclaimer' }, BOHOL_DIRECT_META.disclaimer));
 }
 
 export function renderCebuDeepGuideBody(ctx, { onFocusTrip, onOpenPacking, onToggleCompareTrip, onOpenBohol } = {}) {

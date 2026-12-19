@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
-import { weddingDday } from './content.js?v=wedding-features-99';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-99';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-99';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
+import { weddingDday } from './content.js?v=wedding-features-100';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-100';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-100';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -771,6 +771,7 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
 let archiveQuery = '';
 let archiveFilter = 'all';
 let archiveDrawerOpen = true;
+let archiveVisibleLimit = 6;
 
 export function openStudioArchiveSearch(query = '') {
   studioSubTab = 'archive';
@@ -830,6 +831,7 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
   const withKnownFeeCount = allStudios.filter(s => !studioFeeInfo(s).unknown).length;
 
   const listWrap = E('div', { class: 'studio-archive-grid' });
+  const pagerWrap = E('div', { class: 'list-pager-bar studio-archive-pager' });
   const compareSlot = E('div', { class: 'studio-compare-slot' });
   const countEl = E('span', { class: 'small muted', 'aria-live': 'polite' });
   const chipBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '보관 스튜디오 필터' });
@@ -918,16 +920,22 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
               : latestFavs.has(s.id))) &&
       (!q || `${s.name} ${s.style} ${s.pros} ${s.cons} ${s.fit} ${s.fee} ${s.contact?.phone || ''} ${s.contact?.note || ''} ${latestPrefs.notes?.[s.id] || ''}`.toLocaleLowerCase().includes(q))
     );
-    countEl.textContent = `${filtered.length}곳 표시 중 (전체 ${allStudios.length}곳)`;
+    const isFiltering = Boolean(q || archiveFilter !== 'all');
+    const shown = isFiltering ? filtered : filtered.slice(0, archiveVisibleLimit);
+    countEl.textContent = shown.length < filtered.length
+      ? `${shown.length}곳 표시 중 / 전체 ${filtered.length}곳`
+      : `${filtered.length}곳 표시 중 (전체 ${allStudios.length}곳)`;
 
     if (!filtered.length) {
+      pagerWrap.hidden = true;
+      pagerWrap.replaceChildren();
       listWrap.replaceChildren(E('div', { class: 'no-results-box' },
         E('p', { class: 'no-results' }, '검색 조건에 맞는 스튜디오가 없습니다.'),
         button('필터 초기화', () => { archiveQuery = ''; archiveFilter = 'all'; search.input.value = ''; search.syncClear(); draw(); }, 'button quiet')));
       return;
     }
 
-    listWrap.replaceChildren(...filtered.map(studio => {
+    listWrap.replaceChildren(...shown.map(studio => {
       const isFav = latestFavs.has(studio.id);
       const isCompared = compareIds.has(studio.id);
       const isConfirmed = studio.id === activeId;
@@ -971,10 +979,29 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
           E('dt', {}, '추가금'), E('dd', {}, studio.fee || '미기재'),
           E('dt', {}, '연락처'), E('dd', {},
             phone && phoneDigits
-              ? [E('a', { href: `tel:${phoneDigits}`, class: 'text-button small' }, phone), studio.contact?.note ? ` · ${studio.contact.note}` : null]
+              ? [E('a', { href: `tel:${phoneDigits}`, class: 'text-button small studio-archive-phone' }, phone), studio.contact?.note ? ` · ${studio.contact.note}` : null]
               : contactText)),
         noteText ? E('p', { class: 'small muted studio-archive-memo' }, `📝 메모: ${noteText}`) : null);
     }));
+
+    const remaining = filtered.length - shown.length;
+    if (!isFiltering && remaining > 0) {
+      const nextStep = Math.min(8, remaining);
+      pagerWrap.hidden = false;
+      pagerWrap.replaceChildren(
+        button(`스튜디오 ${nextStep}곳 더 보기 (남은 ${remaining}곳)`, () => { archiveVisibleLimit += 8; draw(); }, 'button quiet'),
+        button(`전체 ${filtered.length}곳 보기`, () => { archiveVisibleLimit = filtered.length; draw(); }, 'text-button')
+      );
+    } else if (!isFiltering && filtered.length > 6) {
+      pagerWrap.hidden = false;
+      pagerWrap.replaceChildren(
+        E('span', { class: 'small muted' }, `전체 ${filtered.length}곳을 모두 보고 있어요.`),
+        button('처음 6곳만 보기', () => { archiveVisibleLimit = 6; draw(); document.querySelector('.studio-archive-drawer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 'text-button')
+      );
+    } else {
+      pagerWrap.hidden = true;
+      pagerWrap.replaceChildren();
+    }
   };
 
   draw();
@@ -987,7 +1014,8 @@ function renderStudioArchiveDrawer(ctx, allStudios, activeId) {
         chipBar,
         countEl),
       compareSlot,
-      listWrap));
+      listWrap,
+      pagerWrap));
   drawer.open = archiveDrawerOpen;
   drawer.addEventListener('toggle', () => { archiveDrawerOpen = drawer.open; });
   return drawer;

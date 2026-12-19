@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-99';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-100';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -55,6 +55,7 @@ export function validatePreferences(input) {
   if (input.benefitChecks !== undefined) result.benefitChecks = ids(input.benefitChecks);
   if (input.cebuRoadmapChecks !== undefined) result.cebuRoadmapChecks = ids(input.cebuRoadmapChecks);
   if (input.boholDirectChecks !== undefined) result.boholDirectChecks = ids(input.boholDirectChecks);
+  if (input.boholResortFavorites !== undefined) result.boholResortFavorites = ids(input.boholResortFavorites);
   if (input.attireFavorites !== undefined) result.attireFavorites = ids(input.attireFavorites);
   if (input.attireCompare !== undefined) {
     result.attireCompare = ids(input.attireCompare);
@@ -193,6 +194,15 @@ export function validatePreferences(input) {
       if (value.trim()) aNotes[key] = value.trim();
     }
     result.attireNotes = aNotes;
+  }
+  if (input.boholResortNotes !== undefined) {
+    if (!input.boholResortNotes || typeof input.boholResortNotes !== 'object' || Array.isArray(input.boholResortNotes) || Object.keys(input.boholResortNotes).length > 50) throw new Error('보홀 리조트 메모 형식을 확인해 주세요.');
+    const bNotes = {};
+    for (const [key, value] of Object.entries(input.boholResortNotes)) {
+      if (!id(key) || typeof value !== 'string' || value.length > 500) throw new Error('보홀 리조트 메모는 500자 이하로 입력해 주세요.');
+      if (value.trim()) bNotes[key] = value.trim();
+    }
+    result.boholResortNotes = bNotes;
   }
   if (input.attireQuotes !== undefined) {
     if (!input.attireQuotes || typeof input.attireQuotes !== 'object' || Array.isArray(input.attireQuotes) || Object.keys(input.attireQuotes).length > 60) throw new Error('한복·예복 실견적은 60곳까지 보관할 수 있습니다.');
@@ -567,7 +577,7 @@ export function mergePreferences(currentInput, incomingInput) {
     tripCompare: mergeIdList(cur.tripCompare, inc.tripCompare, 3) || []
   };
 
-  for (const key of ['tipFavorites', 'attireFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks', 'cebuRoadmapChecks', 'boholDirectChecks', 'attireChecks']) {
+  for (const key of ['tipFavorites', 'attireFavorites', 'boholResortFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks', 'cebuRoadmapChecks', 'boholDirectChecks', 'attireChecks']) {
     const list = mergeIdList(cur[key], inc[key], 1000);
     if (list !== undefined) merged[key] = list;
   }
@@ -609,6 +619,8 @@ export function mergePreferences(currentInput, incomingInput) {
   if (tipNotes !== undefined) merged.tipNotes = tipNotes;
   const attireNotes = mergeNoteMap(cur.attireNotes, inc.attireNotes, 500, 200);
   if (attireNotes !== undefined) merged.attireNotes = attireNotes;
+  const boholResortNotes = mergeNoteMap(cur.boholResortNotes, inc.boholResortNotes, 500, 50);
+  if (boholResortNotes !== undefined) merged.boholResortNotes = boholResortNotes;
 
   const customChecklist = mergeRecordList(cur.customChecklist, inc.customChecklist, { cap: 50, dedupeKey: item => `${item.stage}|${item.title}` });
   if (customChecklist !== undefined) merged.customChecklist = customChecklist;
@@ -778,8 +790,8 @@ export function summarizePreferencesMerge(currentInput, mergedInput) {
     dayOpsAdded: diffLen(cur.weddingDayRoles, mer.weddingDayRoles) + diffLen(cur.weddingDayEnvelopes, mer.weddingDayEnvelopes),
     checksAdded: diffLen(cur.checklist, mer.checklist) + diffLen(cur.shootChecklist, mer.shootChecklist) + diffLen(cur.ceremonyChecks, mer.ceremonyChecks) + diffLen(cur.prenatalChecks, mer.prenatalChecks) + diffLen(cur.benefitChecks, mer.benefitChecks) + diffLen(cur.packingList, mer.packingList) + diffLen(cur.cebuRoadmapChecks, mer.cebuRoadmapChecks) + diffLen(cur.boholDirectChecks, mer.boholDirectChecks) + diffLen(cur.attireChecks, mer.attireChecks),
     customItemsAdded: diffLen(cur.customChecklist, mer.customChecklist) + diffLen(cur.customPackingList, mer.customPackingList) + diffLen(cur.shootBrief?.outfits, mer.shootBrief?.outfits),
-    favoritesAdded: diffLen(cur.favorites, mer.favorites) + diffLen(cur.tripFavorites, mer.tripFavorites) + diffLen(cur.tipFavorites, mer.tipFavorites) + diffLen(cur.attireFavorites, mer.attireFavorites),
-    notesUpdated: diffKeys(cur.notes, mer.notes) + diffKeys(cur.tripNotes, mer.tripNotes) + diffKeys(cur.tipNotes, mer.tipNotes) + diffKeys(cur.attireNotes, mer.attireNotes) + diffKeys(cur.checklistNotes, mer.checklistNotes)
+    favoritesAdded: diffLen(cur.favorites, mer.favorites) + diffLen(cur.tripFavorites, mer.tripFavorites) + diffLen(cur.tipFavorites, mer.tipFavorites) + diffLen(cur.attireFavorites, mer.attireFavorites) + diffLen(cur.boholResortFavorites, mer.boholResortFavorites),
+    notesUpdated: diffKeys(cur.notes, mer.notes) + diffKeys(cur.tripNotes, mer.tripNotes) + diffKeys(cur.tipNotes, mer.tipNotes) + diffKeys(cur.attireNotes, mer.attireNotes) + diffKeys(cur.boholResortNotes, mer.boholResortNotes) + diffKeys(cur.checklistNotes, mer.checklistNotes)
       + diffKeys(cur.ceremonyBgm, mer.ceremonyBgm) + diffKeys(cur.tripQuotes, mer.tripQuotes) + diffKeys(cur.attireQuotes, mer.attireQuotes)
       + ((cur.prenatalNote || '') !== (mer.prenatalNote || '') ? 1 : 0)
       + ((cur.benefitNote || '') !== (mer.benefitNote || '') ? 1 : 0)

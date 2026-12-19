@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-99';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-99';
-import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-99';
-import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-99';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-99';
+import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-100';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-100';
+import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-100';
+import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-100';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-100';
 
 const won = value => (value === null || value === undefined ? '미입력' : `${value.toLocaleString('ko-KR')}원`);
 
@@ -544,76 +544,88 @@ export function renderBenefitsGuideBoard(ctx) {
               E('span', { class: 'prenatal-mini-kicker' }, '결혼세액공제 · 2027 전환 체크'),
               E('strong', {}, timeline.regYear <= 2026 ? '2026년 연말정산 세액공제 구간' : '2027년 전환 제도 확인 필요'),
               E('p', { class: 'small muted' }, timeline.taxNote))),
-          (congratsGcal || congratsIcs) ? E('div', { class: 'page-actions' }, congratsGcal, congratsIcs) : null) : null)),
+          (congratsGcal || congratsIcs) ? E('div', { class: 'page-actions' }, congratsGcal, congratsIcs) : null) : null),
+      E('div', { class: 'benefit-quick-grid', 'aria-label': '신혼부부 핵심 혜택 4종 한눈에 요약' },
+        E('div', { class: 'prenatal-mini-card is-accent' },
+          E('span', { class: 'prenatal-mini-kicker' }, '① 순천시 결혼축하금'),
+          E('strong', {}, '200만 원 일시 지급'),
+          E('p', { class: 'small muted' }, '만 49세 이하 · 전남/순천 6개월 거주 · 신고 6~18개월 내')),
+        E('div', { class: 'prenatal-mini-card' },
+          E('span', { class: 'prenatal-mini-kicker' }, '② 순천 보금자리 이자'),
+          E('strong', {}, '월 최대 25만 × 36개월'),
+          E('p', { class: 'small muted' }, '6억 이하 주택 구입 · 연소득 8,500만 이하 · 하반기 공고')),
+        E('div', { class: 'prenatal-mini-card' },
+          E('span', { class: 'prenatal-mini-kicker' }, '③ 결혼세액·증여공제'),
+          E('strong', {}, '세액 100만 + 증여 1억'),
+          E('p', { class: 'small muted' }, '2026 세액공제(2027 전환 확인) · 신고 전후 2년 증여')),
+        E('div', { class: 'prenatal-mini-card' },
+          E('span', { class: 'prenatal-mini-kicker' }, '④ 주택도시기금 대출'),
+          E('strong', {}, '버팀목 · 디딤돌 전용'),
+          E('p', { class: 'small muted' }, '혼인 7년/예정 3개월 내 무주택 저금리 전세·구입')))),
 
-    E('article', { class: 'prenatal-card' },
-      E('div', { class: 'prenatal-card-head' },
-        E('div', {},
-          E('p', { class: 'eyebrow' }, 'SUNCHEON CITY HALL · NEW BUILDING (2026-10)'),
-          E('h3', {}, `📍 ${SUNCHEON_CITY_HALL.name} & 혼인·전입신고 절차`),
-          E('p', { class: 'small muted' }, '순천시 종합민원실은 2026년 10월 신청사(장명로 30)로 이전을 완료했으며, 혼인신고 기념 포토존도 함께 운영합니다.'))),
-      E('div', { class: 'prenatal-hc-meta' },
-        E('span', { class: 'spec-chip' }, `📍 ${SUNCHEON_CITY_HALL.address}`),
-        E('span', { class: 'spec-chip direct' }, `📞 민원실 ${SUNCHEON_CITY_HALL.phone} · 대표 ${SUNCHEON_CITY_HALL.altPhone}`)),
-      E('div', { class: 'prenatal-docs-grid' },
-        E('div', { class: 'prenatal-doc-box' },
-          E('h4', {}, '💍 혼인신고 필수 준비물 & 절차'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '신고 장소: '), '전국 시·군·구청 및 읍·면 행정복지센터 (순천시청 신청사 종합민원실 등, 동 주민센터 제외)'),
-            E('li', {}, E('strong', {}, '혼인신고서: '), '민원실 비치 또는 정부24 출력 · ', E('strong', {}, '성년 증인 2명 성명·주민번호·주소·서명(또는 도장) 필수'), ' (증인 동행 불필요)'),
-            E('li', {}, E('strong', {}, '신분증: '), '부부 동반 방문 시 각자 신분증 · 1명만 방문 시 미방문 배우자 신분증과 도장 지참'),
-            E('li', {}, E('strong', {}, '등록기준지: '), '가족관계증명서상 본인·부모 등록기준지 미리 확인해 두면 작성이 빠릅니다.'))),
-        E('div', { class: 'prenatal-doc-box' },
-          E('h4', {}, '🏡 전입신고 · 확정일자 챙기기'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '전입신고 기한: '), '신혼집 입주·이사 후 ', E('strong', {}, '14일 이내'), ' 정부24 온라인 또는 신거주지 읍·면·동 행정복지센터 신고'),
-            E('li', {}, E('strong', {}, '확정일자·임대차신고: '), '전·월세 계약 시 주택임대차계약 신고(30일 이내)를 하면 확정일자가 자동 부여됩니다.'),
-            E('li', {}, E('strong', {}, '거주 요건 주의: '), '순천시 청년부부 결혼축하금(200만 원)은 부부 모두 전남(순천) 6개월 이상 계속 거주 요건이 있으므로 전입 시기를 함께 확인하세요.')))),
-      E('div', { class: 'page-actions prenatal-link-row' },
-        button('📋 순천시청 주소 복사', () => ctx.copyVenueAddress(SUNCHEON_CITY_HALL.address, '순천시청 신청사 주소'), 'button quiet'),
-        externalLink('🗺️ 순천시청 네이버 지도 ↗', SUNCHEON_CITY_HALL.naverMapUrl, 'button quiet'),
-        externalLink('🌐 정부24 혼인신고 안내 ↗', SUNCHEON_CITY_HALL.gov24MarriageUrl, 'button quiet'),
-        externalLink('🌐 정부24 전입신고 ↗', SUNCHEON_CITY_HALL.gov24MoveUrl, 'button quiet'))),
+    E('details', { class: 'disclosure prenatal-fold-drawer' },
+      E('summary', {}, `📍 ${SUNCHEON_CITY_HALL.name} (${SUNCHEON_CITY_HALL.address}) · 혼인·전입신고 필수 절차 보기`),
+      E('div', { class: 'prenatal-fold-body' },
+        E('div', { class: 'prenatal-hc-meta' },
+          E('span', { class: 'spec-chip' }, `📍 ${SUNCHEON_CITY_HALL.address}`),
+          E('span', { class: 'spec-chip direct' }, `📞 민원실 ${SUNCHEON_CITY_HALL.phone} · 대표 ${SUNCHEON_CITY_HALL.altPhone}`)),
+        E('div', { class: 'prenatal-docs-grid' },
+          E('div', { class: 'prenatal-doc-box' },
+            E('h3', {}, '💍 혼인신고 필수 준비물 & 절차'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '신고 장소: '), '전국 시·군·구청 및 읍·면 행정복지센터 (순천시청 신청사 종합민원실 등, 동 주민센터 제외)'),
+              E('li', {}, E('strong', {}, '혼인신고서: '), '민원실 비치 또는 정부24 출력 · ', E('strong', {}, '성년 증인 2명 성명·주민번호·주소·서명(또는 도장) 필수'), ' (증인 동행 불필요)'),
+              E('li', {}, E('strong', {}, '신분증: '), '부부 동반 방문 시 각자 신분증 · 1명만 방문 시 미방문 배우자 신분증과 도장 지참'),
+              E('li', {}, E('strong', {}, '등록기준지: '), '가족관계증명서상 본인·부모 등록기준지 미리 확인해 두면 작성이 빠릅니다.'))),
+          E('div', { class: 'prenatal-doc-box' },
+            E('h3', {}, '🏡 전입신고 · 확정일자 챙기기'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '전입신고 기한: '), '신혼집 입주·이사 후 ', E('strong', {}, '14일 이내'), ' 정부24 온라인 또는 신거주지 읍·면·동 행정복지센터 신고'),
+              E('li', {}, E('strong', {}, '확정일자·임대차신고: '), '전·월세 계약 시 주택임대차계약 신고(30일 이내)를 하면 확정일자가 자동 부여됩니다.'),
+              E('li', {}, E('strong', {}, '거주 요건 주의: '), '순천시 청년부부 결혼축하금(200만 원)은 부부 모두 전남(순천) 6개월 이상 계속 거주 요건이 있으므로 전입 시기를 함께 확인하세요.')))),
+        E('div', { class: 'page-actions prenatal-link-row' },
+          button('📋 순천시청 주소 복사', () => ctx.copyVenueAddress(SUNCHEON_CITY_HALL.address, '순천시청 신청사 주소'), 'button quiet'),
+          externalLink('🗺️ 순천시청 네이버 지도 ↗', SUNCHEON_CITY_HALL.naverMapUrl, 'button quiet'),
+          externalLink('🌐 정부24 혼인신고 안내 ↗', SUNCHEON_CITY_HALL.gov24MarriageUrl, 'button quiet'),
+          externalLink('🌐 정부24 전입신고 ↗', SUNCHEON_CITY_HALL.gov24MoveUrl, 'button quiet')))),
 
-    E('article', { class: 'prenatal-card' },
-      E('div', { class: 'prenatal-card-head' },
-        E('div', {},
-          E('p', { class: 'eyebrow' }, 'SUNCHEON · JEONNAM · NATIONAL BENEFITS'),
-          E('h3', {}, '💰 놓치면 아까운 순천시 · 정부 신혼부부 핵심 혜택 4종'))),
-      E('div', { class: 'prenatal-callout-grid' },
-        E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'spec-chip direct' }, '부부당 200만 원 일시 지급'),
-          E('h4', {}, '① 순천시 청년부부 결혼축하금 (2026 기준)'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '대상: '), '혼인신고일 기준 남녀 모두 만 49세 이하 · 혼인신고 이후 신청 직전까지 부부 모두 전남(순천) 6개월 이상 계속 거주 · 신청자(1명 이상) 순천시 주소 유지'),
-            E('li', {}, E('strong', {}, '신청 시기: '), '혼인신고일 기준 6개월 경과 후 ~ 1년 6개월 이내 (일부 공고 16개월 표기 사례 있으므로 6개월 직후 여유 있게 신청 권장)'),
-            E('li', {}, E('strong', {}, '경로·문의: '), '읍·면·동 행정복지센터 방문 또는 전남 아이톡 온라인 · 청년정책과 ', SUNCHEON_CITY_HALL.youthPhone))),
-        E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'spec-chip direct' }, '월 최대 25만 원 · 최장 36개월 (최대 900만 원)'),
-          E('h4', {}, '② 순천시 신혼부부·다자녀가정 보금자리 지원'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '대상: '), '무주택 신혼부부(혼인 7년 이내·만 49세 이하·부부합산 연소득 8,500만 원 이하 · 대출실행 3개월 내 결혼예정자 포함)가 순천시 소재 6억 원 이하 주택 구입 시 보금자리론·디딤돌 대출 심사 통과 가구'),
-            E('li', {}, E('strong', {}, '신청 시기: '), '매년 하반기 순천시 모집 공고(2026년 9/1~10/16 접수) · 등본상 주소지 읍·면·동 행정복지센터 방문'),
-            E('li', {}, E('strong', {}, '문의: '), '순천시 보금자리 지원 담당 ', SUNCHEON_CITY_HALL.housingPhone))),
-        E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'spec-chip highlight' }, '신고 연도별 확인 필수 · 최대 100만 원 + 증여 1억'),
-          E('h4', {}, '③ 결혼세액공제 & 혼인 증여재산공제'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '결혼세액공제 (2024~2026 혼인신고): '), '1인당 50만 원, 부부 합산 최대 100만 원 세액공제 (생애 1회, 연말정산·종합소득세 반영)'),
-            E('li', {}, E('strong', {}, '2027년 혼인신고 주의: '), '2027년 정부 예산안에 부부 100만 원 직접 지급 「혼인지원금(가칭)」 전환안 및 연장안이 국회 심의 중이므로 신고 시점 결정 전 국세청 최종 공고 확인 필수'),
-            E('li', {}, E('strong', {}, '혼인 증여재산공제: '), '혼인신고일 전후 2년 이내 직계존속 증여 시 기존 5천만 원 외 최대 1억 원 추가 공제'))),
-        E('article', { class: 'prenatal-callout-box' },
-          E('span', { class: 'spec-chip' }, '주택도시기금 정책대출'),
-          E('h4', {}, '④ 신혼부부 전용 버팀목(전세) · 디딤돌(구입) 대출'),
-          E('ul', { class: 'prenatal-bullet-list small' },
-            E('li', {}, E('strong', {}, '신혼부부전용 버팀목 전세대출: '), '혼인 7년 이내 또는 3개월 이내 결혼예정 무주택 세대주 대상 저금리 전세자금 지원 (지방 한도·소득 기준은 기금e든든 최신 공고 확인)'),
-            E('li', {}, E('strong', {}, '내집마련 디딤돌·보금자리론: '), '신혼부부 주택 구입 시 저금리 정책 모기지 + 순천시 보금자리 이자지원 연계 가능 여부 함께 확인'),
-            E('li', {}, E('strong', {}, '신청 경로: '), '기금e든든(nhuf.molit.go.kr) · 한국주택금융공사(hf.go.kr) 또는 수탁은행')))),
-      E('div', { class: 'page-actions prenatal-link-row' },
-        externalLink('🌐 전남 아이톡 (결혼축하금) ↗', SUNCHEON_CITY_HALL.italkUrl, 'button quiet'),
-        externalLink('🌐 순천시청 공고 ↗', SUNCHEON_CITY_HALL.suncheonUrl, 'button quiet'),
-        externalLink('🏦 주택도시기금 기금e든든 ↗', SUNCHEON_CITY_HALL.nhufUrl, 'button quiet'),
-        externalLink('🏦 한국주택금융공사 ↗', SUNCHEON_CITY_HALL.hfUrl, 'button quiet'))),
+    E('details', { class: 'disclosure prenatal-fold-drawer' },
+      E('summary', {}, '💰 순천시 · 전남 · 정부 신혼부부 핵심 혜택 4종 상세 자격·신청 경로 보기'),
+      E('div', { class: 'prenatal-fold-body' },
+        E('div', { class: 'prenatal-callout-grid' },
+          E('article', { class: 'prenatal-callout-box' },
+            E('span', { class: 'spec-chip direct' }, '부부당 200만 원 일시 지급'),
+            E('h3', {}, '① 순천시 청년부부 결혼축하금 (2026 기준)'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '대상: '), '혼인신고일 기준 남녀 모두 만 49세 이하 · 혼인신고 이후 신청 직전까지 부부 모두 전남(순천) 6개월 이상 계속 거주 · 신청자(1명 이상) 순천시 주소 유지'),
+              E('li', {}, E('strong', {}, '신청 시기: '), '혼인신고일 기준 6개월 경과 후 ~ 1년 6개월 이내 (일부 공고 16개월 표기 사례 있으므로 6개월 직후 여유 있게 신청 권장)'),
+              E('li', {}, E('strong', {}, '경로·문의: '), '읍·면·동 행정복지센터 방문 또는 전남 아이톡 온라인 · 청년정책과 ', SUNCHEON_CITY_HALL.youthPhone))),
+          E('article', { class: 'prenatal-callout-box' },
+            E('span', { class: 'spec-chip direct' }, '월 최대 25만 원 · 최장 36개월 (최대 900만 원)'),
+            E('h3', {}, '② 순천시 신혼부부·다자녀가정 보금자리 지원'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '대상: '), '무주택 신혼부부(혼인 7년 이내·만 49세 이하·부부합산 연소득 8,500만 원 이하 · 대출실행 3개월 내 결혼예정자 포함)가 순천시 소재 6억 원 이하 주택 구입 시 보금자리론·디딤돌 대출 심사 통과 가구'),
+              E('li', {}, E('strong', {}, '신청 시기: '), '매년 하반기 순천시 모집 공고(2026년 9/1~10/16 접수) · 등본상 주소지 읍·면·동 행정복지센터 방문'),
+              E('li', {}, E('strong', {}, '문의: '), '순천시 보금자리 지원 담당 ', SUNCHEON_CITY_HALL.housingPhone))),
+          E('article', { class: 'prenatal-callout-box' },
+            E('span', { class: 'spec-chip highlight' }, '신고 연도별 확인 필수 · 최대 100만 원 + 증여 1억'),
+            E('h3', {}, '③ 결혼세액공제 & 혼인 증여재산공제'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '결혼세액공제 (2024~2026 혼인신고): '), '1인당 50만 원, 부부 합산 최대 100만 원 세액공제 (생애 1회, 연말정산·종합소득세 반영)'),
+              E('li', {}, E('strong', {}, '2027년 혼인신고 주의: '), '2027년 정부 예산안에 부부 100만 원 직접 지급 「혼인지원금(가칭)」 전환안 및 연장안이 국회 심의 중이므로 신고 시점 결정 전 국세청 최종 공고 확인 필수'),
+              E('li', {}, E('strong', {}, '혼인 증여재산공제: '), '혼인신고일 전후 2년 이내 직계존속 증여 시 기존 5천만 원 외 최대 1억 원 추가 공제'))),
+          E('article', { class: 'prenatal-callout-box' },
+            E('span', { class: 'spec-chip' }, '주택도시기금 정책대출'),
+            E('h3', {}, '④ 신혼부부 전용 버팀목(전세) · 디딤돌(구입) 대출'),
+            E('ul', { class: 'prenatal-bullet-list small' },
+              E('li', {}, E('strong', {}, '신혼부부전용 버팀목 전세대출: '), '혼인 7년 이내 또는 3개월 이내 결혼예정 무주택 세대주 대상 저금리 전세자금 지원 (지방 한도·소득 기준은 기금e든든 최신 공고 확인)'),
+              E('li', {}, E('strong', {}, '내집마련 디딤돌·보금자리론: '), '신혼부부 주택 구입 시 저금리 정책 모기지 + 순천시 보금자리 이자지원 연계 가능 여부 함께 확인'),
+              E('li', {}, E('strong', {}, '신청 경로: '), '기금e든든(nhuf.molit.go.kr) · 한국주택금융공사(hf.go.kr) 또는 수탁은행')))),
+        E('div', { class: 'page-actions prenatal-link-row' },
+          externalLink('🌐 전남 아이톡 (결혼축하금) ↗', SUNCHEON_CITY_HALL.italkUrl, 'button quiet'),
+          externalLink('🌐 순천시청 공고 ↗', SUNCHEON_CITY_HALL.suncheonUrl, 'button quiet'),
+          externalLink('🏦 주택도시기금 기금e든든 ↗', SUNCHEON_CITY_HALL.nhufUrl, 'button quiet'),
+          externalLink('🏦 한국주택금융공사 ↗', SUNCHEON_CITY_HALL.hfUrl, 'button quiet')))),
 
     E('section', { class: 'prenatal-card', 'aria-labelledby': 'benefit-checklist-title' },
       E('div', { class: 'lachma-prep-head' },
@@ -634,25 +646,29 @@ export function renderBenefitsGuideBoard(ctx) {
         return E('li', { class: 'lachma-prep-check-item' + (done ? ' done' : '') },
           E('label', { for: box.id }, box, E('span', { class: 'small' }, label)));
       })),
-      E('label', { class: 'field', for: noteArea.id }, '📝 혼인신고·지원금 메모 (기기 전용 · 최대 1,000자)', noteArea),
-      E('div', { class: 'page-actions prenatal-note-actions' },
-        button('💾 메모 저장', () => {
-          const val = noteArea.value.trim();
-          if (val.length > 1000) { ctx.toast('메모는 1,000자 이하로 입력해 주세요.', true); return; }
-          ctx.queuePreference(async () => {
-            const latest = ctx.getPrefs();
-            const next = { ...latest };
-            if (val) next.benefitNote = val; else delete next.benefitNote;
-            const ok = await ctx.savePrefs(next);
-            if (ok) { ctx.render(); ctx.toast(val ? '혼인신고·혜택 메모를 저장했습니다.' : '메모를 비웠습니다.'); }
-            return ok;
-          });
-        }, 'button'))),
+      E('details', { class: 'disclosure prenatal-fold-drawer', open: Boolean((prefs.benefitNote || '').trim()) },
+        E('summary', {}, `📝 혼인신고·지원금 메모${(prefs.benefitNote || '').trim() ? ' (작성됨)' : ''}`),
+        E('div', { class: 'prenatal-fold-body' },
+          E('label', { class: 'field', for: noteArea.id }, '메모 입력 (기기 전용 · 최대 1,000자)', noteArea),
+          E('div', { class: 'page-actions prenatal-note-actions' },
+            button('💾 메모 저장', () => {
+              const val = noteArea.value.trim();
+              if (val.length > 1000) { ctx.toast('메모는 1,000자 이하로 입력해 주세요.', true); return; }
+              ctx.queuePreference(async () => {
+                const latest = ctx.getPrefs();
+                const next = { ...latest };
+                if (val) next.benefitNote = val; else delete next.benefitNote;
+                const ok = await ctx.savePrefs(next);
+                if (ok) { ctx.render(); ctx.toast(val ? '혼인신고·혜택 메모를 저장했습니다.' : '메모를 비웠습니다.'); }
+                return ok;
+              });
+            }, 'button'))))),
 
-    E('section', { class: 'prenatal-sources-box' },
-      E('strong', { class: 'small' }, '📚 확인 기준일: 2026-11 · 공공 자료 출처'),
-      E('ul', { class: 'prenatal-bullet-list small muted' },
-        E('li', {}, '순천시청 신청사(장명로 30) 이전·개청(2026-10~11), 2026년 순천시 청년부부 결혼축하금(청년정책과 061-749-3226), 2026년 신혼부부·다자녀가정 보금자리 지원사업 공고(061-749-4207)'),
-        E('li', {}, '정부24 혼인·전입신고 안내(gov.kr), 국세청 결혼세액공제·상속세 및 증여세법 제53조의2, 2027년 정부 예산안 보도자료(국회 심의 중), 주택도시기금(nhuf.molit.go.kr)'),
-        E('li', {}, '지원 금액·소득 기준·모집 기간과 세법은 연도별·예산안 확정 결과에 따라 변경될 수 있으므로 신청 전 순천시청·국세청·수탁은행 최신 공고를 확인해 주세요.'))));
+    E('details', { class: 'disclosure prenatal-sources-drawer' },
+      E('summary', {}, '📚 확인 기준일: 2026-11 · 공공 자료 출처 보기'),
+      E('div', { class: 'prenatal-fold-body' },
+        E('ul', { class: 'prenatal-bullet-list small muted' },
+          E('li', {}, '순천시청 신청사(장명로 30) 이전·개청(2026-10~11), 2026년 순천시 청년부부 결혼축하금(청년정책과 061-749-3226), 2026년 신혼부부·다자녀가정 보금자리 지원사업 공고(061-749-4207)'),
+          E('li', {}, '정부24 혼인·전입신고 안내(gov.kr), 국세청 결혼세액공제·상속세 및 증여세법 제53조의2, 2027년 정부 예산안 보도자료(국회 심의 중), 주택도시기금(nhuf.molit.go.kr)'),
+          E('li', {}, '지원 금액·소득 기준·모집 기간과 세법은 연도별·예산안 확정 결과에 따라 변경될 수 있으므로 신청 전 순천시청·국세청·수탁은행 최신 공고를 확인해 주세요.')))));
 }

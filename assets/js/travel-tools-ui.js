@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-99';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-99';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-99';
+import { E, button } from './dom.js?v=wedding-features-100';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-100';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-100';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-99';
+} from './travel.js?v=wedding-features-100';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -25,6 +25,9 @@ const deepAutoOpenSeen = { cebu: true, bali: false, hawaii: false, guam: false, 
 const deepGuideMods = {};
 const deepGuidePromises = {};
 const deepGuideErrors = {};
+let boholDirectMod = null;
+let boholDirectPromise = null;
+let boholDirectError = '';
 
 const DEEP_GUIDE_SUMMARIES = {
   cebu: '📖 세부 · 보홀 4박 6일 패키지 완전정복 백과 (리조트 14 · 3대 패턴 · 5코스 · 오션젯 · 패키지 체크 · 입국·면세·긴급 · A4 인쇄)',
@@ -35,14 +38,39 @@ const DEEP_GUIDE_SUMMARIES = {
   danang: '📖 다낭 참고 딥가이드'
 };
 
+function loadBoholDirectModule() {
+  if (boholDirectMod) return Promise.resolve(boholDirectMod);
+  if (!boholDirectPromise) {
+    boholDirectError = '';
+    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-100')
+      .then(mod => {
+        boholDirectMod = mod;
+        return mod;
+      })
+      .catch(error => {
+        boholDirectPromise = null;
+        boholDirectError = error?.message || '보홀 직항 가이드를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.';
+        throw error;
+      });
+  }
+  return boholDirectPromise;
+}
+
+function ensureBoholDirectLoaded(ctx) {
+  if (boholDirectMod) return;
+  loadBoholDirectModule()
+    .then(() => { ctx?.render?.(); })
+    .catch(() => { ctx?.render?.(); });
+}
+
 function loadDeepGuideModule(regionKey = 'cebu') {
   const key = ALL_DEEP_GUIDE_KEYS.includes(regionKey) ? regionKey : 'cebu';
   if (deepGuideMods[key]) return Promise.resolve(deepGuideMods[key]);
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-99').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-99').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-100').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-100').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -70,25 +98,27 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu', tabK
   deepOpenByRegion[targetKey] = true;
   deepAutoOpenSeen[targetKey] = true;
   const isBoholDirect = targetKey === 'cebu' && (tabKey === 'bohol-direct' || String(tabKey).startsWith('bohol-direct:'));
-  let loadedEntry = null;
-  try {
-    loadedEntry = await loadDeepGuideModule(targetKey);
-    if (isBoholDirect) {
+  if (isBoholDirect) {
+    let mod = null;
+    try {
+      mod = await loadBoholDirectModule();
       const parts = String(tabKey).split(':');
-      loadedEntry?.mod?.openBoholDirectGuide?.(parts[1] || 'courses', parts[2] || '');
-    } else if (targetKey === 'cebu' && tabKey) {
+      mod?.openBoholDirectGuideState?.(parts[1] || 'courses', parts[2] || '');
+    } catch {}
+    ctx.render();
+    mod?.scrollToBoholDirectHub?.('smooth');
+    return;
+  }
+  try {
+    const loadedEntry = await loadDeepGuideModule(targetKey);
+    if (targetKey === 'cebu' && tabKey) {
       loadedEntry?.mod?.setCebuActiveTab?.(tabKey);
     }
   } catch {
     // Error UI will render inside the disclosure
   }
   ctx.render();
-  if (isBoholDirect && loadedEntry?.mod?.scrollToBoholDirectHub) {
-    loadedEntry.mod.scrollToBoholDirectHub('smooth');
-    return;
-  }
-  const el = (isBoholDirect && document.getElementById('bohol-direct-hub'))
-    || document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
+  const el = document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
   if (el) {
     if (el.tagName === 'DETAILS') el.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -219,7 +249,7 @@ export function renderDestinationDeepGuideDisclosure(ctx, regKey, { activeRegion
     bodyNode);
 }
 
-export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, onOpenQuestions, onCompareTrips } = {}) {
+export function renderCebuGlanceBoard(ctx, { selectedTrip = null, activeMode = 'guide', onSwitchMode, onOpenQuestions, onCompareTrips } = {}) {
   if (ctx.isGuestMode()) return null;
   const prefs = ctx.getPrefs();
   const allTrips = ctx.getContent()?.honeymoon || [];
@@ -249,6 +279,26 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
     ? (selQuote.total ?? ((selQuote.airfare || 0) + (selQuote.lodging || 0)))
     : null;
 
+  const isBoholMode = activeMode === 'bohol';
+  const quickBar = E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부·보홀 핵심 퀵 도구' },
+    !isBoholMode ? button('✈️ 보홀 직항 가이드', () => {
+      onSwitchMode?.('bohol');
+      openCoreDestinationDeepGuide(ctx, 'cebu', 'bohol-direct');
+    }, 'button quiet small-copy-btn') : E('span', { class: 'spec-chip highlight' }, '📅 2027.06.06(일)~06.11(금) · 4박 6일'),
+    button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
+    button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
+    onOpenQuestions ? button('💬 패키지 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,
+    button('🖨️ 핵심 A4 인쇄', () => printCebuQuickGuide(ctx), 'button quiet small-copy-btn'),
+    onCompareTrips && picks.length ? button(`⚖️ 대표 ${picks.length}패키지 비교`, () => {
+      onSwitchMode?.('plans');
+      onCompareTrips(picks, `세부·보홀 대표 ${picks.length}개 패키지를 비교함에 담았습니다.`);
+    }, 'button quiet small-copy-btn') : null);
+
+  if (isBoholMode) {
+    return E('section', { class: 'cebu-glance-board confirmed-cebu-hero is-slim is-bohol-compact', 'data-guide-region': 'cebu', 'aria-label': '신혼여행 퀵 도구 바' },
+      quickBar);
+  }
+
   return E('section', { class: 'cebu-glance-board confirmed-cebu-hero is-slim', 'data-guide-region': 'cebu', 'aria-label': '필리핀 세부·보홀 패키지 신혼여행 한눈에 요약 보드' },
     E('div', { class: 'cebu-kpi-grid' },
       E('article', { class: 'cebu-kpi-card' },
@@ -275,36 +325,22 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
         E('div', { class: 'cebu-kpi-foot' },
           E('span', { class: 'small muted' }, missingCebuPack ? `맞춤 ${missingCebuPack}건 추천` : '맞춤 반영됨'),
           onSwitchMode ? button('경비·짐 →', () => onSwitchMode('tools'), 'text-button') : null))),
-    E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부·보홀 핵심 퀵 도구' },
-      button('✈️ 보홀 직항 가이드', () => {
-        onSwitchMode?.('bohol');
-        openCoreDestinationDeepGuide(ctx, 'cebu', 'bohol-direct');
-      }, 'button quiet small-copy-btn'),
-      button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
-      button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
-      onOpenQuestions ? button('💬 패키지 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,
-      button('🖨️ 핵심 A4 인쇄', () => printCebuQuickGuide(ctx), 'button quiet small-copy-btn'),
-      onCompareTrips && picks.length ? button(`⚖️ 대표 ${picks.length}패키지 비교`, () => {
-        onSwitchMode?.('plans');
-        onCompareTrips(picks, `세부·보홀 대표 ${picks.length}개 패키지를 비교함에 담았습니다.`);
-      }, 'button quiet small-copy-btn') : null));
+    quickBar);
 }
 
 export function renderBoholDirectPanel(ctx) {
   if (ctx.isGuestMode()) return null;
-  const entry = deepGuideMods.cebu;
-  const err = deepGuideErrors.cebu;
-  if (!entry && !err) ensureDeepGuideLoaded('cebu', ctx);
-  if (entry?.mod?.renderBoholDirectHub) {
+  if (!boholDirectMod && !boholDirectError) ensureBoholDirectLoaded(ctx);
+  if (boholDirectMod?.renderBoholDirectHub) {
     return E('section', { class: 'confirmed-cebu-hub bohol-direct-standalone', 'aria-label': '보홀 직항(TAG) 4박 6일 신혼여행 가이드' },
-      entry.mod.renderBoholDirectHub(ctx));
+      boholDirectMod.renderBoholDirectHub(ctx));
   }
-  if (err) {
+  if (boholDirectError) {
     return E('div', { class: 'cebu-deep-body' },
-      E('p', { class: 'small muted' }, err),
+      E('p', { class: 'small muted' }, boholDirectError),
       button('다시 불러오기', () => {
-        deepGuideErrors.cebu = '';
-        ensureDeepGuideLoaded('cebu', ctx);
+        boholDirectError = '';
+        ensureBoholDirectLoaded(ctx);
         ctx.render();
       }, 'button quiet small-copy-btn'));
   }

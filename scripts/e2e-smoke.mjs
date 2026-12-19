@@ -295,7 +295,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
-  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('bohol-direct-data.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, bohol-direct-data, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('bohol-direct-data.js') || u.includes('bohol-direct-ui.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, bohol-direct-data/ui, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -558,6 +558,8 @@ try {
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true' && !document.querySelector('svg.cebu-route-svg') && document.querySelectorAll('.cebu-resort-table tbody tr').length === 14`);
   assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-guide')?.tagName`), 'SECTION', 'Confirmed Cebu+Bohol hub must render as flat <section> without redundant <details> wrapper');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-sticky-nav'))`), true, 'Combined sticky search + tab nav must render');
+  const resortBarRightH = await cdp.eval(`Math.round(document.querySelector('.cebu-resort-toolbar-right')?.getBoundingClientRect().height || 0)`);
+  assert(resortBarRightH > 0 && resortBarRightH <= 48, `Desktop .cebu-resort-toolbar-right must stay single-row (<=48px), got: ${resortBarRightH}px`);
   assert.equal(await cdp.eval(`document.querySelector('.cebu-deep-tabs')?.getAttribute('role')`), 'tablist', '.cebu-deep-tabs must use role="tablist"');
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-deep-tab').length`), 7, 'Cebu+Bohol encyclopedia must render all 7 tabs');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('link[data-lazy-css][href*="travel.css"]')?.sheet)`), true, 'Honeymoon route must lazy-load travel.css');
@@ -619,9 +621,10 @@ try {
   // v99: Bohol Direct hub is un-nested from itineraries tab and bridged to its dedicated top-level 'bohol' workspace tab
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.bohol-tab-bridge')) && !document.querySelector('#bohol-direct-hub')`), true, 'Itineraries tab must show slim .bohol-tab-bridge instead of deeply nested #bohol-direct-hub');
 
-  // --- Mode 2 ('bohol'): Standalone Bohol Direct (TAG) Hub (6 summary day cards + expand toggle, 6 sub-tabs, 3 themes, 10 resorts, 11 spots, 3 hospitals, 8 checks) ---
+  // --- Mode 2 ('bohol'): Standalone Bohol Direct (TAG) Hub (6 summary day cards + expand toggle, 6 sub-tabs, 3 themes, 10 resorts + fav/note, 11 spots, 3 hospitals, 8 checks) ---
   await cdp.eval(`document.querySelector('.bohol-tab-bridge button').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="bohol"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#bohol-direct-hub')) && document.querySelectorAll('.bohol-day-card').length === 6`);
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-glance-board.is-bohol-compact')) && document.querySelectorAll('.cebu-kpi-card').length === 0 && document.querySelectorAll('.bohol-kpi-card').length === 4`), true, 'v100: Bohol mode must hide duplicate common 4-KPI cards and show only 4 Bohol KPIs');
   assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-sub-tab').length`), 6, 'Bohol direct hub must render 6 sub-tabs');
   assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-day-details[open]').length`), 0, 'Bohol 6-day summary cards must start collapsed for 1-screen overview');
   await cdp.eval(`document.querySelector('[data-bohol-course-expand]').click()`);
@@ -638,8 +641,19 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
   await cdp.eval(`document.querySelector('[data-bohol-area="all"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  // v100: Bohol Panglao resort favorite toggle, ♥ 관심만 filter, and personal memo modal + persistence
+  await cdp.eval(`document.querySelector('[data-bohol-resort-fav="bd-henann-alona"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-bohol-resort-fav="bd-henann-alona"]')?.getAttribute('aria-pressed') === 'true' && JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholResortFavorites?.includes('bd-henann-alona')`);
+  await cdp.eval(`document.querySelector('[data-bohol-fav-filter]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 1`);
+  await cdp.eval(`document.querySelector('[data-bohol-resort-note="bd-henann-alona"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && Boolean(document.querySelector('#bohol-resort-note-input'))`);
+  await cdp.eval(`(() => { document.querySelector('#bohol-resort-note-input').value = '풀억세스 2박 견적 확인'; document.querySelector('#editor-dialog [type="submit"]').click(); })()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.bohol-resort-note-preview')?.innerText.includes('풀억세스 2박 견적 확인') && JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholResortNotes?.['bd-henann-alona'] === '풀억세스 2박 견적 확인'`);
+  await cdp.eval(`document.querySelector('[data-bohol-fav-filter]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
   await cdp.eval(`document.querySelector('[data-bohol-resort-view="cards"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-card').length === 10`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-card').length === 10 && Boolean(document.querySelector('.bohol-resort-card.is-bohol-fav .bohol-resort-note-preview'))`);
   await cdp.eval(`document.querySelector('[data-bohol-resort-view="table"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
   await cdp.eval(`document.querySelector('[data-bohol-tab="spots"]').click()`);
@@ -972,9 +986,11 @@ try {
   await cdp.eval(`document.querySelector('#shoot-prep-pending-only').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.lachma-prep-check-item').length === ${shootTotal}`);
 
-  // Switch to 'archive' subtab: 30-studio archive opens automatically with 2-way compare, favorite toggle, memo modal, search
+  // Switch to 'archive' subtab: v100 30-studio archive starts at 6 cards with pager -> expand to 30 -> 2-way compare, favorite toggle, memo modal, search
   await cdp.eval(`document.querySelector('[data-studio-tab="archive"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('[data-studio-tab="archive"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.studio-archive-card').length === 30`);
+  await cdp.waitFor(`() => document.querySelector('[data-studio-tab="archive"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.studio-archive-card').length === 6 && Boolean(document.querySelector('.studio-archive-pager'))`);
+  await cdp.eval(`[...document.querySelectorAll('.studio-archive-pager button')].find(b => b.textContent.includes('전체 30곳')).click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.studio-archive-card').length === 30`);
   await cdp.eval(`document.querySelectorAll('.studio-archive-card')[0].querySelector('button[aria-pressed]').click()`);
   await cdp.waitFor(`() => document.querySelector('.studio-archive-drawer')?.open === true && Boolean(document.querySelector('.studio-archive-compare'))`);
   await cdp.eval(`document.querySelectorAll('.studio-archive-card')[1].querySelector('button[aria-pressed]').click()`);
