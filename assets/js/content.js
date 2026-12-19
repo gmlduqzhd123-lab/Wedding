@@ -1,4 +1,4 @@
-import {upgradeLegacyTrip,COST_LABELS,dateSpan,emptyQuote,CLIMATE_CATEGORIES} from './travel.js?v=wedding-features-96';
+import {upgradeLegacyTrip,COST_LABELS,dateSpan,emptyQuote,CLIMATE_CATEGORIES} from './travel.js?v=wedding-features-97';
 import {
   MAX_IMPORT_BYTES,
   isObject as object,
@@ -22,7 +22,7 @@ import {
   extractAccountNumber,
   parseAccountLine,
   summarizeContentDiff
-} from './content-core.js?v=wedding-features-96';
+} from './content-core.js?v=wedding-features-97';
 
 export {
   MAX_IMPORT_BYTES,

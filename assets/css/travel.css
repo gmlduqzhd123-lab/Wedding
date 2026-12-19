@@ -1926,6 +1926,389 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   }
 }
 
+/* v97: Bohol Direct Flight (TAG) Complete Guide Hub */
+.bohol-rhythm-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.bohol-pattern-jump {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--olive);
+}
+.bohol-emergency-label {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.bohol-emergency-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bohol-direct-hub {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-accent);
+  background: var(--surface-card);
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: calc(var(--site-header-h) + 96px);
+}
+.bohol-direct-hub > * {
+  min-width: 0;
+}
+.bohol-direct-hub.is-highlighted {
+  border-color: var(--olive);
+  background: var(--surface-subtle);
+}
+.bohol-direct-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+.bohol-direct-head .cebu-subhead {
+  margin: 0 0 2px;
+}
+.bohol-direct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bohol-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.bohol-kpi-card {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.bohol-kpi-val {
+  font-size: 0.96rem;
+  line-height: 1.28;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.bohol-kpi-card p {
+  margin: 0;
+  line-height: 1.35;
+}
+.bohol-sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-card);
+}
+.bohol-sub-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.bohol-sub-tab:hover {
+  border-color: var(--olive);
+}
+.bohol-sub-tab.is-active {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #ffffff;
+}
+.bohol-pane {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bohol-pane > * {
+  min-width: 0;
+}
+.bohol-subhead {
+  margin: 4px 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bohol-alert-stack {
+  display: grid;
+  gap: 6px;
+}
+.bohol-alert-banner {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #d9b9a6;
+  background: #fdf6f0;
+  color: #5c311b;
+  line-height: 1.5;
+}
+.bohol-variant-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.bohol-variant-btn {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.bohol-variant-btn strong {
+  font-size: 0.86rem;
+}
+.bohol-variant-btn .small {
+  color: var(--muted);
+  line-height: 1.3;
+}
+.bohol-variant-btn:hover {
+  border-color: var(--olive);
+}
+.bohol-variant-btn.is-active {
+  background: var(--olive-soft);
+  border-color: var(--olive);
+  color: var(--green-dark);
+}
+.bohol-variant-btn.is-active .small {
+  color: var(--green-dark);
+}
+.bohol-course-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 14px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.bohol-course-summary p {
+  margin: 3px 0 0;
+  line-height: 1.48;
+}
+.bohol-course-head-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.bohol-itinerary-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bohol-day-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bohol-day-card {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.bohol-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.bohol-day-head strong {
+  font-size: 0.88rem;
+  line-height: 1.32;
+  color: var(--ink);
+}
+.bohol-slot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.bohol-slot-card {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 6px 8px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  line-height: 1.42;
+}
+.bohol-slot-time {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--olive);
+  white-space: nowrap;
+}
+.bohol-rain-note {
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-card);
+  line-height: 1.38;
+}
+.bohol-checklist {
+  margin: 0;
+  padding: 12px 14px 12px 30px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+}
+.bohol-official-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.bohol-disclaimer {
+  margin: 0;
+  line-height: 1.4;
+}
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .bohol-direct-hub,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-direct-hub {
+    background: #171f1a;
+    border-color: #2f4236;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-direct-hub.is-highlighted,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-direct-hub.is-highlighted {
+    background: #19241d;
+    border-color: #4f7e5f;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-kpi-card,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-kpi-card,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-sub-tab,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-sub-tab,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-course-summary,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-course-summary,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-day-card,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-day-card,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-checklist,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-checklist {
+    background: #1d2721;
+    border-color: #2f3f35;
+    color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-slot-card,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-slot-card {
+    background: #151d18;
+    color: #e4ede6;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-kpi-val,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-kpi-val,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-subhead,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-subhead,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-itinerary-title,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-itinerary-title,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-day-head strong,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-day-head strong,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-emergency-label,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-emergency-label {
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-slot-time,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-slot-time,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-pattern-jump,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-pattern-jump {
+    color: #9ad4ab;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-sub-tab.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-sub-tab.is-active {
+    background: #3d6b4c;
+    border-color: #538a65;
+    color: #ffffff;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn.is-active,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn.is-active {
+    background: #223428;
+    border-color: #538a65;
+    color: #eef7f0;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn.is-active .small,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-variant-btn.is-active .small {
+    color: #cde6d4;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-alert-banner,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-alert-banner {
+    background: #2b221c;
+    border-color: #7c5234;
+    color: #f3d7c0;
+  }
+}
+@media (max-width: 900px) {
+  .bohol-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bohol-variant-tabs,
+  .bohol-day-grid,
+  .bohol-emergency-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.bohol-direct-hub .cebu-timeline-strip {
+  list-style: none;
+  padding-left: 0;
+}
+@media (max-width: 680px) {
+  .bohol-direct-hub {
+    padding: 12px;
+    scroll-margin-top: calc(var(--site-header-h) + 116px);
+  }
+  .bohol-sub-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-right: 14px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  }
+  .bohol-sub-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .bohol-slot-card {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
 @media print {
   .honeymoon-mode-tabs,
   .cebu-deep-tabs,
@@ -1946,7 +2329,13 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .cebu-itinerary-actions,
   .cebu-resort-actions,
   .confirmed-cebu-actions,
-  .density-toggle {
+  .density-toggle,
+  .bohol-sub-tabs,
+  .bohol-variant-tabs,
+  .bohol-direct-actions,
+  .bohol-area-filters,
+  .bohol-pattern-jump,
+  .bohol-rhythm-links {
     display: none !important;
   }
   .cebu-kpi-card,
@@ -1962,7 +2351,12 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .cebu-oceanjet-card,
   .cebu-food-card,
   .cebu-souvenir-card,
-  .cebu-phrase-card {
+  .cebu-phrase-card,
+  .bohol-direct-hub,
+  .bohol-kpi-card,
+  .bohol-day-card,
+  .bohol-hospital-card,
+  .bohol-alert-banner {
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;

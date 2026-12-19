@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-96';
-import { formatDate } from './content.js?v=wedding-features-96';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-96';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-96';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-96';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-97';
+import { formatDate } from './content.js?v=wedding-features-97';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-97';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-97';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-97';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 

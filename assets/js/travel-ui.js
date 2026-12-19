@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-96';
-import { safeUrl, validDate } from './content.js?v=wedding-features-96';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-96';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-96';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-97';
+import { safeUrl, validDate } from './content.js?v=wedding-features-97';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-97';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-97';
 import {
   COST_LABELS,
   budgetSummary,
@@ -19,7 +19,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-96';
+} from './travel.js?v=wedding-features-97';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -33,7 +33,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-96';
+} from './travel-tools-ui.js?v=wedding-features-97';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -46,14 +46,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-96';
+} from './travel-filters.js?v=wedding-features-97';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-96';
+} from './youtube-ui.js?v=wedding-features-97';
 
 export {
   tripFlightBadge,

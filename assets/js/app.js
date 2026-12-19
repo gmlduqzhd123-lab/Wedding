@@ -1,5 +1,5 @@
-import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-96';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-96';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-97';
+import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-97';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,10 +11,10 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall
-} from './ui-shell.js?v=wedding-features-96';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-96';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-96';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-96';
+} from './ui-shell.js?v=wedding-features-97';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-97';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-97';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-97';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -44,27 +44,27 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { studios: null, attire: null, ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  content: () => import('./content.js?v=wedding-features-96'),
-  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-96'),
-  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-96'),
-  bgm: () => import('./bgm.js?v=wedding-features-96'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-96'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-96'),
-  preferences: () => import('./preferences.js?v=wedding-features-96'),
-  storage: () => import('./storage.js?v=wedding-features-96'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-96'),
-  manager: () => import('./manager-ui.js?v=wedding-features-96'),
-  studios: () => import('./studio-ui.js?v=wedding-features-96'),
-  attire: () => import('./attire-ui.js?v=wedding-features-96'),
-  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-96'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-96')]).then(([mod]) => mod),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-96'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-96'),
-  tips: () => import('./planning-ui.js?v=wedding-features-96'),
-  editor: () => import('./editor-ui.js?v=wedding-features-96'),
-  search: () => import('./search-ui.js?v=wedding-features-96'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-96'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-96'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-96')
+  content: () => import('./content.js?v=wedding-features-97'),
+  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-97'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-97'),
+  bgm: () => import('./bgm.js?v=wedding-features-97'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-97'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-97'),
+  preferences: () => import('./preferences.js?v=wedding-features-97'),
+  storage: () => import('./storage.js?v=wedding-features-97'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-97'),
+  manager: () => import('./manager-ui.js?v=wedding-features-97'),
+  studios: () => import('./studio-ui.js?v=wedding-features-97'),
+  attire: () => import('./attire-ui.js?v=wedding-features-97'),
+  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-97'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-97')]).then(([mod]) => mod),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-97'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-97'),
+  tips: () => import('./planning-ui.js?v=wedding-features-97'),
+  editor: () => import('./editor-ui.js?v=wedding-features-97'),
+  search: () => import('./search-ui.js?v=wedding-features-97'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-97'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-97'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-97')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -1322,7 +1322,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-96')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-97')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

@@ -295,7 +295,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
-  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('bohol-direct-data.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, bohol-direct-data, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -615,6 +615,27 @@ try {
   await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
   await cdp.waitFor(`() => document.querySelector('.cebu-itinerary-title')?.textContent.includes('보홀')`);
 
+  // v97: Bohol Direct (TAG) Complete Guide Hub (6 sub-tabs, 3 themed variants, 10 resorts filter, 11 spots, 3 hospitals)
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('#bohol-direct-hub'))`), true, 'Bohol direct guide hub must render on itineraries tab');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-sub-tab').length`), 6, 'Bohol direct hub must render 6 sub-tabs');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-day-card').length`), 6, 'Default Bohol direct theme must render 6 day cards');
+  await cdp.eval(`document.querySelector('[data-bohol-variant="luxury-split"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-itinerary-title')?.textContent.includes('2+2')`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="flights"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-flights-table tbody tr').length === 4 && document.querySelector('#bohol-direct-hub')?.innerText.includes('900 PHP')`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="resorts"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  await cdp.eval(`document.querySelector('[data-bohol-area="dumaluan"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
+  await cdp.eval(`document.querySelector('[data-bohol-area="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="spots"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-spots-table tbody tr').length === 11`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="safety"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-hospital-card').length === 3 && document.querySelectorAll('.bohol-checklist li').length === 8`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="courses"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-day-card').length === 6`);
+
   // Tab 4: Dining (14 spots + Michelin filter -> 8 + food drawer)
   await cdp.eval(`document.querySelector('[data-cebu-tab="dining"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-dining-grid .cebu-info-card').length === 14`);
@@ -629,9 +650,9 @@ try {
   await cdp.eval(`document.querySelector('[data-cebu-drawer="prices"] summary').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.cebu-prices-table tbody tr').length === 8`);
 
-  // Tab 6: Safety (6 emergency cards open by default) & Tab 7: Checklist (D-Day 6-stage progress bar + 10 questions)
+  // Tab 6: Safety (6 emergency cards open by default + 3 Bohol hospitals) & Tab 7: Checklist (D-Day 6-stage progress bar + 10 questions)
   await cdp.eval(`document.querySelector('[data-cebu-tab="safety"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.cebu-official-links a').length === 8`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-emergency-card').length === 6 && document.querySelectorAll('.bohol-hospital-card').length === 3 && document.querySelectorAll('.cebu-official-links a').length === 8`);
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-emergency-card a[href^="tel:"]').length`), 11, 'Emergency cards must expose 11 click-to-call tel: links (7 primary + 4 secondary)');
   assert.equal(await cdp.eval(`document.querySelectorAll('.cebu-emergency-card a[href^="https://www.google.com/maps/search/"]').length`), 4, 'Consulate + 3 hospitals must expose Google Maps links');
   assert.equal(await cdp.eval(`document.querySelector('.cebu-emergency-card a[href^="tel:"]').getAttribute('href')`), 'tel:+63322311516', 'tel: links must strip dashes');

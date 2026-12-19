@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-96';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-96';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-96';
+import { E, button } from './dom.js?v=wedding-features-97';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-97';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-97';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-96';
+} from './travel.js?v=wedding-features-97';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-96').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-96').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-97').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-97').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -69,16 +69,21 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu', tabK
   packingRegionOverride = '';
   deepOpenByRegion[targetKey] = true;
   deepAutoOpenSeen[targetKey] = true;
+  const isBoholDirect = targetKey === 'cebu' && (tabKey === 'bohol-direct' || String(tabKey).startsWith('bohol-direct:'));
   try {
     const entry = await loadDeepGuideModule(targetKey);
-    if (targetKey === 'cebu' && tabKey) {
+    if (isBoholDirect) {
+      const subTab = String(tabKey).includes(':') ? String(tabKey).split(':')[1] : 'courses';
+      entry?.mod?.openBoholDirectGuide?.(subTab);
+    } else if (targetKey === 'cebu' && tabKey) {
       entry?.mod?.setCebuActiveTab?.(tabKey);
     }
   } catch {
     // Error UI will render inside the disclosure
   }
   ctx.render();
-  const el = document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
+  const el = (isBoholDirect && document.getElementById('bohol-direct-hub'))
+    || document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
   if (el) {
     if (el.tagName === 'DETAILS') el.open = true;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -266,6 +271,10 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, onSwitchMode, 
           E('span', { class: 'small muted' }, missingCebuPack ? `세부·보홀 맞춤 ${missingCebuPack}건 추천` : '세부·보홀 준비물 반영됨'),
           onSwitchMode ? button('경비·짐 →', () => onSwitchMode('tools'), 'text-button') : null))),
     E('div', { class: 'cebu-quick-bar', role: 'toolbar', 'aria-label': '세부·보홀 핵심 퀵 도구' },
+      button('✈️ 보홀 직항 가이드', () => {
+        onSwitchMode?.('guide');
+        openCoreDestinationDeepGuide(ctx, 'cebu', 'bohol-direct');
+      }, 'button quiet small-copy-btn'),
       button('🚨 긴급·병원 카드', () => openCebuEmergencyQuickModal(ctx), 'button quiet small-copy-btn'),
       button('🎟️ 입장료·팁 치트시트', () => openCebuCheatSheetQuickModal(ctx), 'button quiet small-copy-btn'),
       onOpenQuestions ? button('💬 패키지 질문 10', onOpenQuestions, 'button quiet small-copy-btn') : null,

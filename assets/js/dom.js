@@ -1,4 +1,4 @@
-import { safeUrl } from './content-core.js?v=wedding-features-96';
+import { safeUrl } from './content-core.js?v=wedding-features-97';
 
 export const $ = selector => document.querySelector(selector);
 

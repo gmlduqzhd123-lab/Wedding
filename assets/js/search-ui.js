@@ -1,7 +1,7 @@
-import { E, button } from './dom.js?v=wedding-features-96';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-96';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-96';
-import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-96';
+import { E, button } from './dom.js?v=wedding-features-97';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-97';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-97';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-97';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -32,6 +32,7 @@ const STATIC_COMMANDS = [
   { id: 'guide-cebu-dining', category: '세부 · 미식·쇼핑', icon: '🍽️', title: '세부 미쉐린 8선(빕구르망/셀렉티드) · 필리핀 음식 8 · 스파 · 쇼핑·기념품', subtitle: '피그앤팜·아바세리아·라사·하우스오브레촌·에녜·딥니케이·코코·시알로·마리바고그릴·시시그·스캘럽', keywords: '세부 맛집 미쉐린 빕구르망 레촌 하우스오브레촌 피그앤팜 라사 시알로 에녜 딥니케이 코코세부 아바세리아 마리바고그릴 골드망고 란타우 치스파 아움스파 0.5박 마사지 쇼핑 아얄라몰 sm씨사이드 누스타몰 기념품 건망고 바나나칩 시시그 감바스 스캘럽 시니강 할로할로 산미구엘', route: 'honeymoon', action: 'cebu-tab:dining' },
   { id: 'guide-cebu-transport', category: '세부 · 공항·교통·물가', icon: '✈️', title: '세부 MCIA T2 도착절차 · 오션젯 시간표 · eSIM(Globe/Smart) · 현지 물가·팁표', subtitle: '인천↔막탄/보홀 직항 · T2 도착 6단계 · CCLEX 107PHP · 오션젯 800/1200PHP · 물가 8종', keywords: '세부 보홀 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항 도착 절차 공항세 라운지 그랩 grab cclex 통행료 오션젯 시간표 비즈니스석 페리 터미널피 esim 유심 globe smart 통신 환전 atm 트래블카드 팁 물가 가격 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
   { id: 'guide-cebu-safety', category: '세부 · 입국·면세·긴급', icon: '🚨', title: '세부 입국(eTravel) · 한국 귀국 면세(주류 2L) · 6월 일몰 · 긴급 연락처 · 24시 병원 · 회화', subtitle: '무료 etravel.gov.ph · 주류 2병 제한 폐지 · 주세부 분관(032-231-1516) · ARC/총화병원 · 회화 12선', keywords: '세부 입국 무비자 etravel 세관 관세 면세 주류 2리터 400달러 800달러 생망고 검역 날씨 6월 일출 일몰 스콜 뎅기열 안전 긴급 연락처 영사관 분관 주세부 병원 응급실 arc 총화 chong hua 세부닥터스 911 회화 세부아노 비사야 살라맛', route: 'honeymoon', action: 'cebu-tab:safety' },
+  { id: 'guide-bohol-direct', category: '보홀 직항 · TAG', icon: '✈️', title: '보홀 직항(TAG) 4박 6일 완전정복 (3테마 · 항공 · 900 PHP · 리조트 10 · 2026 규정)', subtitle: '인천/부산 제주항공·진에어(운항확인)·TAG 공항세·버진아일랜드 재개장·나팔링·오션니카·BBC·모드라·24시 병원', keywords: '보홀직항 보홀 직항 tag 팡라오공항 제주항공 진에어 에어서울 부산 김해 pus 900페소 공항세 확인데스크 0.5박 라운지 레이트체크아웃 오션니카 보홀비치클럽 bbc 헤난프리미어 헤난타왈라 더벨뷰 모드라 에스카야 모아토 알투라스 icm bq몰 버진아일랜드 재개장 나팔링 정어리떼 히낙다난 동굴 릴라 고래상어 apekop 오슬롭 페리 파밀라칸 아바탄 반딧불이 툭툭 트라이시클 바우 미스트 시사비스트로 주세페 보홀비팜 하야하이 라미로병원 ace메디컬 보홀닥터스', route: 'honeymoon', action: 'cebu-tab:bohol-direct' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },
