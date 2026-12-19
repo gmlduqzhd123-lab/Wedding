@@ -6815,11 +6815,236 @@ body.has-compare-tray .toast {
   border-style: dashed;
 }
 
+/* v99 At-a-Glance Visual Hierarchy & Progressive Disclosure */
+.hero-milestones-strip {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-card);
+}
+.hero-milestone-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12.5px;
+  line-height: 1.3;
+  min-width: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.hero-milestone-pill:hover {
+  border-color: var(--border-accent);
+  background: var(--surface-card);
+}
+.hero-milestone-pill strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hero-milestone-pill .small {
+  font-size: 11.5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phase-focus-card.is-compact-focus {
+  padding: 14px 18px;
+  gap: 8px;
+}
+.phase-focus-card.is-compact-focus h2 {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+}
+.home-fold-drawer {
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+}
+.home-fold-drawer > summary {
+  padding: 11px 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.home-fold-body {
+  padding: 4px 14px 14px;
+  display: grid;
+  gap: 12px;
+}
+.home-checklist-preview {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 7px;
+}
+.home-checklist-preview li {
+  display: flex;
+  align-items: center;
+}
+.home-checklist-preview .checklist-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.attire-card-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.attire-meta-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.attire-service-badge.is-more {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border: 1px solid var(--border-card);
+}
+.attire-card-details {
+  margin-top: 2px;
+  border-radius: 11px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+}
+.attire-card-details > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.attire-card-details > summary::-webkit-details-marker {
+  display: none;
+}
+.attire-card-details > summary::after {
+  content: '▾';
+  font-size: 12px;
+  color: var(--olive);
+  margin-left: 4px;
+  transition: transform 0.16s ease;
+}
+.attire-card-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.attire-details-body {
+  padding: 0 11px 11px;
+  border-top: 1px solid var(--border-card);
+  padding-top: 9px;
+  display: grid;
+  gap: 8px;
+}
+.attire-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media screen {
+  html.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill,
+  body.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill,
+  html.is-dark-theme:not(.is-guest-mode) .home-checklist-preview,
+  body.is-dark-theme:not(.is-guest-mode) .home-checklist-preview,
+  html.is-dark-theme:not(.is-guest-mode) .attire-card-details,
+  body.is-dark-theme:not(.is-guest-mode) .attire-card-details {
+    background: #1a231d;
+    border-color: #2f3f35;
+    color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill:hover,
+  body.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill:hover,
+  html.is-dark-theme:not(.is-guest-mode) .home-fold-drawer,
+  body.is-dark-theme:not(.is-guest-mode) .home-fold-drawer {
+    background: #1d2721;
+    border-color: #36493d;
+    color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill strong,
+  body.is-dark-theme:not(.is-guest-mode) .hero-milestone-pill strong,
+  html.is-dark-theme:not(.is-guest-mode) .home-fold-drawer > summary,
+  body.is-dark-theme:not(.is-guest-mode) .home-fold-drawer > summary,
+  html.is-dark-theme:not(.is-guest-mode) .home-checklist-preview .checklist-label,
+  body.is-dark-theme:not(.is-guest-mode) .home-checklist-preview .checklist-label,
+  html.is-dark-theme:not(.is-guest-mode) .attire-card-details > summary,
+  body.is-dark-theme:not(.is-guest-mode) .attire-card-details > summary {
+    color: #f0f5f1;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .attire-meta-sub,
+  body.is-dark-theme:not(.is-guest-mode) .attire-meta-sub {
+    color: #b4c4b9;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .attire-service-badge.is-more,
+  body.is-dark-theme:not(.is-guest-mode) .attire-service-badge.is-more {
+    background: #1c261f;
+    border-color: #324438;
+    color: #b8c9bd;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .attire-card-details > summary::after,
+  body.is-dark-theme:not(.is-guest-mode) .attire-card-details > summary::after {
+    color: #9ad4ab;
+  }
+}
+@media (max-width: 960px) {
+  .hero-milestones-strip {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+@media (max-width: 680px) {
+  .hero-milestone-pill {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .home-fold-drawer > summary {
+    min-height: 40px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+  }
+  .home-fold-body {
+    padding: 4px 10px 12px;
+  }
+  .attire-card-details > summary {
+    min-height: 38px;
+    padding: 7px 10px;
+  }
+  .attire-details-actions > .button {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+}
+
 @media print {
   .mobile-fold > .mobile-fold-summary::after { display: none; }
   .attire-controls-bar,
   .attire-card-top-actions,
   .attire-card-actions,
+  .attire-details-actions,
   .attire-budget-sync-bar,
   .attire-tour-shop-chips,
   .attire-mobile-filter-toggle,

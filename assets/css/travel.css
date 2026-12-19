@@ -720,9 +720,21 @@
   border-top: 1px solid var(--border-card);
 }
 
+.cebu-glance-board.is-slim {
+  padding: 10px 12px;
+  gap: 7px;
+}
+.cebu-glance-board.is-slim .cebu-kpi-card {
+  padding: 7px 10px;
+  gap: 2px;
+}
+.cebu-glance-board.is-slim .cebu-quick-bar {
+  padding-top: 6px;
+}
+
 .honeymoon-mode-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin: 0 0 12px;
   padding: 5px;
@@ -1516,16 +1528,20 @@
     flex: 0 0 auto;
     white-space: nowrap;
   }
+  .cebu-glance-board.is-slim {
+    padding: 7px 8px;
+    gap: 5px;
+  }
   .honeymoon-mode-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
     padding: 4px;
     margin-bottom: 10px;
   }
   .honeymoon-mode-tab {
     min-height: 40px;
-    padding: 6px 5px;
-    font-size: 0.76rem;
+    padding: 6px 8px;
+    font-size: 0.79rem;
     line-height: 1.25;
   }
   .cebu-route-map-card {
@@ -2256,22 +2272,55 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   font-weight: 800;
   color: var(--ink);
 }
+.bohol-direct-standalone > .bohol-direct-hub {
+  margin-top: 0;
+}
+.bohol-tab-bridge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-accent);
+  background: var(--surface-subtle);
+}
+.bohol-tab-bridge p {
+  margin: 0;
+}
 .bohol-day-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 10px;
 }
 .bohol-day-card {
-  display: grid;
-  gap: 7px;
-  align-content: start;
-  padding: 12px 13px;
+  display: block;
+  padding: 0;
+  overflow: hidden;
   border-radius: 12px;
   border: 1px solid var(--border-card);
   background: var(--surface-card);
+}
+.bohol-day-details {
+  display: block;
+}
+.bohol-day-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+.bohol-day-summary::-webkit-details-marker {
+  display: none;
+}
+.bohol-day-summary:hover {
+  background: var(--surface-subtle);
 }
 .bohol-day-head {
   display: flex;
@@ -2280,9 +2329,35 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   gap: 6px;
 }
 .bohol-day-head strong {
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   line-height: 1.32;
   color: var(--ink);
+}
+.bohol-day-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.36;
+}
+.bohol-day-chevron {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--olive);
+  white-space: nowrap;
+}
+.bohol-day-details[open] .bohol-day-chevron {
+  opacity: 0.8;
+}
+.bohol-day-body {
+  padding: 8px 12px 11px;
+  border-top: 1px solid var(--border-card);
+  display: grid;
+  gap: 7px;
+}
+.bohol-sub-drawer {
+  margin-top: 2px;
 }
 .bohol-slot-list {
   list-style: none;
@@ -2293,8 +2368,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
 }
 .bohol-slot-card {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 6px 8px;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 4px 8px;
   align-items: baseline;
   padding: 5px 8px;
   border-radius: 8px;
@@ -2345,6 +2420,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     background: #19241d;
     border-color: #4f7e5f;
   }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-tab-bridge,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-tab-bridge,
   html.is-dark-theme:not(.is-guest-mode) .bohol-kpi-card,
   body.is-dark-theme:not(.is-guest-mode) .bohol-kpi-card,
   html.is-dark-theme:not(.is-guest-mode) .bohol-sub-tab,
@@ -2360,6 +2437,10 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     background: #1d2721;
     border-color: #2f3f35;
     color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-day-summary:hover,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-day-summary:hover {
+    background: #233028;
   }
   html.is-dark-theme:not(.is-guest-mode) .bohol-slot-card,
   body.is-dark-theme:not(.is-guest-mode) .bohol-slot-card {
@@ -2380,6 +2461,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   }
   html.is-dark-theme:not(.is-guest-mode) .bohol-slot-time,
   body.is-dark-theme:not(.is-guest-mode) .bohol-slot-time,
+  html.is-dark-theme:not(.is-guest-mode) .bohol-day-chevron,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-day-chevron,
   html.is-dark-theme:not(.is-guest-mode) .bohol-pattern-jump,
   body.is-dark-theme:not(.is-guest-mode) .bohol-pattern-jump {
     color: #9ad4ab;
@@ -2407,12 +2490,16 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     color: #f3d7c0;
   }
 }
+@media (max-width: 1040px) {
+  .bohol-day-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
   .bohol-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .bohol-variant-tabs,
-  .bohol-day-grid,
   .bohol-emergency-grid {
     grid-template-columns: 1fr;
   }
@@ -2422,6 +2509,13 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   padding-left: 0;
 }
 @media (max-width: 680px) {
+  .bohol-day-grid {
+    grid-template-columns: 1fr;
+  }
+  .bohol-day-summary {
+    min-height: 44px;
+    padding: 9px 11px;
+  }
   .bohol-direct-hub {
     padding: 12px;
     scroll-margin-top: calc(var(--site-header-h) + 64px);
@@ -2481,6 +2575,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .bohol-pattern-jump,
   .bohol-rhythm-links,
   .bohol-resort-toolbar,
+  .bohol-tab-bridge,
+  .bohol-day-chevron,
   .cebu-sticky-search-toggle,
   .cebu-table-wrap.is-sticky-first-col::before {
     display: none !important;

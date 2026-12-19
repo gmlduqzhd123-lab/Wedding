@@ -1,8 +1,8 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-98';
-import { formatDate } from './content.js?v=wedding-features-98';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-98';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-98';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-98';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-99';
+import { formatDate } from './content.js?v=wedding-features-99';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-99';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-99';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-99';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -921,13 +921,9 @@ export function renderCeremony(ctx) {
   const rundownPanel = E('section', { class: 'ceremony-planner', 'aria-label': '순천아모르 본식 타임테이블 및 낭독 보드' },
     E('div', { class: 'ceremony-top-bar' },
       E('div', { class: 'ceremony-summary-chips' },
-        E('span', { class: 'spec-chip highlight' }, `🔔 예식 형태: ${isNoOfficiant ? '주례 없는 예식 (아모르 12단계)' : '일반 예식 (주례사 중심)'}`),
-        E('span', { class: 'spec-chip direct' }, `🎤 사회자: ${cPlan.mc}`),
-        E('span', { class: 'spec-chip direct' }, `📜 성혼선언·축사: ${cPlan.speech} 진행`),
-        E('span', { class: 'spec-chip direct' }, `🎵 축가: ${cPlan.song}`),
+        E('span', { class: 'spec-chip highlight' }, `🔔 ${isNoOfficiant ? '주례 없는 12단계' : '일반 예식'} · 사회자: ${cPlan.mc} · 축가: ${cPlan.song}`),
         E('span', { class: 'spec-chip' + (cPlan.banquetFloor ? ' direct' : ' highlight') }, `🍽️ 연회홀: ${cPlan.banquetFloor || '층수 확인 필요'}`),
-        E('span', { class: 'spec-chip' }, `🎼 BGM 준비: ${bgmStats.ready}/${bgmStats.total}`),
-        E('span', { class: 'spec-chip direct' }, `✅ 식순 준비 체크: ${prepDone}/${CEREMONY_PREP_ITEMS.length}`)),
+        E('span', { class: 'spec-chip direct' }, `🎼 BGM ${bgmStats.ready}/${bgmStats.total} · ✅ 체크 ${prepDone}/${CEREMONY_PREP_ITEMS.length}`)),
       E('div', { class: 'page-actions ceremony-action-bar' },
         button('🎙️ 라이브 큐시트 모드', openLiveCueSheetModal, 'button'),
         button('📤 역할별 브리핑 팩', openRoleBriefingModal, 'button quiet'),
@@ -1011,48 +1007,54 @@ export function renderCeremony(ctx) {
               E('strong', { class: 'mc-step-title' }, title),
               E('span', { class: 'mc-step-cue small' }, cue)),
             E('div', { class: 'mc-step-lines' }, scripts.map(line => E('p', { class: 'mc-script-line' }, line)))))))),
-      E('div', { class: 'ceremony-papers-grid' },
-        E('article', { class: 'ceremony-paper-card' },
-          E('div', { class: 'ceremony-paper-head' },
-            E('div', {},
-              E('div', { class: 'region-matrix-tags' },
-                E('span', { class: 'lachma-step-badge' }, cPlan.vows ? '직접 다듬은 문안' : '신랑·신부 함께 낭독 · 기본 예문'),
-                E('span', { class: 'spec-chip' }, `⏱️ ${vowsDuration.label}`)),
-              E('h2', {}, cPlan.vows ? '💍 혼인서약서 (신랑·신부 함께 낭독)' : '💍 혼인서약서 (수정 예정)')),
-            E('div', { class: 'lachma-official-links' },
-              button('📋 복사', () => ctx.copyTextToClipboard(vowsText, '혼인서약서 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
-              button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'vows'), 'button quiet small-copy-btn'))),
-          mobileFold('ceremony-paper-vows', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${vowsText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${vowsDuration.label}`), [
-            E('pre', { class: 'ceremony-paper-text' }, vowsText)
-          ], { className: 'ceremony-paper-fold' })),
-        E('article', { class: 'ceremony-paper-card' },
-          E('div', { class: 'ceremony-paper-head' },
-            E('div', {},
-              E('div', { class: 'region-matrix-tags' },
-                E('span', { class: 'lachma-step-badge' }, cPlan.declaration ? '직접 다듬은 문안' : `${declSpeakerLabel} · 기본 예문`),
-                E('span', { class: 'spec-chip' }, `⏱️ ${declDuration.label}`)),
-              E('h2', {}, cPlan.declaration ? `📜 성혼선언문 (${declSpeakerLabel})` : '📜 성혼선언문 (수정 예정)')),
-            E('div', { class: 'lachma-official-links' },
-              button('📋 복사', () => ctx.copyTextToClipboard(declText, '성혼선언문 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
-              button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'declaration'), 'button quiet small-copy-btn'))),
-          mobileFold('ceremony-paper-declaration', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${declText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${declDuration.label}`), [
-            E('pre', { class: 'ceremony-paper-text' }, declText)
-          ], { className: 'ceremony-paper-fold' })))),
-    E('div', { class: 'ceremony-prep-box' },
-      E('div', { class: 'lachma-prep-head' },
-        E('strong', {}, `✅ 본식 식순 · 낭독문 사전 준비 체크 (${prepDone}/${CEREMONY_PREP_ITEMS.length} 완료)`),
-        prepDone > 0 ? button('체크 초기화', async () => {
-          if (!await ctx.confirmAction({ title: '식순 준비 체크 초기화', message: '본식 식순 사전 준비 체크 표시를 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
-          ctx.queuePreference(() => ctx.savePrefs({ ...ctx.getPrefs(), ceremonyChecks: [] }).then(ok => { if (ok) { ctx.render(); ctx.toast('본식 식순 체크를 초기화했습니다.'); } return ok; }));
-        }, 'checklist-note-btn') : null),
-      E('ul', { class: 'ceremony-prep-list' }, CEREMONY_PREP_ITEMS.map(([cid, label]) => {
-        const done = checkedSet.has(cid);
-        const box = E('input', { type: 'checkbox' });
-        box.checked = done;
-        box.addEventListener('change', () => togglePrepCheck(cid, box.checked));
-        return E('li', { class: 'lachma-prep-check-item' + (done ? ' done' : '') },
-          E('label', {}, box, E('span', { class: 'small' }, label)));
-      }))),
+      E('details', { class: 'disclosure ceremony-doc-details ceremony-papers-details' },
+        E('summary', {}, `💍 [${cPlan.vows ? '혼인서약서' : '혼인서약서 (수정 예정)'} · ${cPlan.declaration ? '성혼선언문' : '성혼선언문 (수정 예정)'}] (서약 ${vowsDuration.label} · 선언 ${declDuration.label})`),
+        E('div', { class: 'ceremony-doc-body' },
+          E('div', { class: 'ceremony-papers-grid' },
+            E('article', { class: 'ceremony-paper-card' },
+              E('div', { class: 'ceremony-paper-head' },
+                E('div', {},
+                  E('div', { class: 'region-matrix-tags' },
+                    E('span', { class: 'lachma-step-badge' }, cPlan.vows ? '직접 다듬은 문안' : '신랑·신부 함께 낭독 · 기본 예문'),
+                    E('span', { class: 'spec-chip' }, `⏱️ ${vowsDuration.label}`)),
+                  E('h2', {}, cPlan.vows ? '💍 혼인서약서 (신랑·신부 함께 낭독)' : '💍 혼인서약서 (수정 예정)')),
+                E('div', { class: 'lachma-official-links' },
+                  button('📋 복사', () => ctx.copyTextToClipboard(vowsText, '혼인서약서 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
+                  button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'vows'), 'button quiet small-copy-btn'))),
+              mobileFold('ceremony-paper-vows', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${vowsText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${vowsDuration.label}`), [
+                E('pre', { class: 'ceremony-paper-text' }, vowsText)
+              ], { className: 'ceremony-paper-fold' })),
+            E('article', { class: 'ceremony-paper-card' },
+              E('div', { class: 'ceremony-paper-head' },
+                E('div', {},
+                  E('div', { class: 'region-matrix-tags' },
+                    E('span', { class: 'lachma-step-badge' }, cPlan.declaration ? '직접 다듬은 문안' : `${declSpeakerLabel} · 기본 예문`),
+                    E('span', { class: 'spec-chip' }, `⏱️ ${declDuration.label}`)),
+                  E('h2', {}, cPlan.declaration ? `📜 성혼선언문 (${declSpeakerLabel})` : '📜 성혼선언문 (수정 예정)')),
+                E('div', { class: 'lachma-official-links' },
+                  button('📋 복사', () => ctx.copyTextToClipboard(declText, '성혼선언문 문안을 복사했습니다.'), 'button quiet small-copy-btn'),
+                  button('✏️ 문구 수정', () => openCeremonyEditor(ctx, 'declaration'), 'button quiet small-copy-btn'))),
+              mobileFold('ceremony-paper-declaration', E('span', { class: 'mobile-fold-hint' }, `📄 전문 보기 · ${declText.split('\n').filter(line => line.trim()).length}줄 · ⏱️ ${declDuration.label}`), [
+                E('pre', { class: 'ceremony-paper-text' }, declText)
+              ], { className: 'ceremony-paper-fold' }))))),
+      E('details', { class: 'disclosure ceremony-doc-details ceremony-prep-details', open: prepDone > 0 },
+        E('summary', {}, `✅ [본식 식순 · 낭독문 사전 준비 체크] (${prepDone}/${CEREMONY_PREP_ITEMS.length} 완료)`),
+        E('div', { class: 'ceremony-doc-body' },
+          E('div', { class: 'ceremony-prep-box' },
+            E('div', { class: 'lachma-prep-head' },
+              E('strong', {}, `✅ 본식 식순 · 낭독문 사전 준비 체크 (${prepDone}/${CEREMONY_PREP_ITEMS.length} 완료)`),
+              prepDone > 0 ? button('체크 초기화', async () => {
+                if (!await ctx.confirmAction({ title: '식순 준비 체크 초기화', message: '본식 식순 사전 준비 체크 표시를 초기화할까요?', confirmLabel: '초기화', danger: true })) return;
+                ctx.queuePreference(() => ctx.savePrefs({ ...ctx.getPrefs(), ceremonyChecks: [] }).then(ok => { if (ok) { ctx.render(); ctx.toast('본식 식순 체크를 초기화했습니다.'); } return ok; }));
+              }, 'checklist-note-btn') : null),
+            E('ul', { class: 'ceremony-prep-list' }, CEREMONY_PREP_ITEMS.map(([cid, label]) => {
+              const done = checkedSet.has(cid);
+              const box = E('input', { type: 'checkbox' });
+              box.checked = done;
+              box.addEventListener('change', () => togglePrepCheck(cid, box.checked));
+              return E('li', { class: 'lachma-prep-check-item' + (done ? ' done' : '') },
+                E('label', {}, box, E('span', { class: 'small' }, label)));
+            })))))),
     E('p', { class: 'small muted ceremony-hall-disclaimer' }, '🔒 순천아모르웨딩컨벤션 예식 진행 구성을 바탕으로 두 사람의 본식 리허설·낭독 준비를 위해 정리한 개인 전용 보드입니다. 하객 화면(?view=guest)에는 표시되지 않으며, 본인 예식 준비 및 담당 사회자 공유 외 무단 유포·제공을 금합니다.'));
 
   const activePanel = ceremonySubTab === 'guests'

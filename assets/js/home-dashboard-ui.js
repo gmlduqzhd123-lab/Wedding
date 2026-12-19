@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-98';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-98';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-98';
-import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-98';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-98';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-99';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-99';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-99';
+import { dateSpan, tripFlightBadge, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-99';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-99';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-98';
+} from './planning.js?v=wedding-features-99';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -26,7 +26,11 @@ let timelineExpanded = false;
 
 export function renderHomeSectionNav(ctx) {
   if (ctx.isGuestMode()) return null;
-  const jump = id => {
+  const jump = (id, drawerId = '') => {
+    if (drawerId) {
+      const det = document.getElementById(drawerId);
+      if (det && det.tagName === 'DETAILS') det.open = true;
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -34,8 +38,8 @@ export function renderHomeSectionNav(ctx) {
     button('📍 지금 할 일', () => jump('home-phase-focus'), 'button quiet home-jump-chip'),
     button('📊 현황 요약', () => jump('home-dashboard-title'), 'button quiet home-jump-chip'),
     button('🗓️ 일정', () => jump('home-timeline-title'), 'button quiet home-jump-chip'),
-    button('🗂️ 전체 메뉴', () => jump('home-menu-title'), 'button quiet home-jump-chip'),
-    button('✅ 체크리스트', () => jump('home-checklist-title'), 'button quiet home-jump-chip'));
+    button('✅ 체크리스트', () => jump('home-checklist-title', 'home-checklist-drawer'), 'button quiet home-jump-chip'),
+    button('🗂️ 전체 메뉴', () => jump('home-menu-title', 'home-menu-drawer'), 'button quiet home-jump-chip'));
 }
 
 const WEDDING_CHECKLIST = [
@@ -212,18 +216,16 @@ export function renderPhaseFocusCard(ctx) {
     : (phase.phase === 'ceremony' || phase.phase === 'final')
       ? button('⚡ 본식 당일 현장 모드', () => ctx.openWeddingDayHub?.(), 'button quiet')
       : null;
-  return E('section', { class: `phase-focus-card is-phase-${phase.phase}`, id: 'home-phase-focus', 'aria-label': '현재 시기 집중 웨딩 가이드' },
+  return E('section', { class: `phase-focus-card is-phase-${phase.phase} is-compact-focus`, id: 'home-phase-focus', 'aria-label': '현재 시기 집중 웨딩 가이드' },
     E('div', { class: 'phase-focus-head' },
       E('div', {},
         E('span', { class: 'phase-focus-badge' }, phase.badge),
-        E('h2', { class: 'phase-focus-title' }, phase.title),
-        E('p', { class: 'small muted phase-focus-sub' }, phase.subtitle)),
+        E('h2', { class: 'phase-focus-title' }, phase.title)),
       E('div', { class: 'phase-focus-actions' },
         ...phase.actions.map(act => button(act.label, () => {
           ctx.navigateToRoute(act.route, act.subTab || '', act.action || '');
         }, act.primary ? 'button' : 'button quiet')),
-        fieldOpsBtn)),
-    phase.metrics?.length ? E('div', { class: 'phase-focus-metrics' }, phase.metrics.map(m => E('span', { class: 'spec-chip' }, m))) : null);
+        fieldOpsBtn)));
 }
 
 export function renderJourneyRibbon(ctx, info, dday) {
@@ -412,7 +414,11 @@ export function renderHomeDashboard(ctx) {
         E('strong', {}, nextItem ? nextItem.label : '모든 할 일 완료 🎉'),
         nextVendor ? E('p', { class: 'small' }, `📅 다가오는 일정: ${nextVendor.name}${nextVendor.date ? ` (${nextVendor.date} · ${weddingDday(nextVendor.date)})` : ''}`) : null,
         E('p', { class: 'small muted' }, `체크리스트 전체 ${allItems.length}개 중 ${doneCount}개 완료 (${Math.round((doneCount / allItems.length) * 100)}%)`),
-        button('체크리스트 보기 ↓', () => $('#home-checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'button quiet'))));
+        button('체크리스트 보기 ↓', () => {
+          const drawer = document.getElementById('home-checklist-drawer');
+          if (drawer) drawer.open = true;
+          $('#home-checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 'button quiet'))));
 }
 
 export function renderHomeMasterTimeline(ctx) {
@@ -458,7 +464,7 @@ export function renderHomeMasterTimeline(ctx) {
   showAllCheck.checked = timelineShowAll;
   showAllCheck.addEventListener('change', () => { timelineShowAll = showAllCheck.checked; ctx.render(); $('#timeline-show-all')?.focus({ preventScroll: true }); });
 
-  const displayList = timelineExpanded ? visible : visible.slice(0, 4);
+  const displayList = timelineExpanded ? visible : visible.slice(0, 3);
   const groups = [];
   for (const item of displayList) {
     let g = groups[groups.length - 1];
@@ -470,14 +476,13 @@ export function renderHomeMasterTimeline(ctx) {
     E('div', { class: 'section-heading' },
       E('div', {},
         E('p', { class: 'eyebrow' }, 'MASTER WEDDING CALENDAR · PRIVATE'),
-        E('h2', { id: 'home-timeline-title' }, '🗓️ 통합 결혼 마스터 캘린더'),
-        E('p', {}, `스튜디오·산전검사·본식·신혼여행·업체·혼수·혜택의 모든 날짜(${allEvents.length}건)를 월별로 모아 보고 한 번에 캘린더에 등록하세요.`)),
+        E('h2', { id: 'home-timeline-title' }, '🗓️ 통합 결혼 마스터 캘린더')),
       E('div', { class: 'page-actions' },
-        button(`📥 전체 일정 .ics 일괄 저장 (${exportTargets.length}건)`, downloadMasterIcs, 'button'),
-        button('📋 마스터 일정 복사', copyMasterTimeline, 'button quiet'))),
+        button(`📥 .ics 일괄 저장 (${exportTargets.length}건)`, downloadMasterIcs, 'button'),
+        button('📋 일정 복사', copyMasterTimeline, 'button quiet'))),
     E('div', { class: 'checklist-controls' },
-      E('span', { class: 'small muted' }, `표시 중 ${displayList.length}건 / 전체 ${allEvents.length}건 (다가오는 일정 ${upcoming.length}건)`),
-      allEvents.length !== upcoming.length ? E('label', { class: 'check-label', for: showAllCheck.id }, showAllCheck, '완료·지난 일정도 함께 보기') : null),
+      E('span', { class: 'small muted' }, `다가오는 핵심 ${displayList.length}건 / 전체 ${allEvents.length}건`),
+      allEvents.length !== upcoming.length ? E('label', { class: 'check-label', for: showAllCheck.id }, showAllCheck, '완료·지난 일정 함께 보기') : null),
     E('div', { class: 'master-timeline-groups' }, groups.map(group => E('div', { class: 'master-timeline-month' },
       E('h3', { class: 'master-month-label' }, monthLabel(group.monthKey)),
       E('ul', { class: 'master-timeline-list' }, group.items.map(item => E('li', { class: 'master-timeline-row' + (item.done ? ' is-done' : '') + (item.urgent ? ' is-urgent' : '') },
@@ -491,8 +496,8 @@ export function renderHomeMasterTimeline(ctx) {
             E('strong', {}, item.title)),
           item.detail ? E('p', { class: 'small muted' }, item.detail) : null),
         button('이동 →', () => ctx.navigateToRoute(item.route, item.subTab || ''), 'button quiet small-copy-btn'))))))),
-    visible.length > 4 ? E('div', { class: 'timeline-expand-bar' },
-      button(timelineExpanded ? '요약(4건)으로 접기 ▲' : `전체 일정 ${visible.length}건 모두 펼치기 ▼`, () => {
+    visible.length > 3 ? E('div', { class: 'timeline-expand-bar' },
+      button(timelineExpanded ? '요약(3건)으로 접기 ▲' : `전체 일정 ${visible.length}건 모두 펼치기 ▼`, () => {
         timelineExpanded = !timelineExpanded;
         ctx.render();
       }, 'button quiet')) : null);
@@ -524,6 +529,7 @@ export function renderHomeChecklist(ctx) {
   const doneCount = allItems.filter(it => checkedSet.has(it.id)).length;
   const pct = Math.round((doneCount / allItems.length) * 100);
   const focusStage = activeFocusStageName(content, stages, checkedSet);
+  const nextThree = allItems.filter(it => !checkedSet.has(it.id)).slice(0, 3);
   const toggleItem = id => ctx.queuePreference(async () => {
     const latest = ctx.getPrefs();
     const nextSet = new Set(latest.checklist || []);
@@ -569,58 +575,71 @@ export function renderHomeChecklist(ctx) {
   };
   const filterCheck = E('input', { type: 'checkbox', id: 'chk-incomplete-only' });
   filterCheck.checked = checklistIncompleteOnly;
-  filterCheck.addEventListener('change', () => { checklistIncompleteOnly = filterCheck.checked; ctx.render(); $('#chk-incomplete-only')?.focus({ preventScroll: true }); });
+  filterCheck.addEventListener('change', () => { checklistIncompleteOnly = filterCheck.checked; checklistExpandAll = true; ctx.render(); $('#chk-incomplete-only')?.focus({ preventScroll: true }); });
+  const fullDrawer = E('details', { id: 'home-checklist-drawer', class: 'disclosure home-fold-drawer', open: Boolean(checklistExpandAll || checklistIncompleteOnly) },
+    E('summary', {}, `📋 4단계 전체 체크리스트 펼쳐 보기 (${doneCount}/${allItems.length} 완료 · 현재 집중: ${focusStage})`),
+    E('div', { class: 'home-fold-body' },
+      E('div', { class: 'checklist-controls' },
+        E('label', { class: 'check-label', for: filterCheck.id }, filterCheck, '남은 할 일만 보기'),
+        button(checklistExpandAll ? '현재 시기만 펼치기' : '전체 4단계 펼치기', () => {
+          checklistExpandAll = !checklistExpandAll;
+          ctx.render();
+        }, 'button quiet small-copy-btn')),
+      E('div', { class: 'checklist-grid' }, stages.map(([stage, subtitle, items]) => {
+        const visible = checklistIncompleteOnly ? items.filter(it => !checkedSet.has(it.id)) : items;
+        const stageDone = items.filter(it => checkedSet.has(it.id)).length;
+        const isFocus = stage === focusStage;
+        const details = E('details', { class: 'checklist-stage-card checklist-stage-details' + (isFocus ? ' is-focus-stage' : '') },
+          E('summary', { class: 'stage-head' },
+            E('div', { class: 'stage-head-main' },
+              E('span', { class: 'badge' }, stage),
+              isFocus ? E('span', { class: 'spec-chip highlight focus-stage-badge' }, '📍 지금 집중') : null,
+              E('span', { class: 'small muted stage-progress-count' }, `${stageDone}/${items.length}`)),
+            E('h3', {}, subtitle)),
+          visible.length ? E('ul', { class: 'checklist-items' }, visible.map(({ id, label, custom }) => {
+            const input = E('input', { type: 'checkbox', id: `chk-${id}` });
+            input.checked = checkedSet.has(id);
+            input.addEventListener('change', () => toggleItem(id));
+            const note = prefs.checklistNotes?.[id] || '';
+            return E('li', { class: input.checked ? 'done' : '' },
+              E('div', { class: 'checklist-row-main' },
+                E('label', { for: input.id, class: 'checklist-label' }, input, E('span', {}, label)),
+                E('div', { class: 'checklist-item-actions' },
+                  button(note ? '메모 수정' : '메모', () => openChecklistNoteModal(ctx, id, label), 'text-button small checklist-note-btn'),
+                  custom ? button('수정', () => openCustomChecklistEditor(ctx, { id, stage, title: label }), 'text-button small checklist-note-btn') : null,
+                  custom ? button('삭제', () => deleteCustom(id, label), 'text-button small') : null)),
+              note ? E('p', { class: 'checklist-item-note small' }, `📝 ${note}`) : null);
+          })) : E('p', { class: 'small muted' }, '이 단계의 남은 할 일이 없습니다. 🎉'));
+        if (isFocus || checklistExpandAll || checklistIncompleteOnly) details.open = true;
+        return details;
+      }))));
+
   return E('section', { class: 'home-checklist', 'aria-labelledby': 'home-checklist-title' },
     E('div', { class: 'section-heading' },
       E('div', {},
         E('p', { class: 'eyebrow' }, 'WEDDING ROADMAP · PRIVATE'),
-        E('h2', { id: 'home-checklist-title' }, 'D-Day 연동 결혼 준비 시기별 체크리스트'),
-        E('p', {}, '체크한 내역과 직접 추가한 할 일·메모는 이 기기의 개인 설정에만 저장됩니다.')),
+        E('h2', { id: 'home-checklist-title' }, '✅ 지금 할 일 · 결혼 준비 체크리스트')),
       E('div', { class: 'checklist-head-actions' },
         E('div', { class: 'checklist-summary-pill' },
           E('strong', {}, `진행률 ${pct}%`),
-          E('span', { class: 'small muted' }, ` (${doneCount}/${allItems.length} 완료)`)),
-        button('+ 우리만의 할 일 추가', () => openCustomChecklistEditor(ctx), 'button quiet'))),
+          E('span', { class: 'small muted' }, ` (${doneCount}/${allItems.length})`)),
+        button('+ 할 일 추가', () => openCustomChecklistEditor(ctx), 'button quiet'))),
     E('div', { class: 'checklist-progress-track', 'aria-hidden': 'true' },
       E('span', { class: 'checklist-progress-fill', style: `width:${pct}%` })),
-    E('div', { class: 'checklist-controls' },
-      E('label', { class: 'check-label', for: filterCheck.id }, filterCheck, '남은 할 일만 보기'),
-      button(checklistExpandAll ? '현재 시기만 펼치기' : '전체 4단계 펼치기', () => {
-        checklistExpandAll = !checklistExpandAll;
-        ctx.render();
-      }, 'button quiet small-copy-btn')),
-    E('div', { class: 'checklist-grid' }, stages.map(([stage, subtitle, items]) => {
-      const visible = checklistIncompleteOnly ? items.filter(it => !checkedSet.has(it.id)) : items;
-      const stageDone = items.filter(it => checkedSet.has(it.id)).length;
-      const isFocus = stage === focusStage;
-      const details = E('details', { class: 'checklist-stage-card checklist-stage-details' + (isFocus ? ' is-focus-stage' : '') },
-        E('summary', { class: 'stage-head' },
-          E('div', { class: 'stage-head-main' },
-            E('span', { class: 'badge' }, stage),
-            isFocus ? E('span', { class: 'spec-chip highlight focus-stage-badge' }, '📍 지금 집중할 시기') : null,
-            E('span', { class: 'small muted stage-progress-count' }, `${stageDone}/${items.length}`)),
-          E('h3', {}, subtitle)),
-        visible.length ? E('ul', { class: 'checklist-items' }, visible.map(({ id, label, custom }) => {
-          const input = E('input', { type: 'checkbox', id: `chk-${id}` });
-          input.checked = checkedSet.has(id);
-          input.addEventListener('change', () => toggleItem(id));
-          const note = prefs.checklistNotes?.[id] || '';
-          return E('li', { class: input.checked ? 'done' : '' },
-            E('div', { class: 'checklist-row-main' },
-              E('label', { for: input.id, class: 'checklist-label' }, input, E('span', {}, label)),
-              E('div', { class: 'checklist-item-actions' },
-                button(note ? '메모 수정' : '메모', () => openChecklistNoteModal(ctx, id, label), 'text-button small checklist-note-btn'),
-                custom ? button('수정', () => openCustomChecklistEditor(ctx, { id, stage, title: label }), 'text-button small checklist-note-btn') : null,
-                custom ? button('삭제', () => deleteCustom(id, label), 'text-button small') : null)),
-            note ? E('p', { class: 'checklist-item-note small' }, `📝 ${note}`) : null);
-        })) : E('p', { class: 'small muted' }, '이 단계의 남은 할 일이 없습니다. 🎉'));
-      if (isFocus || checklistExpandAll || checklistIncompleteOnly) details.open = true;
-      return details;
-    })));
+    nextThree.length
+      ? E('ul', { class: 'home-checklist-preview', 'aria-label': '다음 할 일 상위 3건' }, nextThree.map(({ id, label }) => {
+        const box = E('input', { type: 'checkbox', id: `chk-preview-${id}` });
+        box.checked = false;
+        box.addEventListener('change', () => toggleItem(id));
+        return E('li', {}, E('label', { for: box.id, class: 'checklist-label' }, box, E('span', {}, label)));
+      }))
+      : E('p', { class: 'small muted' }, '모든 결혼 준비 체크리스트를 완료했습니다. 🎉'),
+    fullDrawer);
 }
 
 export function renderPlannerHome(ctx, { menus = [], menuIcons = {} } = {}) {
   const content = ctx.getContent();
+  const prefs = ctx.getPrefs();
   const info = content.invitation;
   const names = [info.partner1, info.partner2].filter(Boolean).join(' & ');
   const roleNames = [formatPartner(info.partner1, '신랑'), formatPartner(info.partner2, '신부')].filter(Boolean).join(' · ');
@@ -628,6 +647,22 @@ export function renderPlannerHome(ctx, { menus = [], menuIcons = {} } = {}) {
   const datePillText = info.date ? `${formatDate(info.date)}${info.time ? ` · ${info.time}` : ''}` : (roleNames || 'OUR WEDDING DIARY');
   const venueBase = info.venue ? info.venue.replace(/\s+\d+층$/, '').trim() : '';
   const venueFloor = info.venue?.match(/(\d+층)$/)?.[1] ? `${info.venue.match(/(\d+층)$/)[1]} 예식홀` : '';
+  const shootSched = ctx.getStudiosState().activeLachma?.deepGuide?.schedule;
+  const cebuCount = (content.honeymoon || []).filter(isConfirmedHoneymoonTrip).length;
+  const selectedTrip = (content.honeymoon || []).find(t => t.id === prefs.tripSelected);
+  const milestoneStrip = E('div', { class: 'hero-milestones-strip', 'aria-label': '결혼 준비 3대 핵심 일정' },
+    E('a', { class: 'hero-milestone-pill is-studio', href: '#/studios' },
+      E('span', { class: 'small muted' }, `1 · ${shootSched?.date ? shootSched.date.slice(5).replace('-', '/') : '02/03'}`),
+      E('strong', {}, '📸 라크마 촬영'),
+      E('span', { class: 'small muted' }, weddingDday(shootSched?.date || '2027-02-03') || '12:00')),
+    E('a', { class: 'hero-milestone-pill is-ceremony', href: '#/ceremony' },
+      E('span', { class: 'small muted' }, `2 · ${info.date ? info.date.slice(5).replace('-', '/') : '06/05'}`),
+      E('strong', {}, '💍 순천아모르 본식'),
+      E('span', { class: 'small muted' }, [info.time, dday].filter(Boolean).join(' · '))),
+    E('a', { class: 'hero-milestone-pill is-honeymoon', href: '#/honeymoon' },
+      E('span', { class: 'small muted' }, '3 · 06/06~11'),
+      E('strong', {}, selectedTrip ? `✈️ ${selectedTrip.title}` : '✈️ 세부·보홀 4박6일'),
+      E('span', { class: 'small muted' }, selectedTrip ? '확정' : `${cebuCount}패키지·보홀직항`)));
   const hero = E('section', { class: 'hero is-planner-compact' },
     E('div', { class: 'hero-copy' },
       E('div', { class: 'hero-badges' },
@@ -638,28 +673,27 @@ export function renderPlannerHome(ctx, { menus = [], menuIcons = {} } = {}) {
     E('div', { class: 'hero-actions is-planner-actions' },
       linkButton(info.date ? '모바일 청첩장 보기' : '예식 정보 채우기', '#/invitation'),
       linkButton('본식 식순 · 하객', '#/ceremony', true),
-      linkButton('통합 예산 · 일정', '#/tips/budget', true)));
+      linkButton('통합 예산 · 일정', '#/tips/budget', true)),
+    milestoneStrip);
   const statuses = homeMenuStatuses(ctx);
   return [
     hero,
     renderHomeSectionNav(ctx),
     renderPhaseFocusCard(ctx),
-    renderJourneyRibbon(ctx, info, dday),
     renderHomeDashboard(ctx),
     renderHomeMasterTimeline(ctx),
-    E('section', {},
-      E('div', { class: 'section-heading' },
-        E('div', {},
-          E('h2', { id: 'home-menu-title' }, '전체 메뉴 빠른 이동'),
-          E('p', {}, '필요한 준비 탭으로 한 번에 이동하세요.'))),
-      E('div', { class: 'menu-grid is-planner-compact' }, menus.map(([route, title, description]) =>
-        E('a', { class: 'menu-card is-compact', href: `#/${route}` },
-          E('div', { class: 'menu-compact-top' },
-            E('span', { class: 'menu-compact-icon', 'aria-hidden': 'true' }, menuIcons[route] || '•'),
-            E('h3', {}, title),
-            E('span', { class: 'menu-compact-arrow', 'aria-hidden': 'true' }, '↗')),
-          E('span', { class: 'small muted menu-compact-status' }, statuses[route] || description))))),
-    renderHomeChecklist(ctx)
+    renderHomeChecklist(ctx),
+    E('section', { class: 'home-menu-section', 'aria-labelledby': 'home-menu-title' },
+      E('details', { id: 'home-menu-drawer', class: 'disclosure home-fold-drawer' },
+        E('summary', { id: 'home-menu-title' }, `🗂️ 전체 ${menus.length}개 메뉴 빠른 이동 펼쳐 보기`),
+        E('div', { class: 'home-fold-body' },
+          E('div', { class: 'menu-grid is-planner-compact' }, menus.map(([route, title, description]) =>
+            E('a', { class: 'menu-card is-compact', href: `#/${route}` },
+              E('div', { class: 'menu-compact-top' },
+                E('span', { class: 'menu-compact-icon', 'aria-hidden': 'true' }, menuIcons[route] || '•'),
+                E('h3', {}, title),
+                E('span', { class: 'menu-compact-arrow', 'aria-hidden': 'true' }, '↗')),
+              E('span', { class: 'small muted menu-compact-status' }, statuses[route] || description)))))))
   ];
 }
 

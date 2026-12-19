@@ -1,7 +1,7 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-98';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-98';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-98';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-98';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-99';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-99';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-99';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-99';
 
 import {
   ATTIRE_VERIFIED_ON,
@@ -11,7 +11,7 @@ import {
   ATTIRE_TOUR_ROUTES,
   ATTIRE_PAGE_SIZE,
   ATTIRE_AREA_CLUSTERS
-} from './attire-data.js?v=wedding-features-98';
+} from './attire-data.js?v=wedding-features-99';
 
 export {
   ATTIRE_VERIFIED_ON,
@@ -834,6 +834,17 @@ export function renderAttire(ctx) {
     const cityDisplay = shop.district === '남악신도시' ? '목포·남악' : shop.city;
     const phoneHref = shop.phone ? `tel:${shop.phone.replace(/[^0-9+]/g, '')}` : '';
 
+    const hasPersonalData = Boolean(quote || booking || memo);
+    const visibleServices = shop.services.slice(0, 2);
+    const extraServiceCount = Math.max(0, shop.services.length - visibleServices.length);
+    const detailsHint = quote
+      ? '실견적 기록됨'
+      : booking?.date
+        ? `피팅 ${booking.date}`
+        : memo
+          ? '상담 메모 있음'
+          : (shop.phone || '주소·영업·견적');
+
     return E('article', {
       class: 'attire-shop-card' + (isFav ? ' is-fav' : '') + (isCompared ? ' is-compared' : '') + (isHanbok ? ' is-hanbok' : ' is-suit'),
       'data-attire-id': shop.id,
@@ -842,11 +853,10 @@ export function renderAttire(ctx) {
       'data-attire-cat': shop.category
     },
       E('div', { class: 'attire-card-top' },
-        E('div', { class: 'attire-card-badges' },
+        E('div', { class: 'attire-card-badges attire-card-meta-line' },
           E('span', { class: `attire-city-pill is-${shop.city === '순천' ? 'sc' : 'mp'}` }, cityDisplay),
-          E('span', { class: `attire-cat-pill is-${shop.category}` }, isHanbok ? '👘 한복' : '🤵 양복·예복'),
-          E('span', { class: 'spec-chip' }, shop.district),
-          booking?.date ? E('span', { class: 'spec-chip direct attire-booked-chip' }, `📅 예약 ${booking.date}`) : null),
+          E('span', { class: 'attire-meta-sub' }, `${isHanbok ? '👘 한복' : '🤵 예복'} · ${shop.district}`),
+          booking?.date ? E('span', { class: 'spec-chip direct attire-booked-chip' }, `📅 ${booking.date}`) : null),
         E('div', { class: 'attire-card-top-actions' },
           E('button', {
             type: 'button',
@@ -866,30 +876,9 @@ export function renderAttire(ctx) {
       E('div', { class: 'attire-card-title-row' },
         E('h2', {}, shop.name),
         E('div', { class: 'attire-service-tags' },
-          shop.services.map(tag => E('span', { class: 'badge attire-service-badge' }, tag)))),
+          ...visibleServices.map(tag => E('span', { class: 'badge attire-service-badge' }, tag)),
+          extraServiceCount > 0 ? E('span', { class: 'badge attire-service-badge is-more' }, `+${extraServiceCount}`) : null)),
       E('p', { class: 'small attire-shop-summary' }, shop.summary),
-      shop.priceNote ? E('p', { class: 'small attire-price-callout' }, `💰 ${shop.priceNote}`) : null,
-      quote ? E('div', { class: 'attire-private-quote-box' },
-        E('strong', { class: 'small' }, `💳 내 실견적${quote.checkedOn ? ` (${quote.checkedOn})` : ''}`),
-        E('p', { class: 'small' }, formatQuoteLine(quote))) : null,
-      E('div', { class: 'attire-meta-block' },
-        E('div', { class: 'attire-meta-row' },
-          E('span', { class: 'attire-meta-label' }, '📍 주소'),
-          E('span', { class: 'attire-meta-val' }, shop.address),
-          button('복사', () => ctx.copyVenueAddress(shop.address, `${shop.name} 주소`), 'text-button attire-inline-copy')),
-        E('div', { class: 'attire-meta-row' },
-          E('span', { class: 'attire-meta-label' }, '📞 연락처'),
-          shop.phone
-            ? E('span', { class: 'attire-meta-val' },
-              E('a', { href: phoneHref, class: 'attire-phone-link' }, shop.phone),
-              shop.phoneNote ? E('span', { class: 'small muted' }, ` · ${shop.phoneNote}`) : null)
-            : E('span', { class: 'attire-meta-val small muted' }, shop.phoneNote || '전화번호 미확인 · 네이버 플레이스 확인')),
-        shop.hoursNote ? E('div', { class: 'attire-meta-row' },
-          E('span', { class: 'attire-meta-label' }, '⏰ 참고'),
-          E('span', { class: 'attire-meta-val small muted' }, shop.hoursNote)) : null),
-      memo ? E('div', { class: 'attire-memo-preview' },
-        E('strong', { class: 'small' }, '📝 내 상담 메모'),
-        E('p', { class: 'small' }, memo)) : null,
       (() => {
         const extraChannels = [
           ['🗺️ 카카오맵 ↗', null, { href: kakaoMapUrl(shop) }],
@@ -900,9 +889,6 @@ export function renderAttire(ctx) {
         return E('div', { class: 'attire-card-actions' },
           shop.phone ? E('a', { href: phoneHref, class: 'button small-copy-btn' }, '📞 전화') : null,
           externalLink('🗺️ 네이버 지도 ↗', naverMapUrl(shop), 'button quiet small-copy-btn'),
-          button(quote ? '💰 실견적 수정' : '💰 실견적', () => openAttireQuoteModal(ctx, shop), 'button quiet small-copy-btn'),
-          button(booking ? '📅 예약 수정' : '📅 피팅 예약', () => openAttireBookingModal(ctx, shop), 'button quiet small-copy-btn'),
-          button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn'),
           extraChannels.length >= 2
             ? actionOverflowMenu(extraChannels, {
               label: `⋯ 채널 (${extraChannels.length})`,
@@ -911,7 +897,40 @@ export function renderAttire(ctx) {
             })
             : externalLink('🗺️ 카카오맵 ↗', kakaoMapUrl(shop), 'button quiet small-copy-btn'));
       })(),
-      E('p', { class: 'small muted attire-source-line' }, `출처: ${shop.source}`));
+      E('details', { class: 'attire-card-details', open: hasPersonalData },
+        E('summary', {},
+          E('span', {}, '상세 · 주소 · 실견적 · 예약 · 메모'),
+          E('span', { class: 'small muted' }, detailsHint)),
+        E('div', { class: 'attire-details-body' },
+          extraServiceCount > 0 ? E('div', { class: 'attire-service-tags' },
+            shop.services.map(tag => E('span', { class: 'badge attire-service-badge' }, tag))) : null,
+          shop.priceNote ? E('p', { class: 'small attire-price-callout' }, `💰 ${shop.priceNote}`) : null,
+          quote ? E('div', { class: 'attire-private-quote-box' },
+            E('strong', { class: 'small' }, `💳 내 실견적${quote.checkedOn ? ` (${quote.checkedOn})` : ''}`),
+            E('p', { class: 'small' }, formatQuoteLine(quote))) : null,
+          E('div', { class: 'attire-meta-block' },
+            E('div', { class: 'attire-meta-row' },
+              E('span', { class: 'attire-meta-label' }, '📍 주소'),
+              E('span', { class: 'attire-meta-val' }, shop.address),
+              button('복사', () => ctx.copyVenueAddress(shop.address, `${shop.name} 주소`), 'text-button attire-inline-copy')),
+            E('div', { class: 'attire-meta-row' },
+              E('span', { class: 'attire-meta-label' }, '📞 연락처'),
+              shop.phone
+                ? E('span', { class: 'attire-meta-val' },
+                  E('a', { href: phoneHref, class: 'attire-phone-link' }, shop.phone),
+                  shop.phoneNote ? E('span', { class: 'small muted' }, ` · ${shop.phoneNote}`) : null)
+                : E('span', { class: 'attire-meta-val small muted' }, shop.phoneNote || '전화번호 미확인 · 네이버 플레이스 확인')),
+            shop.hoursNote ? E('div', { class: 'attire-meta-row' },
+              E('span', { class: 'attire-meta-label' }, '⏰ 참고'),
+              E('span', { class: 'attire-meta-val small muted' }, shop.hoursNote)) : null),
+          memo ? E('div', { class: 'attire-memo-preview' },
+            E('strong', { class: 'small' }, '📝 내 상담 메모'),
+            E('p', { class: 'small' }, memo)) : null,
+          E('div', { class: 'attire-details-actions' },
+            button(quote ? '💰 실견적 수정' : '💰 실견적', () => openAttireQuoteModal(ctx, shop), 'button quiet small-copy-btn'),
+            button(booking ? '📅 예약 수정' : '📅 피팅 예약', () => openAttireBookingModal(ctx, shop), 'button quiet small-copy-btn'),
+            button(memo ? '📝 메모 수정' : '📝 상담 메모', () => openShopMemoModal(ctx, shop), 'button quiet small-copy-btn')),
+          E('p', { class: 'small muted attire-source-line' }, `출처: ${shop.source}`))));
   };
 
   const renderTable = shops => {

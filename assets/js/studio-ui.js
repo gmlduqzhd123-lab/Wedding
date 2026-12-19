@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-98';
-import { weddingDday } from './content.js?v=wedding-features-98';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-98';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-98';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
+import { weddingDday } from './content.js?v=wedding-features-99';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-99';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-99';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -622,13 +622,8 @@ function renderLachmaDeepGuide(ctx, studio, compact = false, mode = 'briefing') 
         E('span', { class: 'spec-chip highlight' }, `🗓️ 촬영 확정: ${sched.label || '2027년 2월 3일 수요일 12:00 (낮 12시)'}`),
         dday ? E('span', { class: 'spec-chip direct' }, `⏳ 촬영일 ${dday}`) : null,
         info.hours ? E('span', { class: 'spec-chip' }, `🕒 ${info.hours}`) : null),
-      deadlines ? E('div', { class: 'lachma-deadline-chips' },
-        E('span', { class: 'spec-chip' }, `🌙 야간촬영 신청 마감(7일 전): ${deadlines.nightDeadline}`),
-        E('span', { class: 'spec-chip' }, `📅 월·화 정기휴무 전 최종 문의 권장: ${deadlines.preHolidayDate} (일)`),
-        E('span', { class: 'spec-chip highlight' }, `⚖️ 위약금 기준: ${deadlines.penaltyLabel}`)) : null,
-      sched.milestoneNote ? E('p', { class: 'small lachma-milestone-note' }, `💡 ${sched.milestoneNote}`) : null,
+      deadlines ? E('p', { class: 'small muted lachma-milestone-note' }, `🌙 야간촬영 마감 ${deadlines.nightDeadline} · 📅 휴무 전 문의 ${deadlines.preHolidayDate}(일) · ⚖️ ${deadlines.penaltyLabel}`) : null,
       officialLinks.length ? E('div', { class: 'lachma-official-links' }, ...officialLinks) : null),
-    g.overview ? E('p', { class: 'record-body lachma-overview' }, g.overview) : null,
     visitLocations.length ? E('div', { class: 'lachma-section' },
       E('h3', { class: 'lachma-subtitle' }, '🗺️ 당일 방문 동선 · 위치 · 주차 안내 (루나메이크업 → 라크마 스튜디오)'),
       g.locationWarning ? E('div', { class: 'lachma-location-warning', role: 'note' }, g.locationWarning) : null,
@@ -649,24 +644,26 @@ function renderLachmaDeepGuide(ctx, studio, compact = false, mode = 'briefing') 
             image(loc.mapImage, loc.mapImageAlt || `${loc.name} 위치 안내 약도`, { class: 'luna-map-thumb' }),
             E('span', { class: 'map-preview-caption' }, '🗺️ 루나메이크업 위치 약도 크게 보기')) : null);
       }))) : null,
-    g.officialNotices?.items?.length ? E('div', { class: 'lachma-section' },
-      E('h3', { class: 'lachma-subtitle' }, '🚨 촬영 및 방문 필독사항 · 당일 현금 비용'),
-      g.officialNotices.cashBanner ? E('div', { class: 'lachma-cash-banner' }, g.officialNotices.cashBanner) : null,
-      E('ul', { class: 'lachma-notice-list' }, g.officialNotices.items.map(item => E('li', { class: 'small' + (/\[필독\]|★/.test(item) ? ' is-critical' : '') }, item)))) : null,
-    (g.timetable || []).length ? E('div', { class: 'lachma-section' },
-      E('h3', { class: 'lachma-subtitle' }, '⏰ 2월 3일 (수) 12:00 촬영 당일 동선 타임테이블'),
-      E('ol', { class: 'timetable-list lachma-timetable' }, g.timetable.map(row => E('li', { class: 'timetable-row' + (row.time.includes('12:00') ? ' highlight' : '') },
-        E('strong', { class: 'timetable-time' }, row.time),
-        E('div', { class: 'timetable-detail' },
-          E('strong', {}, row.stage),
-          E('p', { class: 'small muted' }, row.detail)))))) : null,
-    (g.signatureScenes || []).length ? E('div', { class: 'lachma-section' },
-      E('h3', { class: 'lachma-subtitle' }, '✨ 라크마 시그니처 4대 촬영 콘셉트 & 빛 활용법'),
-      E('div', { class: 'lachma-scene-grid' }, g.signatureScenes.map(scene => E('article', { class: 'lachma-scene-card' },
-        E('strong', {}, scene.title),
-        E('p', { class: 'small' }, scene.desc))))) : null,
-    (g.penaltyPolicy || g.partnership) ? E('details', { class: 'disclosure lachma-policy-details' },
-      E('summary', {}, '📜 취소·변경 위약금 규정 · 촬영 확인서 · 바이가미 제휴 혜택 보기'),
+    (g.officialNotices?.items?.length || g.overview || sched.milestoneNote) ? E('details', { class: 'disclosure lachma-policy-details' },
+      E('summary', {}, `🚨 촬영·방문 필독사항 · 당일 현금 비용 · 스튜디오 안내 (${g.officialNotices?.items?.length || 0}건)`),
+      E('div', { class: 'lachma-policy-body' },
+        sched.milestoneNote ? E('p', { class: 'small lachma-milestone-note' }, `💡 ${sched.milestoneNote}`) : null,
+        g.overview ? E('p', { class: 'record-body lachma-overview' }, g.overview) : null,
+        g.officialNotices?.cashBanner ? E('div', { class: 'lachma-cash-banner' }, g.officialNotices.cashBanner) : null,
+        g.officialNotices?.items?.length ? E('ul', { class: 'lachma-notice-list' }, g.officialNotices.items.map(item => E('li', { class: 'small' + (/\[필독\]|★/.test(item) ? ' is-critical' : '') }, item))) : null)) : null,
+    ((g.timetable || []).length || (g.signatureScenes || []).length) ? E('details', { class: 'disclosure lachma-policy-details' },
+      E('summary', {}, `⏰ 2/3(수) 12:00 당일 타임테이블 (${(g.timetable || []).length}단계) & 시그니처 ${(g.signatureScenes || []).length}대 콘셉트`),
+      E('div', { class: 'lachma-policy-body' },
+        (g.timetable || []).length ? E('ol', { class: 'timetable-list lachma-timetable' }, g.timetable.map(row => E('li', { class: 'timetable-row' + (row.time.includes('12:00') ? ' highlight' : '') },
+          E('strong', { class: 'timetable-time' }, row.time),
+          E('div', { class: 'timetable-detail' },
+            E('strong', {}, row.stage),
+            E('p', { class: 'small muted' }, row.detail))))) : null,
+        (g.signatureScenes || []).length ? E('div', { class: 'lachma-scene-grid' }, g.signatureScenes.map(scene => E('article', { class: 'lachma-scene-card' },
+          E('strong', {}, scene.title),
+          E('p', { class: 'small' }, scene.desc)))) : null)) : null,
+    (g.penaltyPolicy || g.partnership || notesList.length) ? E('details', { class: 'disclosure lachma-policy-details' },
+      E('summary', {}, '📜 취소·변경 위약금 규정 · 촬영 확인서 · 바이가미 제휴 · 자료 출처'),
       E('div', { class: 'lachma-policy-body' },
         g.penaltyPolicy ? E('div', { class: 'lachma-penalty-block' },
           g.penaltyPolicy.intro ? E('p', { class: 'small muted' }, g.penaltyPolicy.intro) : null,
@@ -680,13 +677,13 @@ function renderLachmaDeepGuide(ctx, studio, compact = false, mode = 'briefing') 
         g.partnership ? E('div', { class: 'lachma-partnership-box' },
           E('strong', { class: 'small' }, `💍 ${g.partnership.title}`),
           E('p', { class: 'small' }, g.partnership.summary),
-          info.guideUrl ? externalLink('📄 공식 촬영 안내 페이지에서 확인서 제출하기 ↗', info.guideUrl, 'button quiet small-copy-btn') : null) : null)) : null,
-    notesList.length ? E('div', { class: 'lachma-collection-note' },
-      E('strong', { class: 'small' }, '📌 공식 촬영 안내 및 웨딩홀 제공 자료 출처 구분'),
-      ...notesList.map(note => E('p', { class: 'small muted' }, note))) : null);
+          info.guideUrl ? externalLink('📄 공식 촬영 안내 페이지에서 확인서 제출하기 ↗', info.guideUrl, 'button quiet small-copy-btn') : null) : null,
+        notesList.length ? E('div', { class: 'lachma-collection-note' },
+          E('strong', { class: 'small' }, '📌 공식 촬영 안내 및 웨딩홀 제공 자료 출처 구분'),
+          ...notesList.map(note => E('p', { class: 'small muted' }, note))) : null)) : null);
 }
 
-function studioSpecChips(ctx, studio, compact = false) {
+function studioSpecChips(ctx, studio, compact = false, { briefing = false } = {}) {
   const fee = studioFeeInfo(studio);
   const hasOfficialGuide = Boolean(studio.deepGuide?.officialNotices);
   const feeChip = hasOfficialGuide && fee.unknown
@@ -701,6 +698,12 @@ function studioSpecChips(ctx, studio, compact = false) {
     ? E('a', { class: 'spec-chip', href: dialHref, 'aria-label': `${studio.name} 대표번호 전화 걸기 (${phoneLabel.replace(/^📞\s*/, '')})` }, phoneLabel)
     : E('span', { class: 'spec-chip' }, phoneLabel);
   const hasNote = !ctx.isGuestMode() && Boolean(ctx.getPrefs().notes?.[studio.id]?.trim());
+  if (briefing) {
+    return E('div', { class: 'trip-spec-chips studio-spec-chips', 'aria-label': `${studio.name} 핵심 요약` },
+      studio.deepGuide?.schedule ? E('span', { class: 'spec-chip direct' }, `🗓️ ${studio.deepGuide.schedule.shortLabel || '2/3(수) 12:00 촬영 확정'}`) : null,
+      hasOfficialGuide ? E('span', { class: 'spec-chip highlight' }, '🙌 헬퍼비 25만 (당일 현금)') : feeChip,
+      phoneChip);
+  }
   return E('div', { class: 'trip-spec-chips studio-spec-chips', 'aria-label': `${studio.name} 핵심 요약` },
     studio.deepGuide?.schedule ? E('span', { class: 'spec-chip direct' }, `🗓️ ${studio.deepGuide.schedule.shortLabel || '2/3(수) 12:00 촬영 확정'}`) : null,
     feeChip,
@@ -726,6 +729,7 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
     return E('section', { class: 'selected-studio-card', 'aria-label': `${studio.name} 촬영 준비물 및 착장 시안` },
       studio.deepGuide ? renderLachmaDeepGuide(ctx, studio, false, 'prep') : null);
   }
+  const savedMemo = (ctx.getPrefs().notes?.[studio.id] || '').trim();
   const memo = E('textarea', { maxlength: '1000', 'aria-label': `${studio.name} 개인 메모`, placeholder: '마음에 든 장면이나 촬영 당일 꼭 챙길 내용을 남겨요.' });
   memo.value = ctx.getPrefs().notes?.[studio.id] || '';
   memo.addEventListener('input', () => {
@@ -748,7 +752,7 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
         studio.deepGuide ? button('📋 촬영 브리핑 복사', () => copyLachmaGuideSummary(ctx, studio), 'button quiet') : null,
         studio.deepGuide?.officialInfo?.guideUrl ? externalLink('📄 공식 안내 원문 ↗', studio.deepGuide.officialInfo.guideUrl, 'button quiet') : null,
         button('사진 크게 보기', () => ctx.openPhotos(studio.name, studio.images.map(v => v.src), 0), 'button quiet'))),
-    studioSpecChips(ctx, studio),
+    studioSpecChips(ctx, studio, false, { briefing: true }),
     E('div', { class: 'studio-photos' }, studio.images.map((im, index) => E('button', {
       type: 'button',
       class: 'photo-open studio-photo-frame',
@@ -756,8 +760,11 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
       onclick: () => ctx.openPhotos(studio.name, studio.images.map(value => value.src), index)
     }, image(im.src, `${studio.name} · ${im.file}`), E('span', { class: 'studio-photo-zoom', 'aria-hidden': 'true' }, '🔍 원본 보기')))),
     E('p', { class: 'small muted studio-sample-caption' }, '제공된 라크마 스튜디오 대표 샘플 사진입니다. 두 사람의 개인 포토 앨범과는 별도로 구분됩니다.'),
-    studioProsCons(studio),
-    !guestMode ? E('label', { class: 'field studio-memo-field' }, E('span', {}, '우리의 메모 ', E('span', { class: 'muted small' }, '· 이 기기에 저장')), memo) : null,
+    E('details', { class: 'disclosure lachma-policy-details', open: Boolean(savedMemo) },
+      E('summary', {}, `📝 스튜디오 장단점 · 우리 개인 메모${savedMemo ? ' (작성됨)' : ''}`),
+      E('div', { class: 'lachma-policy-body' },
+        studioProsCons(studio),
+        !guestMode ? E('label', { class: 'field studio-memo-field' }, E('span', {}, '우리의 메모 ', E('span', { class: 'muted small' }, '· 이 기기에 저장')), memo) : null)),
     studio.deepGuide ? renderLachmaDeepGuide(ctx, studio, false, 'briefing') : renderStudioOfficialLocation(ctx, studio));
 }
 

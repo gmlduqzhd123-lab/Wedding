@@ -1,7 +1,7 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-98';
-import { safeUrl, validDate } from './content.js?v=wedding-features-98';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-98';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-98';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-99';
+import { safeUrl, validDate } from './content.js?v=wedding-features-99';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-99';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-99';
 import {
   COST_LABELS,
   budgetSummary,
@@ -19,7 +19,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-98';
+} from './travel.js?v=wedding-features-99';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -27,13 +27,14 @@ import {
   setPackingRegionOverride,
   renderDestinationDeepGuideDisclosure,
   renderCebuGlanceBoard,
+  renderBoholDirectPanel,
   renderConfirmedCebuHub,
   openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-98';
+} from './travel-tools-ui.js?v=wedding-features-99';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -46,14 +47,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-98';
+} from './travel-filters.js?v=wedding-features-99';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-98';
+} from './youtube-ui.js?v=wedding-features-99';
 
 export {
   tripFlightBadge,
@@ -72,7 +73,7 @@ export {
 };
 
 const SUPPORTED_DEEP_GUIDES = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
-const VALID_WORKSPACE_TABS = ['guide', 'plans', 'tools'];
+const VALID_WORKSPACE_TABS = ['plans', 'bohol', 'guide', 'tools'];
 const VALID_TRIP_VIEWS = ['table', 'compact', 'detail'];
 
 let honeymoonWorkspaceTab = 'guide';
@@ -84,6 +85,18 @@ export function getHoneymoonWorkspaceTab() {
 
 export function setHoneymoonWorkspaceTab(tab = 'guide') {
   if (VALID_WORKSPACE_TABS.includes(tab)) honeymoonWorkspaceTab = tab;
+}
+
+function syncWorkspaceMode(ctx, mode, { renderNow = true } = {}) {
+  if (!VALID_WORKSPACE_TABS.includes(mode)) return;
+  honeymoonWorkspaceTab = mode;
+  if (typeof location !== 'undefined' && typeof history !== 'undefined' && ctx?.currentRoute?.() === 'honeymoon') {
+    const nextHash = `#/honeymoon/${mode}`;
+    if (location.hash !== nextHash) {
+      try { history.replaceState(null, '', location.pathname + location.search + nextHash); } catch {}
+    }
+  }
+  if (renderNow) ctx?.render?.();
 }
 
 export function getTripViewMode() {
@@ -103,12 +116,15 @@ function isActiveCebuTrip(item) {
 
 export async function openDestinationDeepGuide(ctx, regionKey = 'cebu', tabKey = '') {
   const targetKey = SUPPORTED_DEEP_GUIDES.includes(regionKey) ? regionKey : 'cebu';
+  const isBoholDirect = targetKey === 'cebu' && (tabKey === 'bohol-direct' || String(tabKey).startsWith('bohol-direct:'));
   if (targetKey !== 'cebu') {
-    honeymoonWorkspaceTab = 'plans';
+    syncWorkspaceMode(ctx, 'plans', { renderNow: false });
     archiveDestinationsExpanded = true;
     tripFilterState.archiveRegionFilter = targetKey;
+  } else if (isBoholDirect) {
+    syncWorkspaceMode(ctx, 'bohol', { renderNow: false });
   } else {
-    honeymoonWorkspaceTab = 'guide';
+    syncWorkspaceMode(ctx, 'guide', { renderNow: false });
   }
   return openCoreDestinationDeepGuide(ctx, targetKey, tabKey);
 }
@@ -130,7 +146,7 @@ export function ensureTripVisible(ctx, tripId) {
   if (!target) return false;
   let changed = false;
   if (honeymoonWorkspaceTab !== 'plans') {
-    honeymoonWorkspaceTab = 'plans';
+    syncWorkspaceMode(ctx, 'plans', { renderNow: false });
     changed = true;
   }
   if (!isActiveCebuTrip(target)) {
@@ -461,8 +477,7 @@ function renderCompareFloatingTray(ctx) {
     E('div', { class: 'compare-tray-actions' },
       button('비교표 보기 ↑', () => {
         if (honeymoonWorkspaceTab !== 'plans') {
-          honeymoonWorkspaceTab = 'plans';
-          ctx.render();
+          syncWorkspaceMode(ctx, 'plans');
         }
         const el = $('#trip-comparison-region');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -560,9 +575,8 @@ export function updateTripChoices(ctx) {
     glanceRegion.replaceChildren(renderCebuGlanceBoard(ctx, {
       selectedTrip,
       onSwitchMode: mode => {
-        setHoneymoonWorkspaceTab(mode);
         if (mode === 'tools') { setLocalCalcExpanded(true); setPackingExpanded(true); }
-        ctx.render();
+        syncWorkspaceMode(ctx, mode);
       },
       onOpenQuestions: () => openAgencyQuestionsModal(ctx, selectedTrip),
       onCompareTrips: (ids, msg) => applyCompareTrips(ctx, ids, msg)
@@ -1420,19 +1434,17 @@ export function renderHoneymoon(ctx) {
         : null));
 
   const switchWorkspaceMode = mode => {
-    setHoneymoonWorkspaceTab(mode);
     if (mode === 'tools') {
       setLocalCalcExpanded(true);
       setPackingExpanded(true);
     }
-    ctx.render();
+    syncWorkspaceMode(ctx, mode);
   };
 
   const openPackingDrawer = (regionKey = 'cebu') => {
     if (regionKey) setPackingRegionOverride(regionKey);
-    honeymoonWorkspaceTab = 'tools';
     setPackingExpanded(true);
-    ctx.render();
+    syncWorkspaceMode(ctx, 'tools');
     const det = $('.honeymoon-packing');
     if (det) {
       det.open = true;
@@ -1441,9 +1453,8 @@ export function renderHoneymoon(ctx) {
   };
 
   const scrollToLocalCalc = () => {
-    honeymoonWorkspaceTab = 'tools';
     setLocalCalcExpanded(true);
-    ctx.render();
+    syncWorkspaceMode(ctx, 'tools');
     const det = $('.honeymoon-local-calc');
     if (det) {
       det.open = true;
@@ -1452,10 +1463,16 @@ export function renderHoneymoon(ctx) {
   };
 
   const compareCount = (prefs.tripCompare || []).filter(id => content.honeymoon.some(t => t.id === id)).length;
+  const openBoholTab = (subTab = 'courses', variant = '') => {
+    syncWorkspaceMode(ctx, 'bohol', { renderNow: false });
+    const key = variant ? `bohol-direct:${subTab || 'courses'}:${variant}` : (subTab ? `bohol-direct:${subTab}` : 'bohol-direct');
+    openCoreDestinationDeepGuide(ctx, 'cebu', key);
+  };
   const workspaceTabs = [
-    ['guide', '🗺️ 동선 · 세부·보홀 백과'],
-    ['plans', `⚖️ 5대사 패키지 비교 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
-    ['tools', '💱 PHP 경비 · 🧳 짐 싸기']
+    ['plans', `⚖️ 5대사 패키지 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
+    ['bohol', '✈️ 보홀 직항(TAG)'],
+    ['guide', '🗺️ 세부·보홀 백과'],
+    ['tools', '🧳 경비·짐 싸기']
   ];
   const workspaceBar = enhanceTablistKeyboard(E('div', {
     class: 'honeymoon-mode-tabs',
@@ -1478,8 +1495,12 @@ export function renderHoneymoon(ctx) {
     renderConfirmedCebuHub(ctx, {
       onFocusTrip: focusTripFromTool,
       onOpenPacking: openPackingDrawer,
-      onToggleCompareTrip: (tripId, resortName) => toggleTripPrefAction(ctx, tripId, 'tripCompare', { toastLabel: resortName })
+      onToggleCompareTrip: (tripId, resortName) => toggleTripPrefAction(ctx, tripId, 'tripCompare', { toastLabel: resortName }),
+      onOpenBohol: openBoholTab
     }));
+
+  const boholPanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'bohol' },
+    renderBoholDirectPanel(ctx));
 
   const plansListNode = allActiveTrips.length
     ? (activeVisibleTrips.length
@@ -1511,9 +1532,11 @@ export function renderHoneymoon(ctx) {
 
   const activePanel = honeymoonWorkspaceTab === 'plans'
     ? plansPanel
-    : honeymoonWorkspaceTab === 'tools'
-      ? toolsPanel
-      : guidePanel;
+    : honeymoonWorkspaceTab === 'bohol'
+      ? boholPanel
+      : honeymoonWorkspaceTab === 'tools'
+        ? toolsPanel
+        : guidePanel;
 
   const pageHead = ctx.pageHeader('🇵🇭 세부 · 보홀 4박 6일 패키지 신혼여행', '2027.06.06(일) 출발 ~ 06.11(금) 도착 · 세부 2박 + 보홀 2박 패키지 5종 비교와 4박 6일 올인원 가이드.',
     E('div', { class: 'page-actions' },
