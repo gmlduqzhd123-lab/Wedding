@@ -1,4 +1,4 @@
-import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-97';
+import { MAX_IMPORT_BYTES, validDate } from './content.js?v=wedding-features-98';
 
 export const BUDGET_KEYS = ['venue', 'sdm', 'snap', 'rings', 'honeymoon', 'living'];
 export const CHECKLIST_STAGES = ['D-180 이전', 'D-120 ~ D-90', 'D-60 ~ D-30', 'D-14 ~ D-Day'];
@@ -54,6 +54,7 @@ export function validatePreferences(input) {
   }
   if (input.benefitChecks !== undefined) result.benefitChecks = ids(input.benefitChecks);
   if (input.cebuRoadmapChecks !== undefined) result.cebuRoadmapChecks = ids(input.cebuRoadmapChecks);
+  if (input.boholDirectChecks !== undefined) result.boholDirectChecks = ids(input.boholDirectChecks);
   if (input.attireFavorites !== undefined) result.attireFavorites = ids(input.attireFavorites);
   if (input.attireCompare !== undefined) {
     result.attireCompare = ids(input.attireCompare);
@@ -566,7 +567,7 @@ export function mergePreferences(currentInput, incomingInput) {
     tripCompare: mergeIdList(cur.tripCompare, inc.tripCompare, 3) || []
   };
 
-  for (const key of ['tipFavorites', 'attireFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks', 'cebuRoadmapChecks', 'attireChecks']) {
+  for (const key of ['tipFavorites', 'attireFavorites', 'checklist', 'packingList', 'shootChecklist', 'ceremonyChecks', 'prenatalChecks', 'benefitChecks', 'cebuRoadmapChecks', 'boholDirectChecks', 'attireChecks']) {
     const list = mergeIdList(cur[key], inc[key], 1000);
     if (list !== undefined) merged[key] = list;
   }
@@ -775,7 +776,7 @@ export function summarizePreferencesMerge(currentInput, mergedInput) {
     schedulesAdded: diffLen(cur.vendorSchedules, mer.vendorSchedules),
     homeItemsAdded: diffLen(cur.homeItems, mer.homeItems),
     dayOpsAdded: diffLen(cur.weddingDayRoles, mer.weddingDayRoles) + diffLen(cur.weddingDayEnvelopes, mer.weddingDayEnvelopes),
-    checksAdded: diffLen(cur.checklist, mer.checklist) + diffLen(cur.shootChecklist, mer.shootChecklist) + diffLen(cur.ceremonyChecks, mer.ceremonyChecks) + diffLen(cur.prenatalChecks, mer.prenatalChecks) + diffLen(cur.benefitChecks, mer.benefitChecks) + diffLen(cur.packingList, mer.packingList) + diffLen(cur.cebuRoadmapChecks, mer.cebuRoadmapChecks) + diffLen(cur.attireChecks, mer.attireChecks),
+    checksAdded: diffLen(cur.checklist, mer.checklist) + diffLen(cur.shootChecklist, mer.shootChecklist) + diffLen(cur.ceremonyChecks, mer.ceremonyChecks) + diffLen(cur.prenatalChecks, mer.prenatalChecks) + diffLen(cur.benefitChecks, mer.benefitChecks) + diffLen(cur.packingList, mer.packingList) + diffLen(cur.cebuRoadmapChecks, mer.cebuRoadmapChecks) + diffLen(cur.boholDirectChecks, mer.boholDirectChecks) + diffLen(cur.attireChecks, mer.attireChecks),
     customItemsAdded: diffLen(cur.customChecklist, mer.customChecklist) + diffLen(cur.customPackingList, mer.customPackingList) + diffLen(cur.shootBrief?.outfits, mer.shootBrief?.outfits),
     favoritesAdded: diffLen(cur.favorites, mer.favorites) + diffLen(cur.tripFavorites, mer.tripFavorites) + diffLen(cur.tipFavorites, mer.tipFavorites) + diffLen(cur.attireFavorites, mer.attireFavorites),
     notesUpdated: diffKeys(cur.notes, mer.notes) + diffKeys(cur.tripNotes, mer.tripNotes) + diffKeys(cur.tipNotes, mer.tipNotes) + diffKeys(cur.attireNotes, mer.attireNotes) + diffKeys(cur.checklistNotes, mer.checklistNotes)

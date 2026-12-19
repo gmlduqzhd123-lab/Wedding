@@ -981,10 +981,14 @@
 }
 
 /* Sticky Combined Search + 7-Tab Bar */
+.cebu-deep-body {
+  overflow-anchor: none;
+}
 .cebu-sticky-nav {
   position: sticky;
-  top: calc(var(--site-header-h) + 6px);
+  top: calc(var(--site-header-h) + 0px);
   scroll-margin-top: calc(var(--site-header-h) + 8px);
+  overflow-anchor: none;
   z-index: 20;
   display: grid;
   gap: 7px;
@@ -1052,6 +1056,10 @@
 .cebu-resort-filter-stack {
   display: grid;
   gap: 6px;
+  min-width: 0;
+}
+.cebu-resort-filter-stack > * {
+  min-width: 0;
 }
 .cebu-resort-row-name {
   font-weight: 700;
@@ -1535,7 +1543,7 @@
     flex: 0 0 180px;
   }
   .cebu-sticky-nav {
-    top: calc(var(--site-header-h) + 4px);
+    top: calc(var(--site-header-h) + 0px);
     padding: 8px;
     gap: 6px;
   }
@@ -1872,13 +1880,80 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   align-items: center;
   padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.72em;
+  font-size: max(10.5px, 0.72em);
   font-weight: 700;
   line-height: 1.35;
   background: var(--olive-soft);
   border: 1px solid var(--olive-line);
   color: var(--green-dark);
   white-space: nowrap;
+}
+.cebu-sticky-tab-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.cebu-sticky-tab-row .cebu-deep-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cebu-sticky-search-toggle {
+  display: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.cebu-itinerary-box.is-bohol-bridge {
+  display: grid;
+  gap: 8px;
+}
+.bohol-resort-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bohol-resort-toolbar .bohol-area-filters {
+  margin: 0;
+}
+.bohol-checklist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.bohol-checklist-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+.bohol-checklist-row + .bohol-checklist-row {
+  border-top: 1px dashed var(--border-card);
+}
+.bohol-checklist-row label {
+  flex: 1 1 auto;
+  cursor: pointer;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.bohol-checklist-row.is-checked label {
+  color: var(--muted);
+  text-decoration: line-through;
 }
 @media screen {
   html.is-dark-theme:not(.is-guest-mode) .cebu-kpi-subtag,
@@ -1887,22 +1962,80 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     border-color: #3f634b;
     color: #c7ecd2;
   }
+  html.is-dark-theme:not(.is-guest-mode) .cebu-sticky-search-toggle,
+  body.is-dark-theme:not(.is-guest-mode) .cebu-sticky-search-toggle {
+    background: #1d2721;
+    border-color: #34473b;
+    color: #ecf3ee;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-checklist-row label,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-checklist-row label {
+    color: #e9f1eb;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .bohol-checklist-row.is-checked label,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-checklist-row.is-checked label {
+    color: #93a79a;
+  }
 }
 @media (max-width: 680px) {
   .cebu-quick-bar,
   .cebu-route-hub-chips,
   .cebu-guide-search-chips,
-  .cebu-sticky-nav .cebu-deep-tabs {
+  .cebu-sticky-nav .cebu-deep-tabs,
+  .cebu-zone-filters,
+  .cebu-attr-filters,
+  .bohol-area-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
     scrollbar-width: none;
-    padding-right: 14px;
+    padding-right: 16px;
     -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
     mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  }
+  .cebu-zone-filters > *,
+  .cebu-attr-filters > *,
+  .bohol-area-filters > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .cebu-quick-bar::-webkit-scrollbar,
   .cebu-route-hub-chips::-webkit-scrollbar,
   .cebu-guide-search-chips::-webkit-scrollbar,
-  .cebu-sticky-nav .cebu-deep-tabs::-webkit-scrollbar {
+  .cebu-sticky-nav .cebu-deep-tabs::-webkit-scrollbar,
+  .cebu-zone-filters::-webkit-scrollbar,
+  .cebu-attr-filters::-webkit-scrollbar,
+  .bohol-area-filters::-webkit-scrollbar {
     display: none;
+  }
+  .cebu-resort-toolbar-right {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .cebu-resort-toolbar-right select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .cebu-resort-toolbar-right .density-toggle {
+    flex: 0 0 auto;
+  }
+  .cebu-table-wrap.is-sticky-first-col::before {
+    content: '← 좌우로 밀어 비교 →';
+    position: sticky;
+    left: 0;
+    display: block;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border-card);
+  }
+  .cebu-sticky-nav.is-stuck:not(.is-search-open) .cebu-guide-search-bar {
+    display: none;
+  }
+  .cebu-sticky-nav.is-stuck .cebu-sticky-search-toggle {
+    display: inline-flex;
   }
   .cebu-quick-bar > button {
     min-height: 36px;
@@ -2181,13 +2314,14 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   line-height: 1.38;
 }
 .bohol-checklist {
+  list-style: none;
   margin: 0;
-  padding: 12px 14px 12px 30px;
+  padding: 8px 12px;
   border-radius: 11px;
   border: 1px solid var(--border-card);
   background: var(--surface-card);
   display: grid;
-  gap: 6px;
+  gap: 0;
   line-height: 1.5;
 }
 .bohol-official-links {
@@ -2290,7 +2424,17 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
 @media (max-width: 680px) {
   .bohol-direct-hub {
     padding: 12px;
-    scroll-margin-top: calc(var(--site-header-h) + 116px);
+    scroll-margin-top: calc(var(--site-header-h) + 64px);
+  }
+  .bohol-resort-toolbar {
+    flex-wrap: nowrap;
+  }
+  .bohol-resort-toolbar .bohol-area-filters {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .bohol-resort-toolbar .density-toggle {
+    flex: 0 0 auto;
   }
   .bohol-sub-tabs {
     flex-wrap: nowrap;
@@ -2335,7 +2479,10 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .bohol-direct-actions,
   .bohol-area-filters,
   .bohol-pattern-jump,
-  .bohol-rhythm-links {
+  .bohol-rhythm-links,
+  .bohol-resort-toolbar,
+  .cebu-sticky-search-toggle,
+  .cebu-table-wrap.is-sticky-first-col::before {
     display: none !important;
   }
   .cebu-kpi-card,

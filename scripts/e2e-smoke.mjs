@@ -478,7 +478,7 @@ try {
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
   assert.equal(requestedUrls.some(u => u.includes('cebu-guide.js')), true, 'Emergency quick modal must lazy-load cebu-guide.js');
   await cdp.eval(`[...document.querySelectorAll('.cebu-quick-bar button')].find(b => b.textContent.includes('치트시트')).click()`);
-  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelector('#editor-body')?.innerText.includes('병 수 제한 폐지')`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelector('#editor-body')?.innerText.includes('병 수 제한 폐지') && document.querySelector('#editor-body')?.innerText.includes('나팔링') && document.querySelector('#editor-body')?.innerText.includes('900 PHP') && document.querySelectorAll('#editor-body tbody tr').length === 12`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
@@ -629,12 +629,25 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
   await cdp.eval(`document.querySelector('[data-bohol-area="all"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  await cdp.eval(`document.querySelector('[data-bohol-resort-view="cards"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-card').length === 10`);
+  await cdp.eval(`document.querySelector('[data-bohol-resort-view="table"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
   await cdp.eval(`document.querySelector('[data-bohol-tab="spots"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-spots-table tbody tr').length === 11`);
   await cdp.eval(`document.querySelector('[data-bohol-tab="safety"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-hospital-card').length === 3 && document.querySelectorAll('.bohol-checklist li').length === 8`);
+  await cdp.eval(`document.querySelector('[data-bohol-check="bohol-chk-1"]').click()`);
+  await cdp.waitFor(`() => JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholDirectChecks?.includes('bohol-chk-1')`);
+  await cdp.eval(`document.querySelector('[data-bohol-check="bohol-chk-1"]').click()`);
+  await cdp.waitFor(`() => !(JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholDirectChecks || []).includes('bohol-chk-1')`);
   await cdp.eval(`document.querySelector('[data-bohol-tab="courses"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-day-card').length === 6`);
+  // v98: Course C collapses duplicate 6-day box into slim bridge (and can expand on demand)
+  await cdp.eval(`document.querySelector('[data-cebu-course="bohol-direct"]').click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.cebu-itinerary-box.is-bohol-bridge')) && document.querySelectorAll('.cebu-day-row').length === 0`);
+  await cdp.eval(`document.querySelector('[data-cebu-course="bohol"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.cebu-day-row').length === 6`);
 
   // Tab 4: Dining (14 spots + Michelin filter -> 8 + food drawer)
   await cdp.eval(`document.querySelector('[data-cebu-tab="dining"]').click()`);
@@ -1437,6 +1450,27 @@ try {
   assert(trayOverlap.rmBtnH >= 28, `Mobile compare tray remove button must be >=28px tall, got: ${trayOverlap.rmBtnH}px`);
   await cdp.eval(`(() => { [...document.querySelectorAll('.compare-floating-tray button')].find(b => b.textContent.includes('비우기'))?.click(); })()`);
   await cdp.waitFor(`() => !document.querySelector('.compare-floating-tray')`);
+  // v98: Dark-mode #scroll-top-btn contrast & compact circle guard (while scrolled visible)
+  const scrollTopDark = await cdp.eval(`(() => {
+    const wasDark = document.documentElement.classList.contains('is-dark-theme');
+    document.documentElement.classList.add('is-theme-switching', 'is-dark-theme');
+    document.body.classList.add('is-dark-theme');
+    const btn = document.querySelector('#scroll-top-btn');
+    const cs = getComputedStyle(btn);
+    const fgStr = cs.color, bgStr = cs.backgroundColor;
+    const r = btn.getBoundingClientRect();
+    const parse = s => { const m = s.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/); return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] }; };
+    const fg = parse(fgStr), bg = parse(bgStr);
+    const effBg = { r: bg.r * bg.a + 18 * (1 - bg.a), g: bg.g * bg.a + 24 * (1 - bg.a), b: bg.b * bg.a + 20 * (1 - bg.a) };
+    const lum = c => [c.r, c.g, c.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const L1 = Math.max(lum(fg), lum(effBg)), L2 = Math.min(lum(fg), lum(effBg));
+    const ratio = (L1 + 0.05) / (L2 + 0.05);
+    if (!wasDark) { document.documentElement.classList.remove('is-dark-theme'); document.body.classList.remove('is-dark-theme'); }
+    document.documentElement.classList.remove('is-theme-switching');
+    return { ratio: Math.round(ratio * 100) / 100, w: Math.round(r.width), h: Math.round(r.height), bg: bgStr, fg: fgStr };
+  })()`);
+  assert(scrollTopDark.ratio >= 4.5, `Dark-mode #scroll-top-btn contrast must be >=4.5:1, got ${scrollTopDark.ratio}:1 (${scrollTopDark.fg} on ${scrollTopDark.bg})`);
+  assert(scrollTopDark.w <= 44 && scrollTopDark.h >= 36 && scrollTopDark.h <= 44, `#scroll-top-btn must be compact 40x40 circle, got ${scrollTopDark.w}x${scrollTopDark.h}`);
   // v95: Light-mode WCAG AA contrast guard across 6 key routes + Dark-mode dialog contrast guard
   await setViewport(1280, 800);
   const lightContrastBad = [];

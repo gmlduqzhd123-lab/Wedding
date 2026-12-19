@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-97';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-97';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-97';
+import { E, button } from './dom.js?v=wedding-features-98';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-98';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-98';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -13,7 +13,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-97';
+} from './travel.js?v=wedding-features-98';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -41,8 +41,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-97').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-97').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-98').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-98').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -70,18 +70,23 @@ export async function openCoreDestinationDeepGuide(ctx, regionKey = 'cebu', tabK
   deepOpenByRegion[targetKey] = true;
   deepAutoOpenSeen[targetKey] = true;
   const isBoholDirect = targetKey === 'cebu' && (tabKey === 'bohol-direct' || String(tabKey).startsWith('bohol-direct:'));
+  let loadedEntry = null;
   try {
-    const entry = await loadDeepGuideModule(targetKey);
+    loadedEntry = await loadDeepGuideModule(targetKey);
     if (isBoholDirect) {
       const subTab = String(tabKey).includes(':') ? String(tabKey).split(':')[1] : 'courses';
-      entry?.mod?.openBoholDirectGuide?.(subTab);
+      loadedEntry?.mod?.openBoholDirectGuide?.(subTab);
     } else if (targetKey === 'cebu' && tabKey) {
-      entry?.mod?.setCebuActiveTab?.(tabKey);
+      loadedEntry?.mod?.setCebuActiveTab?.(tabKey);
     }
   } catch {
     // Error UI will render inside the disclosure
   }
   ctx.render();
+  if (isBoholDirect && loadedEntry?.mod?.scrollToBoholDirectHub) {
+    loadedEntry.mod.scrollToBoholDirectHub('smooth');
+    return;
+  }
   const el = (isBoholDirect && document.getElementById('bohol-direct-hub'))
     || document.querySelector(`.dest-deep-guide[data-deep-guide="${targetKey}"]`);
   if (el) {

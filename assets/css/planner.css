@@ -344,8 +344,16 @@
   box-shadow: var(--card-shadow);
   overflow: hidden;
   padding: 22px 24px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--site-header-h, 72px) + 14px);
   min-width: 0;
+}
+#home-phase-focus,
+#home-dashboard-title,
+#home-timeline-title,
+#home-menu-title,
+#home-checklist-title,
+.attire-controls-bar {
+  scroll-margin-top: calc(var(--site-header-h, 72px) + 14px);
 }
 .travel-card h2 {
   font-family: var(--display);
@@ -4177,6 +4185,18 @@ body.is-dark-theme:not(.is-guest-mode) .ledger-crosscheck-strip {
   background: #1a221d;
   border-color: #2c3830;
 }
+html.is-dark-theme:not(.is-guest-mode) .scroll-top-btn,
+body.is-dark-theme:not(.is-guest-mode) .scroll-top-btn {
+  background: rgba(29, 39, 33, 0.95);
+  border-color: #466651;
+  color: #eef5f0;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+html.is-dark-theme:not(.is-guest-mode) .scroll-top-btn:hover,
+body.is-dark-theme:not(.is-guest-mode) .scroll-top-btn:hover {
+  background: #27372d;
+  border-color: #6b9a7b;
+}
 }
 
 body.has-compare-tray .scroll-top-btn {
@@ -5471,10 +5491,12 @@ body.has-compare-tray .scroll-top-btn {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
-    padding-bottom: 6px;
+    scrollbar-width: none;
+    padding: 0 16px 4px 0;
     -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
     mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
+  .amor-cue-grid::-webkit-scrollbar { display: none; }
   .amor-cue-card { flex: 0 0 min(76%, 280px); scroll-snap-align: start; }
 
   /* 결혼 꿀팁 카드: 썸네일 왼쪽 · 제목 오른쪽의 가로형 압축 카드 */
@@ -5889,6 +5911,17 @@ body.has-compare-tray .scroll-top-btn {
   .attire-search-input {
     flex: 1 1 100%;
     width: 100%;
+  }
+  .attire-phone-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 0;
+  }
+  a.spec-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
   }
 }
 @media screen {
@@ -6573,9 +6606,22 @@ body.has-compare-tray .toast {
 }
 @media (min-width: 721px) {
   .attire-controls-bar.is-sticky-toolbar {
+    top: var(--site-header-h, 72px);
+    overflow-anchor: none;
     padding: 10px 14px;
     gap: 7px;
     border-radius: 16px;
+  }
+  .attire-controls-bar.is-sticky-toolbar.is-stuck {
+    padding: 7px 12px;
+    border-radius: 0 0 14px 14px;
+    gap: 6px;
+  }
+  .attire-controls-bar.is-sticky-toolbar.is-stuck .attire-extra-filters:not(.is-mobile-open) {
+    display: none;
+  }
+  .attire-controls-bar.is-sticky-toolbar.is-stuck .attire-mobile-filter-toggle {
+    display: inline-flex;
   }
   .attire-controls-bar.is-sticky-toolbar .attire-controls-row,
   .attire-controls-bar.is-sticky-toolbar .attire-area-row {

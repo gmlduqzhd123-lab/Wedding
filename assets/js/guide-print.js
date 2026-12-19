@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-97';
+import { E } from './dom.js?v=wedding-features-98';
 
 const PRINT_SHEET_CLASSES = [
   'print-guest-sheet',
@@ -21,6 +21,7 @@ export function buildDestinationPrintSheetData(guide, itineraryKey = '') {
     essentials: Array.isArray(guide?.essentials) ? guide.essentials : [],
     emergencyContacts: Array.isArray(guide?.emergencyContacts) ? guide.emergencyContacts : [],
     bookingTimeline: Array.isArray(guide?.bookingTimeline) ? guide.bookingTimeline : [],
+    questionsHeading: guide?.questionsHeading || '전용 상담 필수 질문',
     questions: Array.isArray(guide?.questions) ? guide.questions : [],
     footerNote: guide?.footerNote || '※ 항공·리조트 요금 및 입국 규정은 예약 전 공식 사이트에서 최종 재확인하세요.'
   };
@@ -46,7 +47,7 @@ export function printDestinationDeepGuide(guide, itineraryKey = '') {
     E('ul', {}, data.essentials.map(item => E('li', {}, E('strong', {}, `${item.title}: `), item.body))),
     data.emergencyContacts.length ? E('h2', {}, '4. 현지 긴급 연락처 · 24시간 병원') : null,
     data.emergencyContacts.length ? E('ul', {}, data.emergencyContacts.map(c => E('li', {}, E('strong', {}, `${c.name}: `), `${c.phone}${c.detail ? ` — ${c.detail}` : ''}`))) : null,
-    E('h2', {}, `${data.emergencyContacts.length ? '5' : '4'}. 전용 상담 필수 질문 (${data.questions.length}가지)`),
+    E('h2', {}, `${data.emergencyContacts.length ? '5' : '4'}. ${data.questionsHeading} (${data.questions.length}가지)`),
     E('ol', {}, data.questions.map(q => E('li', {}, q))),
     E('p', { class: 'print-sheet-foot' }, data.footerNote));
 

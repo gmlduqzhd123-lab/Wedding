@@ -15,7 +15,7 @@ const ID_RECORD_ARRAY_PATHS=[
 const ID_SET_ARRAY_PATHS=[
   'favorites','tripFavorites','tipFavorites','attireFavorites',
   'checklist','packingList','shootChecklist',
-  'ceremonyChecks','prenatalChecks','benefitChecks','cebuRoadmapChecks','attireChecks'
+  'ceremonyChecks','prenatalChecks','benefitChecks','cebuRoadmapChecks','boholDirectChecks','attireChecks'
 ];
 export function mergeChanges(base,local,remote,{preferLocal=false}={}) {
   const conflicts=[];

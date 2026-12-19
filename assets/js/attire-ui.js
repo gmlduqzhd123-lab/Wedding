@@ -1,7 +1,7 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-97';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-97';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-97';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-97';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-98';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-98';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-98';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-98';
 
 import {
   ATTIRE_VERIFIED_ON,
@@ -11,7 +11,7 @@ import {
   ATTIRE_TOUR_ROUTES,
   ATTIRE_PAGE_SIZE,
   ATTIRE_AREA_CLUSTERS
-} from './attire-data.js?v=wedding-features-97';
+} from './attire-data.js?v=wedding-features-98';
 
 export {
   ATTIRE_VERIFIED_ON,
@@ -1209,6 +1209,28 @@ export function renderAttire(ctx) {
             hasFilter ? button('초기화', () => { resetAttireFilters(); ctx.render(); }, 'text-button') : null),
           statusLine)));
 
+    if (typeof window !== 'undefined' && !window.__attireStickyWatch) {
+      window.__attireStickyWatch = true;
+      let raf = 0;
+      const sync = () => {
+        raf = 0;
+        const bar = document.querySelector('.attire-controls-bar.is-sticky-toolbar');
+        if (!bar) return;
+        const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')) || 72;
+        bar.classList.toggle('is-stuck', window.innerWidth >= 721 && window.scrollY > 420 && bar.getBoundingClientRect().top <= hh + 12);
+      };
+      const sched = () => { if (!raf) raf = requestAnimationFrame(sync); };
+      window.addEventListener('scroll', sched, { passive: true });
+      window.addEventListener('resize', sched, { passive: true });
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        const bar = document.querySelector('.attire-controls-bar.is-sticky-toolbar');
+        if (!bar) return;
+        const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')) || 72;
+        bar.classList.toggle('is-stuck', window.innerWidth >= 721 && window.scrollY > 420 && bar.getBoundingClientRect().top <= hh + 12);
+      });
+    }
     drawResults();
 
     bodyPanel = E('section', { class: 'attire-directory-panel', 'aria-label': '목포·순천 한복 및 양복·예복 업체 목록' },
