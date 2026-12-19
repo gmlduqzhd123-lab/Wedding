@@ -1,10 +1,11 @@
-import { E, button } from './dom.js?v=wedding-features-100';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-100';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-100';
+import { E, button } from './dom.js?v=wedding-features-101';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-101';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-101';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
   REGION_PACKING_SUGGESTIONS,
+  BOHOL_DIRECT_PACKING_PRESET,
   HONEYMOON_AGENCY_QUESTIONS,
   CONFIRMED_HONEYMOON_REGION,
   isConfirmedHoneymoonTrip,
@@ -13,7 +14,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-100';
+} from './travel.js?v=wedding-features-101';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -42,7 +43,7 @@ function loadBoholDirectModule() {
   if (boholDirectMod) return Promise.resolve(boholDirectMod);
   if (!boholDirectPromise) {
     boholDirectError = '';
-    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-100')
+    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-101')
       .then(mod => {
         boholDirectMod = mod;
         return mod;
@@ -69,8 +70,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-100').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-100').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-101').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-101').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -702,28 +703,31 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null } = {}) {
   const regionPack = REGION_PACKING_SUGGESTIONS[targetRegionKey] || null;
   const existingTitles = new Set((prefs.customPackingList || []).map(c => c.title.trim()));
   const missingRegionItems = regionPack ? regionPack.items.filter(it => !existingTitles.has(it.title.trim())) : [];
+  const missingBoholItems = BOHOL_DIRECT_PACKING_PRESET.items.filter(it => !existingTitles.has(it.title.trim()));
 
-  const addRegionPackingPreset = () => {
-    if (!missingRegionItems.length) return;
+  const addPackingPresetList = (presetLabel, items) => {
+    if (!items.length) return;
     ctx.queuePreference(async () => {
       const curList = [...(ctx.getPrefs().customPackingList || [])];
       const existing = new Set(curList.map(c => c.title.trim()));
       const additions = [];
-      for (const item of missingRegionItems) {
+      for (const item of items) {
         if (existing.has(item.title.trim())) continue;
         if (curList.length + additions.length >= 80) break;
         additions.push({ id: 'cpack-' + crypto.randomUUID().slice(0, 8), category: item.category, title: item.title });
       }
-      if (!additions.length) { ctx.toast('이미 모든 지역 맞춤 준비물이 추가되어 있습니다.'); return true; }
+      if (!additions.length) { ctx.toast('이미 모든 맞춤 준비물이 추가되어 있습니다.'); return true; }
       const saved = await ctx.savePrefs({ ...ctx.getPrefs(), customPackingList: [...curList, ...additions] });
       if (saved) {
         packingExpanded = true;
         ctx.render();
-        ctx.toast(`${regionPack.label} ${additions.length}개를 체크리스트에 추가했습니다.`);
+        ctx.toast(`${presetLabel} ${additions.length}개를 체크리스트에 추가했습니다.`);
       }
       return saved;
     });
   };
+  const addRegionPackingPreset = () => addPackingPresetList(regionPack?.label || '지역 맞춤 준비물', missingRegionItems);
+  const addBoholPackingPreset = () => addPackingPresetList(BOHOL_DIRECT_PACKING_PRESET.label, missingBoholItems);
 
   const copyRemainingPacking = () => {
     const lines = [`[신혼여행 남은 준비물 · ${remainingCount}개 미챙김]`, ''];
@@ -755,6 +759,7 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null } = {}) {
     });
   };
 
+  const isDesktopPacking = typeof window === 'undefined' || window.innerWidth > 680;
   const details = E('details', { class: 'disclosure honeymoon-packing', 'data-view-key': 'honeymoon-packing', 'data-managed-open': 'true' },
     E('summary', {}, `🧳 신혼여행 출국·짐 싸기 체크리스트 (${doneCount}/${totalCount} 완료 · ${pct}%)`),
     E('div', { class: 'packing-body' },
@@ -775,14 +780,25 @@ export function renderHoneymoonPackingList(ctx, { selectedTrip = null } = {}) {
       regionPack && missingRegionItems.length > 0 ? E('div', { class: 'region-packing-banner', 'data-packing-region': targetRegionKey },
         E('span', { class: 'small' }, `${regionPack.label} ${missingRegionItems.length}건이 준비되어 있어요.${regionSourceNote}`),
         button(`+ ${regionPack.label.replace(/^\S+\s*/, '')} ${missingRegionItems.length}건 한 번에 추가`, addRegionPackingPreset, 'button quiet small-copy-btn')) : null,
+      missingBoholItems.length > 0 ? E('div', { class: 'region-packing-banner bohol-packing-banner', 'data-bohol-packing-banner': 'true' },
+        E('span', { class: 'small' }, `${BOHOL_DIRECT_PACKING_PRESET.label} ${missingBoholItems.length}건 (TAG 900 PHP · 산호친화 선크림 · 버진아일랜드 물·간식)`),
+        E('button', {
+          type: 'button',
+          class: 'button quiet small-copy-btn',
+          'data-bohol-packing-preset': 'true',
+          onclick: addBoholPackingPreset
+        }, `+ 보홀 직항 전용 ${missingBoholItems.length}건 추가`)) : null,
       E('div', { class: 'packing-filter-row' },
         E('label', { class: 'check-label', for: 'packing-pending-only' }, pendingBox, `미챙긴 항목만 보기 (${remainingCount}개 남음)`),
         remainingCount > 0
           ? button('📋 남은 짐 카톡 복사', copyRemainingPacking, 'button quiet small-copy-btn')
           : E('span', { class: 'badge' }, '🎉 모든 준비물 완료!')),
       displayCats.length
-        ? E('div', { class: 'checklist-grid' }, displayCats.map(([cat, items]) => E('article', { class: 'checklist-stage-card' },
-          E('div', { class: 'checklist-stage-head' },
+        ? E('div', { class: 'checklist-grid' }, displayCats.map(([cat, items], idx) => E('details', {
+          class: 'checklist-stage-card packing-stage-card',
+          open: isDesktopPacking || idx === 0 || packingPendingOnly
+        },
+          E('summary', { class: 'checklist-stage-head packing-stage-summary' },
             E('h3', {}, cat),
             E('span', { class: 'badge' }, packingPendingOnly ? `${items.length}개 남음` : `${items.filter(([id]) => checked.has(id)).length}/${items.length}`)),
           E('ul', { class: 'checklist-items' }, items.map(([id, label, isCustom]) => {

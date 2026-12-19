@@ -295,7 +295,7 @@ try {
   assert(!requestedUrls.some(u => u.includes('Paperlogy-6SemiBold.woff2') || u.includes('SUITE-Medium.woff2')), 'Guest mode must NOT download trimmed mobile font weights');
   assert(!requestedUrls.some(u => u.includes('SUITE-SemiBold.woff2')), 'Guest mode must NOT download SUITE-SemiBold.woff2 (planner-only @font-face since v88)');
   assert(!requestedUrls.some(u => u.includes('travel.css')), 'Guest mode must NOT load the lazy travel.css');
-  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('bohol-direct-data.js') || u.includes('bohol-direct-ui.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, bohol-direct-data/ui, travel-filters/youtube-ui, travel.js, guide-print.js, cebu-guide.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
+  assert(!requestedUrls.some(u => u.includes('attire-data.js') || u.includes('attire-ui.js') || u.includes('bohol-direct-data.js') || u.includes('bohol-direct-ui.js') || u.includes('cebu-guide-data.js') || u.includes('travel-filters.js') || u.includes('youtube-ui.js') || u.includes('charts.js') || u.includes('search-ui.js') || u.includes('planning.js') || u.includes('ledger.js') || u.includes('preferences.js') || u.includes('home-dashboard-ui.js') || u.includes('manager-ui.js') || u.includes('sync-code.js') || u.includes('couple-sync-ui.js') || u.includes('field-ops-ui.js') || u.includes('bgm.js') || u.includes('photo-viewer.js') || u.includes('story-album-ui.js') || u.includes('travel.js') || /\/content\.js(?:\?|$)/.test(u) || u.includes('invitation-card-export.js') || u.includes('invitation-tools-ui.js') || u.includes('guide-print.js') || u.includes('cebu-guide.js') || u.includes('dest-deep-guides.js') || u.includes('deep-guide-') || u.includes('studios.json')), 'Guest mode must NOT load planner JS, attire-data/ui, bohol-direct-data/ui, cebu-guide-data/ui, travel-filters/youtube-ui, travel.js, guide-print.js, dest-deep-guides.js, deep-guide chunks, full content.js, invitation-tools-ui.js, invitation-card-export.js, deferred bgm/photo/story JS, or studios.json on initial boot');
   if (IS_DIST) {
     const ogTitle = await cdp.eval(`document.querySelector('meta[property="og:title"]')?.getAttribute('content') || ''`);
     assert(ogTitle.includes('김희엽') && ogTitle.includes('유미혜'), `dist/index.html must inject couple names into og:title, got: ${ogTitle}`);
@@ -652,6 +652,13 @@ try {
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('.bohol-resort-note-preview')?.innerText.includes('풀억세스 2박 견적 확인') && JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholResortNotes?.['bd-henann-alona'] === '풀억세스 2박 견적 확인'`);
   await cdp.eval(`document.querySelector('[data-bohol-fav-filter]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  // v101: Favorite a 2nd Bohol resort -> open 2-resort side-by-side comparison modal & verify note column
+  await cdp.eval(`document.querySelector('[data-bohol-resort-fav="bd-bbc"]').click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.bohol-fav-summary-bar [data-bohol-fav-compare]')) && Boolean(document.querySelector('[data-bohol-fav-copy]'))`);
+  await cdp.eval(`document.querySelector('[data-bohol-fav-compare]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.bohol-compare-table [data-bohol-compare-col]').length === 2 && document.querySelector('.bohol-compare-table')?.innerText.includes('풀억세스 2박 견적 확인')`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
   await cdp.eval(`document.querySelector('[data-bohol-resort-view="cards"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-card').length === 10 && Boolean(document.querySelector('.bohol-resort-card.is-bohol-fav .bohol-resort-note-preview'))`);
   await cdp.eval(`document.querySelector('[data-bohol-resort-view="table"]').click()`);
@@ -717,9 +724,12 @@ try {
   await cdp.eval(`(() => { const fx = document.querySelector('#local-calc-fx'); fx.value = '24.5'; fx.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelector('.local-calc-summary')?.innerText.includes('입력 환율 환산')`);
   const packBeforePreset = await cdp.eval(`document.querySelectorAll('.honeymoon-packing .checklist-item').length`);
-  await cdp.eval(`document.querySelector('.region-packing-banner button').click()`);
+  await cdp.eval(`document.querySelector('.region-packing-banner[data-packing-region] button').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packBeforePreset + 12}`);
-  const packTotal = packBeforePreset + 12;
+  // v101: Add 6 Bohol Direct dedicated packing items too
+  await cdp.eval(`document.querySelector('[data-bohol-packing-preset]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packBeforePreset + 18}`);
+  const packTotal = packBeforePreset + 18;
   await cdp.eval(`document.querySelector('.honeymoon-packing .checklist-item input[type="checkbox"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item.done').length === 1`);
   await cdp.eval(`document.querySelector('#packing-pending-only').click()`);
@@ -728,7 +738,15 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.honeymoon-packing .checklist-item').length === ${packTotal}`);
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="guide"]')?.getAttribute('aria-selected') === 'true'`);
-  console.log('E2E PASS 3/8: v89 Slim Header, 4-KPI board, Flat Hub, 2-col clickable SVG map, 14 resorts, 6-day strips, 5-package matrix, 35-trip archive, PHP quick chips & 12-item packing OK');
+  console.log('E2E PASS 3/8: v89 Slim Header, 4-KPI board, Flat Hub, 2-col clickable SVG map, 14 resorts, 6-day strips, 5-package matrix, 35-trip archive, PHP quick chips & 12+6 packing OK');
+
+  // v101: #/tips/tips compact list / card view toggle
+  await cdp.eval(`location.hash = '#/tips/tips'`);
+  await cdp.waitFor(`() => document.querySelector('[data-tips-tab="tips"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('[data-tip-view="list"]'))`);
+  await cdp.eval(`document.querySelector('[data-tip-view="list"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#tips-results')?.classList.contains('is-list-view') && document.querySelectorAll('#tips-results .yt-thumb-banner').length === 0`);
+  await cdp.eval(`document.querySelector('[data-tip-view="cards"]').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#tips-results')?.classList.contains('is-list-view') && document.querySelectorAll('#tips-results .yt-thumb-banner').length >= 1`);
 
   // 4. Budget SVG donut chart + CSV/summary export + Vendor schedule filters & bulk .ics
   await cdp.eval(`location.hash = '#/tips/budget'`);

@@ -694,3 +694,34 @@ export function buildBoholDirectCheatSheetText() {
     BOHOL_DIRECT_META.disclaimer
   ].join('\n');
 }
+
+export const BOHOL_DIRECT_PACKING_ITEMS = [
+  { category: '📄 필수 서류·결제', title: 'TAG 출국 공항세 900 PHP/인 현금 예비 + e-ticket 포함 여부 확인 (확인 데스크 스탬프 필수)' },
+  { category: '📄 필수 서류·결제', title: '보홀 팡라오 소액 페소 현금 (나팔링 300·히낙다난 50/125·초콜릿힐 150·툭툭 총액용)' },
+  { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-safe) 선크림 (2026 버진아일랜드 재개장 검사 필수 · 일반 선크림 제한)' },
+  { category: '🏖️ 의류·해변 용품', title: '버진아일랜드 모래톱용 식수·간식·다회용 텀블러 (모래톱 상점 금지 · 플라스틱 최소화)' },
+  { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜·호핑 대비 방수팩·아쿠아슈즈·속건 비치타월·얇은 우비' },
+  { category: '💊 상비약·세면·기타', title: '보홀 탁빌라란 24시 병원 3곳 연락처 저장 & 영문 여행자보험 증서 (새벽 픽업 바우처 포함)' }
+];
+
+export function buildBoholFavoriteResortsText(favIds = [], noteMap = {}) {
+  const idSet = new Set(Array.isArray(favIds) ? favIds : []);
+  const list = BOHOL_DIRECT_RESORTS.filter(r => idSet.has(r.id));
+  if (!list.length) return '';
+  return [
+    `[🏨 보홀 직항(TAG) 관심 리조트 후보 ${list.length}곳 (${BOHOL_DIRECT_META.windowLabel})]`,
+    ...list.map((r, idx) => {
+      const note = String(noteMap?.[r.id] || '').trim();
+      return [
+        `${idx + 1}. ${r.name} — ${r.areaLabel} (${r.fromTag}) · ${r.tier}`,
+        `   • 특징: ${r.highlight}`,
+        `   • 객실·추천: ${r.roomTip} (${r.bestFor})`,
+        note ? `   • 내 메모: ${note}` : '',
+        `   • 공식: ${r.url}`
+      ].filter(Boolean).join('\n');
+    }),
+    '',
+    BOHOL_DIRECT_META.disclaimer
+  ].join('\n');
+}
+

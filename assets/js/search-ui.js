@@ -1,7 +1,8 @@
-import { E, button } from './dom.js?v=wedding-features-100';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-100';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-100';
-import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-100';
+import { E, button } from './dom.js?v=wedding-features-101';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-101';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-101';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-101';
+import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-101';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -100,6 +101,30 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         ].filter(Boolean).join(' · '),
         route: 'honeymoon',
         focusTripId: trip.id
+      });
+    }
+  }
+
+  // Bohol Direct (TAG) 10 Panglao resorts + favorites & private notes
+  const boholFavSet = new Set(prefs?.boholResortFavorites || []);
+  for (const resort of BOHOL_DIRECT_RESORTS) {
+    const isFav = boholFavSet.has(resort.id);
+    const memo = prefs?.boholResortNotes?.[resort.id] || '';
+    const hay = `보홀 직항 팡라오 리조트 ${resort.name} ${resort.areaLabel} ${resort.fromTag} ${resort.tier} ${resort.highlight} ${resort.roomTip} ${resort.bestFor} ${isFav ? '관심 리조트 즐겨찾기' : ''} ${memo}`;
+    if (matches(hay)) {
+      push({
+        id: `bohol-resort-${resort.id}`,
+        category: isFav ? '보홀 직항 · ♥ 관심 리조트' : `보홀 직항 · ${resort.areaLabel}`,
+        icon: isFav ? '♥' : '🏨',
+        title: resort.name,
+        subtitle: [
+          `${resort.areaLabel} (${resort.fromTag})`,
+          resort.tier,
+          memo ? `📝 ${memo}` : resort.bestFor
+        ].filter(Boolean).join(' · '),
+        route: 'honeymoon',
+        subTab: 'bohol',
+        action: 'cebu-tab:bohol-direct:resorts'
       });
     }
   }
@@ -370,6 +395,7 @@ export function openGlobalSearchModal(ctx) {
       ['라크마', '📸 라크마 동선·헬퍼비'],
       ['한복', '👘 목포·순천 한복·예복'],
       ['세부', '🇵🇭 세부·보홀 4박6일'],
+      ['보홀 직항', '✈️ 보홀 직항·리조트'],
       ['예산', '📊 통합 예산'],
       ['하객', '👥 하객·RSVP'],
       ['축의대', '⚡ 축의대 빠른 입력'],
@@ -431,7 +457,7 @@ export function openGlobalSearchModal(ctx) {
     const tipCount = (contentData?.tips || []).length || 50;
     countEl.textContent = input.value.trim()
       ? `검색 결과 ${currentItems.length}건 (↑↓ 이동 · Enter로 바로 가기)`
-      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·목포/순천 한복·예복 ${ATTIRE_SHOPS.length}곳·세부·보홀 ${cebuCount}개 패키지·${tipCount}개 꿀팁까지 검색됩니다)`;
+      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·목포/순천 한복·예복 ${ATTIRE_SHOPS.length}곳·세부·보홀 ${cebuCount}개 패키지·보홀 리조트 ${BOHOL_DIRECT_RESORTS.length}곳·${tipCount}개 꿀팁까지 검색됩니다)`;
     if (!currentItems.length) {
       listWrap.replaceChildren(E('p', { class: 'small muted global-search-empty' }, '일치하는 메뉴나 기록이 없습니다. 다른 키워드로 검색해 보세요.'));
       return;

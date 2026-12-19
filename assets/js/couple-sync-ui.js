@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-100';
-import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-100';
-import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-100';
+import { E, button } from './dom.js?v=wedding-features-101';
+import { validatePreferences, mergePreferences, summarizePreferencesMerge } from './preferences.js?v=wedding-features-101';
+import { encodeSyncCode, decodeSyncCode, summarizePreferenceCounts } from './sync-code.js?v=wedding-features-101';
 
 const ROLLBACK_KEY = 'wedding:v1:prefRollback';
 
@@ -168,13 +168,14 @@ export function openCoupleSyncModal(ctx) {
     counts.bgmCount ? `본식 BGM ${counts.bgmCount}곡` : '',
     counts.tripQuotes ? `여행 실견적 ${counts.tripQuotes}건` : '',
     counts.attireQuotes ? `한복·예복 실견적 ${counts.attireQuotes}건` : '',
+    counts.boholResortFavs ? `보홀 관심 리조트 ${counts.boholResortFavs}곳` : '',
     counts.checks ? `체크 ${counts.checks}건` : '',
     counts.notes ? `메모·기록 ${counts.notes}건` : '',
     counts.hasBudget ? '예산 입력됨' : ''
   ].filter(Boolean);
 
   const body = E('div', { class: 'couple-sync-modal' },
-    E('p', { class: 'form-note' }, '서버 없이 신랑·신부 두 기기의 개인 기록(하객·축의금·예산·혼수·체크리스트·촬영 시안·한복/예복 실견적·예약·본식 BGM·여행 실견적·상담 메모)을 카톡 복붙만으로 안전하게 합칩니다. 병합 직전 현재 기기 상태는 자동 롤백 스냅샷에 보관됩니다.'),
+    E('p', { class: 'form-note' }, '서버 없이 신랑·신부 두 기기의 개인 기록(하객·축의금·예산·혼수·체크리스트·촬영 시안·한복/예복 실견적·예약·본식 BGM·여행 실견적·보홀 관심 리조트/메모)을 카톡 복붙만으로 안전하게 합칩니다. 병합 직전 현재 기기 상태는 자동 롤백 스냅샷에 보관됩니다.'),
     E('section', { class: 'manager-section couple-sync-card' },
       E('h3', {}, '1. 내 기록 코드 복사해서 보내기'),
       E('div', { class: 'region-matrix-tags' },

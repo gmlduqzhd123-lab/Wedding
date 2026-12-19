@@ -487,6 +487,18 @@ export const REGION_PACKING_SUGGESTIONS = {
   }
 };
 
+export const BOHOL_DIRECT_PACKING_PRESET = {
+  label: '✈️ 보홀 직항(TAG) 전용 필수 준비물',
+  items: [
+    { category: '📄 필수 서류·결제', title: 'TAG 출국 공항세 900 PHP/인 현금 예비 + e-ticket 포함 여부 확인 (확인 데스크 스탬프 필수)' },
+    { category: '📄 필수 서류·결제', title: '보홀 팡라오 소액 페소 현금 (나팔링 300·히낙다난 50/125·초콜릿힐 150·툭툭 총액용)' },
+    { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-safe) 선크림 (2026 버진아일랜드 재개장 검사 필수 · 일반 선크림 제한)' },
+    { category: '🏖️ 의류·해변 용품', title: '버진아일랜드 모래톱용 식수·간식·다회용 텀블러 (모래톱 상점 금지 · 플라스틱 최소화)' },
+    { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜·호핑 대비 방수팩·아쿠아슈즈·속건 비치타월·얇은 우비' },
+    { category: '💊 상비약·세면·기타', title: '보홀 탁빌라란 24시 병원 3곳 연락처 저장 & 영문 여행자보험 증서 (새벽 픽업 바우처 포함)' }
+  ]
+};
+
 export const HONEYMOON_AGENCY_QUESTIONS = [
   '허니문 특전(스파·플로팅 조식·스냅·와인 등) 적용 조건과 청첩장 제출 기한이 어떻게 되나요?',
   '안내된 금액에 항공 유류할증료·공항세·현지 세금 및 가이드·기사 팁이 모두 포함인가요?',

@@ -16,8 +16,8 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-100';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-100';
+} from './ledger.js?v=wedding-features-101';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-101';
 
 export {
   guestListSummary,

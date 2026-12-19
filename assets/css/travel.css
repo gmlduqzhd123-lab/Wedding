@@ -2570,9 +2570,48 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
     min-height: 36px;
     padding: 6px 10px;
   }
+  .bohol-direct-head {
+    gap: 5px 8px;
+  }
+  .bohol-direct-head .bohol-direct-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bohol-direct-head .bohol-direct-actions > .button {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.78rem;
+    padding: 6px 8px;
+  }
+  .cebu-itinerary-head.cebu-section-bar {
+    gap: 4px 8px;
+    margin-top: 2px;
+  }
 }
 
-/* v100: Bohol Direct Panglao 10 Resorts Favorites & Personal Notes */
+/* v100~v101: Bohol Direct Panglao 10 Resorts Favorites, Personal Notes, Share & 3-Resort Compare */
+.bohol-fav-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--rose-line);
+  background: var(--rose-soft);
+  color: var(--ink);
+}
+.bohol-compare-modal {
+  display: grid;
+  gap: 12px;
+}
+.bohol-compare-table th:first-child {
+  width: 120px;
+  white-space: nowrap;
+}
 .bohol-resort-table-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2614,6 +2653,8 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   border-color: var(--rose-line);
 }
 @media screen {
+  html.is-dark-theme:not(.is-guest-mode) .bohol-fav-summary-bar,
+  body.is-dark-theme:not(.is-guest-mode) .bohol-fav-summary-bar,
   html.is-dark-theme:not(.is-guest-mode) .bohol-resort-fav-btn.is-active,
   body.is-dark-theme:not(.is-guest-mode) .bohol-resort-fav-btn.is-active,
   html.is-dark-theme:not(.is-guest-mode) .bohol-resort-table tbody tr.is-bohol-fav th,
@@ -2666,6 +2707,7 @@ body.is-dark-theme:not(.is-guest-mode) .cebu-tel-chip {
   .bohol-pattern-jump,
   .bohol-rhythm-links,
   .bohol-resort-toolbar,
+  .bohol-fav-summary-bar,
   .bohol-resort-table-actions,
   .bohol-resort-actions,
   .bohol-tab-bridge,

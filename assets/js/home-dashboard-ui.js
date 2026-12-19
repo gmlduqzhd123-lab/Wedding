@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-100';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-100';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-100';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-100';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-100';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-101';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-101';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-101';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-101';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-101';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,7 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-100';
+} from './planning.js?v=wedding-features-101';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -351,11 +351,17 @@ export function renderHomeDashboard(ctx) {
           ].filter(Boolean).join(' · ')),
           linkButton('한복·예복 비교 보기 →', '#/attire', true));
       })(),
-      E('article', { class: 'dashboard-card' },
-        E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
-        E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),
-        E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06(일)~06.11(금) · ${cebuTrips.length || content.honeymoon.length}개 패키지 · 관심 ${tripFavCount}곳`),
-        linkButton('세부·보홀 가이드 · 패키지 →', '#/honeymoon', true)),
+      (() => {
+        const boholChecks = (prefs.boholDirectChecks || []).length;
+        const boholFavs = (prefs.boholResortFavorites || []).length;
+        const boholExtra = [boholFavs ? `보홀 관심 리조트 ${boholFavs}곳` : '', boholChecks ? `보홀 체크 ${boholChecks}/8` : ''].filter(Boolean).join(' · ');
+        return E('article', { class: 'dashboard-card' },
+          E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
+          E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),
+          E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06(일)~06.11(금) · ${cebuTrips.length || content.honeymoon.length}개 패키지 · 관심 ${tripFavCount}곳`),
+          boholExtra ? E('p', { class: 'small muted' }, `✈️ ${boholExtra}`) : null,
+          linkButton('세부·보홀 가이드 · 패키지 →', '#/honeymoon', true));
+      })(),
       E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '💰 통합 예산 & 축의금·혼수'),
         E('strong', {}, bHas ? `목표 ${budget.planned.complete ? '합계' : '입력 소계'} ${budget.planned.known === null ? '미입력' : won(budget.planned.known)}` : '6대 예산 미입력'),

@@ -1,5 +1,5 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-100';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-101';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -15,8 +15,11 @@ import {
   BOHOL_DIRECT_CHECKLIST,
   BOHOL_DIRECT_OFFICIAL_LINKS,
   buildBoholDirectItineraryText,
-  buildBoholDirectCheatSheetText
-} from './bohol-direct-data.js?v=wedding-features-100';
+  buildBoholDirectCheatSheetText,
+  buildBoholFavoriteResortsText
+} from './bohol-direct-data.js?v=wedding-features-101';
+
+export { buildBoholFavoriteResortsText };
 
 const BOHOL_SUB_TABS = ['courses', 'flights', 'resorts', 'spots', 'transit', 'safety'];
 
@@ -246,6 +249,39 @@ function openBoholResortNoteModal(ctx, resort) {
   }
 }
 
+function openBoholResortCompareModal(ctx, favResorts, noteMap) {
+  if (!ctx?.showDialog || !favResorts.length) return;
+  const cols = favResorts.slice(0, 3);
+  const rows = [
+    ['권역 · TAG 거리', r => `${r.areaLabel} (${r.fromTag})`],
+    ['등급 · 타입', r => r.tier],
+    ['핵심 시설 · 특징', r => r.highlight],
+    ['객실 · 추천 포인트', r => `${r.roomTip} — ${r.bestFor}`],
+    ['내 개인 메모', r => String(noteMap?.[r.id] || '').trim() || '미입력'],
+    ['공식 링크', r => externalLink('공식 홈페이지 ↗', r.url, 'text-button small')]
+  ];
+  const body = E('div', { class: 'bohol-compare-modal' },
+    E('p', { class: 'form-note' }, favResorts.length > 3
+      ? `관심 리조트 ${favResorts.length}곳 중 상위 3곳을 나란히 비교합니다. 다른 후보를 비교하려면 관심 표시를 조정해 주세요.`
+      : `선택한 보홀 팡라오 관심 리조트 ${cols.length}곳의 위치·등급·특징·개인 메모를 한눈에 비교합니다.`),
+    E('div', { class: 'cebu-table-wrap', role: 'region', 'aria-label': '보홀 관심 리조트 나란히 비교표' },
+      E('table', { class: 'cebu-data-table bohol-compare-table' },
+        E('thead', {}, E('tr', {},
+          E('th', { scope: 'col' }, '비교 항목'),
+          ...cols.map(r => E('th', { scope: 'col', 'data-bohol-compare-col': r.id }, r.name)))),
+        E('tbody', {}, rows.map(([label, getter]) => E('tr', {},
+          E('th', { scope: 'row' }, label),
+          ...cols.map(r => E('td', {}, getter(r)))))))),
+    E('div', { class: 'form-actions' },
+      button('📋 관심 리조트 카톡·여행사 복사', () => ctx.copyTextToClipboard(
+        buildBoholFavoriteResortsText(cols.map(r => r.id), noteMap),
+        `보홀 관심 리조트 ${cols.length}곳 비교 요약을 복사했습니다.`,
+        '보홀 관심 리조트 복사'
+      ), 'button'),
+      button('닫기', ctx.closeDialog, 'button quiet')));
+  ctx.showDialog(`⚖️ 보홀 팡라오 관심 리조트 비교 (${cols.length}곳)`, body);
+}
+
 export function renderBoholDirectHub(ctx) {
   const favSet = new Set(getBoholResortFavorites(ctx));
   const noteMap = getBoholResortNotes(ctx);
@@ -367,6 +403,7 @@ export function renderBoholDirectHub(ctx) {
       ['doljo', `돌호 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'doljo').length})`],
       ['danao', `다나오 (${BOHOL_DIRECT_RESORTS.filter(r => r.area === 'danao').length})`]
     ];
+    const favResorts = BOHOL_DIRECT_RESORTS.filter(r => favSet.has(r.id));
     const rows = BOHOL_DIRECT_RESORTS.filter(r =>
       (boholResortArea === 'all' || r.area === boholResortArea) &&
       (!boholResortFavOnly || favSet.has(r.id))
@@ -424,6 +461,29 @@ export function renderBoholDirectHub(ctx) {
             'aria-pressed': String(activeView === 'cards'),
             onclick: () => { boholResortViewMode = 'cards'; ctx.render(); }
           }, '🃏 카드'))),
+      favResorts.length
+        ? E('div', { class: 'bohol-fav-summary-bar', role: 'region', 'aria-label': '보홀 관심 리조트 비교 및 공유 도구' },
+          E('span', { class: 'small' }, E('strong', {}, `♥ 관심 리조트 ${favResorts.length}곳 선택됨`), ` · ${favResorts.slice(0, 3).map(r => r.name.split(' (')[0]).join(' / ')}${favResorts.length > 3 ? ` 외 ${favResorts.length - 3}곳` : ''}`),
+          E('div', { class: 'bohol-direct-actions' },
+            favResorts.length >= 2
+              ? E('button', {
+                type: 'button',
+                class: 'button small-copy-btn',
+                'data-bohol-fav-compare': 'true',
+                onclick: () => openBoholResortCompareModal(ctx, favResorts, noteMap)
+              }, `⚖️ ${Math.min(favResorts.length, 3)}곳 나란히 비교`)
+              : E('span', { class: 'small muted' }, '1곳 더 관심 표시하면 나란히 비교 가능'),
+            E('button', {
+              type: 'button',
+              class: 'button quiet small-copy-btn',
+              'data-bohol-fav-copy': 'true',
+              onclick: () => ctx.copyTextToClipboard(
+                buildBoholFavoriteResortsText(favResorts.map(r => r.id), noteMap),
+                `보홀 관심 리조트 ${favResorts.length}곳 요약을 복사했습니다.`,
+                '보홀 관심 리조트 복사'
+              )
+            }, '📋 관심 후보 카톡 복사')))
+        : null,
       !rows.length
         ? E('div', { class: 'no-results-box' },
           E('p', { class: 'no-results' }, boholResortFavOnly ? '아직 관심 표시한 보홀 리조트가 없습니다. ♡ 관심 버튼으로 후보를 모아 보세요.' : '조건에 맞는 보홀 리조트가 없습니다.'),

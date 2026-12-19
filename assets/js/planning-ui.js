@@ -1,8 +1,8 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-100';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-100';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-100';
-import { quoteReview } from './travel.js?v=wedding-features-100';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-100';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-101';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-101';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-101';
+import { quoteReview } from './travel.js?v=wedding-features-101';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-101';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -16,10 +16,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-100';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-100';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-100';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-100';
+} from './planning.js?v=wedding-features-101';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-101';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-101';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-101';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 
@@ -927,6 +927,7 @@ function openTipNoteModal(ctx, item) {
 }
 
 let tipVisibleLimit = null;
+let tipViewMode = 'cards';
 export function defaultTipPageStep(width = typeof window !== 'undefined' ? window.innerWidth : 1280) {
   return width <= 680 ? 6 : 12;
 }
@@ -1012,6 +1013,7 @@ export function renderTips(ctx) {
   noteCheck.checked = withTipNoteOnly;
   const count = E('span', { class: 'small muted', 'aria-live': 'polite' });
   const resetWrap = E('span', { class: 'filter-reset-slot' });
+  const viewToggleWrap = E('div', { class: 'density-toggle tips-view-toggle', role: 'group', 'aria-label': '결혼 꿀팁 보기 방식' });
   const catBar = E('div', { class: 'tip-categories', role: 'group', 'aria-label': '꿀팁 분야 선택' });
   const grid = E('section', { class: 'tips-grid', id: 'tips-results' });
   const pagerWrap = E('div', { class: 'list-pager-bar' });
@@ -1040,6 +1042,24 @@ export function renderTips(ctx) {
   const draw = () => {
     const pageStep = defaultTipPageStep();
     if (tipVisibleLimit === null) tipVisibleLimit = pageStep;
+    const isListView = tipViewMode === 'list';
+    grid.classList.toggle('is-list-view', isListView);
+    viewToggleWrap.replaceChildren(
+      E('button', {
+        type: 'button',
+        class: 'density-btn' + (!isListView ? ' is-active' : ''),
+        'data-tip-view': 'cards',
+        'aria-pressed': String(!isListView),
+        onclick: () => { tipViewMode = 'cards'; draw(); }
+      }, '🃏 카드'),
+      E('button', {
+        type: 'button',
+        class: 'density-btn' + (isListView ? ' is-active' : ''),
+        'data-tip-view': 'list',
+        'aria-pressed': String(isListView),
+        onclick: () => { tipViewMode = 'list'; draw(); }
+      }, '📋 리스트')
+    );
     catBar.replaceChildren(...categories.map(cat => {
       const total = cat === 'all' ? content.tips.length : content.tips.filter(item => (item.category || '기타') === cat).length;
       const label = cat === 'all' ? `전체 (${total})` : `${cat} (${total})`;
@@ -1064,16 +1084,16 @@ export function renderTips(ctx) {
       const note = !guestMode ? (prefs.tipNotes?.[item.id] || '') : '';
       const bodyText = (item.body || '').trim();
       const isLongBody = bodyText.length > 75;
-      return E('article', { class: 'tip-card is-compact-tip', 'data-record-id': item.id },
+      return E('article', { class: 'tip-card is-compact-tip' + (isListView ? ' is-list-row' : ''), 'data-record-id': item.id },
         E('div', { class: 'card-heading' },
           E('div', { class: 'tip-meta' }, E('span', { class: 'badge' }, item.category || '결혼 꿀팁'), E('span', { class: 'small muted' }, `#${String(num).padStart(2, '0')}${item.channel ? ` · ${item.channel}` : ''}`)),
           tipFavoriteButton(ctx, item)),
-        youtubeThumbBanner(item.url, item.title),
+        isListView ? null : youtubeThumbBanner(item.url, item.title),
         E('h2', {}, item.title),
         bodyText
-          ? (isLongBody
+          ? (isLongBody || isListView
             ? E('details', { class: 'tip-body-fold' },
-              E('summary', { class: 'small muted' }, `${bodyText.slice(0, 62)}… `, E('span', { class: 'tip-body-more-label' }, '요약 펼치기 ▾')),
+              E('summary', { class: 'small muted' }, `${bodyText.length > 62 ? `${bodyText.slice(0, 62)}… ` : `${bodyText} `}`, E('span', { class: 'tip-body-more-label' }, '요약 펼치기 ▾')),
               E('p', { class: 'record-body small' }, bodyText))
             : E('p', { class: 'record-body small' }, bodyText))
           : null,
@@ -1123,6 +1143,7 @@ export function renderTips(ctx) {
             E('label', { class: 'check-label', for: 'tip-favorites-only' }, favCheck, '관심 꿀팁만 보기'),
             E('label', { class: 'check-label', for: 'tip-notes-only' }, noteCheck, '📝 메모 남긴 꿀팁만 보기'),
             resetWrap,
+            viewToggleWrap,
             count)),
         grid,
         pagerWrap)

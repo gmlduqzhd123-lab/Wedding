@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'wedding-features-100';
+const CACHE_VERSION = 'wedding-features-101';
 const CACHE_NAME = `wedding-pwa-${CACHE_VERSION}`;
 
 const CORE_PRECACHE_URLS = [
@@ -53,6 +53,7 @@ const PLANNER_PRECACHE_URLS = [
   `./assets/js/guide-print.js?v=${CACHE_VERSION}`,
   `./assets/js/bohol-direct-data.js?v=${CACHE_VERSION}`,
   `./assets/js/bohol-direct-ui.js?v=${CACHE_VERSION}`,
+  `./assets/js/cebu-guide-data.js?v=${CACHE_VERSION}`,
   `./assets/js/cebu-guide.js?v=${CACHE_VERSION}`,
   `./assets/js/ceremony-ui.js?v=${CACHE_VERSION}`,
   `./assets/js/guest-ledger-ui.js?v=${CACHE_VERSION}`,
