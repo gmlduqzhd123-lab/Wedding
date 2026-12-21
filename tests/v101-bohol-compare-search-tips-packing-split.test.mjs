@@ -93,5 +93,5 @@ test('v101 #6: cebu-guide-data.js decouples static Cebu data from cebu-guide.js 
   const coreBlock = swJs.match(/const CORE_PRECACHE_URLS = \[[\s\S]*?\];/)?.[0] || '';
   const plannerBlock = swJs.match(/const PLANNER_PRECACHE_URLS = \[[\s\S]*?\];/)?.[0] || '';
   assert.equal(coreBlock.includes('cebu-guide-data.js'), false, 'CORE_PRECACHE_URLS must exclude cebu-guide-data.js');
-  assert.ok(plannerBlock.includes('cebu-guide-data.js'), 'PLANNER_PRECACHE_URLS must include cebu-guide-data.js');
+  assert.equal(plannerBlock.includes('cebu-guide-data.js'), false, 'PLANNER_PRECACHE_URLS must not eagerly warm archive-only cebu-guide-data.js');
 });

@@ -1,9 +1,9 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-106';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-106';
-import { safeUrl, validDate } from './content.js?v=wedding-features-106';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-106';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-106';
-import { renderHoneymoonBudgetRangeChart, openDiagramZoomModal } from './charts.js?v=wedding-features-106';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-107';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-107';
+import { safeUrl, validDate } from './content.js?v=wedding-features-107';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-107';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-107';
+import { renderHoneymoonBudgetRangeChart, openDiagramZoomModal } from './charts.js?v=wedding-features-107';
 import {
   COST_LABELS,
   budgetSummary,
@@ -21,7 +21,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-106';
+} from './travel.js?v=wedding-features-107';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -35,7 +35,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-106';
+} from './travel-tools-ui.js?v=wedding-features-107';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -48,14 +48,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-106';
+} from './travel-filters.js?v=wedding-features-107';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-106';
+} from './youtube-ui.js?v=wedding-features-107';
 
 export {
   tripFlightBadge,
@@ -1453,7 +1453,7 @@ function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } 
                 E('strong', { class: 'small' }, pqInfo.effectiveTotal !== null ? won(pqInfo.effectiveTotal) : '상담 기록'),
                 pqInfo.deltaLabel ? E('span', { class: 'small muted' }, pqInfo.deltaLabel) : null,
                 button('수정', () => openQuickTripQuoteModal(ctx, item), 'text-button small'))
-              : button('💰 실견적 기록', () => openQuickTripQuoteModal(ctx, item), 'button quiet small-copy-btn'),
+              : button('💰 실견적 기록', () => openQuickTripQuoteModal(ctx, item), 'button quiet small-copy-btn cebu-plan-quote-btn'),
             button(hasNote ? '📝 메모 있음' : '📝 메모', () => openTripNoteModal(ctx, item), 'text-button small')),
           E('td', { class: 'cebu-plan-actions-cell' },
             E('div', { class: 'cebu-plan-row-actions' },
@@ -1507,6 +1507,7 @@ export function renderHoneymoon(ctx) {
   const focusTripFromTool = tripId => {
     const item = content.honeymoon.find(t => t.id === tripId);
     if (!item) return;
+    if (honeymoonWorkspaceTab !== 'plans') syncWorkspaceMode(ctx, 'plans');
     if (!matchesAllTripFilters(ctx, item)) resetTripFilters();
     if (tripViewMode === 'table') setTripViewMode('compact');
     ensureTripVisible(ctx, item.id);
@@ -1596,7 +1597,7 @@ export function renderHoneymoon(ctx) {
   })));
 
   const boholPanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'bohol' },
-    renderBoholDirectPanel(ctx));
+    renderBoholDirectPanel(ctx, { onFocusTrip: focusTripFromTool }));
 
   const plansListNode = allActiveTrips.length
     ? (activeVisibleTrips.length

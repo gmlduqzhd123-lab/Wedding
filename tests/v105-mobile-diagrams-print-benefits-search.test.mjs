@@ -71,8 +71,8 @@ test('v105 P0 #1~#2 & P1 #3~#5: mobile SVG fit, zoom modal, A4 print protection,
   assert.match(chartsJs, /export function renderMarriageBenefitFlowDiagram/);
   assert.match(lifeJs, /renderMarriageBenefitFlowDiagram/);
 
-  // P1 #4: Bohol map collapses by default on mobile & Ceremony cue cards wrapped in mobileFold
-  assert.match(boholJs, /boholMapOpenMobile\s*=\s*false/);
+  // P1 #4: Bohol map collapses by default on mobile & non-map subtabs, and Ceremony cue cards wrapped in mobileFold
+  assert.match(boholJs, /autoMapOpen\s*=\s*!isMobileVp\s*&&\s*\(boholSubTab\s*===\s*'courses'\s*\|\|\s*boholSubTab\s*===\s*'resorts'\)/);
   assert.match(boholJs, /data-diagram-zoom['"]:\s*'bohol-map'/);
   assert.match(ceremonyJs, /mobileFold\('ceremony-amor-cues'/);
 

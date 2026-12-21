@@ -1,5 +1,5 @@
-import { invitationLiveCountdown } from './content-core.js?v=wedding-features-106';
-import { $, E } from './dom.js?v=wedding-features-106';
+import { invitationLiveCountdown } from './content-core.js?v=wedding-features-107';
+import { $, E } from './dom.js?v=wedding-features-107';
 
 const LARGE_TEXT_KEY = 'wedding:v1:largeText';
 const THEME_KEY = 'wedding:v1:theme';

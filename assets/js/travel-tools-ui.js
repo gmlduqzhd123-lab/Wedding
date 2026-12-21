@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-106';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-106';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-106';
+import { E, button } from './dom.js?v=wedding-features-107';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-107';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-107';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -14,11 +14,17 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-106';
+} from './travel.js?v=wedding-features-107';
+import {
+  HANATOUR_OPTIONAL_SIM_ITEMS,
+  calculateHanaOptionalTotal
+} from './bohol-direct-data.js?v=wedding-features-107';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
 let packingRegionOverride = '';
+let hanaOptSelected = new Set();
+let hanaUsdRate = 1400;
 
 const ALL_DEEP_GUIDE_KEYS = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
 const deepOpenByRegion = { cebu: true, bali: false, hawaii: false, guam: false, nhatrang: false, danang: false };
@@ -43,7 +49,7 @@ function loadBoholDirectModule() {
   if (boholDirectMod) return Promise.resolve(boholDirectMod);
   if (!boholDirectPromise) {
     boholDirectError = '';
-    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-106')
+    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-107')
       .then(mod => {
         boholDirectMod = mod;
         return mod;
@@ -70,8 +76,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-106').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-106').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-107').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-107').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;
@@ -337,12 +343,12 @@ export function renderCebuGlanceBoard(ctx, { selectedTrip = null, activeMode = '
     quickBar);
 }
 
-export function renderBoholDirectPanel(ctx) {
+export function renderBoholDirectPanel(ctx, { onFocusTrip } = {}) {
   if (ctx.isGuestMode()) return null;
   if (!boholDirectMod && !boholDirectError) ensureBoholDirectLoaded(ctx);
   if (boholDirectMod?.renderBoholDirectHub) {
     return E('section', { class: 'confirmed-cebu-hub bohol-direct-standalone', 'aria-label': '보홀 단독 하나투어 4박 6일 신혼여행 가이드' },
-      boholDirectMod.renderBoholDirectHub(ctx));
+      boholDirectMod.renderBoholDirectHub(ctx, { onFocusTrip }));
   }
   if (boholDirectError) {
     return E('div', { class: 'cebu-deep-body' },
@@ -357,8 +363,8 @@ export function renderBoholDirectPanel(ctx) {
     E('p', { class: 'small muted dest-guide-loading' }, '보홀 · 하나투어 가이드를 불러오는 중입니다…'));
 }
 
-export function renderConfirmedCebuHub(ctx) {
-  return renderBoholDirectPanel(ctx);
+export function renderConfirmedCebuHub(ctx, opts = {}) {
+  return renderBoholDirectPanel(ctx, opts);
 }
 
 export async function openAgencyQuestionsModal(ctx, item = null) {
@@ -468,6 +474,7 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
   }
   const regionDef = REGION_DEFS.find(r => r.key === CONFIRMED_HONEYMOON_REGION) || REGION_DEFS[0];
   const calc = calculateLocalSpending({ ...localSpendState, currencyUnit: regionDef.currencyUnit });
+  const optSim = calculateHanaOptionalTotal([...hanaOptSelected], hanaUsdRate);
   const activeTrip = selectedTrip && isConfirmedHoneymoonTrip(selectedTrip) ? selectedTrip : null;
   const poolBudget = activeTrip?.plan?.costs
     ? (activeTrip.plan.costs.other || 0) + (activeTrip.plan.costs.reserve || 0)
@@ -498,6 +505,35 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
     ctx.render();
   });
 
+  const usdRateInput = E('input', {
+    type: 'number',
+    id: 'hana-usd-rate',
+    min: '500',
+    max: '3000',
+    step: '10',
+    value: String(hanaUsdRate),
+    'aria-label': '선택관광 USD 참고 환율 (1달러당 원)'
+  });
+  usdRateInput.addEventListener('change', () => {
+    const n = Number(usdRateInput.value);
+    if (Number.isFinite(n) && n >= 500) hanaUsdRate = Math.round(n);
+    localCalcExpanded = true;
+    ctx.render();
+  });
+
+  const applyHanaOptionals = () => {
+    if (!optSim.count) {
+      ctx?.toast?.('먼저 추가할 하나투어 선택관광 또는 가이드 경비를 선택해 주세요.', true);
+      return;
+    }
+    if (optSim.activitiesKrw > 0) localSpendState.activities = optSim.activitiesKrw;
+    if (optSim.spaKrw > 0) localSpendState.spa = optSim.spaKrw;
+    if (optSim.tipsKrw > 0) localSpendState.tips = optSim.tipsKrw;
+    localCalcExpanded = true;
+    ctx.render();
+    ctx?.toast?.(`💵 선택관광 ${optSim.count}종 (2인 USD ${optSim.coupleUsd} · 약 ${won(optSim.coupleKrw)})을 현지 경비에 반영했습니다.`);
+  };
+
   const copyLocalPlan = () => {
     const lines = [
       `[🇵🇭 보홀 · 하나투어 2인 현지 경비 계획 · ${calc.stayNights}박]`,
@@ -508,6 +544,7 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
       `• 매너팁·가이드경비(선택)·디포짓 예비: ${won(localSpendState.tips)}`,
       `• 로빈슨 마트·기념품 쇼핑: ${won(localSpendState.shopping)}`,
       `▶ 합계 (2인): ${won(calc.totalKrw)} (1일 평균 ${won(calc.perDayKrw)} · 1인당 ${won(calc.perPersonKrw)})`,
+      optSim.count ? `▶ 선택관광 USD 시뮬레이션 (${optSim.picked.map(i => i.name).join(', ')}): 2인 USD ${optSim.coupleUsd} (참고 약 ${won(optSim.coupleKrw)})` : '',
       calc.foreignTotal !== null ? `▶ 입력 환율 기준 환산: 약 ${calc.foreignTotal.toLocaleString('ko-KR')} ${regionDef.currencyCode}` : ''
     ].filter(Boolean);
     ctx.copyTextToClipboard(lines.join('\n'), '보홀 2인 현지 경비 요약을 복사했습니다.', '보홀 현지 경비 요약 복사');
@@ -531,9 +568,51 @@ export function renderLocalSpendingSimulator(ctx, selectedTrip = null) {
     open: localCalcExpanded,
     ontoggle: ev => { if (ev.currentTarget.isConnected) localCalcExpanded = ev.currentTarget.open; }
   },
-    E('summary', {}, `💱 보홀 2인 현지 경비 쪼개기 · PHP 환율 계산기 (현재 합계 ${won(calc.totalKrw)})`),
+    E('summary', {}, `💱 보홀 2인 현지 경비 쪼개기 · 선택관광 USD · PHP 계산기 (현재 합계 ${won(calc.totalKrw)})`),
     E('div', { class: 'local-calc-body' },
       E('p', { class: 'small muted' }, '하나투어 패키지 요금 외 보홀 현지 자유 식비·선택관광(호핑/데이투어/반딧불이)·스파·툭툭·매너팁·로빈슨 마트 쇼핑 경비를 시뮬레이션합니다. 1 PHP당 최신 원화 환율을 입력하면 페소 총액을 자동 환산합니다.'),
+      E('div', { class: 'hana-opt-sim-box', 'data-hana-opt-sim': 'true', role: 'region', 'aria-label': '하나투어 선택관광 USD 및 가이드 경비 2인 자동 합산기' },
+        E('div', { class: 'hana-opt-sim-head' },
+          E('div', {},
+            E('strong', {}, '💵 하나투어 공식 선택관광 USD · 가이드경비 2인 자동 합산기'),
+            E('p', { class: 'small muted' }, '원하는 선택관광을 눌러 2인 총 USD와 원화(참고 환율)를 바로 합산하고, 아래 경비표에 한 번에 반영하세요.')),
+          E('label', { class: 'hana-usd-rate-field', for: 'hana-usd-rate' },
+            E('span', { class: 'small muted' }, '참고 1 USD ='),
+            usdRateInput,
+            E('span', { class: 'small muted' }, '원'))),
+        E('div', { class: 'hana-opt-chip-grid', role: 'group', 'aria-label': '하나투어 보홀 선택관광 선택' },
+          HANATOUR_OPTIONAL_SIM_ITEMS.map(item => {
+            const active = hanaOptSelected.has(item.id);
+            return E('button', {
+              type: 'button',
+              class: 'button quiet small-copy-btn hana-opt-chip' + (active ? ' is-active' : ''),
+              'data-hana-opt': item.id,
+              'aria-pressed': String(active),
+              title: item.note,
+              onclick: () => {
+                if (hanaOptSelected.has(item.id)) hanaOptSelected.delete(item.id);
+                else hanaOptSelected.add(item.id);
+                localCalcExpanded = true;
+                ctx.render();
+              }
+            },
+              E('span', { class: 'hana-opt-chip-name' }, `${active ? '✓ ' : ''}${item.name}`),
+              E('span', { class: 'hana-opt-chip-price' }, `USD ${item.usdPerPerson}/인`));
+          })),
+        E('div', { class: 'hana-opt-sim-foot' },
+          E('div', { class: 'hana-opt-sim-total', 'aria-live': 'polite' },
+            optSim.count
+              ? E('span', {}, `선택 ${optSim.count}종 · 1인 USD ${optSim.perPersonUsd} → `, E('strong', {}, `2인 USD ${optSim.coupleUsd} (약 ${won(optSim.coupleKrw)})`))
+              : E('span', { class: 'small muted' }, '선택한 항목 없음 (하나팩 2.0 프리미엄은 핵심 4종+가이드경비 이미 포함)')),
+          E('div', { class: 'hana-opt-sim-actions' },
+            E('button', {
+              type: 'button',
+              class: 'button small-copy-btn',
+              'data-hana-opt-apply': 'true',
+              disabled: !optSim.count,
+              onclick: applyHanaOptionals
+            }, '⚡ 아래 현지 경비에 반영'),
+            optSim.count ? button('초기화', () => { hanaOptSelected.clear(); localCalcExpanded = true; ctx.render(); }, 'button quiet small-copy-btn') : null))),
       E('div', { class: 'cebu-php-quick-bar', role: 'region', 'aria-label': '자주 쓰는 필리핀 페소 퀵 환산' },
         E('div', { class: 'cebu-php-quick-head' },
           E('span', { class: 'small' }, hasCustomFx

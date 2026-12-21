@@ -1,8 +1,8 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-106';
-import { weddingDday } from './content.js?v=wedding-features-106';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-106';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-106';
-import { renderShootFlowDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-106';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-107';
+import { weddingDday } from './content.js?v=wedding-features-107';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-107';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-107';
+import { renderShootFlowDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-107';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {

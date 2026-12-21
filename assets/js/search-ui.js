@@ -1,8 +1,8 @@
-import { E, button } from './dom.js?v=wedding-features-106';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-106';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-106';
-import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-106';
-import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-106';
+import { E, button } from './dom.js?v=wedding-features-107';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-107';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-107';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-107';
+import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-107';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',

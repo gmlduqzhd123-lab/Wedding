@@ -56,7 +56,7 @@ const swSource=await readFile(swUrl,'utf8');
 const swVerMatch=swSource.match(/const\s+CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
 assert(swVerMatch,'sw.js must define CACHE_VERSION');
 versions.add(swVerMatch[1]);
-const ON_DEMAND_ARCHIVE_JS=new Set(['dest-deep-guides.js','deep-guide-bali.js','deep-guide-hawaii.js','deep-guide-guam.js','deep-guide-nhatrang.js','deep-guide-danang.js']);
+const ON_DEMAND_ARCHIVE_JS=new Set(['cebu-guide.js','cebu-guide-data.js','dest-deep-guides.js','deep-guide-bali.js','deep-guide-hawaii.js','deep-guide-guam.js','deep-guide-nhatrang.js','deep-guide-danang.js']);
 for(const name of jsEntries){
   if(name==='sharing.js')continue;
   if(ON_DEMAND_ARCHIVE_JS.has(name)){

@@ -1,5 +1,5 @@
-import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-106';
-import { $, E, S, button, linkButton, externalLink, image, formatPartner, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-106';
+import { parseGuestContent, formatDate, weddingDday, MAX_IMPORT_BYTES } from './content-core.js?v=wedding-features-107';
+import { $, E, button, image, trapFocusKeydown, ensureStylesheet } from './dom.js?v=wedding-features-107';
 import {
   readBackupMeta,
   writeBackupMeta,
@@ -11,11 +11,12 @@ import {
   flashCopiedButton,
   copyText,
   initPwaInstall,
-  renderMobileQuickActions
-} from './ui-shell.js?v=wedding-features-106';
-import { createShellEffects } from './shell-effects.js?v=wedding-features-106';
-import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-106';
-import { renderInvitationView } from './invitation-ui.js?v=wedding-features-106';
+  renderMobileQuickActions,
+  renderGuestHomeView
+} from './ui-shell.js?v=wedding-features-107';
+import { createShellEffects } from './shell-effects.js?v=wedding-features-107';
+import { renderBotanicalLeaf } from './invitation-card.js?v=wedding-features-107';
+import { renderInvitationView } from './invitation-ui.js?v=wedding-features-107';
 
 const main = $('#main'), dialog = $('#editor-dialog'), editor = $('#editor-body');
 const DRAFT_KEY = 'wedding:v1:draft', PREF_KEY = 'wedding:v1:preferences';
@@ -46,27 +47,27 @@ const modulePromises = {};
 const moduleErrors = {};
 const pendingSubTabs = { studios: null, attire: null, honeymoon: null, ceremony: null, tips: null, prenatal: null };
 const MODULE_LOADERS = {
-  content: () => import('./content.js?v=wedding-features-106'),
-  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-106'),
-  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-106'),
-  bgm: () => import('./bgm.js?v=wedding-features-106'),
-  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-106'),
-  photoViewer: () => import('./photo-viewer.js?v=wedding-features-106'),
-  preferences: () => import('./preferences.js?v=wedding-features-106'),
-  storage: () => import('./storage.js?v=wedding-features-106'),
-  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-106'),
-  manager: () => import('./manager-ui.js?v=wedding-features-106'),
-  studios: () => import('./studio-ui.js?v=wedding-features-106'),
-  attire: () => import('./attire-ui.js?v=wedding-features-106'),
-  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-106'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-106')]).then(([mod]) => mod),
-  ceremony: () => import('./ceremony-ui.js?v=wedding-features-106'),
-  prenatal: () => import('./prenatal-ui.js?v=wedding-features-106'),
-  tips: () => import('./planning-ui.js?v=wedding-features-106'),
-  editor: () => import('./editor-ui.js?v=wedding-features-106'),
-  search: () => import('./search-ui.js?v=wedding-features-106'),
-  qrcode: () => import('./qrcode.js?v=wedding-features-106'),
-  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-106'),
-  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-106')
+  content: () => import('./content.js?v=wedding-features-107'),
+  invitationTools: () => import('./invitation-tools-ui.js?v=wedding-features-107'),
+  invitationCardExport: () => import('./invitation-card-export.js?v=wedding-features-107'),
+  bgm: () => import('./bgm.js?v=wedding-features-107'),
+  storyAlbum: () => import('./story-album-ui.js?v=wedding-features-107'),
+  photoViewer: () => import('./photo-viewer.js?v=wedding-features-107'),
+  preferences: () => import('./preferences.js?v=wedding-features-107'),
+  storage: () => import('./storage.js?v=wedding-features-107'),
+  homeDashboard: () => import('./home-dashboard-ui.js?v=wedding-features-107'),
+  manager: () => import('./manager-ui.js?v=wedding-features-107'),
+  studios: () => import('./studio-ui.js?v=wedding-features-107'),
+  attire: () => import('./attire-ui.js?v=wedding-features-107'),
+  honeymoon: () => Promise.all([import('./travel-ui.js?v=wedding-features-107'), ensureStylesheet('./assets/css/travel.css?v=wedding-features-107')]).then(([mod]) => mod),
+  ceremony: () => import('./ceremony-ui.js?v=wedding-features-107'),
+  prenatal: () => import('./prenatal-ui.js?v=wedding-features-107'),
+  tips: () => import('./planning-ui.js?v=wedding-features-107'),
+  editor: () => import('./editor-ui.js?v=wedding-features-107'),
+  search: () => import('./search-ui.js?v=wedding-features-107'),
+  qrcode: () => import('./qrcode.js?v=wedding-features-107'),
+  coupleSync: () => import('./couple-sync-ui.js?v=wedding-features-107'),
+  fieldOps: () => import('./field-ops-ui.js?v=wedding-features-107')
 };
 const stopInvitationBgm = () => { loadedModules.bgm?.stopInvitationBgm?.(); };
 
@@ -281,6 +282,19 @@ function syncUnsyncedIndicator() {
     : '내용 관리 · 백업 · 2인 동기화';
 }
 
+function focusSearchIn(route, modKey, fnName, selector, query, extraSubTab = '', allowGuest = false) {
+  if ((!allowGuest && guestMode) || currentRoute() !== route) return;
+  loadModule(modKey).then(mod => {
+    mod[fnName]?.(query);
+    if (extraSubTab) applySubTabSelection(route, extraSubTab);
+    if (currentRoute() === route) {
+      render();
+      if (extraSubTab) setTimeout(() => $(selector)?.focus({ preventScroll: true }), 40);
+      else $(selector)?.focus({ preventScroll: true });
+    }
+  }).catch(() => {});
+}
+
 function moduleCtx() {
   return {
     DRAFT_KEY,
@@ -340,61 +354,13 @@ function moduleCtx() {
     openEditor: (type, item) => openEditor(type, item),
     focusTrip,
     focusRecord,
-    focusStudioArchive: query => {
-      if (guestMode || currentRoute() !== 'studios') return;
-      loadModule('studios').then(mod => {
-        mod.openStudioArchiveSearch?.(query);
-        applySubTabSelection('studios', 'archive');
-        if (currentRoute() === 'studios') {
-          render();
-          setTimeout(() => {
-            $('#studio-archive-search')?.focus({ preventScroll: true });
-          }, 40);
-        }
-      }).catch(() => {});
-    },
-    focusAttireSearch: query => {
-      if (guestMode || currentRoute() !== 'attire') return;
-      loadModule('attire').then(mod => {
-        mod.focusAttireSearch?.(query);
-        if (currentRoute() === 'attire') { render(); $('#attire-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
-    focusTipSearch: query => {
-      if (guestMode || currentRoute() !== 'tips') return;
-      loadModule('tips').then(mod => {
-        mod.focusTipSearch?.(query);
-        if (currentRoute() === 'tips') { render(); $('#tip-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
-    focusHomeSearch: query => {
-      if (guestMode || currentRoute() !== 'tips') return;
-      loadModule('tips').then(mod => {
-        mod.focusHomeSearch?.(query);
-        if (currentRoute() === 'tips') { render(); $('#home-item-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
-    focusGuestSearch: query => {
-      if (guestMode || currentRoute() !== 'ceremony') return;
-      loadModule('ceremony').then(mod => {
-        mod.focusGuestSearch?.(query);
-        if (currentRoute() === 'ceremony') { render(); $('#guest-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
-    focusGiftSearch: query => {
-      if (guestMode || currentRoute() !== 'ceremony') return;
-      loadModule('ceremony').then(mod => {
-        mod.focusGiftSearch?.(query);
-        if (currentRoute() === 'ceremony') { render(); $('#gift-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
-    focusStorySearch: query => {
-      if (currentRoute() !== 'story') return;
-      loadModule('storyAlbum').then(mod => {
-        mod.focusStorySearch?.(query);
-        if (currentRoute() === 'story') { render(); $('#story-search')?.focus({ preventScroll: true }); }
-      }).catch(() => {});
-    },
+    focusStudioArchive: q => focusSearchIn('studios', 'studios', 'openStudioArchiveSearch', '#studio-archive-search', q, 'archive'),
+    focusAttireSearch: q => focusSearchIn('attire', 'attire', 'focusAttireSearch', '#attire-search', q),
+    focusTipSearch: q => focusSearchIn('tips', 'tips', 'focusTipSearch', '#tip-search', q),
+    focusHomeSearch: q => focusSearchIn('tips', 'tips', 'focusHomeSearch', '#home-item-search', q),
+    focusGuestSearch: q => focusSearchIn('ceremony', 'ceremony', 'focusGuestSearch', '#guest-search', q),
+    focusGiftSearch: q => focusSearchIn('ceremony', 'ceremony', 'focusGiftSearch', '#gift-search', q),
+    focusStorySearch: q => focusSearchIn('story', 'storyAlbum', 'focusStorySearch', '#story-search', q, '', true),
     getBgmModule: () => loadedModules.bgm || null,
     loadBgm: () => loadModule('bgm'),
     recordActions,
@@ -578,74 +544,7 @@ function renderHome() {
     }
     loadModule('homeDashboard').then(() => { if (!guestMode && currentRoute() === 'home') render(); }).catch(() => {});
   }
-  const info = content.invitation;
-  const names = [info.partner1, info.partner2].filter(Boolean).join(' & ');
-  const p1Clean = info.partner1 ? info.partner1.replace(/^신랑\s*/, '') : '';
-  const p2Clean = info.partner2 ? info.partner2.replace(/^신부\s*/, '') : '';
-  const roleNames = [formatPartner(info.partner1, '신랑'), formatPartner(info.partner2, '신부')].filter(Boolean).join(' · ');
-  const dday = weddingDday(info.date);
-  const datePillText = info.date ? `${formatDate(info.date)}${info.time ? ` · ${info.time}` : ''}` : (roleNames || 'OUR WEDDING DIARY');
-  const venueBase = info.venue ? info.venue.replace(/\s+\d+층$/, '').trim() : '';
-  const venueFloor = info.venue?.match(/(\d+층)$/)?.[1] ? `${info.venue.match(/(\d+층)$/)[1]} 예식홀` : '';
-  const archMeta = [venueFloor, dday].filter(Boolean).join(' · ') || [dday, venueBase].filter(Boolean).join(' · ') || (info.date ? formatDate(info.date) : '함께 써 내려가는 기록');
-  const archDate = info.date ? `${info.date.replaceAll('-', '. ')}${info.time ? ` · ${info.time}` : ''}` : '예식 일정 준비 중';
-  const heroActions = [
-    linkButton('모바일 청첩장 보기', '#/invitation'),
-    content.stories.length ? linkButton('우리의 일대기 보기', '#/story', true) : null,
-    content.albums.length ? linkButton('포토 앨범 보기', '#/albums', true) : null,
-    !content.stories.length && !content.albums.length && info.mapUrl ? externalLink('오시는 길 지도 ↗', info.mapUrl, 'button quiet') : null
-  ];
-  const hero = E('section', { class: 'hero' },
-    E('div', { class: 'hero-copy' },
-      E('div', { class: 'hero-badges' },
-        E('span', { class: 'hero-date-pill' }, datePillText),
-        info.date && roleNames ? E('span', { class: 'hero-role-caption' }, roleNames) : null),
-      E('h1', {}, names ? `${names}, 소중한 분들을 초대합니다` : '함께 준비하는 우리의 결혼 기록'),
-      E('p', {}, '두 사람의 예식 일시와 오시는 길, 함께 쌓아 온 소중한 이야기를 전합니다.'),
-      E('div', { class: 'hero-actions' }, ...heroActions)),
-    E('div', { class: 'hero-art', 'aria-hidden': 'true' },
-      E('div', { class: 'art-arch promise-arch' },
-        S('svg', { class: 'arch-botanical-sprig', viewBox: '0 0 96 26', 'aria-hidden': 'true' },
-          S('path', { d: 'M 14 17 C 30 12, 66 12, 82 17', fill: 'none', stroke: '#8ba792', 'stroke-width': '1.15', 'stroke-linecap': 'round' }),
-          renderBotanicalLeaf(28, 15, -64, 0.52, '#7ea087'),
-          renderBotanicalLeaf(38, 14, -44, 0.44, '#9cb4a2'),
-          renderBotanicalLeaf(68, 15, 64, 0.52, '#7ea087'),
-          renderBotanicalLeaf(58, 14, 44, 0.44, '#9cb4a2'),
-          S('circle', { cx: '48', cy: '12.5', r: '3', fill: '#c97a70' }),
-          S('circle', { cx: '48', cy: '12.5', r: '5.5', fill: '#f3d8d3', opacity: '0.55' })),
-        E('span', { class: 'arch-eyebrow' }, 'WEDDING VENUE'),
-        venueBase ? E('strong', { class: 'arch-couple' }, venueBase) : (p1Clean && p2Clean ? E('strong', { class: 'arch-couple' }, p1Clean, E('em', { class: 'arch-heart' }, '♥'), p2Clean) : E('strong', { class: 'arch-couple' }, names || 'Our Story')),
-        E('span', { class: 'arch-divider' }),
-        E('span', { class: 'arch-meta' }, archMeta),
-        E('span', { class: 'arch-date-chip' }, archDate))));
-
-  const overview = E('div', { class: 'overview' },
-    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING DATE'), E('strong', {}, info.date ? `${formatDate(info.date).replace(/ \S+요일$/, '')}${dday ? ` · ${dday}` : ''}` : '예식 일정 준비 중')),
-    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING TIME'), E('strong', {}, info.time ? `${(formatDate(info.date).match(/(\S+요일)$/)?.[1] || '')}${info.date ? ' · ' : ''}${info.time}`.trim() : '예식 시간 준비 중')),
-    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING VENUE'), E('strong', {}, info.venue || '예식 장소 준비 중')));
-
-  const statuses = {
-    invitation: info.date ? '예식 일시·장소 안내' : '첫 인사를 준비해요',
-    story: `${content.stories.length}개의 이야기`,
-    albums: `${content.albums.length}개의 앨범`
-  };
-  const visibleMenus = menus.filter(([route]) => isGuestVisibleRoute(route));
-
-  return [
-    hero,
-    overview,
-    E('section', {},
-      E('div', { class: 'section-heading' },
-        E('div', {},
-          E('h2', { id: 'home-menu-title' }, '예식 안내 바로가기'),
-          E('p', {}, '모바일 청첩장과 오시는 길 안내를 확인하실 수 있습니다.'))),
-      E('div', { class: 'menu-grid' }, visibleMenus.map(([route, title, description], index) =>
-        E('a', { class: 'menu-card', href: `#/${route}` },
-          E('span', { class: 'number' }, String(index + 1).padStart(2, '0')),
-          E('h3', {}, title),
-          E('p', {}, description),
-          E('div', { class: 'card-tail' }, E('span', {}, statuses[route] || ''), E('span', { 'aria-hidden': 'true' }, '↗'))))))
-  ];
+  return renderGuestHomeView({ content, menus, isGuestVisibleRoute, formatDate, weddingDday, renderBotanicalLeaf });
 }
 
 async function copyInvitationLink() {
@@ -1342,7 +1241,7 @@ function registerAppServiceWorker() {
     reloading = true;
     location.reload();
   });
-  navigator.serviceWorker.register('./sw.js?v=wedding-features-106')
+  navigator.serviceWorker.register('./sw.js?v=wedding-features-107')
     .then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {

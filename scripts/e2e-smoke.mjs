@@ -573,12 +573,17 @@ try {
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open`);
 
-  // --- Mode 2 ('bohol'): Bohol · HanaTour Direct (TAG) Hub (4 tiers, contract terms, T-Lounge, 7 USD options, 6 summary day cards, 6 sub-tabs, 10 resorts + fav/note/compare, 5 malls incl. Robinsons, 1577-1233 + 3 hospitals, 8 checks, Panglao SVG minimap) ---
+  // --- Mode 2 ('bohol'): Bohol · HanaTour Direct (TAG) Hub (4 tiers, contract deadlines D-Day, T-Lounge, 7 USD options, inline search, minimap auto-collapse, resort->package jump, Robinsons, 1577-1233 + 3 hospitals, 8 checks) ---
+  // Verify v107 single-line quote button on desktop 1280px matrix table before switching
+  const quoteBtnH = await cdp.eval(`Math.round(document.querySelector('.cebu-plan-quote-btn')?.getBoundingClientRect().height || 0)`);
+  assert(quoteBtnH > 0 && quoteBtnH <= 36, `Desktop matrix .cebu-plan-quote-btn must stay single-line (<=36px), got: ${quoteBtnH}px`);
+
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="bohol"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="bohol"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#bohol-direct-hub')) && document.querySelectorAll('.bohol-day-card').length === 6`);
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.cebu-glance-board.is-bohol-compact')) && document.querySelectorAll('.cebu-kpi-card').length === 0 && document.querySelectorAll('.bohol-kpi-card').length === 4`), true, 'Bohol mode must hide duplicate common 4-KPI cards and show only 4 Bohol KPIs');
   assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-sub-tab').length`), 6, 'Bohol direct hub must render 6 sub-tabs');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('link[data-lazy-css][href*="travel.css"]')?.sheet)`), true, 'Honeymoon route must lazy-load travel.css');
+  assert.equal(await cdp.eval(`document.querySelector('.bohol-map-drawer')?.open`), true, 'Panglao minimap must stay open on desktop courses subtab');
   assert.equal(await cdp.eval(`document.querySelectorAll('[data-bohol-hana-tiers] tbody tr').length`), 4, 'Courses tab must render HanaTour 4-tier comparison table');
   assert.equal(await cdp.eval(`Boolean(document.querySelector('[data-bohol-hana-contract]'))`), true, 'Courses tab must include HanaTour contract/cancellation drawer');
   assert.equal(await cdp.eval(`document.querySelectorAll('.bohol-day-details[open]').length`), 0, 'Bohol 6-day summary cards must start collapsed for 1-screen overview');
@@ -589,13 +594,13 @@ try {
   await cdp.eval(`document.querySelector('[data-bohol-variant="luxury-split"]').click()`);
   await cdp.waitFor(`() => document.querySelector('.bohol-itinerary-title')?.textContent.includes('2+2')`);
 
-  // Subtab 2: Flights & T-Lounge
+  // Subtab 2: Flights & T-Lounge (minimap auto-collapses so T-Lounge & flights show above fold!)
   await cdp.eval(`document.querySelector('[data-bohol-tab="flights"]').click()`);
-  await cdp.waitFor(`() => Boolean(document.querySelector('[data-bohol-tlounge]')) && document.querySelectorAll('.bohol-flights-table tbody tr').length === 4 && document.querySelector('#bohol-direct-hub')?.innerText.includes('900 PHP') && document.querySelectorAll('.bohol-sub-drawer').length >= 2`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-map-drawer')?.open === false && Boolean(document.querySelector('[data-bohol-tlounge]')) && document.querySelectorAll('.bohol-flights-table tbody tr').length === 4 && document.querySelector('#bohol-direct-hub')?.innerText.includes('900 PHP') && document.querySelectorAll('.bohol-sub-drawer').length >= 2`);
 
-  // Subtab 3: 10 Resorts + fav/note/side-by-side compare modal
+  // Subtab 3: 10 Resorts + fav/note/side-by-side compare modal + 1-click HanaTour package jump
   await cdp.eval(`document.querySelector('[data-bohol-tab="resorts"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-map-drawer')?.open === true && document.querySelectorAll('.bohol-resort-table tbody tr').length === 10 && document.querySelectorAll('[data-bohol-resort-pkg]').length === 5`);
   await cdp.eval(`document.querySelector('[data-bohol-area="dumaluan"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
   await cdp.eval(`document.querySelector('[data-bohol-area="all"]').click()`);
@@ -620,18 +625,26 @@ try {
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-card').length === 10 && Boolean(document.querySelector('.bohol-resort-card.is-bohol-fav .bohol-resort-note-preview'))`);
   await cdp.eval(`document.querySelector('[data-bohol-resort-view="table"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  // v107: Clicking HanaTour package link on South Palms resort jumps straight to 'plans' tab and opens package detail!
+  await cdp.eval(`document.querySelector('[data-bohol-resort-pkg="pkg-bohol-hana-southpalms"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="plans"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('[data-trip-id="pkg-bohol-hana-southpalms"]'))`);
+  await cdp.eval(`document.querySelector('[data-trip-view="table"]').click()`);
+  await cdp.eval(`document.querySelector('[data-honeymoon-mode="bohol"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="bohol"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#bohol-direct-hub'))`);
 
-  // Subtab 4: Spots + HanaTour 7 Official USD Optional Tours table
+  // v107: Inline Bohol guide search jumps directly to matching subtab & auto-collapses minimap
+  await cdp.eval(`document.querySelector('[data-bohol-quick-term="로빈슨"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-search-hit-item').length >= 1`);
+  await cdp.eval(`document.querySelector('.bohol-search-hit-item[data-bohol-hit-tab="transit"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('[data-bohol-tab="transit"]')?.getAttribute('aria-selected') === 'true' && document.querySelector('.bohol-map-drawer')?.open === false && document.querySelector('#bohol-direct-hub')?.innerText.includes('로빈슨')`);
+
+  // Subtab 4: Spots + HanaTour 7 Official USD Optional Tours table (minimap auto-collapsed)
   await cdp.eval(`document.querySelector('[data-bohol-tab="spots"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('[data-bohol-hana-options] tbody tr').length === 7 && document.querySelectorAll('.bohol-spots-table tbody tr').length === 11`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-map-drawer')?.open === false && document.querySelectorAll('[data-bohol-hana-options] tbody tr').length === 7 && document.querySelectorAll('.bohol-spots-table tbody tr').length === 11`);
 
-  // Subtab 5: Transit + Dining + 5 Malls (incl. 2026.09 Robinsons Supermarket)
-  await cdp.eval(`document.querySelector('[data-bohol-tab="transit"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('#bohol-direct-hub')?.innerText.includes('로빈슨') && document.querySelector('#bohol-direct-hub')?.innerText.includes('T라운지')`);
-
-  // Subtab 6: Safety (HanaTour 1577-1233 + 3 Bohol 24h hospitals + 8 checks)
+  // Subtab 6: Safety (HanaTour 1577-1233 + 4 contract deadline D-Day cards + .ics + 3 Bohol 24h hospitals + 8 checks)
   await cdp.eval(`document.querySelector('[data-bohol-tab="safety"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.bohol-hospital-card').length >= 3 && Boolean(document.querySelector('a[href="tel:15771233"]')) && document.querySelectorAll('.bohol-checklist li').length === 8`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-map-drawer')?.open === false && document.querySelectorAll('[data-bohol-deadlines] .bohol-deadline-card').length === 4 && Boolean(document.querySelector('[data-bohol-deadlines-ics]')) && document.querySelectorAll('.bohol-hospital-card').length >= 3 && Boolean(document.querySelector('a[href="tel:15771233"]')) && document.querySelectorAll('.bohol-checklist li').length === 8`);
   await cdp.eval(`document.querySelector('[data-bohol-check="bohol-chk-1"]').click()`);
   await cdp.waitFor(`() => JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholDirectChecks?.includes('bohol-chk-1')`);
   await cdp.eval(`document.querySelector('[data-bohol-check="bohol-chk-1"]').click()`);
@@ -639,7 +652,7 @@ try {
 
   // Interactive Panglao Island SVG minimap (7 clickable pins -> clicking dumaluan switches to 3 Dumaluan resorts)
   await cdp.eval(`document.querySelector('[data-bohol-tab="courses"]').click()`);
-  await cdp.waitFor(`() => document.querySelectorAll('.bohol-day-card').length === 6`);
+  await cdp.waitFor(`() => document.querySelector('.bohol-map-drawer')?.open === true && document.querySelectorAll('.bohol-day-card').length === 6`);
   assert.equal(await cdp.eval(`Boolean(document.querySelector('svg.bohol-panglao-svg')) && document.querySelectorAll('[data-bohol-map-zone]').length === 7`), true, 'Bohol Direct hub must render interactive Panglao SVG minimap with 7 zone pins');
   await cdp.eval(`document.querySelector('[data-bohol-map-zone="dumaluan"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
   await cdp.waitFor(`() => document.querySelector('[data-bohol-tab="resorts"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
@@ -660,9 +673,15 @@ try {
   await cdp.eval(`[...document.querySelectorAll('.global-search-item')].find(b => b.textContent.includes('1577-1233')).click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog').open && document.querySelector('[data-honeymoon-mode="bohol"]')?.getAttribute('aria-selected') === 'true' && document.querySelector('[data-bohol-tab="safety"]')?.getAttribute('aria-selected') === 'true'`);
 
-  // --- Mode 3 ('tools'): PHP Local FX Calculator + Quick PHP Chips + Spend Bar + 12+6 Bohol Packing List ---
+  // --- Mode 3 ('tools'): HanaTour USD Optional Tour Simulator + PHP Local FX Calculator + Quick PHP Chips + Spend Bar + 12+6 Bohol Packing List ---
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="tools"]').click()`);
-  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="tools"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.cebu-php-chip').length === 5 && Boolean(document.querySelector('.cebu-spend-bar-track')) && document.querySelectorAll('.local-calc-stat').length === 3 && document.querySelector('.local-calc-currency-badge')?.innerText.includes('PHP') && Boolean(document.querySelector('.region-packing-banner'))`);
+  await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="tools"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('[data-hana-opt]').length === 7 && document.querySelectorAll('.cebu-php-chip').length === 5 && Boolean(document.querySelector('.cebu-spend-bar-track')) && document.querySelectorAll('.local-calc-stat').length === 3 && document.querySelector('.local-calc-currency-badge')?.innerText.includes('PHP') && Boolean(document.querySelector('.region-packing-banner'))`);
+  // v107: Toggle 2 optional tours (hopping $95 + daytour $80 = 2p USD 350 = 490,000원 @ 1,400) and apply to local spending
+  await cdp.eval(`document.querySelector('[data-hana-opt="opt-hopping"]').click()`);
+  await cdp.eval(`document.querySelector('[data-hana-opt="opt-daytour"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('.hana-opt-sim-total')?.innerText.includes('2인 USD 350') && document.querySelector('.hana-opt-sim-total')?.innerText.includes('490,000원')`);
+  await cdp.eval(`document.querySelector('[data-hana-opt-apply]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#lc-act')?.value === '490000'`);
   await cdp.eval(`(() => { const fx = document.querySelector('#local-calc-fx'); fx.value = '24.5'; fx.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await cdp.waitFor(`() => document.querySelector('.local-calc-summary')?.innerText.includes('입력 환율 환산')`);
   const packBeforePreset = await cdp.eval(`document.querySelectorAll('.honeymoon-packing .checklist-item').length`);
@@ -680,7 +699,7 @@ try {
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="plans"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-honeymoon-mode="plans"]')?.getAttribute('aria-selected') === 'true'`);
   assert.equal(requestedUrls.some(u => u.includes('cebu-guide.js')), false, 'Confirmed Bohol-only session must never load legacy cebu-guide.js');
-  console.log('E2E PASS 3/8: v106 Bohol-only HanaTour 3-mode workspace, 5-package matrix, 40-trip archive, 4 tiers, T-Lounge, 7 USD options, Panglao SVG map, Robinsons, 1577-1233 & 12+6 packing OK');
+  console.log('E2E PASS 3/8: v107 Bohol-only HanaTour 3-mode workspace, 1-line quote btn, minimap auto-collapse, inline search, resort->pkg bridge, 4 D-Day deadlines, USD simulator & 12+6 packing OK');
 
   // v101+v102: #/tips/tips compact list / card view toggle + device-local uiState memory
   await cdp.eval(`location.hash = '#/tips/tips'`);

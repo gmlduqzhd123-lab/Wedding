@@ -1,4 +1,4 @@
-import { $, E } from './dom.js?v=wedding-features-106';
+import { $, E, S, linkButton, externalLink, formatPartner } from './dom.js?v=wedding-features-107';
 
 export const BACKUP_META_KEY = 'wedding:v1:backupMeta';
 
@@ -338,3 +338,75 @@ export function initPwaInstall({ btn, isGuestMode, toast, showDialog }) {
   sync();
   return { sync };
 }
+
+export function renderGuestHomeView({ content, menus, isGuestVisibleRoute, formatDate, weddingDday, renderBotanicalLeaf }) {
+  const info = content.invitation;
+  const names = [info.partner1, info.partner2].filter(Boolean).join(' & ');
+  const p1Clean = info.partner1 ? info.partner1.replace(/^신랑\s*/, '') : '';
+  const p2Clean = info.partner2 ? info.partner2.replace(/^신부\s*/, '') : '';
+  const roleNames = [formatPartner(info.partner1, '신랑'), formatPartner(info.partner2, '신부')].filter(Boolean).join(' · ');
+  const dday = weddingDday(info.date);
+  const datePillText = info.date ? `${formatDate(info.date)}${info.time ? ` · ${info.time}` : ''}` : (roleNames || 'OUR WEDDING DIARY');
+  const venueBase = info.venue ? info.venue.replace(/\s+\d+층$/, '').trim() : '';
+  const venueFloor = info.venue?.match(/(\d+층)$/)?.[1] ? `${info.venue.match(/(\d+층)$/)[1]} 예식홀` : '';
+  const archMeta = [venueFloor, dday].filter(Boolean).join(' · ') || [dday, venueBase].filter(Boolean).join(' · ') || (info.date ? formatDate(info.date) : '함께 써 내려가는 기록');
+  const archDate = info.date ? `${info.date.replaceAll('-', '. ')}${info.time ? ` · ${info.time}` : ''}` : '예식 일정 준비 중';
+  const heroActions = [
+    linkButton('모바일 청첩장 보기', '#/invitation'),
+    content.stories.length ? linkButton('우리의 일대기 보기', '#/story', true) : null,
+    content.albums.length ? linkButton('포토 앨범 보기', '#/albums', true) : null,
+    !content.stories.length && !content.albums.length && info.mapUrl ? externalLink('오시는 길 지도 ↗', info.mapUrl, 'button quiet') : null
+  ];
+  const hero = E('section', { class: 'hero' },
+    E('div', { class: 'hero-copy' },
+      E('div', { class: 'hero-badges' },
+        E('span', { class: 'hero-date-pill' }, datePillText),
+        info.date && roleNames ? E('span', { class: 'hero-role-caption' }, roleNames) : null),
+      E('h1', {}, names ? `${names}, 소중한 분들을 초대합니다` : '함께 준비하는 우리의 결혼 기록'),
+      E('p', {}, '두 사람의 예식 일시와 오시는 길, 함께 쌓아 온 소중한 이야기를 전합니다.'),
+      E('div', { class: 'hero-actions' }, ...heroActions)),
+    E('div', { class: 'hero-art', 'aria-hidden': 'true' },
+      E('div', { class: 'art-arch promise-arch' },
+        S('svg', { class: 'arch-botanical-sprig', viewBox: '0 0 96 26', 'aria-hidden': 'true' },
+          S('path', { d: 'M 14 17 C 30 12, 66 12, 82 17', fill: 'none', stroke: '#8ba792', 'stroke-width': '1.15', 'stroke-linecap': 'round' }),
+          renderBotanicalLeaf(28, 15, -64, 0.52, '#7ea087'),
+          renderBotanicalLeaf(38, 14, -44, 0.44, '#9cb4a2'),
+          renderBotanicalLeaf(68, 15, 64, 0.52, '#7ea087'),
+          renderBotanicalLeaf(58, 14, 44, 0.44, '#9cb4a2'),
+          S('circle', { cx: '48', cy: '12.5', r: '3', fill: '#c97a70' }),
+          S('circle', { cx: '48', cy: '12.5', r: '5.5', fill: '#f3d8d3', opacity: '0.55' })),
+        E('span', { class: 'arch-eyebrow' }, 'WEDDING VENUE'),
+        venueBase ? E('strong', { class: 'arch-couple' }, venueBase) : (p1Clean && p2Clean ? E('strong', { class: 'arch-couple' }, p1Clean, E('em', { class: 'arch-heart' }, '♥'), p2Clean) : E('strong', { class: 'arch-couple' }, names || 'Our Story')),
+        E('span', { class: 'arch-divider' }),
+        E('span', { class: 'arch-meta' }, archMeta),
+        E('span', { class: 'arch-date-chip' }, archDate))));
+
+  const overview = E('div', { class: 'overview' },
+    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING DATE'), E('strong', {}, info.date ? `${formatDate(info.date).replace(/ \S+요일$/, '')}${dday ? ` · ${dday}` : ''}` : '예식 일정 준비 중')),
+    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING TIME'), E('strong', {}, info.time ? `${(formatDate(info.date).match(/(\S+요일)$/)?.[1] || '')}${info.date ? ' · ' : ''}${info.time}`.trim() : '예식 시간 준비 중')),
+    E('div', {}, E('span', { class: 'small muted' }, 'WEDDING VENUE'), E('strong', {}, info.venue || '예식 장소 준비 중')));
+
+  const statuses = {
+    invitation: info.date ? '예식 일시·장소 안내' : '첫 인사를 준비해요',
+    story: `${content.stories.length}개의 이야기`,
+    albums: `${content.albums.length}개의 앨범`
+  };
+  const visibleMenus = menus.filter(([route]) => isGuestVisibleRoute(route));
+
+  return [
+    hero,
+    overview,
+    E('section', {},
+      E('div', { class: 'section-heading' },
+        E('div', {},
+          E('h2', { id: 'home-menu-title' }, '예식 안내 바로가기'),
+          E('p', {}, '모바일 청첩장과 오시는 길 안내를 확인하실 수 있습니다.'))),
+      E('div', { class: 'menu-grid' }, visibleMenus.map(([route, title, description], index) =>
+        E('a', { class: 'menu-card', href: `#/${route}` },
+          E('span', { class: 'number' }, String(index + 1).padStart(2, '0')),
+          E('h3', {}, title),
+          E('p', {}, description),
+          E('div', { class: 'card-tail' }, E('span', {}, statuses[route] || ''), E('span', { 'aria-hidden': 'true' }, '↗'))))))
+  ];
+}
+

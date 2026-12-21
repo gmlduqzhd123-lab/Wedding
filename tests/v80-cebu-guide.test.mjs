@@ -77,5 +77,5 @@ test('v80: searchWeddingWorkspace indexes confirmed Bohol HanaTour plans, hides 
   const coreBlock = sw.match(/const CORE_PRECACHE_URLS = \[([\s\S]*?)\];/)?.[1] || '';
   const plannerBlock = sw.match(/const PLANNER_PRECACHE_URLS = \[([\s\S]*?)\];/)?.[1] || '';
   assert.equal(coreBlock.includes('cebu-guide.js'), false, 'CORE_PRECACHE_URLS must exclude cebu-guide.js');
-  assert.equal(plannerBlock.includes('cebu-guide.js'), true, 'PLANNER_PRECACHE_URLS must include cebu-guide.js');
+  assert.equal(plannerBlock.includes('cebu-guide.js'), false, 'PLANNER_PRECACHE_URLS must not eagerly warm archive-only cebu-guide.js');
 });

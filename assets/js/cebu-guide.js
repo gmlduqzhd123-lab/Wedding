@@ -1,6 +1,6 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-106';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-106';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-106';
+import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-107';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-107';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-107';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -15,7 +15,7 @@ import {
   BOHOL_DIRECT_CHECKLIST,
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText
-} from './bohol-direct-data.js?v=wedding-features-106';
+} from './bohol-direct-data.js?v=wedding-features-107';
 import {
   openBoholDirectGuideState,
   getBoholDirectState as getBoholUiState,
@@ -26,7 +26,7 @@ import {
   buildBoholDirectPrintConfig,
   buildBoholDirectPrintSheetData,
   renderBoholDirectHub
-} from './bohol-direct-ui.js?v=wedding-features-106';
+} from './bohol-direct-ui.js?v=wedding-features-107';
 export {
   buildDestinationPrintSheetData,
   printDestinationDeepGuide,
@@ -71,7 +71,7 @@ import {
   CEBU_PRACTICAL_GUIDE,
   CEBU_AGENCY_QUESTIONS,
   CEBU_PRINT_CONFIG
-} from './cebu-guide-data.js?v=wedding-features-106';
+} from './cebu-guide-data.js?v=wedding-features-107';
 export {
   CEBU_ZONE_OVERVIEW,
   CEBU_BOHOL_PACKAGE_PATTERNS,

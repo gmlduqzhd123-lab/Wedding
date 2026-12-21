@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-106';
+import { E } from './dom.js?v=wedding-features-107';
 
 const PRINT_SHEET_CLASSES = [
   'print-guest-sheet',
@@ -91,7 +91,7 @@ export function buildPackingPrintSheetData({ cats = [], checkedSet = new Set(), 
   if (selectedTripTitle) metaParts.push(`선택 일정: ${selectedTripTitle}`);
   else if (regionLabel) metaParts.push(`기준 지역: ${regionLabel.replace(/^\S+\s*/, '')}`);
   return {
-    title: '🧳 세부·보홀 신혼여행 출국 · 짐 싸기 체크리스트',
+    title: '🧳 보홀 단독 · 하나투어 신혼여행 출국 · 짐 싸기 체크리스트',
     subtitle: metaParts.join(' · '),
     totalCount,
     doneCount,

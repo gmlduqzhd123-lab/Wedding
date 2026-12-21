@@ -417,14 +417,14 @@ export const BOHOL_DIRECT_SUBCOURSES = [
     stay: '팡라오 알로나/다나오 4박 연박',
     ratio: '휴양 30% · 투어 70%',
     bestFor: '발리카삭·나팔링·육상투어·아바탄 반딧불이 카약 + 고래상어까지 전부 담기',
-    summary: '보홀의 모든 대표 해양·자연 액티비티를 빠짐없이 소화하는 코스입니다. 고래상어는 보홀 릴라(2026.11 재개 추진·사전 확인 필수) 또는 세부 오슬롭 직항 페리(Apekop 90분) 중 선택할 수 있습니다.',
+    summary: '보홀의 모든 대표 해양·자연 액티비티를 페리 이동 없이 보홀 안에서만 소화하는 코스입니다. 고래상어는 하나투어 선택관광(릴라 · USD 100/인 · 출발 7일 전 사전 신청, 중단·기상 불가 시 나팔링/스파 대체)으로 조합합니다.',
     days: [
       {
         day: '1일차 · 6/6(일)',
         title: '저녁 직항 출발 → 보홀(TAG) 새벽 도착 · 체크인',
-        rainPlan: '사전 픽업 직행',
+        rainPlan: '하나투어 전용 픽업 직행',
         slots: [
-          ['20:40~01:15', '한국 출발 → TAG 도착 · 알로나/다나오 리조트 체크인 (픽업 10~15분)']
+          ['20:40~01:15', '한국 출발 → TAG 도착 · 알로나/다나오 리조트 체크인 (전용 픽업 10~15분)']
         ]
       },
       {
@@ -432,7 +432,7 @@ export const BOHOL_DIRECT_SUBCOURSES = [
         title: '나팔링 100만 정어리떼 + 히낙다난 동굴 + 보홀 비 팜',
         rainPlan: '나팔링은 보트 없이 해안 입수라 파도 영향이 적고 동굴은 실내라 우천 OK',
         slots: [
-          ['07:30~09:30', '나팔링 리프 정어리떼 스노클링/프리다이빙 (입장+가이드 참고 300 PHP · 현금)'],
+          ['07:30~09:30', '나팔링 리프 정어리떼 스노클링 + 고프로 촬영 (하나팩 스탠다드 비그랜드 포함 · 자유 시 300 PHP)'],
           ['10:00~11:00', '히낙다난 동굴(차 5분) 관람(50 PHP) / 동굴 수영(125 PHP)'],
           ['12:00~14:00', '보홀 비 팜 점심 & 아이스크림 → 오후 리조트 휴식·마사지'],
           ['18:00~20:30', '알로나 맛집(미스트/바우) 저녁 · 내일 새벽 출항 대비 일찍 취침']
@@ -441,33 +441,32 @@ export const BOHOL_DIRECT_SUBCOURSES = [
       {
         day: '3일차 · 6/8(화)',
         title: '발리카삭 거북이 · 돌고래 워칭 · 버진아일랜드 (또는 파밀라칸)',
-        rainPlan: '강풍 시 4일차 육상투어와 교체',
+        rainPlan: '강풍 시 4일차 내륙 육상투어와 교체 또는 전신 마사지 2h 대체',
         slots: [
-          ['06:00~12:30', '돌고래 워칭 → 발리카삭 거북이·드롭오프 스노클링(또는 스쿠버: 일 150명 사전예약) → 버진아일랜드'],
+          ['06:00~12:30', '하나투어 프리미엄/파티 호핑(USD 90~100/인): 돌고래 워칭 → 발리카삭 거북이 스노클링 → 버진아일랜드'],
           ['13:30~17:30', '오후 낮잠·수영 & 알로나 장비 정리·환전'],
-          ['18:00~21:00', '아바탄강 맹그로브 반딧불이 카약 투어 (참고 약 60~78 USD/인 · 모기기피제 필수)']
+          ['18:00~21:00', '아바탄강 맹그로브 반딧불이 투어 (하나투어 USD 60/인 · 모기기피제 필수)']
         ]
       },
       {
         day: '4일차 · 6/9(수)',
-        title: '고래상어(릴라 or 오슬롭 연계) + 보홀 육상투어 핵심',
-        rainPlan: '오슬롭 페리 결항 시 보홀 내륙 육상투어(초콜릿힐·로복강·타르시어) 단독 진행',
+        title: '보홀 릴라 고래상어(사전신청 선택) + 보홀 데이투어 핵심',
+        rainPlan: '고래상어 중단·우천 시 나팔링/아로마 스파 2.5h 대체 + 보홀 데이투어(로복강 지붕선) 진행',
         slots: [
-          ['05:30~13:00', '[선택 A · 세부 오슬롭] 팡라오 모모비치 Apekop 페리 06:30→08:00 (편도 참고 1,030 PHP) · 오슬롭 고래상어(1,000+100 PHP) · 11:30→13:00 복귀'],
-          ['06:30~10:00', '[선택 B · 보홀 릴라/알부르케르케] 2026.11 재개 추진(먹이금지·거리 3~4m) — 출발 전 실제 운영·예약 가능 여부 필수 확인!'],
-          ['13:00~17:30', '보홀 육상투어: 타르시어 먼저(15:00/15:30 마감 주의!) → 맨메이드 포레스트 → 초콜릿힐(150 PHP · 17:00 마감)'],
-          ['18:30~20:30', '전신 마사지 90~120분으로 누적 피로 해소']
+          ['06:30~10:00', '[선택 · 하나투어 릴라 고래상어 USD 100/인] 2026.11 재개 추진(먹이금지·거리 3~4m) — 출발 7일 전 하나투어 사전 신청 및 운영 여부 필수 확인!'],
+          ['10:30~16:30', '보홀 데이투어(USD 80/인): 로복강 선상 크루즈 뷔페 → 타르시어 보호구역(15:00 마감 주의) → 맨메이드 포레스트 → 초콜릿힐(17:00 마감)'],
+          ['18:00~20:00', '전신 마사지 1~1.5시간(USD 30/인~)으로 누적 피로 해소']
         ]
       },
       {
         day: '5일차 · 6/10(목)',
-        title: '오전 비치 휴식 (스쿠버 금지!) → 쇼핑 → 0.5박 → TAG 출국',
-        rainPlan: 'ICM/BQ몰·모아토 몰·스파·공항 앞 라운지 활용',
+        title: '오전 비치 휴식 (스쿠버 금지!) → 로빈슨 마트 쇼핑 → T라운지 → TAG 출국',
+        rainPlan: '로빈슨 마트·모아토 몰·스파·하나투어 보홀 T라운지 실내 활용',
         slots: [
           ['09:00~12:00', '여유 수영·패킹 (⚠️ 귀국 비행 18~24시간 전 스쿠버다이빙·감압 위험 절대 금지!)'],
-          ['12:30~17:30', '체크아웃 → 탁빌라란 ICM/BQ몰 또는 모아토 스트립 기념품 쇼핑·카페'],
-          ['18:00~22:00', '석식 + 스파 90~120분+샤워 또는 공항 앞 0.5박 라운지'],
-          ['22:30~23:30', 'TAG 공항 도착 → 체크인 → 왼편 공항세 900 PHP 확인 데스크 → 출국']
+          ['12:30~17:00', '체크아웃 → 2026.09 오픈 로빈슨 슈퍼마켓 또는 모아토 스트립 기념품 쇼핑·카페'],
+          ['17:30~22:30', '석식 + 하나투어 보홀 T라운지(공항 1분 · 3~5h 무료 샤워·리클라이너·짐보관) → 공항 무료 드랍'],
+          ['22:45~23:30', 'TAG 공항 체크인 → 왼편 공항세 900 PHP 확인 데스크 도장 → 출국']
         ]
       },
       {
@@ -490,6 +489,8 @@ export const BOHOL_DIRECT_RESORTS = [
     areaLabel: '두말루안 비치',
     fromTag: '차량 10~15분',
     tier: '5성 럭셔리 (2025.08 신축 · 하나투어 스마트초이스)',
+    hanaPackageId: 'pkg-bohol-hana-southpalms',
+    hanaPackageLabel: '스마트초이스 (440만)',
     highlight: '2025년 8월 아코르 MGallery 신규 오픈 · 188실 · 두말루안 전용 백사장 · 야외 풀 6곳 · 팜투테이블',
     roomTip: '슈페리어 네이처뷰(패키지 기본) · 오션뷰/비치프론트 스위트 (하나투어 스마트초이스 주력)',
     bestFor: '2025년 신축 최고급 백사장 호캉스 · 2일 자유+파티호핑 조합 1순위',
@@ -514,6 +515,8 @@ export const BOHOL_DIRECT_RESORTS = [
     areaLabel: '볼로드 · 두말루안',
     fromTag: '차량 10~15분',
     tier: '4~5성급 비치 리조트 (하나투어 에어텔+)',
+    hanaPackageId: 'pkg-bohol-hana-airtel',
+    hanaPackageLabel: '에어텔+ 세미자유 (370만)',
     highlight: '곱고 넓은 두말루안 백사장 · 야자수 그늘 · 높은 재방문율',
     roomTip: '디럭스 그린/씨뷰 · 비치뷰 스위트 (하나투어 에어텔+ 세미자유 인기 숙소)',
     bestFor: '가성비 좋은 고운 백사장·클래식 자유 휴양 감성',
@@ -538,6 +541,8 @@ export const BOHOL_DIRECT_RESORTS = [
     areaLabel: '알로나 정중앙',
     fromTag: '차량 10~15분',
     tier: '5성 대형 리조트 (하나팩 2.0 스탠다드·에어텔+)',
+    hanaPackageId: 'pkg-bohol-hana-henann-alona',
+    hanaPackageLabel: '하나팩 2.0 스탠다드 (380만)',
     highlight: '6.5ha 팡라오 최대 규모 · 대형 풀 3곳 · 알로나 해변 직결 · 맛집/호핑 도보 1분',
     roomTip: '프리미어 풀억세스 · 풀빌라 (체크인 현금 디포짓 준비 · 조식 이른 시간 권장)',
     bestFor: '호핑 집결·맛집·야간 산책 도보 1분 편의성 최강',
@@ -550,7 +555,9 @@ export const BOHOL_DIRECT_RESORTS = [
     areaLabel: '알로나 해변 (Ester Lim Dr)',
     fromTag: '차량 10~15분',
     tier: '신축 5성급 (하나팩 2.0 프리미엄 주력)',
-    highlight: '헤난 보홀 최신 비치프론트 신축 · 루프탑 스카이풀 · 체크인 보증금 현금 2,000 PHP/박 권장(카드 3,000 PHP 취소 1~2개월)',
+    hanaPackageId: 'pkg-bohol-hana-henann-premier',
+    hanaPackageLabel: '하나팩 2.0 프리미엄 (450만)',
+    highlight: '헤난 보홀 최신 비치프론트 신축 · 루프탑 스카이풀 · 체크인 보증금(디포짓) 현금 2,000 PHP/박 권장(카드 3,000 PHP 취소 1~2개월)',
     roomTip: '디럭스 기본 · 업그레이드 참고 프리미어 +$60 / 그랜드 +$115 / 풀억세스 +$135/박',
     bestFor: '하나팩 2.0 프리미엄(NO쇼핑·NO옵션·NO팁·T라운지 5h) 신축 호캉스',
     url: 'https://henann.com/henannpremiercoast/'
@@ -574,6 +581,8 @@ export const BOHOL_DIRECT_RESORTS = [
     areaLabel: '다나오 (알로나 5~10분)',
     fromTag: '차량 10분',
     tier: '5성 패키지 대표 (하나팩 2.0 스탠다드)',
+    hanaPackageId: 'pkg-bohol-hana-begrand',
+    hanaPackageLabel: '하나팩 2.0 스탠다드 (350만)',
     highlight: '다중 대형 풀 · 전용 해변 · 다이빙센터 · 알로나 무료 셔틀 · ⚠️ 2026.08 공지 2층 일부 공사(2027.06 종료 여부 확인 필수!)',
     roomTip: '디럭스 기본 · 디럭스 아쿠아룸 업그레이드 참고 +$50/박 · 단독 풀빌라(The Villas)',
     bestFor: '350만 원대 가성비 하나팩 2.0 스탠다드(NO쇼핑·NO팁·나팔링+데이투어)',
@@ -879,4 +888,192 @@ export function buildBoholFavoriteResortsText(favIds = [], noteMap = {}) {
     BOHOL_DIRECT_META.disclaimer
   ].join('\n');
 }
+
+export const HANATOUR_CONTRACT_MILESTONES = [
+  {
+    id: 'hana-ms-d121',
+    stage: 'D-121',
+    date: '2027-02-05',
+    weekday: '금',
+    title: '하나투어 보홀 무료 취소 마감일 (121일 전)',
+    detail: '일반 특별약관 기준 계약금 전액 환급 마지막 날 (취소·변경은 평일 09:00~18:00 고객센터 1577-1233 유선 접수만 인정 · 선발권 특가 별도 확인)',
+    icsSummary: '하나투어 보홀 무료 취소 마감 (D-121 · 1577-1233)'
+  },
+  {
+    id: 'hana-ms-d30',
+    stage: 'D-30',
+    date: '2027-05-07',
+    weekday: '금',
+    title: '취소료 구간 진입 · 잔금·리조트 파이널·T라운지 확정',
+    detail: '출발 30일 전 잔금 완납·리조트 객실 최종 컨펌·보홀 T라운지(3~5h) 가이드 예약·비그랜드 공사 종료 여부 재확인',
+    icsSummary: '하나투어 보홀 D-30 잔금·리조트·T라운지 최종 확인'
+  },
+  {
+    id: 'hana-ms-d7',
+    stage: 'D-7',
+    date: '2027-05-30',
+    weekday: '일',
+    title: '릴라 고래상어(USD 100) 사전 신청 마감 · 환전 준비',
+    detail: '고래상어 선택관광 신청 시 출발 7일 전 필수 접수 · 헤난 현금 디포짓(2,000 PHP/박)·소액 PHP/USD 환전 및 eSIM 구매',
+    icsSummary: '보홀 D-7 고래상어 사전신청 마감 · 디포짓 PHP 환전'
+  },
+  {
+    id: 'hana-ms-d3',
+    stage: 'D-3',
+    date: '2027-06-03',
+    weekday: '목',
+    title: '필리핀 무료 공식 eTravel 72h 등록 · 이티켓 출력',
+    detail: 'etravel.gov.ph 무료 등록(유료 사칭 사이트 주의!) 및 QR 캡처 · 제주항공 이티켓(TAG 900 PHP 포함)·여행자보험 영문 증서 준비',
+    icsSummary: '보홀 출국 D-3 필리핀 무료 eTravel 등록 · 이티켓 확인'
+  }
+];
+
+export function buildHanaContractMilestones(now = new Date()) {
+  const ref = now instanceof Date ? now : new Date(now);
+  const todayUtc = Date.UTC(ref.getFullYear(), ref.getMonth(), ref.getDate());
+  return HANATOUR_CONTRACT_MILESTONES.map(ms => {
+    const [y, m, d] = ms.date.split('-').map(Number);
+    const targetUtc = Date.UTC(y, m - 1, d);
+    const daysLeft = Math.round((targetUtc - todayUtc) / 86400000);
+    const ddayText = daysLeft > 0 ? `D-${daysLeft}` : (daysLeft === 0 ? 'D-Day' : `D+${Math.abs(daysLeft)}`);
+    const status = daysLeft < 0 ? 'passed' : (daysLeft <= 14 ? 'urgent' : 'upcoming');
+    return { ...ms, daysLeft, ddayText, status };
+  });
+}
+
+export const HANATOUR_OPTIONAL_SIM_ITEMS = [
+  { id: 'opt-hopping', name: '프리미엄/파티 호핑', usdPerPerson: 95, category: 'activities', note: '발리카삭+버진아일랜드 ($90~100 중간값)' },
+  { id: 'opt-daytour', name: '보홀 데이투어', usdPerPerson: 80, category: 'activities', note: '초콜릿힐·타르시어·로복강 크루즈' },
+  { id: 'opt-firefly', name: '반딧불이 투어', usdPerPerson: 60, category: 'activities', note: '야간 맹그로브 생태 투어' },
+  { id: 'opt-massage', name: '전신 마사지 (1h)', usdPerPerson: 30, category: 'spa', note: '6월 스콜 실내 대안 최적' },
+  { id: 'opt-diving', name: '보홀 체험다이빙', usdPerPerson: 100, category: 'activities', note: '귀국 18~24h 전 금지' },
+  { id: 'opt-whaleshark', name: '릴라 고래상어', usdPerPerson: 100, category: 'activities', note: '출발 7일 전 사전 신청 필수' },
+  { id: 'opt-guidetip', name: '가이드 경비 (스마트초이스)', usdPerPerson: 60, category: 'tips', note: '하나팩 2.0은 포함(USD 0) · 4박 6일 기준' }
+];
+
+export function calculateHanaOptionalTotal(selectedIds = [], usdKrwRate = 1400) {
+  const idSet = new Set(Array.isArray(selectedIds) ? selectedIds : []);
+  const rate = Number.isFinite(Number(usdKrwRate)) && Number(usdKrwRate) > 0 ? Number(usdKrwRate) : 1400;
+  let perPersonUsd = 0;
+  let activitiesKrw = 0;
+  let spaKrw = 0;
+  let tipsKrw = 0;
+  const picked = [];
+  for (const item of HANATOUR_OPTIONAL_SIM_ITEMS) {
+    if (!idSet.has(item.id)) continue;
+    picked.push(item);
+    perPersonUsd += item.usdPerPerson;
+    const coupleKrw = Math.round(item.usdPerPerson * 2 * rate);
+    if (item.category === 'spa') spaKrw += coupleKrw;
+    else if (item.category === 'tips') tipsKrw += coupleKrw;
+    else activitiesKrw += coupleKrw;
+  }
+  const coupleUsd = perPersonUsd * 2;
+  const coupleKrw = Math.round(coupleUsd * rate);
+  return {
+    count: picked.length,
+    picked,
+    perPersonUsd,
+    coupleUsd,
+    usdKrwRate: rate,
+    coupleKrw,
+    activitiesKrw,
+    spaKrw,
+    tipsKrw
+  };
+}
+
+export function searchBoholDirectGuide(query = '') {
+  const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  const matches = hay => {
+    const low = String(hay || '').toLowerCase();
+    return tokens.every(t => low.includes(t));
+  };
+  const hits = [];
+  const push = (tab, tabLabel, title, detail, extra = {}) => {
+    if (hits.length < 12) hits.push({ tab, tabLabel, title, detail, ...extra });
+  };
+
+  for (const t of HANATOUR_BOHOL_INFO.tiers) {
+    if (matches(`${t.name} ${t.badge} ${t.priceBand} ${t.shopping} ${t.options} ${t.guideTip} ${t.insurance} ${t.tLounge} ${t.summary}`)) {
+      push('courses', '📅 4박6일·4등급', `${t.name} (${t.priceBand})`, `${t.shopping} · ${t.tLounge}`);
+    }
+  }
+  for (const c of BOHOL_DIRECT_SUBCOURSES) {
+    const daysText = c.days.map(d => `${d.title} ${d.slots.map(s => s[1]).join(' ')}`).join(' ');
+    if (matches(`${c.label} ${c.stay} ${c.summary} ${daysText}`)) {
+      push('courses', '📅 4박6일·4등급', c.label, `${c.stay} · ${c.ratio}`, { variant: c.key });
+    }
+  }
+  if (matches(`${HANATOUR_BOHOL_INFO.tLounge.title} ${HANATOUR_BOHOL_INFO.tLounge.location} ${HANATOUR_BOHOL_INFO.tLounge.freeBenefit} ${HANATOUR_BOHOL_INFO.tLounge.flow} ${HANATOUR_BOHOL_INFO.tLounge.note}`)) {
+    push('flights', '✈️ 직항·T라운지', HANATOUR_BOHOL_INFO.tLounge.title, HANATOUR_BOHOL_INFO.tLounge.freeBenefit);
+  }
+  for (const a of BOHOL_DIRECT_FLIGHTS.airlines) {
+    if (matches(`${a.carrier} ${a.route} ${a.flight} ${a.status} ${a.note}`)) {
+      push('flights', '✈️ 직항·T라운지', `${a.carrier} (${a.route})`, `${a.flight} · ${a.status}`);
+    }
+  }
+  if (matches(`공항세 900 php 유류할증료 ${BOHOL_DIRECT_FLIGHTS.airportTaxNotice} ${BOHOL_DIRECT_FLIGHTS.meetingNotice}`)) {
+    push('flights', '✈️ 직항·T라운지', 'TAG 공항세(900 PHP)·미팅 장소', BOHOL_DIRECT_FLIGHTS.meetingNotice);
+  }
+  for (const r of BOHOL_DIRECT_RESORTS) {
+    if (matches(`${r.name} ${r.areaLabel} ${r.tier} ${r.highlight} ${r.roomTip} ${r.bestFor} ${r.hanaPackageLabel || ''}`)) {
+      push('resorts', '🏨 팡라오 리조트', r.name, `${r.areaLabel} · ${r.hanaPackageLabel ? `📦 ${r.hanaPackageLabel}` : r.tier}`, { resortId: r.id, resortArea: r.area });
+    }
+  }
+  for (const opt of HANATOUR_BOHOL_INFO.optionalTours) {
+    if (matches(`선택관광 옵션 usd ${opt.name} ${opt.price} ${opt.detail} ${opt.weatherFallback}`)) {
+      push('spots', '🐢 선택관광 USD', `${opt.name} (${opt.price})`, opt.detail);
+    }
+  }
+  for (const sp of BOHOL_DIRECT_SPOTS) {
+    if (matches(`${sp.name} ${sp.kind} ${sp.fee} ${sp.status} ${sp.tip}`)) {
+      push('spots', '🐢 선택관광·명소', sp.name, `${sp.status} · ${sp.fee}`);
+    }
+  }
+  for (const m of BOHOL_DIRECT_MALLS) {
+    if (matches(`쇼핑 마트 몰 ${m.name} ${m.area} ${m.note}`)) {
+      push('transit', '🍽️ 교통·맛집·쇼핑', m.name, `${m.area} · ${m.hours}`);
+    }
+  }
+  for (const d of BOHOL_DIRECT_DINING) {
+    if (matches(`맛집 식당 ${d.name} ${d.area} ${d.tag} ${d.note}`)) {
+      push('transit', '🍽️ 교통·맛집·쇼핑', d.name, `${d.area} · ${d.tag}`);
+    }
+  }
+  for (const rt of BOHOL_DIRECT_TRANSIT.routes) {
+    if (matches(`교통 툭툭 그랩 이동 ${rt.route} ${rt.mode} ${rt.cost}`)) {
+      push('transit', '🍽️ 교통·맛집·쇼핑', rt.route, `${rt.time} · ${rt.cost}`);
+    }
+  }
+  if (matches(`환전 디포짓 보증금 페소 ${BOHOL_DIRECT_TRANSIT.moneyTip}`)) {
+    push('transit', '🍽️ 교통·맛집·쇼핑', '환전 · 헤난 현금 디포짓 팁 (2,000 PHP/박)', BOHOL_DIRECT_TRANSIT.moneyTip);
+  }
+  for (const c of HANATOUR_BOHOL_INFO.contractTerms) {
+    if (matches(`약관 취소 계약금 환불 1577-1233 ${c.label} ${c.detail}`)) {
+      push('safety', '🏥 고객센터·약관·병원', `계약·약관 · ${c.label}`, c.detail);
+    }
+  }
+  for (const ms of HANATOUR_CONTRACT_MILESTONES) {
+    if (matches(`마감일 d-day 일정 취소 ${ms.stage} ${ms.date} ${ms.title} ${ms.detail}`)) {
+      push('safety', '🏥 고객센터·약관·병원', `${ms.stage} (${ms.date}) · ${ms.title}`, ms.detail);
+    }
+  }
+  for (const chk of BOHOL_DIRECT_CHECKLIST) {
+    if (matches(`체크리스트 준비물 ${chk}`)) {
+      push('safety', '🏥 고객센터·약관·병원', '출국 체크리스트', chk);
+    }
+  }
+  for (const h of BOHOL_DIRECT_HOSPITALS) {
+    if (matches(`병원 응급실 긴급 ${h.name} ${h.phone} ${h.detail}`)) {
+      push('safety', '🏥 고객센터·약관·병원', h.name, h.phone);
+    }
+  }
+  if (matches(`하나투어 고객센터 1577-1233 1899-1833 h-care 긴급의료`)) {
+    push('safety', '🏥 고객센터·약관·병원', '하나투어 고객센터 · H-care 24h', HANATOUR_BOHOL_INFO.contact.mainPhone);
+  }
+  return hits;
+}
+
 

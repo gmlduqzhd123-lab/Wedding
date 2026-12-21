@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-106';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-106';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-106';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-106';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-106';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-107';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-107';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-107';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-107';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-107';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,8 +16,8 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-106';
-import { renderWeddingJourneyDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-106';
+} from './planning.js?v=wedding-features-107';
+import { renderWeddingJourneyDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-107';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -47,7 +47,7 @@ const WEDDING_CHECKLIST = [
   ['D-180 이전', '웨딩홀 · 스드메 · 신혼여행 큰 틀 잡기', [
     ['d180-hall', '예식장(순천아모르웨딩컨벤션) 홀·식대·보증인원 조건 정리'],
     ['d180-sdm', '스튜디오 최종 선택 (라크마 · 2027-02-03 수 12:00 촬영 확정) 및 드레스·메이크업 샵 결정'],
-    ['d180-trip', '신혼여행 확정 (🇵🇭 세부·보홀 4박 6일 패키지 · 2027-06-06~06-11) 및 5대 여행사 견적 비교'],
+    ['d180-trip', '신혼여행 확정 (🇵🇭 보홀 단독 · 하나투어 4박 6일 패키지 · 2027-06-06~06-11) 및 5종 견적 비교'],
     ['d180-budget', '두 사람의 전체 결혼 예산 배분표 작성']
   ]],
   ['D-120 ~ D-90', '웨딩 촬영 · 예복 · 예물 · 본식스냅', [
@@ -392,8 +392,8 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
   const needBohol = initCounts.boholResorts > 0;
   const needStudios = initCounts.studios > 0 && ctx.getStudiosState?.().status !== 'ready';
   await Promise.all([
-    needAttire ? import('./attire-data.js?v=wedding-features-106').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
-    needBohol ? import('./bohol-direct-data.js?v=wedding-features-106').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
+    needAttire ? import('./attire-data.js?v=wedding-features-107').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
+    needBohol ? import('./bohol-direct-data.js?v=wedding-features-107').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
     needStudios ? ctx.loadStudios?.().catch(() => {}) : Promise.resolve()
   ]);
 
