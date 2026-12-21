@@ -1,8 +1,8 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
-import { weddingDday } from './content.js?v=wedding-features-104';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-104';
-import { renderShootFlowDiagram } from './charts.js?v=wedding-features-104';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-105';
+import { weddingDday } from './content.js?v=wedding-features-105';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-105';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-105';
+import { renderShootFlowDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -789,7 +789,8 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
       dday: shootDday,
       lunaLabel: lunaLoc?.name || '루나메이크업 (1층)',
       lachmaLabel: lachmaLoc?.name || '라크마 스튜디오',
-      helperFee: '헬퍼비 현금 25만'
+      helperFee: '헬퍼비 현금 25만',
+      onZoom: svg => openDiagramZoomModal(ctx, '라크마 스튜디오 촬영 당일 4단계 이동 플로우', svg, '루나메이크업(천변좌로 432)에서 출발해 라크마 스튜디오(중앙로 117)로 이동하는 당일 핵심 동선입니다.')
     }) : null,
     E('details', { class: 'disclosure lachma-policy-details', open: Boolean(savedMemo) },
       E('summary', {}, `📝 스튜디오 장단점 · 우리 개인 메모${savedMemo ? ' (작성됨)' : ''}`),

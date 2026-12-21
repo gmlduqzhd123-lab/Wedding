@@ -8010,6 +8010,107 @@ html.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active,
 body.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active {
   border-color: #ffffff;
 }
+.diagram-head-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.diagram-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.diagram-scroll-hint {
+  display: none;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+.diagram-zoom-btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.diagram-svg-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--olive-line) transparent;
+}
+.diagram-svg-wrap > svg.wedding-journey-svg {
+  max-height: 112px;
+}
+.diagram-zoom-modal {
+  display: grid;
+  gap: 10px;
+}
+.diagram-zoom-note {
+  margin: 0;
+}
+.diagram-zoom-stage {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--olive-line) transparent;
+}
+.diagram-zoom-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  font-family: var(--sans);
+}
+.diagram-zoom-svg.is-fit {
+  min-width: 0;
+}
+.diagram-zoom-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-zoom-stage,
+body.is-dark-theme:not(.is-guest-mode) .diagram-zoom-stage {
+  background: #18211c;
+  border-color: #2f4036;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-scroll-hint,
+body.is-dark-theme:not(.is-guest-mode) .diagram-scroll-hint {
+  color: #a9dfba;
+}
+@media (min-width: 721px) {
+  .ceremony-amor-cues-fold[open] > .mobile-fold-summary {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .ceremony-amor-cues-fold {
+    padding: 4px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-card);
+    background: var(--surface-card);
+    box-shadow: var(--card-shadow);
+  }
+  .ceremony-amor-cues-fold > .mobile-fold-summary {
+    min-height: 38px;
+  }
+  .ceremony-amor-cues-fold[open] > .mobile-fold-body {
+    margin-top: 8px;
+    padding-bottom: 4px;
+  }
+  html.is-dark-theme:not(.is-guest-mode) .ceremony-amor-cues-fold,
+  body.is-dark-theme:not(.is-guest-mode) .ceremony-amor-cues-fold {
+    background: #18211c;
+    border-color: #2f4036;
+  }
+}
 @media (max-width: 960px) {
   .journey-area-bars {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8027,8 +8128,23 @@ body.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active {
     display: flex;
     align-items: center;
   }
+  .diagram-scroll-hint {
+    display: block;
+  }
+  .diagram-toolbar-row {
+    justify-content: space-between;
+  }
+  .diagram-zoom-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
   .diagram-svg-wrap > svg {
     min-width: 540px;
+  }
+  .diagram-svg-wrap > svg.wedding-journey-svg {
+    min-width: 0;
+    width: 100%;
+    max-height: none;
   }
   .attire-dist-seg {
     min-height: 36px;
@@ -8049,16 +8165,31 @@ body.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active {
   .attire-compare-tray,
   .attire-load-more-bar,
   .attire-table-actions,
-  .attire-table-toggles {
+  .attire-table-toggles,
+  .attire-dist-strip,
+  .diagram-zoom-btn,
+  .diagram-scroll-hint,
+  .diagram-toolbar-row {
     display: none !important;
   }
   .attire-shop-card,
   .attire-tour-box,
   .attire-tour-cluster,
-  .attire-kpi-strip {
+  .attire-kpi-strip,
+  .diagram-card,
+  .journey-diagram-card,
+  .diagram-fold-card {
     box-shadow: none !important;
     border: 1px solid #cccccc !important;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .diagram-svg-wrap {
+    overflow: visible !important;
+  }
+  .diagram-svg-wrap > svg {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

@@ -1,9 +1,9 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-104';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-104';
-import { quoteReview } from './travel.js?v=wedding-features-104';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-105';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-105';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-105';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-105';
+import { quoteReview } from './travel.js?v=wedding-features-105';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-105';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -17,10 +17,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-104';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-104';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-104';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-104';
+} from './planning.js?v=wedding-features-105';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-105';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-105';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-105';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 

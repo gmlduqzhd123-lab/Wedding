@@ -1,9 +1,9 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-104';
-import { formatDate } from './content.js?v=wedding-features-104';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-104';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-104';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-104';
-import { renderCeremonyHallDiagram } from './charts.js?v=wedding-features-104';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-105';
+import { formatDate } from './content.js?v=wedding-features-105';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-105';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-105';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-105';
+import { renderCeremonyHallDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -934,24 +934,34 @@ export function renderCeremony(ctx) {
           ['🖨️ 서약서·선언문 인쇄', printCeremonyPapersOnly],
           ['🖨️ 전체 인쇄 / PDF', () => window.print()]
         ], { label: '⋯ 복사 · 인쇄', ariaLabel: '본식 식순 복사 및 인쇄 메뉴' }))),
-    E('div', { class: 'amor-cue-grid', 'aria-label': '순천아모르웨딩컨벤션 현장 진행 핵심 포인트' },
-      E('div', { class: 'amor-cue-card' },
-        E('span', { class: 'amor-cue-tag' }, '🪑 홀 하객석 방향'),
-        E('strong', {}, '사회자 단상 쪽 = 신랑 측'),
-        E('p', { class: 'small muted' }, '단상 반대쪽이 신부 측 좌석입니다. 개식 예고 멘트와 접수대 안내 시 함께 확인하세요.')),
-      E('div', { class: 'amor-cue-card' },
-        E('span', { class: 'amor-cue-tag' }, '🚶 신랑·신부 입장 큐'),
-        E('strong', {}, '신랑 버진로드 대기 · 신부 2단계'),
-        E('p', { class: 'small muted' }, '신부는 ① 신부문 전 ‘신부 등장’ 박수 유도 후 ② 문 앞 아버님 손 잡고 ‘신부 입장’으로 진행됩니다.')),
-      E('div', { class: 'amor-cue-card' },
-        E('span', { class: 'amor-cue-tag' }, '🙇 혼주 인사 → 축가 순서'),
-        E('strong', {}, `신부측 → 신랑측 → 중앙 내빈 → 축가(${cPlan.song})`),
-        E('p', { class: 'small muted' }, '양가 부모님 포옹·내빈 인사 후 축가가 진행되며, 드레스 정리 완료 확인 뒤 행진합니다.')),
-      E('div', { class: 'amor-cue-card' },
-        E('span', { class: 'amor-cue-tag' }, '🍽️ 폐회식 연회홀 안내'),
-        E('strong', {}, cPlan.banquetFloor ? `${cPlan.banquetFloor} 연회홀 반영됨` : '연회홀 층수 사전 확인'),
-        E('p', { class: 'small muted' }, '폐회식 직후 가족·친지·친구 원판 촬영 안내와 함께 연회홀 층수를 멘트로 안내합니다.'))),
-    renderCeremonyHallDiagram({ mc: cPlan.mc, song: cPlan.song, banquetFloor: cPlan.banquetFloor }),
+    mobileFold('ceremony-amor-cues', [
+      E('strong', { class: 'small' }, '📌 순천아모르 현장 진행 핵심 포인트 4가지 요약'),
+      E('span', { class: 'mobile-fold-hint small muted' }, '좌석·입장·인사·연회홀')
+    ], [
+      E('div', { class: 'amor-cue-grid', 'aria-label': '순천아모르웨딩컨벤션 현장 진행 핵심 포인트' },
+        E('div', { class: 'amor-cue-card' },
+          E('span', { class: 'amor-cue-tag' }, '🪑 홀 하객석 방향'),
+          E('strong', {}, '사회자 단상 쪽 = 신랑 측'),
+          E('p', { class: 'small muted' }, '단상 반대쪽이 신부 측 좌석입니다. 개식 예고 멘트와 접수대 안내 시 함께 확인하세요.')),
+        E('div', { class: 'amor-cue-card' },
+          E('span', { class: 'amor-cue-tag' }, '🚶 신랑·신부 입장 큐'),
+          E('strong', {}, '신랑 버진로드 대기 · 신부 2단계'),
+          E('p', { class: 'small muted' }, '신부는 ① 신부문 전 ‘신부 등장’ 박수 유도 후 ② 문 앞 아버님 손 잡고 ‘신부 입장’으로 진행됩니다.')),
+        E('div', { class: 'amor-cue-card' },
+          E('span', { class: 'amor-cue-tag' }, '🙇 혼주 인사 → 축가 순서'),
+          E('strong', {}, `신부측 → 신랑측 → 중앙 내빈 → 축가(${cPlan.song})`),
+          E('p', { class: 'small muted' }, '양가 부모님 포옹·내빈 인사 후 축가가 진행되며, 드레스 정리 완료 확인 뒤 행진합니다.')),
+        E('div', { class: 'amor-cue-card' },
+          E('span', { class: 'amor-cue-tag' }, '🍽️ 폐회식 연회홀 안내'),
+          E('strong', {}, cPlan.banquetFloor ? `${cPlan.banquetFloor} 연회홀 반영됨` : '연회홀 층수 사전 확인'),
+          E('p', { class: 'small muted' }, '폐회식 직후 가족·친지·친구 원판 촬영 안내와 함께 연회홀 층수를 멘트로 안내합니다.')))
+    ], { className: 'ceremony-amor-cues-fold' }),
+    renderCeremonyHallDiagram({
+      mc: cPlan.mc,
+      song: cPlan.song,
+      banquetFloor: cPlan.banquetFloor,
+      onZoom: svg => openDiagramZoomModal(ctx, '순천아모르 1층 홀 좌석 배치 & 입장·인사 동선 평면도', svg, '사회자 단상 쪽이 신랑 측, 반대쪽이 신부 측이며 신부 입장은 2단계 큐로 진행됩니다.')
+    }),
     E('div', { class: 'ceremony-grid' },
       E('article', { class: 'ceremony-box' },
         mobileFold('ceremony-timetable', [

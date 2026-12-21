@@ -1,4 +1,4 @@
-import { safeUrl } from './content-core.js?v=wedding-features-104';
+import { safeUrl } from './content-core.js?v=wedding-features-105';
 
 export const $ = selector => document.querySelector(selector);
 
@@ -86,13 +86,15 @@ function hookFoldPrinting() {
 // 사용자가 직접 펼치거나 접은 상태는 이 세션 동안 key별로 기억해 재렌더 후에도 유지한다.
 export function mobileFold(key, summary, children, { className = '', summaryClass = '' } = {}) {
   hookFoldPrinting();
+  const compact = isCompactViewport();
+  const memKey = `${compact ? 'm' : 'd'}:${key}`;
   const node = E('details', { class: 'mobile-fold' + (className ? ` ${className}` : ''), 'data-fold-key': key });
-  node.open = foldMemory.has(key) ? foldMemory.get(key) : !isCompactViewport();
+  node.open = foldMemory.has(memKey) ? foldMemory.get(memKey) : !compact;
   node.append(
     E('summary', { class: 'mobile-fold-summary' + (summaryClass ? ` ${summaryClass}` : '') }, summary),
     E('div', { class: 'mobile-fold-body' }, children));
   node.addEventListener('toggle', () => {
-    if (node.dataset.printOpened !== 'true') foldMemory.set(key, node.open);
+    if (node.dataset.printOpened !== 'true') foldMemory.set(memKey, node.open);
   });
   return node;
 }

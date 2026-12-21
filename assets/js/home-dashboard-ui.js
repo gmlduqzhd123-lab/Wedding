@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-104';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-104';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-104';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-104';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-104';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-105';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-105';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-105';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-105';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-105';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,8 +16,8 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-104';
-import { renderWeddingJourneyDiagram } from './charts.js?v=wedding-features-104';
+} from './planning.js?v=wedding-features-105';
+import { renderWeddingJourneyDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -392,8 +392,8 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
   const needBohol = initCounts.boholResorts > 0;
   const needStudios = initCounts.studios > 0 && ctx.getStudiosState?.().status !== 'ready';
   await Promise.all([
-    needAttire ? import('./attire-data.js?v=wedding-features-104').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
-    needBohol ? import('./bohol-direct-data.js?v=wedding-features-104').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
+    needAttire ? import('./attire-data.js?v=wedding-features-105').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
+    needBohol ? import('./bohol-direct-data.js?v=wedding-features-105').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
     needStudios ? ctx.loadStudios?.().catch(() => {}) : Promise.resolve()
   ]);
 
@@ -728,6 +728,7 @@ export function renderHomeDashboard(ctx) {
         { key: 'prenatal', label: '🩺 산전검사', done: (prefs.prenatalChecks || []).filter(id => PRENATAL_CHECK_ITEMS.some(([pid]) => pid === id)).length, total: PRENATAL_CHECK_ITEMS.length, route: 'prenatal', subTab: 'guide' },
         { key: 'checklist', label: '✅ 체크리스트', done: doneCount, total: allItems.length, route: 'home' }
       ],
+      onZoom: svg => openDiagramZoomModal(ctx, '결혼 준비 여정 타임라인', svg, '준비 시작부터 라크마 촬영(2/3), 순천아모르 본식(6/5), 세부·보홀 신혼여행(6/6~11)까지의 현재 위치입니다.'),
       onNavigate: (route, subTab) => {
         if (route === 'home') {
           const det = document.getElementById('home-checklist-drawer');

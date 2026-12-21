@@ -1,4 +1,4 @@
-import { E, button, image, triggerBlobDownload } from './dom.js?v=wedding-features-104';
+import { E, button, image, triggerBlobDownload } from './dom.js?v=wedding-features-105';
 
 export function openPhotoViewer(ctx, title, photos, startIndex = 0) {
   if (!photos?.length) return null;

@@ -2924,6 +2924,9 @@ body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
   .bohol-resort-actions,
   .bohol-tab-bridge,
   .bohol-day-chevron,
+  .bohol-map-toolbar,
+  .diagram-zoom-btn,
+  .diagram-scroll-hint,
   .cebu-sticky-search-toggle,
   .cebu-table-wrap.is-sticky-first-col::before {
     display: none !important;
@@ -2943,6 +2946,7 @@ body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
   .cebu-souvenir-card,
   .cebu-phrase-card,
   .bohol-direct-hub,
+  .bohol-map-drawer,
   .bohol-kpi-card,
   .bohol-day-card,
   .bohol-hospital-card,
@@ -2955,8 +2959,13 @@ body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
     page-break-inside: avoid;
   }
   .cebu-table-wrap,
-  .cebu-plans-matrix-wrap {
+  .cebu-plans-matrix-wrap,
+  .bohol-map-body .diagram-svg-wrap {
     overflow: visible !important;
+  }
+  .bohol-map-body .diagram-svg-wrap > svg {
+    min-width: 0 !important;
+    width: 100% !important;
   }
 }
 

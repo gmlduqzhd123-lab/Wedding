@@ -1,8 +1,8 @@
-import { E, button } from './dom.js?v=wedding-features-104';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-104';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-104';
-import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-104';
-import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-104';
+import { E, button } from './dom.js?v=wedding-features-105';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-105';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-105';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-105';
+import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-105';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -17,35 +17,36 @@ const BGM_SLOT_LABELS = {
 };
 
 const STATIC_COMMANDS = [
-  { id: 'nav-home', category: '메뉴', icon: '🏡', title: '홈 · 웨딩 준비 대시보드', subtitle: '단계별 포커스·마스터 캘린더·체크리스트', keywords: '홈 대시보드 마스터 캘린더 체크리스트 일정 dday', route: 'home' },
+  { id: 'nav-home', category: '메뉴', icon: '🏡', title: '홈 · 웨딩 준비 대시보드', subtitle: '여정 타임라인 도식·6대 영역 진행률·마스터 캘린더·체크리스트', keywords: '홈 대시보드 여정 타임라인 진행률 도식 마스터 캘린더 체크리스트 일정 dday', route: 'home' },
   { id: 'nav-invitation', category: '메뉴', icon: '💌', title: '모바일 청첩장', subtitle: '예식 일시·오시는 길·초대 문구·QR·이미지 저장', keywords: '청첩장 초대장 계좌 혼주 오시는길 지도 약도 qr 공유 rsvp 순천아모르', route: 'invitation' },
   { id: 'nav-story', category: '메뉴', icon: '📖', title: '우리의 일대기', subtitle: '첫 만남부터 결혼까지 타임라인 기록', keywords: '일대기 스토리 이야기 연애 기록', route: 'story' },
   { id: 'nav-albums', category: '메뉴', icon: '📷', title: '포토 앨범', subtitle: '웨딩 사진 앨범·대표 커버 지정', keywords: '포토 앨범 사진 갤러리 대표 커버 웨딩사진', route: 'albums' },
-  { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 브리핑·동선 (2027-02-03 12:00)', subtitle: '루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원 · 위약금 기준', keywords: '스튜디오 라크마 lacma 촬영 브리핑 동선 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 062-714-1970', route: 'studios', subTab: 'briefing' },
+  { id: 'nav-studios', category: '스튜디오', icon: '📸', title: '라크마 스튜디오 촬영 브리핑·동선 (2027-02-03 12:00)', subtitle: '4단계 촬영 동선 플로우 · 루나메이크업(천변좌로 432) → 중앙로 117 · 헬퍼비 현금 25만 원', keywords: '스튜디오 라크마 lacma 촬영 브리핑 동선 플로우 도식 루나메이크업 헬퍼비 25만원 현금 위약금 야간촬영 062-714-1970', route: 'studios', subTab: 'briefing' },
   { id: 'nav-studios-prep', category: '스튜디오', icon: '🎒', title: '라크마 촬영 준비물 · 착장 시안 · A4 인쇄', subtitle: '신랑·신부 필수 준비물 14개 체크 · 착장별 헤어/소품/포즈 시안 보드', keywords: '라크마 촬영 준비물 누브라 양말 구두 간식 착장 시안 드레스 포즈 a4 인쇄 체크리스트', route: 'studios', subTab: 'prep' },
   { id: 'nav-studios-archive', category: '스튜디오', icon: '🗂️', title: '참고 스튜디오 30곳 비교 아카이브 (샘플 60장)', subtitle: '확정 전 검토했던 30개 스튜디오 장단점·추가금·2곳 비교·개인 메모', keywords: '참고 스튜디오 30곳 아카이브 샘플 사진 비교 포에버마인 그사순 릴리움 원규', route: 'studios', subTab: 'archive' },
-  { id: 'nav-attire', category: '한복·예복', icon: '👘', title: '목포·순천 한복 & 양복·예복 (29곳 비교)', subtitle: '순천 16곳(한복 10·양복 6) · 목포/남악 13곳(한복 6·양복 7) · 실견적·3곳 비교·예약', keywords: '목포 순천 남악 한복 양복 예복 맞춤 정장 테일러 혼주 턱시도 비스포크 구구한복 태태한복 표미진 단한복 포튼가먼트 루쏘소 맨투맨 유진테일러 부토니에 벨리노 스토프테일러 실견적 피팅 예약', route: 'attire', subTab: 'all' },
+  { id: 'nav-attire', category: '한복·예복', icon: '👘', title: '목포·순천 한복 & 양복·예복 (29곳 비교)', subtitle: '생활권 분포 바 · 순천 16곳(한복 10·양복 6) · 목포/남악 13곳 · 실견적·3곳 비교·예약', keywords: '목포 순천 남악 한복 양복 예복 맞춤 정장 테일러 혼주 턱시도 비스포크 생활권 분포 차트 도식 구구한복 태태한복 표미진 단한복 포튼가먼트 루쏘소 맨투맨 유진테일러 부토니에 벨리노 스토프테일러 실견적 피팅 예약', route: 'attire', subTab: 'all' },
   { id: 'nav-attire-hanbok', category: '한복·예복', icon: '👘', title: '목포·순천 웨딩·혼주 한복 16곳', subtitle: '순천 10곳(구구·태태·더날·다채·우화·순천주단·윤슬·끌리다·예인·다홍치마) · 목포/남악 6곳(표미진·단한복·김진향·결·예술·고전)', keywords: '한복 혼주한복 웨딩한복 대여 맞춤 순천 목포 남악 구구한복 태태한복 더날한복 다채 우화한복 순천주단 윤슬한복 한복에끌리다 예인한복 다홍치마 표미진 단한복 김진향 결한복 예술한복 고전한복', route: 'attire', subTab: 'hanbok' },
   { id: 'nav-attire-suit', category: '한복·예복', icon: '🤵', title: '목포·순천 맞춤양복·예복 13곳', subtitle: '순천 6곳(포튼가먼트·루쏘소·맨투맨·해리슨·우정·남성라사) · 목포/남악 7곳(루쏘소·부토니에·벨리노·유진·하당미진사·신영·스토프)', keywords: '양복 예복 정장 맞춤정장 비스포크 턱시도 테일러 신랑예복 혼주정장 순천 목포 남악 포튼가먼트 루쏘소 맨투맨양복점 해리슨테일러 우정양복점 남성라사 부토니에 벨리노에스티로 유진테일러 백년가게 하당미진사 신영라사 스토프테일러', route: 'attire', subTab: 'suit' },
   { id: 'nav-attire-guide', category: '한복·예복', icon: '✅', title: '한복·예복 준비 체크리스트 & 목포·순천 투어 동선', subtitle: '10단계 시기별 체크 · 순천/목포 반나절 피팅 동선 · 방문 상담 필수 질문 8선', keywords: '한복 예복 체크리스트 피팅 투어 동선 상담 질문 가봉 리폼 픽업 반납 피팅비', route: 'attire', subTab: 'guide' },
-  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 세부·보홀 4박 6일 패키지 (6/6~6/11 · 5패키지)', subtitle: '2027-06-06(일) 출발~06-11(금) 도착 · 리조트 14(보홀 4)·비교표 · 3패턴·5코스 · 호핑·미쉐린·긴급', keywords: '신혼여행 허니문 세부 막탄 보홀 팡라오 4박6일 패키지 6월6일 6월11일 샹그릴라 사우스팜 크림슨 헤난 쉐라톤 비그랜드 두짓타니 플랜테이션 아모리타 하나투어 모두투어 nol 인터파크 노랑풍선 교원투어 여행이지 실견적 짐 체크리스트', route: 'honeymoon' },
+  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 세부·보홀 4박 6일 패키지 (6/6~6/11 · 5패키지)', subtitle: '5대사 예산 분포 차트 · 2027-06-06~06-11 · 리조트 14(보홀 4)·비교표 · 3패턴·5코스', keywords: '신혼여행 허니문 세부 막탄 보홀 팡라오 4박6일 패키지 예산 분포 비교 차트 도식 6월6일 6월11일 샹그릴라 사우스팜 크림슨 헤난 쉐라톤 비그랜드 두짓타니 플랜테이션 아모리타 하나투어 모두투어 nol 인터파크 노랑풍선 교원투어 여행이지 실견적 짐 체크리스트', route: 'honeymoon' },
   { id: 'guide-cebu-deep', category: '신혼여행 · 세부·보홀', icon: '🇵🇭', title: '세부·보홀 4박 6일 완전정복 백과 (리조트 14 · 보홀 4 · 3패턴 · 계약체크 6)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·솔레아·누스타·래디슨 + 사우스팜·아모리타·헤난·비그랜드', keywords: '세부 딥가이드 보홀 막탄 팡라오 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 솔레아 누스타 래디슨 사우스팜 엠갤러리 아모리타 헤난 비그랜드 4박6일 오션젯 오슬롭 모알보알 호핑 balicasag 초콜릿힐 타르시어 로복강 다구간 패키지 계약 체크', route: 'honeymoon', action: 'dest-guide:cebu' },
   { id: 'guide-cebu-dining', category: '세부 · 미식·쇼핑', icon: '🍽️', title: '세부 미쉐린 8선(빕구르망/셀렉티드) · 필리핀 음식 8 · 스파 · 쇼핑·기념품', subtitle: '피그앤팜·아바세리아·라사·하우스오브레촌·에녜·딥니케이·코코·시알로·마리바고그릴·시시그·스캘럽', keywords: '세부 맛집 미쉐린 빕구르망 레촌 하우스오브레촌 피그앤팜 라사 시알로 에녜 딥니케이 코코세부 아바세리아 마리바고그릴 골드망고 란타우 치스파 아움스파 0.5박 마사지 쇼핑 아얄라몰 sm씨사이드 누스타몰 기념품 건망고 바나나칩 시시그 감바스 스캘럽 시니강 할로할로 산미구엘', route: 'honeymoon', action: 'cebu-tab:dining' },
   { id: 'guide-cebu-transport', category: '세부 · 공항·교통·물가', icon: '✈️', title: '세부 MCIA T2 도착절차 · 오션젯 시간표 · eSIM(Globe/Smart) · 현지 물가·팁표', subtitle: '인천↔막탄/보홀 직항 · T2 도착 6단계 · CCLEX 107PHP · 오션젯 800/1200PHP · 물가 8종', keywords: '세부 보홀 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항 도착 절차 공항세 라운지 그랩 grab cclex 통행료 오션젯 시간표 비즈니스석 페리 터미널피 esim 유심 globe smart 통신 환전 atm 트래블카드 팁 물가 가격 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
   { id: 'guide-cebu-safety', category: '세부 · 입국·면세·긴급', icon: '🚨', title: '세부 입국(eTravel) · 한국 귀국 면세(주류 2L) · 6월 일몰 · 긴급 연락처 · 24시 병원 · 회화', subtitle: '무료 etravel.gov.ph · 주류 2병 제한 폐지 · 주세부 분관(032-231-1516) · ARC/총화병원 · 회화 12선', keywords: '세부 입국 무비자 etravel 세관 관세 면세 주류 2리터 400달러 800달러 생망고 검역 날씨 6월 일출 일몰 스콜 뎅기열 안전 긴급 연락처 영사관 분관 주세부 병원 응급실 arc 총화 chong hua 세부닥터스 911 회화 세부아노 비사야 살라맛', route: 'honeymoon', action: 'cebu-tab:safety' },
-  { id: 'guide-bohol-direct', category: '보홀 직항 · TAG', icon: '✈️', title: '보홀 직항(TAG) 4박 6일 완전정복 (3테마 · 항공 · 900 PHP · 리조트 10 · 2026 규정)', subtitle: '인천/부산 제주항공·진에어(운항확인)·TAG 공항세·버진아일랜드 재개장·나팔링·오션니카·BBC·모드라·24시 병원', keywords: '보홀직항 보홀 직항 tag 팡라오공항 제주항공 진에어 에어서울 부산 김해 pus 900페소 공항세 확인데스크 0.5박 라운지 레이트체크아웃 오션니카 보홀비치클럽 bbc 헤난프리미어 헤난타왈라 더벨뷰 모드라 에스카야 모아토 알투라스 icm bq몰 버진아일랜드 재개장 나팔링 정어리떼 히낙다난 동굴 릴라 고래상어 apekop 오슬롭 페리 파밀라칸 아바탄 반딧불이 툭툭 트라이시클 바우 미스트 시사비스트로 주세페 보홀비팜 하야하이 라미로병원 ace메디컬 보홀닥터스', route: 'honeymoon', action: 'cebu-tab:bohol-direct' },
-  { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 12단계 주례 없는 식순 · 라이브 큐시트 · 9구간 BGM', keywords: '본식 식순 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
+  { id: 'guide-bohol-direct', category: '보홀 직항 · TAG', icon: '✈️', title: '보홀 직항(TAG) 4박 6일 완전정복 (팡라오 미니맵 · 3테마 · 항공 · 900 PHP · 리조트 10)', subtitle: '팡라오 섬 동선 SVG 미니맵 · 제주항공·진에어(운항확인)·TAG 공항세·버진아일랜드 재개장·24시 병원', keywords: '보홀직항 보홀 직항 tag 팡라오공항 팡라오 미니맵 동선 지도 도식 제주항공 진에어 에어서울 부산 김해 pus 900페소 공항세 확인데스크 0.5박 라운지 레이트체크아웃 오션니카 보홀비치클럽 bbc 헤난프리미어 헤난타왈라 더벨뷰 모드라 에스카야 모아토 알투라스 icm bq몰 버진아일랜드 재개장 나팔링 정어리떼 히낙다난 동굴 릴라 고래상어 apekop 오슬롭 페리 파밀라칸 아바탄 반딧불이 툭툭 트라이시클 바우 미스트 시사비스트로 주세페 보홀비팜 하야하이 라미로병원 ace메디컬 보홀닥터스', route: 'honeymoon', action: 'cebu-tab:bohol-direct' },
+  { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 1층 홀 평면도 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 1층 좌석 배치·입장 동선 평면도 · 12단계 주례 없는 식순 · 라이브 큐시트', keywords: '본식 식순 평면도 좌석 배치 동선도 도식 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },
   { id: 'nav-ceremony-dayops', category: '본식', icon: '💼', title: '본식 당일 역할 · 현금 봉투 · 원판 순서', subtitle: '축의대·가방순이·봉투 준비·현장용 A4 1장 인쇄', keywords: '당일 역할 분담 가방순이 현금 봉투 원판 촬영 순서표 운영표 a4 인쇄', route: 'ceremony', subTab: 'dayops' },
   { id: 'nav-prenatal-hospital', category: '산전검사', icon: '🏥', title: '순천 현대여성아동병원 안내', subtitle: '조례동 · 061-720-1111 · 진료시간·예약·보건소 연계', keywords: '산전검사 현대여성아동병원 순천 조례동 061-720-1111 산부인과 예약', route: 'prenatal', subTab: 'hospital' },
-  { id: 'nav-prenatal-subsidy', category: '산전검사', icon: '💰', title: '산전검사 국가·순천시 지원금 & 마감일 계산기', subtitle: '여성 13만 · 남성 5만 · 순천시 각 4만 · 엽산제 · e보건소', keywords: '산전검사 지원금 e보건소 임신 사전건강관리 13만원 5만원 4만원 엽산제 마감일 청구', route: 'prenatal', subTab: 'subsidy' },
+  { id: 'nav-prenatal-subsidy', category: '산전검사', icon: '💰', title: '산전검사 국가·순천시 지원금 & 4단계 기한 플로우·계산기', subtitle: '신청→3개월→검사→1개월 청구 플로우 · 여성 13만 · 남성 5만 · 순천시 각 4만', keywords: '산전검사 지원금 기한 플로우 도식 3개월 1개월 e보건소 임신 사전건강관리 13만원 5만원 4만원 엽산제 마감일 청구', route: 'prenatal', subTab: 'subsidy' },
   { id: 'nav-prenatal-guide', category: '산전검사', icon: '🩺', title: '산전검사 항목 & 준비 체크리스트', subtitle: 'AMH·초음파·정액검사·준비물 체크', keywords: '산전검사 항목 amh 초음파 정액검사 체크리스트 준비물', route: 'prenatal', subTab: 'guide' },
   { id: 'nav-tips-tips', category: '결혼 정보', icon: '🎬', title: '결혼 준비 꿀팁 유튜브 50선', subtitle: '예산·스드메·웨딩홀·본식·신혼여행 영상 큐레이션', keywords: '꿀팁 유튜브 영상 50선 스드메 드레스 메이크업 본식스냅', route: 'tips', subTab: 'tips' },
-  { id: 'nav-tips-budget', category: '결혼 정보', icon: '📊', title: '통합 예산 · 계약금/잔금 현금흐름 · 시뮬레이터', subtitle: '6대 항목 도넛 · 계약금/잔금·월 적립·2인 분담 · 웨딩홀/스드메 시뮬레이터', keywords: '예산 계산기 6대예산 계약금 잔금 현금흐름 월적립 분담 웨딩홀 식대 보증인원 대관료 스드메 시뮬레이터', route: 'tips', subTab: 'budget' },
+  { id: 'nav-tips-budget', category: '결혼 정보', icon: '📊', title: '통합 예산 · 계약금/잔금 현금흐름 · 시뮬레이터', subtitle: '6대 항목 도넛 · 계약금/잔금·월 적립·2인 분담 · 웨딩홀/스드메 시뮬레이터', keywords: '예산 계산기 6대예산 도넛 차트 계약금 잔금 현금흐름 월적립 분담 웨딩홀 식대 보증인원 대관료 스드메 시뮬레이터', route: 'tips', subTab: 'budget' },
   { id: 'nav-tips-schedule', category: '결혼 정보', icon: '🗓️', title: '주요 업체 일정 · 피팅 · 잔금 보드', subtitle: '촬영·가봉·시식·계약금/잔금 날짜 관리', keywords: '업체 일정 피팅 가봉 시식 잔금 계약금 보드', route: 'tips', subTab: 'schedule' },
   { id: 'nav-tips-home', category: '결혼 정보', icon: '🏠', title: '신혼집 · 혼수(가전·가구) 품목 관리', subtitle: '품목별 견적·계약금·잔금·배송일 캘린더', keywords: '신혼집 혼수 가전 가구 냉장고 세탁기 침대 tv 배송일', route: 'tips', subTab: 'home' },
-  { id: 'nav-tips-benefits', category: '결혼 정보', icon: '🏛️', title: '혼인신고 · 순천/전남/정부 신혼부부 혜택', subtitle: '순천시청 장명로 30 · 청년부부 결혼축하금 200만 원 · 세액공제', keywords: '혼인신고 순천시청 장명로 30 결혼축하금 200만원 신혼부부 혜택 보금자리 세액공제 증여공제 전남아이톡', route: 'tips', subTab: 'benefits' },
+  { id: 'nav-tips-benefits', category: '결혼 정보', icon: '🏛️', title: '혼인신고 · 순천/전남/정부 신혼부부 혜택 (4단계 기한 플로우)', subtitle: '순천시청 장명로 30 · 6~18개월 결혼축하금 200만 원 · 증여·세액공제 플로우', keywords: '혼인신고 기한 플로우 도식 6개월 18개월 순천시청 장명로 30 결혼축하금 200만원 신혼부부 혜택 보금자리 세액공제 증여공제 전남아이톡', route: 'tips', subTab: 'benefits' },
+  { id: 'act-shortlist-hub', category: '빠른 실행', icon: '⭐', title: '우리 커플 찜·견적 모아보기 (5개 탭 통합 · 필터 · 카톡 복사)', subtitle: '패키지·보홀 리조트·한복·예복·스튜디오·꿀팁 찜과 실견적 총합을 한곳에서 모아보기', keywords: '찜 견적 모아보기 숏리스트 shortlist 관심 리조트 한복 양복 패키지 스튜디오 꿀팁 즐겨찾기', route: 'home', action: 'shortlist-hub' },
   { id: 'act-quick-gift', category: '빠른 실행', icon: '⚡', title: '축의대 현장 빠른 연속 입력 바로 열기', subtitle: '양가·방식 고정, 1-tap 금액·식권 연속 접수', keywords: '축의대 빠른 입력 연속 접수 현장 당일', route: 'ceremony', subTab: 'gifts', action: 'quick-gift' },
   { id: 'act-couple-sync', category: '빠른 실행', icon: '💑', title: '신랑·신부 3초 기록 동기화 (카톡 복붙 코드)', subtitle: '하객·축의금·예산·혼수·시안·BGM·실견적을 두 기기 간 즉시 병합', keywords: '동기화 신랑 신부 카톡 백업 합치기 코드 공유 sync', route: 'home', action: 'couple-sync' },
   { id: 'act-shoot-day', category: '빠른 실행', icon: '📸', title: '라크마 촬영 당일 현장 브리핑 모드', subtitle: '루나메이크업→중앙로 117 동선·현금 25만·착장별 시안 카드·타임테이블', keywords: '촬영 당일 현장 브리핑 라크마 루나메이크업 착장 시안 타임테이블', route: 'studios', action: 'shoot-day' },
@@ -397,6 +398,7 @@ export function openGlobalSearchModal(ctx) {
       ['세부', '🇵🇭 세부·보홀 4박6일'],
       ['보홀 직항', '✈️ 보홀 직항·리조트'],
       ['예산', '📊 통합 예산'],
+      ['찜', '⭐ 찜·견적 모아보기'],
       ['하객', '👥 하객·RSVP'],
       ['축의대', '⚡ 축의대 빠른 입력'],
       ['미쉐린', '🍽️ 세부 맛집·쇼핑'],
@@ -417,6 +419,12 @@ export function openGlobalSearchModal(ctx) {
 
   const activate = item => {
     if (!item) return;
+    if (item.action === 'shortlist-hub') {
+      ctx.loadModule?.('homeDashboard')
+        ?.then(mod => mod.openShortlistHubModal?.(ctx))
+        .catch(() => ctx.closeDialog());
+      return;
+    }
     ctx.closeDialog();
     ctx.navigateToRoute(item.route, item.subTab || '', item.action || '');
     if (item.focusTripId) {

@@ -1,6 +1,6 @@
-import { E, button } from './dom.js?v=wedding-features-104';
-import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-104';
-import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-104';
+import { E, button } from './dom.js?v=wedding-features-105';
+import { PACKING_CATEGORIES } from './preferences.js?v=wedding-features-105';
+import { printPackingChecklistSheet } from './guide-print.js?v=wedding-features-105';
 import {
   CORE_DESTINATION_GUIDES,
   REGION_DEFS,
@@ -14,7 +14,7 @@ import {
   recommendHoneymoonTrips,
   calculateLocalSpending,
   stayReview
-} from './travel.js?v=wedding-features-104';
+} from './travel.js?v=wedding-features-105';
 const won = value => (value === null || value === undefined ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 const man = value => (value === null || value === undefined ? '미정' : `${Math.round(value / 10000).toLocaleString('ko-KR')}만`);
 
@@ -43,7 +43,7 @@ function loadBoholDirectModule() {
   if (boholDirectMod) return Promise.resolve(boholDirectMod);
   if (!boholDirectPromise) {
     boholDirectError = '';
-    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-104')
+    boholDirectPromise = import('./bohol-direct-ui.js?v=wedding-features-105')
       .then(mod => {
         boholDirectMod = mod;
         return mod;
@@ -70,8 +70,8 @@ function loadDeepGuideModule(regionKey = 'cebu') {
   if (!deepGuidePromises[key]) {
     deepGuideErrors[key] = '';
     deepGuidePromises[key] = (key === 'cebu'
-      ? import('./cebu-guide.js?v=wedding-features-104').then(mod => ({ mod, guide: null }))
-      : import('./dest-deep-guides.js?v=wedding-features-104').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
+      ? import('./cebu-guide.js?v=wedding-features-105').then(mod => ({ mod, guide: null }))
+      : import('./dest-deep-guides.js?v=wedding-features-105').then(async mod => ({ mod, guide: await mod.loadDestDeepGuide(key) })))
       .then(entry => {
         deepGuideMods[key] = entry;
         return entry;

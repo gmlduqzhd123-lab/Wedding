@@ -1,9 +1,9 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
-import { safeUrl, validDate } from './content.js?v=wedding-features-104';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-104';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-104';
-import { renderHoneymoonBudgetRangeChart } from './charts.js?v=wedding-features-104';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-105';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-105';
+import { safeUrl, validDate } from './content.js?v=wedding-features-105';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-105';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-105';
+import { renderHoneymoonBudgetRangeChart, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 import {
   COST_LABELS,
   budgetSummary,
@@ -21,7 +21,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-104';
+} from './travel.js?v=wedding-features-105';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -36,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-104';
+} from './travel-tools-ui.js?v=wedding-features-105';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -49,14 +49,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-104';
+} from './travel-filters.js?v=wedding-features-105';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-104';
+} from './youtube-ui.js?v=wedding-features-105';
 
 export {
   tripFlightBadge,
@@ -1187,6 +1187,7 @@ function travelOverview(ctx) {
       renderHoneymoonBudgetRangeChart(ordered, {
         tripQuotes: ctx.getPrefs().tripQuotes || {},
         tripSelected: ctx.getPrefs().tripSelected || '',
+        onZoom: svg => openDiagramZoomModal(ctx, '5대사 세부·보홀 패키지 2인 계획예산 분포 비교', svg, '막대는 공개 상품 기반 계획예산이며, ◆ 마커는 직접 입력한 실견적 금액입니다.'),
         onSelectTrip: tripId => {
           const target = ordered.find(t => t.id === tripId);
           if (!target) return;

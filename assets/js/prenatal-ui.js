@@ -1,7 +1,7 @@
-import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-104';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
-import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-104';
-import { renderPrenatalFlowDiagram } from './charts.js?v=wedding-features-104';
+import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-105';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-105';
+import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-105';
+import { renderPrenatalFlowDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 
 export { PRENATAL_CHECK_ITEMS };
 
@@ -367,7 +367,9 @@ export function renderPrenatal(ctx) {
     calButtons.length ? E('div', { class: 'page-actions prenatal-link-row' }, ...calButtons) : null);
 
   const subsidyPanel = E('section', { class: 'prenatal-panel', 'aria-label': '산전검사 지원금 제도 및 수령 절차' },
-    renderPrenatalFlowDiagram(ctx.getPrefs().prenatalSchedule),
+    renderPrenatalFlowDiagram(ctx.getPrefs().prenatalSchedule, {
+      onZoom: svg => openDiagramZoomModal(ctx, '산전검사 지원금 4단계 기한 플로우', svg, '검사의뢰서 사전 발급 후 3개월 내 검사, 검사 완료 후 1개월 내 청구를 놓치지 마세요.')
+    }),
     deadlineCalcCard,
     E('div', { class: 'prenatal-alert-banner', role: 'note' },
       E('strong', {}, '⚠️ 지원금 받기 전 가장 중요한 주의사항 2가지'),

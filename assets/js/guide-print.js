@@ -1,4 +1,4 @@
-import { E } from './dom.js?v=wedding-features-104';
+import { E } from './dom.js?v=wedding-features-105';
 
 const PRINT_SHEET_CLASSES = [
   'print-guest-sheet',

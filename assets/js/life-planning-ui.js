@@ -1,8 +1,9 @@
-import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-104';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-104';
-import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-104';
-import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-104';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
+import { E, button, externalLink, downloadText, searchBox, actionOverflowMenu } from './dom.js?v=wedding-features-105';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-105';
+import { HOME_ITEM_CATEGORIES, HOME_ITEM_STATUSES } from './preferences.js?v=wedding-features-105';
+import { homeItemsSummary, homeItemsToCsv, marriageBenefitTimeline } from './planning.js?v=wedding-features-105';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-105';
+import { renderMarriageBenefitFlowDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 
 const won = value => (value === null || value === undefined ? '미입력' : `${value.toLocaleString('ko-KR')}원`);
 
@@ -506,6 +507,9 @@ export function renderBenefitsGuideBoard(ctx) {
   noteArea.value = prefs.benefitNote || '';
 
   return E('section', { class: 'prenatal-panel benefits-guide-board', 'aria-labelledby': 'benefits-guide-title' },
+    renderMarriageBenefitFlowDiagram(regDate, {
+      onZoom: svg => openDiagramZoomModal(ctx, '혼인신고 → 신혼부부 혜택 4단계 기한 플로우', svg, '혼인신고(예정)일을 입력하면 증여·세액공제와 순천시 청년부부 결혼축하금(6~18개월) 신청 구간이 자동 표시됩니다.')
+    }),
     E('article', { class: 'prenatal-card prenatal-hospital-hero' },
       E('div', { class: 'prenatal-card-head' },
         E('div', {},

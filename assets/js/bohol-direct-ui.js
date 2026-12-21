@@ -1,6 +1,7 @@
-import { E, S, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-104';
+import { E, S, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-105';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-105';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-105';
+import { openDiagramZoomModal } from './charts.js?v=wedding-features-105';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -18,7 +19,7 @@ import {
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText,
   buildBoholFavoriteResortsText
-} from './bohol-direct-data.js?v=wedding-features-104';
+} from './bohol-direct-data.js?v=wedding-features-105';
 
 export { buildBoholFavoriteResortsText };
 
@@ -45,6 +46,8 @@ let boholResortArea = 'all';
 let boholResortFavOnly = false;
 let boholResortViewMode = readUiState('boholResortViewMode', null, ['table', 'cards']);
 let boholHighlighted = false;
+let boholMapOpenDesktop = true;
+let boholMapOpenMobile = false;
 
 export function setBoholSubTab(subTab = 'courses', variant = '') {
   boholSubTab = BOHOL_SUB_TABS.includes(subTab) ? subTab : 'courses';
@@ -696,12 +699,27 @@ export function renderBoholDirectHub(ctx) {
       makePin({ zone: 'inland', tab: 'spots', x: 592, y: 80, title: '🐒 육상 투어', sub: '차 1~1.5h · 초콜릿힐', active: boholSubTab === 'spots' })
     );
 
-    return E('details', { class: 'cebu-sub-drawer bohol-map-drawer', open: true },
+    const isMobileVp = typeof window !== 'undefined' && window.innerWidth <= 680;
+    const mapDrawer = E('details', { class: 'cebu-sub-drawer bohol-map-drawer', open: isMobileVp ? boholMapOpenMobile : boholMapOpenDesktop },
       E('summary', { class: 'cebu-sub-drawer-summary' },
         E('span', {}, '🗺️ 팡라오 섬 동선 & 4대 리조트 권역 미니맵 (권역 클릭 시 리조트 바로 필터)'),
         E('span', { class: 'spec-chip direct' }, '공항 → 10~20분')),
       E('div', { class: 'cebu-sub-drawer-body bohol-map-body' },
+        E('div', { class: 'diagram-toolbar-row bohol-map-toolbar' },
+          E('p', { class: 'diagram-scroll-hint small muted', 'aria-hidden': 'true' }, '← 좌우로 밀어 전체 보기 →'),
+          E('button', {
+            type: 'button',
+            class: 'button quiet small-copy-btn diagram-zoom-btn',
+            'data-diagram-zoom': 'bohol-map',
+            'aria-label': '팡라오 섬 동선 미니맵 크게 보기',
+            onclick: () => openDiagramZoomModal(ctx, '보홀 팡라오 섬 동선 & 4대 리조트 권역 미니맵', svg, 'TAG 공항 기준으로 돌호·다나오·알로나·두말루안 리조트와 발리카삭·육상 투어 동선을 한눈에 볼 수 있어요.')
+          }, '🔍 크게 보기')),
         E('div', { class: 'diagram-svg-wrap' }, svg)));
+    mapDrawer.addEventListener('toggle', () => {
+      if (isMobileVp) boholMapOpenMobile = mapDrawer.open;
+      else boholMapOpenDesktop = mapDrawer.open;
+    });
+    return mapDrawer;
   };
 
   const subTabBar = enhanceTablistKeyboard(E('div', {

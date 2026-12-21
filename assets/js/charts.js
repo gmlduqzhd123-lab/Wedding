@@ -1,4 +1,4 @@
-import { E, S } from './dom.js?v=wedding-features-104';
+import { E, S } from './dom.js?v=wedding-features-105';
 
 const BUDGET_COLORS = {
   'seg-venue': '#3b5944',
@@ -142,13 +142,85 @@ export function renderSideRatioBar({ title, unit = '명', formatValue = v => `${
         E('strong', {}, `${formatValue(it.value)} (${it.pct}%)`)))));
 }
 
-/* ===== v104: Zero-Dependency SVG Diagrams & Visual Charts ===== */
+/* ===== v104+v105: Zero-Dependency SVG Diagrams & Visual Charts ===== */
 
 function isoToDayMs(iso) {
   if (!iso || typeof iso !== 'string') return NaN;
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return NaN;
   return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function addMonthsIso(iso, deltaMonths) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return '';
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1 + deltaMonths;
+  const d = Number(m[3]);
+  const target = new Date(Date.UTC(y, mo, 1));
+  const maxDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, maxDay));
+  return target.toISOString().slice(0, 10);
+}
+
+function diagramZoomBtn(zoomKey, title, svg, onZoom) {
+  if (typeof onZoom !== 'function') return null;
+  return E('button', {
+    type: 'button',
+    class: 'button quiet small-copy-btn diagram-zoom-btn',
+    'data-diagram-zoom': zoomKey,
+    'aria-label': `${title} 크게 보기`,
+    onclick: () => onZoom(svg)
+  }, '🔍 크게 보기');
+}
+
+function diagramScrollHint() {
+  return E('p', { class: 'diagram-scroll-hint small muted', 'aria-hidden': 'true' }, '← 좌우로 밀어 전체 보기 →');
+}
+
+export function openDiagramZoomModal(ctx, title, svgEl, note = '') {
+  if (!ctx?.showDialog || !svgEl) return false;
+  const clone = svgEl.cloneNode(true);
+  clone.classList.add('diagram-zoom-svg');
+  // Avoid duplicate SVG marker/defs IDs while the original diagram remains mounted in the background
+  const idMap = new Map();
+  for (const el of clone.querySelectorAll('[id]')) {
+    const oldId = el.getAttribute('id');
+    if (!oldId) continue;
+    const newId = `zoom-${oldId}`;
+    el.setAttribute('id', newId);
+    idMap.set(oldId, newId);
+  }
+  if (idMap.size) {
+    for (const el of clone.querySelectorAll('*')) {
+      for (const attr of ['marker-end', 'marker-start', 'clip-path', 'fill', 'stroke']) {
+        const val = el.getAttribute(attr);
+        if (!val || !val.includes('url(#')) continue;
+        let next = val;
+        for (const [oldId, newId] of idMap.entries()) {
+          next = next.replaceAll(`url(#${oldId})`, `url(#${newId})`);
+        }
+        if (next !== val) el.setAttribute(attr, next);
+      }
+    }
+  }
+  let fitMode = false;
+  const fitBtn = E('button', {
+    type: 'button',
+    class: 'button quiet small-copy-btn',
+    onclick: () => {
+      fitMode = !fitMode;
+      clone.classList.toggle('is-fit', fitMode);
+      fitBtn.textContent = fitMode ? '🔍 크게 확대 보기' : '📐 화면에 전체 맞춤';
+    }
+  }, '📐 화면에 전체 맞춤');
+  const body = E('div', { class: 'diagram-zoom-modal' },
+    note ? E('p', { class: 'small muted diagram-zoom-note' }, note) : null,
+    E('div', { class: 'diagram-zoom-stage' }, clone),
+    E('div', { class: 'diagram-zoom-foot' },
+      E('span', { class: 'small muted' }, '좌우로 밀어 세부 텍스트를 크게 보거나 화면에 맞춰 한눈에 볼 수 있어요.'),
+      fitBtn));
+  return ctx.showDialog(`🔍 ${title}`, body);
 }
 
 export function computeWeddingJourneyProgress(todayIso = '', milestones = []) {
@@ -173,7 +245,7 @@ export function computeWeddingJourneyProgress(todayIso = '', milestones = []) {
   return { todayPct, passedCount, nextIndex: Math.min(n - 1, passedCount) };
 }
 
-export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], areas = [], onNavigate } = {}) {
+export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], areas = [], onNavigate, onZoom } = {}) {
   const list = milestones.length >= 2 ? milestones : [
     { key: 'start', date: '2026-10-01', shortDate: '준비 시작', label: '결혼 준비', route: 'home' },
     { key: 'shoot', date: '2027-02-03', shortDate: '2/3(수)', label: '📸 라크마 촬영', route: 'studios' },
@@ -181,8 +253,8 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
     { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 세부·보홀', route: 'honeymoon' }
   ];
   const { todayPct, passedCount } = computeWeddingJourneyProgress(todayIso, list);
-  const xStart = 64;
-  const xEnd = 616;
+  const xStart = 58;
+  const xEnd = 482;
   const xSpan = xEnd - xStart;
   const stepX = xSpan / (list.length - 1);
   const todayX = Math.round(xStart + (todayPct / 100) * xSpan);
@@ -198,10 +270,10 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
       'data-journey-node': m.key,
       'aria-label': `${m.label} (${m.shortDate})로 이동`
     },
-      S('circle', { cx: String(cx), cy: '48', r: isNext ? '9' : '7', class: 'diagram-dot' }),
-      S('text', { x: String(cx), y: '28', 'text-anchor': 'middle', class: 'diagram-subtext' }, m.shortDate),
-      S('text', { x: String(cx), y: '74', 'text-anchor': 'middle', class: 'diagram-label' }, m.label),
-      m.dday ? S('text', { x: String(cx), y: '89', 'text-anchor': 'middle', class: 'diagram-accent-text' }, m.dday) : null
+      S('circle', { cx: String(cx), cy: '48', r: isNext ? '8.5' : '6.8', class: 'diagram-dot' }),
+      S('text', { x: String(cx), y: '29', 'text-anchor': 'middle', class: 'diagram-subtext' }, m.shortDate),
+      S('text', { x: String(cx), y: '73', 'text-anchor': 'middle', class: 'diagram-label' }, m.label),
+      m.dday ? S('text', { x: String(cx), y: '88', 'text-anchor': 'middle', class: 'diagram-accent-text' }, m.dday) : null
     );
     if (onNavigate && m.route) {
       const go = () => onNavigate(m.route, m.subTab || '');
@@ -213,7 +285,7 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
 
   const svg = S('svg', {
     class: 'wedding-journey-svg',
-    viewBox: '0 0 680 98',
+    viewBox: '0 0 540 98',
     role: 'img',
     'aria-label': '결혼 준비 주요 일정 타임라인 및 오늘 위치 도식'
   },
@@ -221,9 +293,9 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
     S('line', { x1: String(xStart), y1: '48', x2: String(todayX), y2: '48', class: 'diagram-track-fill' }),
     ...nodes,
     S('g', { class: 'diagram-today-marker', 'data-today-pct': String(todayPct) },
-      S('circle', { cx: String(todayX), cy: '48', r: '6', class: 'diagram-today-dot' }),
-      S('rect', { x: String(Math.max(8, Math.min(622, todayX - 24))), y: '6', width: '48', height: '16', rx: '8', class: 'diagram-today-pill' }),
-      S('text', { x: String(Math.max(32, Math.min(646, todayX))), y: '17', 'text-anchor': 'middle', class: 'diagram-today-text' }, '오늘'))
+      S('circle', { cx: String(todayX), cy: '48', r: '5.5', class: 'diagram-today-dot' }),
+      S('rect', { x: String(Math.max(8, Math.min(484, todayX - 24))), y: '5', width: '48', height: '16', rx: '8', class: 'diagram-today-pill' }),
+      S('text', { x: String(Math.max(32, Math.min(508, todayX))), y: '16', 'text-anchor': 'middle', class: 'diagram-today-text' }, '오늘'))
   );
 
   const areaBars = areas.length ? E('div', { class: 'journey-area-bars', role: 'list', 'aria-label': '6대 준비 영역별 진행률' },
@@ -247,12 +319,14 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
   return E('div', { class: 'journey-diagram-card', 'aria-label': '결혼 준비 여정 타임라인 및 영역별 진행 현황' },
     E('div', { class: 'diagram-card-head' },
       E('strong', { class: 'small' }, '🗓️ 결혼 준비 여정 타임라인 & 영역별 진행률'),
-      E('span', { class: 'small muted' }, '단계·영역을 누르면 해당 탭으로 바로 이동해요')),
+      E('div', { class: 'diagram-head-tools' },
+        E('span', { class: 'small muted' }, '단계·영역을 누르면 해당 탭으로 이동'),
+        diagramZoomBtn('home-journey', '결혼 준비 여정 타임라인', svg, onZoom))),
     E('div', { class: 'diagram-svg-wrap' }, svg),
     areaBars);
 }
 
-export function renderCeremonyHallDiagram({ mc = '김희엽 친구', song = '아카펠라', banquetFloor = '' } = {}) {
+export function renderCeremonyHallDiagram({ mc = '김희엽 친구', song = '아카펠라', banquetFloor = '', onZoom } = {}) {
   const floorLabel = banquetFloor ? `🍽️ 연회홀: ${banquetFloor}` : '🍽️ 연회홀 층수 사전 확인';
   const svg = S('svg', {
     class: 'ceremony-hall-svg',
@@ -308,10 +382,13 @@ export function renderCeremonyHallDiagram({ mc = '김희엽 친구', song = '아
   return E('details', { class: 'disclosure diagram-fold-card ceremony-hall-diagram', open: true },
     E('summary', {}, '🗺️ 순천아모르 1층 홀 좌석 배치 & 입장·인사 동선 평면도 (사회자·가족 공유용)'),
     E('div', { class: 'diagram-fold-body' },
+      E('div', { class: 'diagram-toolbar-row' },
+        diagramScrollHint(),
+        diagramZoomBtn('ceremony-hall', '순천아모르 1층 홀 평면도', svg, onZoom)),
       E('div', { class: 'diagram-svg-wrap' }, svg)));
 }
 
-export function renderShootFlowDiagram({ shootDate = '2027-02-03', shootTime = '12:00', dday = '', lunaLabel = '루나메이크업 (1층)', lachmaLabel = '라크마 스튜디오', helperFee = '헬퍼비 현금 25만' } = {}) {
+export function renderShootFlowDiagram({ shootDate = '2027-02-03', shootTime = '12:00', dday = '', lunaLabel = '루나메이크업 (1층)', lachmaLabel = '라크마 스튜디오', helperFee = '헬퍼비 현금 25만', onZoom } = {}) {
   const steps = [
     { num: '1차 집결', title: lunaLabel, sub1: '광주 남구 천변좌로 432', sub2: '예약 5~10분 전 도착', accent: false },
     { num: `2차 촬영 · ${shootTime}`, title: lachmaLabel, sub1: '광주 남구 중앙로 117', sub2: dday ? `${shootDate} (${dday})` : shootDate, accent: true },
@@ -356,7 +433,10 @@ export function renderShootFlowDiagram({ shootDate = '2027-02-03', shootTime = '
   return E('div', { class: 'diagram-card shoot-flow-diagram', 'aria-label': '촬영 당일 4단계 이동 플로우차트' },
     E('div', { class: 'diagram-card-head' },
       E('strong', { class: 'small' }, '🧭 촬영 당일 4단계 이동 · 진행 플로우'),
-      E('span', { class: 'small muted' }, '루나메이크업 → 라크마 스튜디오 동선')),
+      E('div', { class: 'diagram-head-tools' },
+        E('span', { class: 'small muted' }, '루나메이크업 → 라크마 스튜디오 동선'),
+        diagramZoomBtn('studio-shoot', '촬영 당일 4단계 이동 플로우', svg, onZoom))),
+    diagramScrollHint(),
     E('div', { class: 'diagram-svg-wrap' }, svg));
 }
 
@@ -368,7 +448,7 @@ export function computePrenatalStage(schedule = null) {
   return { stepIndex: 0, label: '사전 신청 전' };
 }
 
-export function renderPrenatalFlowDiagram(schedule = null) {
+export function renderPrenatalFlowDiagram(schedule = null, { onZoom } = {}) {
   const { stepIndex, label } = computePrenatalStage(schedule);
   const steps = [
     { num: '1단계', title: 'e보건소 사전신청', sub1: '검사의뢰서 먼저 발급', sub2: '소급 적용 불가' },
@@ -417,11 +497,95 @@ export function renderPrenatalFlowDiagram(schedule = null) {
   return E('div', { class: 'diagram-card prenatal-flow-diagram', 'aria-label': '산전검사 지원금 신청·청구 기한 플로우차트' },
     E('div', { class: 'diagram-card-head' },
       E('strong', { class: 'small' }, '🩺 지원금 신청 · 검사 · 청구 기한 한눈에 보기'),
-      E('span', { class: 'spec-chip direct' }, label)),
+      E('div', { class: 'diagram-head-tools' },
+        E('span', { class: 'spec-chip direct' }, label),
+        diagramZoomBtn('prenatal-flow', '산전검사 지원금 기한 플로우', svg, onZoom))),
+    diagramScrollHint(),
     E('div', { class: 'diagram-svg-wrap' }, svg));
 }
 
-export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, tripSelected = '', onSelectTrip } = {}) {
+export function computeMarriageBenefitStage(marriageRegDate = '', todayIso = '') {
+  const regMs = isoToDayMs(marriageRegDate);
+  if (!Number.isFinite(regMs)) {
+    return { stepIndex: 0, label: '혼인신고일 입력 전', congratsStart: '', congratsEnd: '' };
+  }
+  const nowIso = todayIso || new Date().toISOString().slice(0, 10);
+  const nowMs = isoToDayMs(nowIso);
+  const congratsStart = addMonthsIso(marriageRegDate, 6);
+  const congratsEnd = addMonthsIso(marriageRegDate, 18);
+  const startMs = isoToDayMs(congratsStart);
+  const endMs = isoToDayMs(congratsEnd);
+  if (nowMs < regMs) {
+    return { stepIndex: 0, label: `혼인신고 예정 (${marriageRegDate})`, congratsStart, congratsEnd };
+  }
+  if (nowMs < startMs) {
+    return { stepIndex: 1, label: `신고 완료 · 축하금 ${congratsStart} 개시`, congratsStart, congratsEnd };
+  }
+  if (nowMs <= endMs) {
+    return { stepIndex: 2, label: `결혼축하금 신청 가능 (~${congratsEnd})`, congratsStart, congratsEnd };
+  }
+  return { stepIndex: 3, label: '주거·보금자리 이자 지원 구간', congratsStart, congratsEnd };
+}
+
+export function renderMarriageBenefitFlowDiagram(marriageRegDate = '', { todayIso = '', onZoom } = {}) {
+  const { stepIndex, label, congratsStart, congratsEnd } = computeMarriageBenefitStage(marriageRegDate, todayIso);
+  const shortYm = iso => (iso ? iso.slice(2, 7).replace('-', '.') : '');
+  const congratsWindow = congratsStart && congratsEnd ? `${shortYm(congratsStart)}~${shortYm(congratsEnd)}` : '신고 6~18개월 내 신청';
+  const steps = [
+    { num: '1단계', title: '혼인신고 접수', sub1: '순천시청 장명로 30', sub2: marriageRegDate ? `기준일 ${marriageRegDate}` : '성년 증인 2명 서명' },
+    { num: '2단계', title: '증여·세액공제', sub1: '혼인증여 1억(부부3억)', sub2: '결혼세액공제 100만' },
+    { num: '3단계', title: '순천 결혼축하금', sub1: congratsWindow, sub2: '200만 원 · 아이톡/센터' },
+    { num: '4단계', title: '보금자리 이자', sub1: '월 최대 25만 원 지원', sub2: '버팀목·디딤돌 연계' }
+  ];
+  const arrows = ['📅 전후 2년', '⏱️ 6~18개월', '🏠 최대 36개월'];
+  const xs = [10, 182, 354, 526];
+  const w = 144;
+
+  const svg = S('svg', {
+    class: 'marriage-benefit-flow-svg',
+    viewBox: '0 0 680 122',
+    role: 'img',
+    'aria-label': `혼인신고 및 신혼부부 혜택 4단계 기한 플로우차트 — 현재 ${label}`
+  },
+    S('defs', {},
+      S('marker', { id: 'ben-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' },
+        S('path', { d: 'M 1 1 L 9 5 L 1 9 z', class: 'diagram-arrow-head' }))),
+    ...arrows.flatMap((lbl, i) => {
+      const x1 = xs[i] + w + 2;
+      const x2 = xs[i + 1] - 4;
+      const mid = Math.round((x1 + x2) / 2);
+      return [
+        S('line', { x1: String(x1), y1: '66', x2: String(x2), y2: '66', class: i < stepIndex ? 'diagram-flow-line is-done' : 'diagram-flow-line', 'marker-end': 'url(#ben-arrow)' }),
+        S('text', { x: String(mid), y: '18', 'text-anchor': 'middle', class: 'diagram-accent-text' }, lbl)
+      ];
+    }),
+    ...steps.flatMap((st, i) => {
+      const x = xs[i];
+      const cx = x + w / 2;
+      const isDone = i < stepIndex;
+      const isActive = i === stepIndex;
+      const boxCls = isDone ? 'diagram-step-done' : (isActive ? 'diagram-step-accent' : 'diagram-step-box');
+      return [
+        S('rect', { x: String(x), y: '28', width: String(w), height: '84', rx: '12', class: boxCls, 'data-benefit-step': String(i) }),
+        S('text', { x: String(cx), y: '46', 'text-anchor': 'middle', class: 'diagram-accent-text' }, isDone ? `✓ ${st.num}` : (isActive ? `● ${st.num}` : st.num)),
+        S('text', { x: String(cx), y: '66', 'text-anchor': 'middle', class: 'diagram-seat-title' }, st.title),
+        S('text', { x: String(cx), y: '84', 'text-anchor': 'middle', class: 'diagram-subtext' }, st.sub1),
+        S('text', { x: String(cx), y: '100', 'text-anchor': 'middle', class: 'diagram-subtext' }, st.sub2)
+      ];
+    })
+  );
+
+  return E('div', { class: 'diagram-card marriage-benefit-flow-diagram', 'aria-label': '혼인신고 및 신혼부부 지원금 4단계 기한 플로우차트' },
+    E('div', { class: 'diagram-card-head' },
+      E('strong', { class: 'small' }, '🏛️ 혼인신고 → 신혼부부 혜택 4단계 기한 플로우'),
+      E('div', { class: 'diagram-head-tools' },
+        E('span', { class: 'spec-chip direct' }, label),
+        diagramZoomBtn('marriage-benefits', '혼인신고·혜택 4단계 기한 플로우', svg, onZoom))),
+    diagramScrollHint(),
+    E('div', { class: 'diagram-svg-wrap' }, svg));
+}
+
+export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, tripSelected = '', onSelectTrip, onZoom } = {}) {
   const valid = (trips || []).filter(t => typeof t.budget === 'number' && t.budget > 0);
   if (!valid.length) return null;
   const quoteVal = q => (typeof q?.total === 'number' && q.total > 0)
@@ -490,7 +654,10 @@ export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, t
   return E('div', { class: 'diagram-card honeymoon-range-diagram', 'aria-label': '5대사 패키지 예산 분포 비교 차트' },
     E('div', { class: 'diagram-card-head' },
       E('strong', { class: 'small' }, '📊 5대사 패키지 2인 계획예산 분포 비교'),
-      E('span', { class: 'small muted' }, '막대 클릭 시 해당 패키지 상세로 이동 · ◆ 실견적 마커')),
+      E('div', { class: 'diagram-head-tools' },
+        E('span', { class: 'small muted' }, '막대 클릭 시 상세 이동 · ◆ 실견적'),
+        diagramZoomBtn('honeymoon-range', '5대사 패키지 예산 비교 차트', svg, onZoom))),
+    diagramScrollHint(),
     E('div', { class: 'diagram-svg-wrap' }, svg));
 }
 

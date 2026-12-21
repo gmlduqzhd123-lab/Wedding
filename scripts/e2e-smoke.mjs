@@ -1590,23 +1590,46 @@ try {
   }
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
-  // v103 P0 #1 regression guard: mobile 390px #/honeymoon/bohol date chip inside .cebu-quick-bar must stay single-line (<=44px)
+  // v103 P0 #1 & v105 P0 #1 / P1 #4 regression guard: mobile 390px #/honeymoon/bohol date chip + collapsed map drawer + #/home zero-scroll journey SVG + #/ceremony collapsed cue cards
   await setViewport(390, 844);
+  await cdp.eval(`location.hash = '#/home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('svg.wedding-journey-svg'))`);
+  const mobJourneyFit = await cdp.eval(`(() => { const w = document.querySelector('.journey-diagram-card .diagram-svg-wrap'); return w ? { sw: Math.round(w.scrollWidth), cw: Math.round(w.clientWidth) } : null; })()`);
+  assert(mobJourneyFit && mobJourneyFit.sw <= mobJourneyFit.cw + 1, `Mobile 390px Home journey SVG must fit with zero horizontal scroll, got ${mobJourneyFit?.sw}/${mobJourneyFit?.cw}`);
+  await cdp.eval(`location.hash = '#/ceremony/rundown'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'ceremony' && Boolean(document.querySelector('.ceremony-amor-cues-fold')) && Boolean(document.querySelector('svg.ceremony-hall-svg'))`);
+  assert.equal(await cdp.eval(`document.querySelector('.ceremony-amor-cues-fold')?.open`), false, 'Mobile 390px ceremony duplicate cue cards must default-collapse');
   await cdp.eval(`location.hash = '#/honeymoon/bohol'`);
-  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && Boolean(document.querySelector('.cebu-quick-bar > .spec-chip'))`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && Boolean(document.querySelector('.cebu-quick-bar > .spec-chip')) && Boolean(document.querySelector('.bohol-map-drawer'))`);
   const boholChipH = await cdp.eval(`Math.round(document.querySelector('.cebu-quick-bar > .spec-chip')?.getBoundingClientRect().height || 0)`);
   assert(boholChipH > 0 && boholChipH <= 44, `Mobile 390px Bohol .cebu-quick-bar date chip must stay single-line <=44px, got: ${boholChipH}px`);
+  assert.equal(await cdp.eval(`document.querySelector('.bohol-map-drawer')?.open`), false, 'Mobile 390px Bohol Panglao map drawer must default-collapse');
   await setViewport(1280, 800);
-  // v104 #2, #4, #5, #6 SVG diagrams E2E checks
+  // v104+v105 SVG diagrams, marriage benefit flowchart, diagram zoom modal & global search Shortlist Hub E2E checks
   await cdp.eval(`location.hash = '#/ceremony/rundown'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'ceremony' && Boolean(document.querySelector('svg.ceremony-hall-svg'))`);
   await cdp.eval(`location.hash = '#/prenatal/subsidy'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'prenatal' && Boolean(document.querySelector('svg.prenatal-flow-svg'))`);
+  await cdp.eval(`location.hash = '#/tips/benefits'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'tips' && Boolean(document.querySelector('svg.marriage-benefit-flow-svg')) && document.querySelectorAll('[data-benefit-step]').length === 4`);
+  await cdp.eval(`document.querySelector('[data-diagram-zoom="marriage-benefits"]').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('.diagram-zoom-modal svg.diagram-zoom-svg'))`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
   await cdp.eval(`location.hash = '#/honeymoon/plans'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && Boolean(document.querySelector('.travel-overview-compact'))`);
   await cdp.eval(`document.querySelector('.travel-overview-compact summary').click()`);
   await cdp.waitFor(`() => Boolean(document.querySelector('svg.honeymoon-range-svg')) && document.querySelectorAll('[data-budget-range-trip]').length === 5`);
   await cdp.eval(`document.querySelector('.travel-overview-compact summary').click()`);
+  // v105 P1 #5: Global search '찜' opens Shortlist Hub modal directly
+  await cdp.eval(`document.querySelector('#global-search-btn').click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('#global-search-input'))`);
+  await cdp.eval(`(() => { const inp = document.querySelector('#global-search-input'); inp.value = '찜'; inp.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`() => [...document.querySelectorAll('.global-search-item')].some(b => b.textContent.includes('찜·견적 모아보기'))`);
+  await cdp.eval(`[...document.querySelectorAll('.global-search-item')].find(b => b.textContent.includes('찜·견적 모아보기')).click()`);
+  await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('.shortlist-hub-modal'))`);
+  await cdp.eval(`document.querySelector('#close-dialog').click()`);
+  await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
   await cdp.eval(`location.hash = '#/home'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]')) && Boolean(document.querySelector('svg.wedding-journey-svg'))`);
   assert.equal(await cdp.eval(`document.querySelectorAll('[data-journey-area]').length`), 6, 'Home journey diagram must render 6 clickable domain progress bars');
@@ -1616,7 +1639,8 @@ try {
     ['global-search', `document.querySelector('#global-search-btn').click()`],
     ['content-manager', `document.querySelector('#manage-content').click()`],
     ['couple-sync', `[...document.querySelectorAll('button')].find(b => b.textContent.includes('2인 동기화'))?.click()`],
-    ['shortlist-hub', `document.querySelector('[data-open-shortlist]')?.click()`]
+    ['shortlist-hub', `document.querySelector('[data-open-shortlist]')?.click()`],
+    ['diagram-zoom', `document.querySelector('[data-diagram-zoom="home-journey"]')?.click()`]
   ]) {
     await cdp.eval(clickJs);
     await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true`);
