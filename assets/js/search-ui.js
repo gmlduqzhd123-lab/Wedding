@@ -1,8 +1,8 @@
-import { E, button } from './dom.js?v=wedding-features-105';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-105';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-105';
-import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-105';
-import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-105';
+import { E, button } from './dom.js?v=wedding-features-106';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-106';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-106';
+import { ATTIRE_SHOPS } from './attire-data.js?v=wedding-features-106';
+import { BOHOL_DIRECT_RESORTS } from './bohol-direct-data.js?v=wedding-features-106';
 
 const BGM_SLOT_LABELS = {
   'bgm-pre': '식전영상 · 하객 입장',
@@ -28,12 +28,12 @@ const STATIC_COMMANDS = [
   { id: 'nav-attire-hanbok', category: '한복·예복', icon: '👘', title: '목포·순천 웨딩·혼주 한복 16곳', subtitle: '순천 10곳(구구·태태·더날·다채·우화·순천주단·윤슬·끌리다·예인·다홍치마) · 목포/남악 6곳(표미진·단한복·김진향·결·예술·고전)', keywords: '한복 혼주한복 웨딩한복 대여 맞춤 순천 목포 남악 구구한복 태태한복 더날한복 다채 우화한복 순천주단 윤슬한복 한복에끌리다 예인한복 다홍치마 표미진 단한복 김진향 결한복 예술한복 고전한복', route: 'attire', subTab: 'hanbok' },
   { id: 'nav-attire-suit', category: '한복·예복', icon: '🤵', title: '목포·순천 맞춤양복·예복 13곳', subtitle: '순천 6곳(포튼가먼트·루쏘소·맨투맨·해리슨·우정·남성라사) · 목포/남악 7곳(루쏘소·부토니에·벨리노·유진·하당미진사·신영·스토프)', keywords: '양복 예복 정장 맞춤정장 비스포크 턱시도 테일러 신랑예복 혼주정장 순천 목포 남악 포튼가먼트 루쏘소 맨투맨양복점 해리슨테일러 우정양복점 남성라사 부토니에 벨리노에스티로 유진테일러 백년가게 하당미진사 신영라사 스토프테일러', route: 'attire', subTab: 'suit' },
   { id: 'nav-attire-guide', category: '한복·예복', icon: '✅', title: '한복·예복 준비 체크리스트 & 목포·순천 투어 동선', subtitle: '10단계 시기별 체크 · 순천/목포 반나절 피팅 동선 · 방문 상담 필수 질문 8선', keywords: '한복 예복 체크리스트 피팅 투어 동선 상담 질문 가봉 리폼 픽업 반납 피팅비', route: 'attire', subTab: 'guide' },
-  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 세부·보홀 4박 6일 패키지 (6/6~6/11 · 5패키지)', subtitle: '5대사 예산 분포 차트 · 2027-06-06~06-11 · 리조트 14(보홀 4)·비교표 · 3패턴·5코스', keywords: '신혼여행 허니문 세부 막탄 보홀 팡라오 4박6일 패키지 예산 분포 비교 차트 도식 6월6일 6월11일 샹그릴라 사우스팜 크림슨 헤난 쉐라톤 비그랜드 두짓타니 플랜테이션 아모리타 하나투어 모두투어 nol 인터파크 노랑풍선 교원투어 여행이지 실견적 짐 체크리스트', route: 'honeymoon' },
-  { id: 'guide-cebu-deep', category: '신혼여행 · 세부·보홀', icon: '🇵🇭', title: '세부·보홀 4박 6일 완전정복 백과 (리조트 14 · 보홀 4 · 3패턴 · 계약체크 6)', subtitle: '샹그릴라·크림슨·쉐라톤·두짓타니·플랜테이션·더리프·제이파크·솔레아·누스타·래디슨 + 사우스팜·아모리타·헤난·비그랜드', keywords: '세부 딥가이드 보홀 막탄 팡라오 리조트 샹그릴라 크림슨 쉐라톤 두짓타니 플랜테이션 더리프 제이파크 솔레아 누스타 래디슨 사우스팜 엠갤러리 아모리타 헤난 비그랜드 4박6일 오션젯 오슬롭 모알보알 호핑 balicasag 초콜릿힐 타르시어 로복강 다구간 패키지 계약 체크', route: 'honeymoon', action: 'dest-guide:cebu' },
-  { id: 'guide-cebu-dining', category: '세부 · 미식·쇼핑', icon: '🍽️', title: '세부 미쉐린 8선(빕구르망/셀렉티드) · 필리핀 음식 8 · 스파 · 쇼핑·기념품', subtitle: '피그앤팜·아바세리아·라사·하우스오브레촌·에녜·딥니케이·코코·시알로·마리바고그릴·시시그·스캘럽', keywords: '세부 맛집 미쉐린 빕구르망 레촌 하우스오브레촌 피그앤팜 라사 시알로 에녜 딥니케이 코코세부 아바세리아 마리바고그릴 골드망고 란타우 치스파 아움스파 0.5박 마사지 쇼핑 아얄라몰 sm씨사이드 누스타몰 기념품 건망고 바나나칩 시시그 감바스 스캘럽 시니강 할로할로 산미구엘', route: 'honeymoon', action: 'cebu-tab:dining' },
-  { id: 'guide-cebu-transport', category: '세부 · 공항·교통·물가', icon: '✈️', title: '세부 MCIA T2 도착절차 · 오션젯 시간표 · eSIM(Globe/Smart) · 현지 물가·팁표', subtitle: '인천↔막탄/보홀 직항 · T2 도착 6단계 · CCLEX 107PHP · 오션젯 800/1200PHP · 물가 8종', keywords: '세부 보홀 항공 대한항공 아시아나 진에어 제주항공 티웨이 세부퍼시픽 mcia 공항 도착 절차 공항세 라운지 그랩 grab cclex 통행료 오션젯 시간표 비즈니스석 페리 터미널피 esim 유심 globe smart 통신 환전 atm 트래블카드 팁 물가 가격 경비', route: 'honeymoon', action: 'cebu-tab:transport' },
-  { id: 'guide-cebu-safety', category: '세부 · 입국·면세·긴급', icon: '🚨', title: '세부 입국(eTravel) · 한국 귀국 면세(주류 2L) · 6월 일몰 · 긴급 연락처 · 24시 병원 · 회화', subtitle: '무료 etravel.gov.ph · 주류 2병 제한 폐지 · 주세부 분관(032-231-1516) · ARC/총화병원 · 회화 12선', keywords: '세부 입국 무비자 etravel 세관 관세 면세 주류 2리터 400달러 800달러 생망고 검역 날씨 6월 일출 일몰 스콜 뎅기열 안전 긴급 연락처 영사관 분관 주세부 병원 응급실 arc 총화 chong hua 세부닥터스 911 회화 세부아노 비사야 살라맛', route: 'honeymoon', action: 'cebu-tab:safety' },
-  { id: 'guide-bohol-direct', category: '보홀 직항 · TAG', icon: '✈️', title: '보홀 직항(TAG) 4박 6일 완전정복 (팡라오 미니맵 · 3테마 · 항공 · 900 PHP · 리조트 10)', subtitle: '팡라오 섬 동선 SVG 미니맵 · 제주항공·진에어(운항확인)·TAG 공항세·버진아일랜드 재개장·24시 병원', keywords: '보홀직항 보홀 직항 tag 팡라오공항 팡라오 미니맵 동선 지도 도식 제주항공 진에어 에어서울 부산 김해 pus 900페소 공항세 확인데스크 0.5박 라운지 레이트체크아웃 오션니카 보홀비치클럽 bbc 헤난프리미어 헤난타왈라 더벨뷰 모드라 에스카야 모아토 알투라스 icm bq몰 버진아일랜드 재개장 나팔링 정어리떼 히낙다난 동굴 릴라 고래상어 apekop 오슬롭 페리 파밀라칸 아바탄 반딧불이 툭툭 트라이시클 바우 미스트 시사비스트로 주세페 보홀비팜 하야하이 라미로병원 ace메디컬 보홀닥터스', route: 'honeymoon', action: 'cebu-tab:bohol-direct' },
+  { id: 'nav-honeymoon', category: '메뉴', icon: '🇵🇭', title: '신혼여행 · 보홀 단독 하나투어 4박 6일 패키지 (6/6~6/11 · 5종)', subtitle: '하나투어 5종 예산 분포 차트 · 하나팩 2.0 프리미엄/스탠다드 · 스마트초이스 · 에어텔+', keywords: '신혼여행 허니문 보홀 팡라오 하나투어 4박6일 패키지 하나팩 2.0 프리미엄 스탠다드 스마트초이스 에어텔 예산 분포 비교 차트 도식 6월6일 6월11일 헤난 프리미어 사우스팜 엠갤러리 헤난 알로나 비그랜드 보홀비치클럽 NO쇼핑 NO옵션 NO팁 실견적 짐 체크리스트', route: 'honeymoon', subTab: 'plans' },
+  { id: 'guide-bohol-direct', category: '보홀 · 하나투어', icon: '✈️', title: '보홀 단독 · 하나투어 4박 6일 완전정복 (하나팩 4등급 · 팡라오 미니맵 · 리조트 10)', subtitle: '하나투어 4등급 비교표 · 팡라오 SVG 미니맵 · 3테마 4박 6일 · 리조트 10곳 찜/비교', keywords: '보홀직항 보홀 직항 하나투어 하나팩 4등급 tag 팡라오공항 팡라오 미니맵 동선 지도 도식 사우스팜 엠갤러리 오션니카 보홀비치클럽 bbc 아모리타 헤난알로나 헤난프리미어 헤난타왈라 비그랜드 더벨뷰 모드라 에스카야', route: 'honeymoon', action: 'cebu-tab:bohol-direct:courses' },
+  { id: 'guide-bohol-flights', category: '보홀 · 직항·T라운지', icon: '🛋️', title: '하나투어 보홀 T라운지(공항 1분·3~5h 무료) · 인천/부산 직항 미팅 · TAG 900 PHP', subtitle: '제주항공 7C2125(인천 T1 14번문) · 7C2157(김해 3층) · TAG 출국 공항세 도장 필수', keywords: '보홀 t라운지 라운지 공항 1분 샤워 리클라이너 짐보관 드랍 제주항공 7c2125 7c2126 7c2157 7c2158 인천공항 14번문 부산 김해공항 pus 미팅장소 tag 공항세 900페소 900 php 확인데스크 0.5박 레이트체크아웃', route: 'honeymoon', action: 'cebu-tab:bohol-direct:flights' },
+  { id: 'guide-bohol-spots', category: '보홀 · 선택관광 USD', icon: '🐢', title: '하나투어 공식 보홀 선택관광 USD 요금표 (7종) · 버진아일랜드 2026 재개장 · 나팔링', subtitle: '호핑 $90~100 · 데이투어 $80 · 반딧불이 $60 · 마사지 $30 · 고래상어 $100(7일전 신청)', keywords: '보홀 선택관광 옵션 usd 달러 호핑 발리카삭 거북이 버진아일랜드 2026 재개장 나팔링 정어리떼 고프로 히낙다난 동굴 초콜릿힐 타르시어 로복강 반딧불이 체험다이빙 고래상어 릴라 마사지 리플렉스 파밀라칸', route: 'honeymoon', action: 'cebu-tab:bohol-direct:spots' },
+  { id: 'guide-bohol-transit', category: '보홀 · 맛집·로빈슨마트', icon: '🍽️', title: '보홀 팡라오 검증 맛집 6선 · 2026.09 로빈슨 슈퍼마켓 · 툭툭/Grab·디포짓 팁', subtitle: '바우·미스트·시사비스트로·주세페·보홀비팜·하야하이 · 로빈슨 마트·모아토·알투라스·ICM', keywords: '보홀 맛집 식당 쇼핑 마트 로빈슨 슈퍼마켓 2026 오픈 모아토 알투라스 icm bq몰 바우 미스트 시사비스트로 주세페 보홀비팜 하야하이 이시스타이 툭툭 트라이시클 그랩 grab 환전 디포짓 보증금 2000페소', route: 'honeymoon', action: 'cebu-tab:bohol-direct:transit' },
+  { id: 'guide-bohol-safety', category: '보홀 · 고객센터·병원', icon: '🚨', title: '하나투어 고객센터(1577-1233)·H-care·특별약관 · 보홀 24시 병원 3곳', subtitle: '계약금 30만/인 · 121일전 환급 · 일반 vs 선발권 특약 · 라미로/ACE/보홀닥터스 · 체크리스트 8', keywords: '하나투어 고객센터 1577-1233 1899-1833 h-care 긴급의료 가상계좌 안심결제 계약금 30만원 특별약관 취소수수료 121일 선발권 특가 보홀 긴급 병원 응급실 라미로병원 ace메디컬 보홀닥터스 주세부분관 911 입국 etravel', route: 'honeymoon', action: 'cebu-tab:bohol-direct:safety' },
   { id: 'nav-ceremony-rundown', category: '본식', icon: '💍', title: '본식 식순 · 1층 홀 평면도 · 사회자 대본 · BGM 큐시트 · 서약서', subtitle: '순천아모르 1층 좌석 배치·입장 동선 평면도 · 12단계 주례 없는 식순 · 라이브 큐시트', keywords: '본식 식순 평면도 좌석 배치 동선도 도식 사회자 대본 혼인서약서 성혼선언문 큐시트 축가 연회홀 아모르 bgm 음향', route: 'ceremony', subTab: 'rundown' },
   { id: 'nav-ceremony-guests', category: '본식', icon: '👥', title: '하객 명단 · 카톡 붙여넣기·CSV 일괄 등록', subtitle: '청첩장 연속 발송·참석 확정·식권 집계·축의대 명부 인쇄', keywords: '하객 명단 rsvp csv 구글폼 카톡 붙여넣기 일괄 등록 청첩장 발송 식권 예상인원 인쇄', route: 'ceremony', subTab: 'guests' },
   { id: 'nav-ceremony-gifts', category: '본식', icon: '⚡', title: '축의금 장부 · 축의대 빠른 입력·내역 일괄 등록', subtitle: '현금/계좌 축의금·계좌내역 붙여넣기·CSV·식권·답례품·연속 감사문자', keywords: '축의금 장부 축의대 빠른입력 일괄 등록 계좌내역 붙여넣기 csv 정산 답례품 감사문자 감사인사 식권', route: 'ceremony', subTab: 'gifts' },
@@ -46,7 +46,7 @@ const STATIC_COMMANDS = [
   { id: 'nav-tips-schedule', category: '결혼 정보', icon: '🗓️', title: '주요 업체 일정 · 피팅 · 잔금 보드', subtitle: '촬영·가봉·시식·계약금/잔금 날짜 관리', keywords: '업체 일정 피팅 가봉 시식 잔금 계약금 보드', route: 'tips', subTab: 'schedule' },
   { id: 'nav-tips-home', category: '결혼 정보', icon: '🏠', title: '신혼집 · 혼수(가전·가구) 품목 관리', subtitle: '품목별 견적·계약금·잔금·배송일 캘린더', keywords: '신혼집 혼수 가전 가구 냉장고 세탁기 침대 tv 배송일', route: 'tips', subTab: 'home' },
   { id: 'nav-tips-benefits', category: '결혼 정보', icon: '🏛️', title: '혼인신고 · 순천/전남/정부 신혼부부 혜택 (4단계 기한 플로우)', subtitle: '순천시청 장명로 30 · 6~18개월 결혼축하금 200만 원 · 증여·세액공제 플로우', keywords: '혼인신고 기한 플로우 도식 6개월 18개월 순천시청 장명로 30 결혼축하금 200만원 신혼부부 혜택 보금자리 세액공제 증여공제 전남아이톡', route: 'tips', subTab: 'benefits' },
-  { id: 'act-shortlist-hub', category: '빠른 실행', icon: '⭐', title: '우리 커플 찜·견적 모아보기 (5개 탭 통합 · 필터 · 카톡 복사)', subtitle: '패키지·보홀 리조트·한복·예복·스튜디오·꿀팁 찜과 실견적 총합을 한곳에서 모아보기', keywords: '찜 견적 모아보기 숏리스트 shortlist 관심 리조트 한복 양복 패키지 스튜디오 꿀팁 즐겨찾기', route: 'home', action: 'shortlist-hub' },
+  { id: 'act-shortlist-hub', category: '빠른 실행', icon: '⭐', title: '우리 커플 찜·견적 모아보기 (5개 탭 통합 · 필터 · 카톡 복사)', subtitle: '하나투어 보홀·팡라오 리조트·한복·예복·스튜디오·꿀팁 찜과 실견적 총합을 한곳에서 모아보기', keywords: '찜 견적 모아보기 숏리스트 shortlist 관심 리조트 한복 양복 패키지 스튜디오 꿀팁 즐겨찾기', route: 'home', action: 'shortlist-hub' },
   { id: 'act-quick-gift', category: '빠른 실행', icon: '⚡', title: '축의대 현장 빠른 연속 입력 바로 열기', subtitle: '양가·방식 고정, 1-tap 금액·식권 연속 접수', keywords: '축의대 빠른 입력 연속 접수 현장 당일', route: 'ceremony', subTab: 'gifts', action: 'quick-gift' },
   { id: 'act-couple-sync', category: '빠른 실행', icon: '💑', title: '신랑·신부 3초 기록 동기화 (카톡 복붙 코드)', subtitle: '하객·축의금·예산·혼수·시안·BGM·실견적을 두 기기 간 즉시 병합', keywords: '동기화 신랑 신부 카톡 백업 합치기 코드 공유 sync', route: 'home', action: 'couple-sync' },
   { id: 'act-shoot-day', category: '빠른 실행', icon: '📸', title: '라크마 촬영 당일 현장 브리핑 모드', subtitle: '루나메이크업→중앙로 117 동선·현금 25만·착장별 시안 카드·타임테이블', keywords: '촬영 당일 현장 브리핑 라크마 루나메이크업 착장 시안 타임테이블', route: 'studios', action: 'shoot-day' },
@@ -77,7 +77,7 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
     return results.slice(0, 10);
   }
 
-  // Confirmed Cebu+Bohol package trips + any trip with private quote or note
+  // Confirmed Bohol HanaTour packages + any trip with private quote or note
   for (const trip of content?.honeymoon || []) {
     const pq = prefs?.tripQuotes?.[trip.id];
     const hasPrivateMemo = Boolean(prefs?.tripNotes?.[trip.id]?.trim());
@@ -91,7 +91,7 @@ export function searchWeddingWorkspace(query, { content = {}, prefs = {}, studio
         : null;
       push({
         id: `trip-${trip.id}`,
-        category: pq ? '신혼여행 · 실견적' : '세부·보홀 패키지',
+        category: pq ? '신혼여행 · 실견적' : '하나투어 보홀 패키지',
         icon: '🇵🇭',
         title: trip.title,
         subtitle: [
@@ -387,23 +387,23 @@ export function openGlobalSearchModal(ctx) {
     type: 'search',
     id: 'global-search-input',
     class: 'global-search-input',
-    placeholder: '메뉴, 스튜디오 30곳, 목포·순천 한복·양복 29곳, 세부·보홀 패키지·리조트, 하객, 혼수 등 검색…',
-    'aria-label': '전체 메뉴·스튜디오·한복·예복·기록·세부 보홀 여행·꿀팁 통합 검색',
+    placeholder: '메뉴, 스튜디오 30곳, 목포·순천 한복·양복 29곳, 하나투어 보홀 패키지·T라운지·리조트, 하객, 혼수 등 검색…',
+    'aria-label': '전체 메뉴·스튜디오·한복·예복·기록·보홀 하나투어 여행·꿀팁 통합 검색',
     autocomplete: 'off'
   });
   const quickChips = E('div', { class: 'global-search-chips' },
     [
       ['라크마', '📸 라크마 동선·헬퍼비'],
       ['한복', '👘 목포·순천 한복·예복'],
-      ['세부', '🇵🇭 세부·보홀 4박6일'],
-      ['보홀 직항', '✈️ 보홀 직항·리조트'],
+      ['하나투어', '🇵🇭 하나투어 보홀 5종'],
+      ['T라운지', '🛋️ T라운지 · TAG직항'],
+      ['선택관광', '🐢 선택관광 USD'],
       ['예산', '📊 통합 예산'],
       ['찜', '⭐ 찜·견적 모아보기'],
       ['하객', '👥 하객·RSVP'],
       ['축의대', '⚡ 축의대 빠른 입력'],
-      ['미쉐린', '🍽️ 세부 맛집·쇼핑'],
-      ['긴급', '🚨 세부 긴급·병원'],
-      ['산전검사', '🩺 산전검사 지원금'],
+      ['로빈슨', '🍽️ 보홀 맛집·마트'],
+      ['1577', '🚨 하나투어·보홀 병원'],
       ['결혼축하금', '🏛️ 순천 200만 원']
     ].map(([kw, label]) => button(label, () => {
       input.value = kw;
@@ -460,12 +460,12 @@ export function openGlobalSearchModal(ctx) {
       studios: studiosData
     });
     if (activeIndex >= currentItems.length) activeIndex = 0;
-    const cebuCount = (contentData?.honeymoon || []).filter(isConfirmedHoneymoonTrip).length;
+    const boholCount = (contentData?.honeymoon || []).filter(isConfirmedHoneymoonTrip).length;
     const studioCount = studiosData.length || 30;
     const tipCount = (contentData?.tips || []).length || 50;
     countEl.textContent = input.value.trim()
       ? `검색 결과 ${currentItems.length}건 (↑↓ 이동 · Enter로 바로 가기)`
-      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·목포/순천 한복·예복 ${ATTIRE_SHOPS.length}곳·세부·보홀 ${cebuCount}개 패키지·보홀 리조트 ${BOHOL_DIRECT_RESORTS.length}곳·${tipCount}개 꿀팁까지 검색됩니다)`;
+      : `자주 찾는 핵심 화면 (키워드를 입력하면 ${studioCount}개 스튜디오·목포/순천 한복·예복 ${ATTIRE_SHOPS.length}곳·하나투어 보홀 ${boholCount}종·보홀 리조트 ${BOHOL_DIRECT_RESORTS.length}곳·${tipCount}개 꿀팁까지 검색됩니다)`;
     if (!currentItems.length) {
       listWrap.replaceChildren(E('p', { class: 'small muted global-search-empty' }, '일치하는 메뉴나 기록이 없습니다. 다른 키워드로 검색해 보세요.'));
       return;

@@ -31,9 +31,9 @@ test('buildRegionMatrix summarizes core 4 regions and all 6 direct-flight region
   assert.equal(fullMatrix.length, 6);
   assert.deepEqual(fullMatrix.map(r => r.key), ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang']);
   for (const reg of fullMatrix) {
-    assert.equal(reg.count, reg.key === 'cebu' ? 10 : 6, `${reg.key} should have expected plan count`);
+    assert.equal(reg.count, reg.key === 'cebu' ? 15 : 6, `${reg.key} should have expected plan count`);
     assert.ok(reg.fitTrip, `${reg.key} should have a FIT trip`);
-    assert.equal(reg.pkgTrips.length, 5, `${reg.key} should have 5 package trips`);
+    assert.equal(reg.pkgTrips.length, reg.key === 'cebu' ? 10 : 5, `${reg.key} should have expected package count`);
     assert.equal(typeof reg.minBudget, 'number');
     assert.equal(typeof reg.maxBudget, 'number');
     assert.equal(typeof reg.avgBudget, 'number');
@@ -55,7 +55,7 @@ test('CORE_DESTINATION_GUIDES provides rich structured guides for Cebu, Bali, Ha
 test('trip feature classifiers identify core vs more regions, poolvilla, noshopping, and semi-package', () => {
   const regions = new Set(trips.map(t => tripRegionInfo(t).key));
   assert.equal(regions.size, 6);
-  assert.equal(trips.filter(isCoreRegionTrip).length, 28);
+  assert.equal(trips.filter(isCoreRegionTrip).length, 33);
   assert.equal(trips.filter(t => !isCoreRegionTrip(t)).length, 12);
   assert.ok(trips.some(isPoolvillaTrip));
   assert.ok(trips.some(isNoShoppingTrip));

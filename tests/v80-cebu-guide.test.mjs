@@ -53,10 +53,14 @@ test('v80: Cebu tours, dining, practical guide, 10 agency questions, and 12 pack
   assert.ok(cebuPacking.items.some(it => it.title.includes('eTravel')));
 });
 
-test('v80: searchWeddingWorkspace indexes new Cebu combos and cebu-guide.js stays deferred from guest boot & SW core cache', () => {
-  for (const term of ['보홀', '누스타', '오슬롭', '샹그릴라']) {
+test('v80: searchWeddingWorkspace indexes confirmed Bohol HanaTour plans, hides archived Cebu FIT/other agencies, and keeps cebu-guide.js deferred', () => {
+  for (const term of ['보홀', '사우스팜', '헤난 프리미어', 'T라운지']) {
     const hits = searchWeddingWorkspace(term, { content: site });
     assert.ok(hits.some(h => h.route === 'honeymoon'), `Search for ${term} must find honeymoon results`);
+  }
+  for (const hidden of ['누스타', '오슬롭', '샹그릴라', '모두투어']) {
+    const hits = searchWeddingWorkspace(hidden, { content: site });
+    assert.equal(hits.some(h => h.route === 'honeymoon'), false, `Archived term ${hidden} must stay hidden in Bohol-only mode`);
   }
 
   const visited = new Set();

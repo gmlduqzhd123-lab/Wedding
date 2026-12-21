@@ -1,9 +1,9 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-105';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-105';
-import { safeUrl, validDate } from './content.js?v=wedding-features-105';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-105';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-105';
-import { renderHoneymoonBudgetRangeChart, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-106';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-106';
+import { safeUrl, validDate } from './content.js?v=wedding-features-106';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-106';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-106';
+import { renderHoneymoonBudgetRangeChart, openDiagramZoomModal } from './charts.js?v=wedding-features-106';
 import {
   COST_LABELS,
   budgetSummary,
@@ -21,7 +21,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-105';
+} from './travel.js?v=wedding-features-106';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -30,13 +30,12 @@ import {
   renderDestinationDeepGuideDisclosure,
   renderCebuGlanceBoard,
   renderBoholDirectPanel,
-  renderConfirmedCebuHub,
   openCoreDestinationDeepGuide,
   openAgencyQuestionsModal,
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-105';
+} from './travel-tools-ui.js?v=wedding-features-106';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -49,14 +48,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-105';
+} from './travel-filters.js?v=wedding-features-106';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-105';
+} from './youtube-ui.js?v=wedding-features-106';
 
 export {
   tripFlightBadge,
@@ -75,25 +74,32 @@ export {
 };
 
 const SUPPORTED_DEEP_GUIDES = ['cebu', 'bali', 'hawaii', 'guam', 'nhatrang', 'danang'];
-const VALID_WORKSPACE_TABS = ['plans', 'bohol', 'guide', 'tools'];
+const VALID_WORKSPACE_TABS = ['plans', 'bohol', 'tools'];
 const VALID_TRIP_VIEWS = ['table', 'compact', 'detail'];
 
-let honeymoonWorkspaceTab = 'guide';
+let honeymoonWorkspaceTab = 'plans';
 let tripViewMode = readUiState('tripViewMode', 'table', VALID_TRIP_VIEWS);
+
+function normalizeWorkspaceTab(tab = 'plans') {
+  if (tab === 'guide') return 'bohol';
+  return VALID_WORKSPACE_TABS.includes(tab) ? tab : '';
+}
 
 export function getHoneymoonWorkspaceTab() {
   return honeymoonWorkspaceTab;
 }
 
-export function setHoneymoonWorkspaceTab(tab = 'guide') {
-  if (VALID_WORKSPACE_TABS.includes(tab)) honeymoonWorkspaceTab = tab;
+export function setHoneymoonWorkspaceTab(tab = 'plans') {
+  const next = normalizeWorkspaceTab(tab);
+  if (next) honeymoonWorkspaceTab = next;
 }
 
 function syncWorkspaceMode(ctx, mode, { renderNow = true } = {}) {
-  if (!VALID_WORKSPACE_TABS.includes(mode)) return;
-  honeymoonWorkspaceTab = mode;
+  const next = normalizeWorkspaceTab(mode);
+  if (!next) return;
+  honeymoonWorkspaceTab = next;
   if (typeof location !== 'undefined' && typeof history !== 'undefined' && ctx?.currentRoute?.() === 'honeymoon') {
-    const nextHash = `#/honeymoon/${mode}`;
+    const nextHash = `#/honeymoon/${next}`;
     if (location.hash !== nextHash) {
       try { history.replaceState(null, '', location.pathname + location.search + nextHash); } catch {}
     }
@@ -119,15 +125,12 @@ function isActiveCebuTrip(item) {
 
 export async function openDestinationDeepGuide(ctx, regionKey = 'cebu', tabKey = '') {
   const targetKey = SUPPORTED_DEEP_GUIDES.includes(regionKey) ? regionKey : 'cebu';
-  const isBoholDirect = targetKey === 'cebu' && (tabKey === 'bohol-direct' || String(tabKey).startsWith('bohol-direct:'));
   if (targetKey !== 'cebu') {
     syncWorkspaceMode(ctx, 'plans', { renderNow: false });
     archiveDestinationsExpanded = true;
     tripFilterState.archiveRegionFilter = targetKey;
-  } else if (isBoholDirect) {
-    syncWorkspaceMode(ctx, 'bohol', { renderNow: false });
   } else {
-    syncWorkspaceMode(ctx, 'guide', { renderNow: false });
+    syncWorkspaceMode(ctx, 'bohol', { renderNow: false });
   }
   return openCoreDestinationDeepGuide(ctx, targetKey, tabKey);
 }
@@ -656,7 +659,7 @@ export function updateTripChoices(ctx) {
   if (plansTabBtn) {
     const activeTotal = content.honeymoon.filter(isActiveCebuTrip).length;
     const compareCount = (prefs.tripCompare || []).filter(id => content.honeymoon.some(t => t.id === id)).length;
-    plansTabBtn.textContent = `⚖️ 세부 플랜 비교 (${activeTotal})${compareCount ? ` · 비교 ${compareCount}` : ''}`;
+    plansTabBtn.textContent = `📦 하나투어 보홀 패키지 (${activeTotal})${compareCount ? ` · 비교 ${compareCount}` : ''}`;
   }
   const glanceRegion = $('#cebu-glance-region');
   if (glanceRegion) {
@@ -994,7 +997,7 @@ function tripSortControl(ctx) {
   const guestMode = ctx.isGuestMode();
   const main = ctx.getMain();
   const activeTrips = content.honeymoon.filter(isActiveCebuTrip);
-  const select = E('select', { id: 'trip-sort', 'aria-label': '세부 플랜 정렬' }, [['recommended', '추천순'], ['budget-low', '계획예산 낮은 순'], ['budget-high', '계획예산 높은 순']].map(([value, label]) => E('option', { value }, label)));
+  const select = E('select', { id: 'trip-sort', 'aria-label': '하나투어 보홀 패키지 정렬' }, [['recommended', '추천순'], ['budget-low', '계획예산 낮은 순'], ['budget-high', '계획예산 높은 순']].map(([value, label]) => E('option', { value }, label)));
   select.value = tripSort;
   select.addEventListener('change', () => {
     const before = select.getBoundingClientRect().top;
@@ -1006,26 +1009,24 @@ function tripSortControl(ctx) {
   });
   const agencyPool = activeTrips.filter(item => matchesTripPool(ctx, item, 'agency'));
   const quickPool = activeTrips.filter(item => matchesTripPool(ctx, item, 'quick'));
-  const knownAgencyKeys = new Set(['fit', 'hanatour', 'modetour', 'interpark', 'ybtour', 'kyowon']);
+  const knownTierKeys = new Set(['hana-premium', 'hana-standard', 'hana-smart', 'hana-airtel']);
   const extraAgencies = [];
   for (const item of activeTrips) {
     const style = tripStyleInfo(item);
-    if (style.isPackage && !knownAgencyKeys.has(style.agencyKey) && !extraAgencies.some(([k]) => k === style.agencyKey)) {
+    if (style.isPackage && !knownTierKeys.has(style.tierKey) && style.agencyKey !== 'hanatour' && !extraAgencies.some(([k]) => k === style.agencyKey)) {
       extraAgencies.push([style.agencyKey, style.agencyKey === 'package' ? '기타 패키지' : style.agencyLabel]);
     }
   }
   const agencyOptions = [
-    ['all', `전체 형태·여행사 (${agencyPool.length})`],
-    ['package-all', `📦 종합여행사 패키지 전체 (${agencyPool.filter(item => tripStyleInfo(item).isPackage).length})`],
+    ['all', `하나투어 보홀 전체 (${agencyPool.length})`],
+    ['hana-premium', `👑 하나팩 2.0 프리미엄 (${agencyPool.filter(item => matchesTripAgency(item, 'hana-premium')).length})`],
+    ['hana-standard', `⭐ 하나팩 2.0 스탠다드 (${agencyPool.filter(item => matchesTripAgency(item, 'hana-standard')).length})`],
+    ['hana-smart', `🌿 스마트초이스 (${agencyPool.filter(item => matchesTripAgency(item, 'hana-smart')).length})`],
+    ['hana-airtel', `✨ 에어텔+ 세미자유 (${agencyPool.filter(item => matchesTripAgency(item, 'hana-airtel')).length})`],
     ['fit', `🧳 자유여행 직접구성 (${agencyPool.filter(item => !tripStyleInfo(item).isPackage).length})`],
-    ['hanatour', `📦 하나투어 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'hanatour').length})`],
-    ['modetour', `📦 모두투어 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'modetour').length})`],
-    ['interpark', `📦 NOL 인터파크투어 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'interpark').length})`],
-    ['ybtour', `📦 노랑풍선 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'ybtour').length})`],
-    ['kyowon', `📦 교원투어 여행이지 (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === 'kyowon').length})`],
     ...extraAgencies.map(([key, label]) => [key, `📦 ${label} (${agencyPool.filter(item => tripStyleInfo(item).agencyKey === key).length})`])
   ].filter(([key]) => key === 'all' || tripFilterState.agencyFilter === key || activeTrips.some(item => matchesTripAgency(item, key)));
-  const agencySelect = E('select', { id: 'trip-agency-filter', 'aria-label': '세부 여행 형태 및 여행사 필터' }, agencyOptions.map(([value, label]) => E('option', { value }, label)));
+  const agencySelect = E('select', { id: 'trip-agency-filter', 'aria-label': '하나투어 보홀 등급 필터' }, agencyOptions.map(([value, label]) => E('option', { value }, label)));
   agencySelect.value = agencyOptions.some(([v]) => v === tripFilterState.agencyFilter) ? tripFilterState.agencyFilter : 'all';
   agencySelect.addEventListener('change', () => {
     const before = agencySelect.getBoundingClientRect().top;
@@ -1039,8 +1040,8 @@ function tripSortControl(ctx) {
   const search = searchBox({
     id: 'trip-search',
     value: tripFilterState.searchQuery,
-    placeholder: '세부·보홀 패키지 검색 (예: 사우스팜, 크림슨, 아모리타, 헤난, 비그랜드, 다구간, 노쇼핑)',
-    ariaLabel: '세부·보홀 신혼여행 패키지 검색',
+    placeholder: '하나투어 보홀 검색 (예: 헤난 프리미어, 사우스팜, 비그랜드, T라운지, 에어텔, NO팁)',
+    ariaLabel: '하나투어 보홀 신혼여행 패키지 검색',
     onInput: (val, el) => {
       const before = el.getBoundingClientRect().top, start = el.selectionStart, end = el.selectionEnd;
       tripFilterState.searchQuery = val;
@@ -1096,19 +1097,15 @@ function tripSortControl(ctx) {
   const quickFilters = [
     ['all', `전체 (${quickPool.length})`],
     ...(hasSubset('fit') ? [['fit', `🧳 자유여행 (${quickPool.filter(item => matchesTripQuickFilter(item, 'fit')).length})`]] : []),
-    ...(hasAny('semi') ? [['semi', `✨ 반자유·세미 (${quickPool.filter(item => matchesTripQuickFilter(item, 'semi')).length})`]] : []),
-    ...(hasSubset('package') ? [['package', `📦 패키지 전체 (${quickPool.filter(item => matchesTripQuickFilter(item, 'package')).length})`]] : []),
+    ...(hasAny('semi') ? [['semi', `✨ 반자유·에어텔 (${quickPool.filter(item => matchesTripQuickFilter(item, 'semi')).length})`]] : []),
+    ...(hasSubset('tlounge') ? [['tlounge', `🛋️ T라운지 포함 (${quickPool.filter(item => matchesTripQuickFilter(item, 'tlounge')).length})`]] : []),
+    ...(hasSubset('notip') ? [['notip', `🚫 NO팁·경비포함 (${quickPool.filter(item => matchesTripQuickFilter(item, 'notip')).length})`]] : []),
+    ...(hasSubset('under4m') ? [['under4m', `💸 400만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under4m')).length})`]] : []),
     ...(hasSubset('under45m') ? [['under45m', `💸 450만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under45m')).length})`]] : []),
-    ...(hasSubset('under6m') ? [['under6m', `💰 600만 이하 (${quickPool.filter(item => matchesTripQuickFilter(item, 'under6m')).length})`]] : []),
-    ...(hasAny('mid6to8m') ? [['mid6to8m', `💰 600~800만 (${quickPool.filter(item => matchesTripQuickFilter(item, 'mid6to8m')).length})`]] : []),
-    ...(hasAny('over8m') ? [['over8m', `💎 800만+ (${quickPool.filter(item => matchesTripQuickFilter(item, 'over8m')).length})`]] : []),
-    ...(hasSubset('direct') ? [['direct', `✈️ 직항 (${quickPool.filter(item => matchesTripQuickFilter(item, 'direct')).length})`]] : []),
-    ...(hasSubset('dry') ? [['dry', `☀️ 건기·맑음 (${quickPool.filter(item => matchesTripQuickFilter(item, 'dry')).length})`]] : []),
     ...(hasAny('poolvilla') ? [['poolvilla', `🏡 풀빌라 (${quickPool.filter(item => matchesTripQuickFilter(item, 'poolvilla')).length})`]] : []),
-    ...(hasAny('noshopping') ? [['noshopping', `🚫 노쇼핑 (${quickPool.filter(item => matchesTripQuickFilter(item, 'noshopping')).length})`]] : []),
-    ...(hasSubset('longstay') ? [['longstay', `🏖️ 6~7박 (${quickPool.filter(item => matchesTripQuickFilter(item, 'longstay')).length})`]] : [])
+    ...(hasAny('noshopping') ? [['noshopping', `🚫 NO쇼핑 (${quickPool.filter(item => matchesTripQuickFilter(item, 'noshopping')).length})`]] : [])
   ];
-  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '세부·보홀 패키지 핵심 조건 빠른 필터' },
+  const filterBar = E('div', { class: 'trip-quick-filters', role: 'group', 'aria-label': '하나투어 보홀 패키지 핵심 조건 빠른 필터' },
     quickFilters.map(([key, label]) => E('button', {
       type: 'button',
       class: 'button quiet trip-filter-chip',
@@ -1124,7 +1121,7 @@ function tripSortControl(ctx) {
   const activeVisibleCount = sortedTrips(ctx).filter(isActiveCebuTrip).length;
   const activeCount = activeTripFilterCount(guestMode);
   const resetBtn = activeCount ? button(`✕ 필터 초기화 (${activeCount})`, () => { resetTripFilters(); ctx.render(); $('#trip-sort')?.focus({ preventScroll: true }); }, 'filter-reset-chip') : null;
-  const densityToggle = E('div', { class: 'density-toggle', role: 'group', 'aria-label': '세부·보홀 패키지 보기 방식' },
+  const densityToggle = E('div', { class: 'density-toggle', role: 'group', 'aria-label': '하나투어 보홀 패키지 보기 방식' },
     E('button', {
       type: 'button',
       class: 'density-btn' + (tripViewMode === 'table' ? ' is-active' : ''),
@@ -1156,15 +1153,15 @@ function tripSortControl(ctx) {
       guestMode ? null : E('label', { class: 'check-label', for: 'trip-quotes-only' }, quoteCheck, '🧾 실견적 있음'),
       densityToggle,
       resetBtn,
-      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, `세부·보홀 패키지 ${activeVisibleCount} / ${activeTrips.length}곳`)),
+      E('span', { class: 'small muted trip-result-count', 'aria-live': 'polite' }, `하나투어 보홀 패키지 ${activeVisibleCount} / ${activeTrips.length}곳`)),
     filterBar);
 }
 
 function travelOverview(ctx) {
   const content = ctx.getContent();
   const main = ctx.getMain();
-  const cebuTrips = content.honeymoon.filter(isActiveCebuTrip);
-  const ordered = sortTripList(cebuTrips).filter(item => item.plan?.comparisonNote);
+  const boholTrips = content.honeymoon.filter(isActiveCebuTrip);
+  const ordered = sortTripList(boholTrips).filter(item => item.plan?.comparisonNote);
   if (!ordered.length) return null;
   const directCount = ordered.filter(item => tripFlightBadge(item).direct).length;
   const pkgCount = ordered.filter(item => tripStyleInfo(item).isPackage).length;
@@ -1178,16 +1175,16 @@ function travelOverview(ctx) {
     ontoggle: event => { if (event.currentTarget.isConnected) overviewExpanded = event.currentTarget.open; }
   },
     E('summary', { class: 'travel-overview-summary' },
-      E('span', { class: 'travel-overview-summary-title' }, `📊 세부·보홀 패키지 ${ordered.length}종 요약${budgets.length ? ` · ${minBudget}만~${maxBudget}만 원` : ''}`)),
+      E('span', { class: 'travel-overview-summary-title' }, `📊 하나투어 보홀 패키지 ${ordered.length}종 요약${budgets.length ? ` · ${minBudget}만~${maxBudget}만 원` : ''}`)),
     E('div', { class: 'travel-overview-body' },
       E('div', { class: 'travel-overview-summary-chips' },
-        E('span', { class: 'spec-chip' }, fitCount ? `패키지 ${pkgCount} · 자유 ${fitCount}` : `5대 여행사 패키지 ${pkgCount}종`),
-        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 직항 · 6/6~6/11' : `✈️ 직항 ${directCount}곳`),
+        E('span', { class: 'spec-chip' }, fitCount ? `패키지 ${pkgCount} · 자유 ${fitCount}` : `하나투어 보홀 ${pkgCount}종`),
+        E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 TAG 직항 · 6/6~6/11' : `✈️ 직항 ${directCount}곳`),
         budgets.length ? E('span', { class: 'spec-chip highlight' }, `💰 ${minBudget}만~${maxBudget}만 원`) : null),
       renderHoneymoonBudgetRangeChart(ordered, {
         tripQuotes: ctx.getPrefs().tripQuotes || {},
         tripSelected: ctx.getPrefs().tripSelected || '',
-        onZoom: svg => openDiagramZoomModal(ctx, '5대사 세부·보홀 패키지 2인 계획예산 분포 비교', svg, '막대는 공개 상품 기반 계획예산이며, ◆ 마커는 직접 입력한 실견적 금액입니다.'),
+        onZoom: svg => openDiagramZoomModal(ctx, '하나투어 보홀 4박 6일 패키지 2인 계획예산 분포 비교', svg, '막대는 하나투어 공개 상품 기반 계획예산이며, ◆ 마커는 직접 입력한 실견적 금액입니다.'),
         onSelectTrip: tripId => {
           const target = ordered.find(t => t.id === tripId);
           if (!target) return;
@@ -1202,7 +1199,7 @@ function travelOverview(ctx) {
           }
         }
       }),
-      E('p', { class: 'form-note honeymoon-note' }, `2027년 6월 6일(일) 한국 출발 ~ 6월 11일(금) 한국 도착(4박 6일 · 세부 막탄 2박 + 보홀 팡라오 2박 · 성인 2인·객실 1실) 기준 국내 5대 종합여행사 패키지·세미패키지 ${ordered.length}종입니다. 공개 상품 구성을 바탕으로 잡은 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 가이드 경비·NO쇼핑·오션젯 좌석·6/10 0.5박 포함 여부는 상담 시 서면 확인하세요.`),
+      E('p', { class: 'form-note honeymoon-note' }, `2027년 6월 6일(일) 한국 출발 ~ 6월 11일(금) 한국 도착(4박 6일 · 보홀 팡라오 단독 · 성인 2인·객실 1실) 기준 하나투어 공식 보홀 패키지·에어텔+ ${ordered.length}종입니다. 2026-12-21 공개 상품 구성을 바탕으로 잡은 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 부산(PUS)/인천(ICN) 직항 좌석·T라운지·특별약관은 고객센터(1577-1233)에서 서면 확인하세요.`),
       E('ol', { class: 'overview-board' }, ordered.map(item => {
         const flight = tripFlightBadge(item);
         const style = tripStyleInfo(item);
@@ -1219,7 +1216,7 @@ function travelOverview(ctx) {
                 ctx.focusTrip(item.id);
               }
             }, 'text-button'),
-            E('span', { class: 'small muted' }, item.country || '필리핀 세부·보홀'),
+            E('span', { class: 'small muted' }, item.country || '필리핀 보홀'),
             E('strong', {}, '2인 목표 ' + won(item.budget))),
           E('div', { class: 'overview-meta' },
             E('span', { class: 'spec-chip' + (style.isPackage ? ' highlight' : '') }, style.shortBadge),
@@ -1299,7 +1296,7 @@ function renderTripCard(ctx, item) {
   const style = tripStyleInfo(item);
   return E('article', { class: 'travel-card' + (tripCompactMode ? ' is-compact' : ''), 'data-trip-id': item.id },
     E('div', { class: 'trip-card-topline' },
-      E('p', { class: 'country' }, item.country || '필리핀 세부'),
+      E('p', { class: 'country' }, item.country || '필리핀 보홀'),
       E('span', { class: 'trip-style-pill ' + (style.isPackage ? 'is-package' : 'is-fit') }, style.badge)),
     E('h2', {}, item.title),
     tripQuickSpecs(ctx, item),
@@ -1326,7 +1323,7 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
   if (!hiddenTripsAll.length && !deferredArchive) return null;
   const isOpen = archiveDestinationsExpanded;
   const subGroups = [
-    ['cebu', '🧳 세부 자유여행 참고'],
+    ['cebu', '🏝️ 이전 세부·보홀 타사·자유 참고'],
     ['bali', '🇮🇩 발리'],
     ['hawaii', '🇺🇸 하와이'],
     ['guam', '🇬🇺 괌'],
@@ -1350,8 +1347,8 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
     : '';
 
   const summaryLabel = hiddenTripsAll.length
-    ? `📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (${hiddenTripsAll.length}곳)`
-    : '📦 숨김 보관된 타 여행지 · 자유여행 참고 자료 (보관함 · 클릭 시 불러오기)';
+    ? `📦 숨김 보관된 이전 여행지 · 타사 패키지 참고 자료 (${hiddenTripsAll.length}곳)`
+    : '📦 숨김 보관된 이전 여행지 · 타사 패키지 참고 자료 (보관함 · 클릭 시 불러오기)';
 
   return E('details', {
     class: 'disclosure honeymoon-archive-drawer',
@@ -1378,10 +1375,10 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
       E('span', { class: 'spec-chip' }, isOpen ? '접기' : '보관함')),
     isOpen ? E('div', { class: 'more-destinations-body' },
       !hiddenTripsAll.length && deferredArchive
-        ? E('p', { class: 'small muted', role: 'status' }, '보관된 이전 여행지 참고 자료를 불러오는 중입니다…')
+        ? E('p', { class: 'small muted', role: 'status' }, '보관된 이전 여행지·타사 참고 자료를 불러오는 중입니다…')
         : [
-          E('p', { class: 'small muted' }, '신혼여행을 2027-06-06(일)~06-11(금) 세부·보홀 패키지로 확정해 기존 타 지역 후보와 자유여행 참고안은 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 확인할 때만 열어 보세요.'),
-          subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 타 지역 및 자유여행 참고 필터' },
+          E('p', { class: 'small muted' }, '신혼여행을 2027-06-06(일)~06-11(금) 보홀 단독 · 하나투어 4박 6일 패키지로 확정해 이전 세부·보홀 타사 패키지, 자유여행 참고안 및 타 지역 후보는 기본 화면에서 숨겨 보관해 두었습니다. 기존 메모나 견적 기록을 확인할 때만 열어 보세요.'),
+          subGroups.length > 1 ? E('div', { class: 'trip-quick-filters more-region-chips', role: 'group', 'aria-label': '보관된 이전 여행지 및 타사 참고 필터' },
             E('button', {
               type: 'button',
               class: 'button quiet trip-filter-chip',
@@ -1409,15 +1406,15 @@ function renderHiddenDestinationsArchive(ctx, hiddenTripsAll, { onFocusTrip, onO
 function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } = {}) {
   const prefs = ctx.getPrefs();
   const budgets = allActiveTrips.map(t => t.budget).filter(b => typeof b === 'number' && Number.isFinite(b) && b > 0);
-  const maxBudget = budgets.length ? Math.max(...budgets) : 6000000;
+  const maxBudget = budgets.length ? Math.max(...budgets) : 5000000;
   const minBudget = budgets.length ? Math.min(...budgets) : 0;
 
-  return E('div', { class: 'cebu-table-wrap is-sticky-first-col cebu-plans-matrix-wrap', role: 'region', 'aria-label': '세부·보홀 4박 6일 패키지 한눈에 비교표' },
+  return E('div', { class: 'cebu-table-wrap is-sticky-first-col cebu-plans-matrix-wrap', role: 'region', 'aria-label': '하나투어 보홀 4박 6일 패키지 한눈에 비교표' },
     E('table', { class: 'cebu-data-table cebu-plans-matrix-table' },
       E('thead', {}, E('tr', {},
-        E('th', { scope: 'col' }, '세부·보홀 패키지 · 여행사'),
+        E('th', { scope: 'col' }, '하나투어 보홀 패키지 · 등급'),
         E('th', { scope: 'col' }, '2인 계획예산'),
-        E('th', { scope: 'col' }, '4박 6일 숙박 · 핵심 특징'),
+        E('th', { scope: 'col' }, '4박 6일 리조트 · 핵심 특징'),
         E('th', { scope: 'col' }, '실견적 · 메모'),
         E('th', { scope: 'col' }, '빠른 선택'))),
       E('tbody', {}, items.map(item => {
@@ -1487,7 +1484,7 @@ function renderTripMatrixTable(ctx, items, allActiveTrips, { onOpenDetailCard } 
 
 export function renderHoneymoon(ctx) {
   const guestMode = ctx.isGuestMode();
-  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 세부·보홀 신혼여행 가이드와 패키지를 정리하는 공간입니다.', 'HONEYMOON');
+  if (guestMode) return ctx.guestRestrictedView('둘만의 첫 여행을 그리며', '신랑·신부의 보홀 하나투어 신혼여행 가이드와 패키지를 정리하는 공간입니다.', 'HONEYMOON');
   const content = ctx.getContent();
   const prefs = ctx.getPrefs();
   const main = ctx.getMain();
@@ -1500,12 +1497,12 @@ export function renderHoneymoon(ctx) {
   const shownTrips = activeVisibleTrips.slice(0, tripFilterState.visibleLimit);
   const remaining = activeVisibleTrips.length - shownTrips.length;
   const emptyMsg = tripFilterState.favoritesOnly && !tripFilterState.withNoteOnly && !tripFilterState.withQuoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
-    ? '세부·보홀 패키지 중 등록한 관심 항목이 없습니다.'
+    ? '하나투어 보홀 패키지 중 등록한 관심 항목이 없습니다.'
     : tripFilterState.withNoteOnly && !tripFilterState.favoritesOnly && !tripFilterState.withQuoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
-      ? '세부·보홀 패키지 중 메모를 남긴 항목이 없습니다.'
+      ? '하나투어 보홀 패키지 중 메모를 남긴 항목이 없습니다.'
       : tripFilterState.withQuoteOnly && !tripFilterState.favoritesOnly && !tripFilterState.withNoteOnly && tripFilterState.quickFilter === 'all' && tripFilterState.agencyFilter === 'all' && !tripFilterState.searchQuery.trim()
-        ? '세부·보홀 패키지 중 실견적을 기록한 항목이 없습니다.'
-        : '선택한 조건에 맞는 세부·보홀 패키지가 없습니다.';
+        ? '하나투어 보홀 패키지 중 실견적을 기록한 항목이 없습니다.'
+        : '선택한 조건에 맞는 하나투어 보홀 패키지가 없습니다.';
 
   const focusTripFromTool = tripId => {
     const item = content.honeymoon.find(t => t.id === tripId);
@@ -1528,17 +1525,17 @@ export function renderHoneymoon(ctx) {
     ? null
     : (remaining > 0
       ? E('div', { class: 'list-pager-bar' },
-        button(`세부·보홀 패키지 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
+        button(`하나투어 보홀 패키지 ${Math.min(pageStep, remaining)}곳 더 보기 (남은 ${remaining}곳)`, () => {
           tripFilterState.visibleLimit += pageStep;
           ctx.render();
         }, 'button quiet'),
-        remaining > pageStep ? button(`세부·보홀 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
+        remaining > pageStep ? button(`하나투어 보홀 ${activeVisibleTrips.length}곳 한 번에 보기`, () => {
           tripFilterState.visibleLimit = activeVisibleTrips.length;
           ctx.render();
         }, 'text-button') : null)
       : (activeVisibleTrips.length > pageStep
         ? E('div', { class: 'list-pager-bar' },
-          E('span', { class: 'small muted' }, `필터된 세부·보홀 패키지 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
+          E('span', { class: 'small muted' }, `필터된 하나투어 보홀 패키지 ${activeVisibleTrips.length}곳을 모두 보고 있어요.`),
           button(`처음 ${pageStep}곳만 보기`, () => {
             tripFilterState.visibleLimit = pageStep;
             ctx.render();
@@ -1576,21 +1573,15 @@ export function renderHoneymoon(ctx) {
   };
 
   const compareCount = (prefs.tripCompare || []).filter(id => content.honeymoon.some(t => t.id === id)).length;
-  const openBoholTab = (subTab = 'courses', variant = '') => {
-    syncWorkspaceMode(ctx, 'bohol', { renderNow: false });
-    const key = variant ? `bohol-direct:${subTab || 'courses'}:${variant}` : (subTab ? `bohol-direct:${subTab}` : 'bohol-direct');
-    openCoreDestinationDeepGuide(ctx, 'cebu', key);
-  };
   const workspaceTabs = [
-    ['plans', `⚖️ 5대사 패키지 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
-    ['bohol', '✈️ 보홀 직항(TAG)'],
-    ['guide', '🗺️ 세부·보홀 백과'],
-    ['tools', '🧳 경비·짐 싸기']
+    ['plans', `📦 하나투어 보홀 패키지 (${allActiveTrips.length})${compareCount ? ` · 비교 ${compareCount}` : ''}`],
+    ['bohol', '✈️ 보홀·하나투어 완전정복'],
+    ['tools', '🧳 보홀 경비·짐 싸기']
   ];
   const workspaceBar = enhanceTablistKeyboard(E('div', {
     class: 'honeymoon-mode-tabs',
     role: 'tablist',
-    'aria-label': '세부·보홀 신혼여행 워크스페이스 전환'
+    'aria-label': '보홀 하나투어 신혼여행 워크스페이스 전환'
   }, workspaceTabs.map(([key, label]) => {
     const active = honeymoonWorkspaceTab === key;
     return E('button', {
@@ -1604,14 +1595,6 @@ export function renderHoneymoon(ctx) {
     }, label);
   })));
 
-  const guidePanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'guide' },
-    renderConfirmedCebuHub(ctx, {
-      onFocusTrip: focusTripFromTool,
-      onOpenPacking: openPackingDrawer,
-      onToggleCompareTrip: (tripId, resortName) => toggleTripPrefAction(ctx, tripId, 'tripCompare', { toastLabel: resortName }),
-      onOpenBohol: openBoholTab
-    }));
-
   const boholPanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'bohol' },
     renderBoholDirectPanel(ctx));
 
@@ -1623,11 +1606,11 @@ export function renderHoneymoon(ctx) {
       : E('div', { class: 'no-results-box' },
         E('p', { class: 'no-results' }, emptyMsg),
         hasActiveTripFilters(guestMode) ? button('모든 필터·검색 초기화', () => { resetTripFilters(); ctx.render(); $('#trip-search')?.focus({ preventScroll: true }); }, 'button quiet') : null))
-    : ctx.empty('세부·보홀 패키지 후보를 남겨 보세요', '원하는 세부·보홀 여행사 패키지 견적을 직접 추가할 수 있어요.', '패키지 후보 남기기', () => ctx.openEditor('honeymoon'));
+    : ctx.empty('하나투어 보홀 패키지 후보를 남겨 보세요', '원하는 하나투어 보홀 패키지 견적을 직접 추가할 수 있어요.', '패키지 후보 남기기', () => ctx.openEditor('honeymoon'));
 
   const plansPanel = E('div', { class: 'honeymoon-mode-panel', 'data-honeymoon-panel': 'plans' },
     tripSortControl(ctx),
-    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '세부·보홀 패키지 추천·요약 도구' },
+    E('div', { class: 'honeymoon-tools-strip', 'aria-label': '하나투어 보홀 패키지 추천·요약 도구' },
       renderTripRecommenderSection(ctx, { onFocusTrip: focusTripFromTool, onCompareTrips: setCompareTrips }),
       travelOverview(ctx)),
     E('div', { id: 'honeymoon-budget-sync-region' }, honeymoonBudgetSyncBar(ctx)),
@@ -1644,24 +1627,22 @@ export function renderHoneymoon(ctx) {
     E('div', { id: 'local-calc-region' }, renderLocalSpendingSimulator(ctx, selectedTrip)),
     E('div', { id: 'packing-list-region' }, renderHoneymoonPackingList(ctx, { selectedTrip })));
 
-  const activePanel = honeymoonWorkspaceTab === 'plans'
-    ? plansPanel
-    : honeymoonWorkspaceTab === 'bohol'
-      ? boholPanel
-      : honeymoonWorkspaceTab === 'tools'
-        ? toolsPanel
-        : guidePanel;
+  const activePanel = honeymoonWorkspaceTab === 'bohol'
+    ? boholPanel
+    : honeymoonWorkspaceTab === 'tools'
+      ? toolsPanel
+      : plansPanel;
 
-  const pageHead = ctx.pageHeader('🇵🇭 세부 · 보홀 4박 6일 패키지 신혼여행', '2027.06.06(일) 출발 ~ 06.11(금) 도착 · 세부 2박 + 보홀 2박 패키지 5종 비교와 4박 6일 올인원 가이드.',
+  const pageHead = ctx.pageHeader('🇵🇭 보홀 단독 · 하나투어 4박 6일 패키지', '2027.06.06(일) 출발 ~ 06.11(금) 도착 · 보홀(TAG) 직항 하나투어 5종 비교 · T라운지·선택관광·리조트 올인원 가이드.',
     E('div', { class: 'page-actions' },
       ctx.editButton('패키지 후보 추가', () => ctx.openEditor('honeymoon')),
       actionOverflowMenu([
-        ['💬 세부·보홀 패키지 상담 질문집', () => openAgencyQuestionsModal(ctx, selectedTrip)],
-        ['💱 세부·보홀 PHP 경비 계산기', scrollToLocalCalc],
-        ['🧳 세부·보홀 출국·짐 싸기 체크리스트', () => openPackingDrawer('cebu')],
+        ['💬 하나투어 보홀 상담 질문집 (10)', () => openAgencyQuestionsModal(ctx, selectedTrip)],
+        ['💱 보홀 PHP 현지 경비 계산기', scrollToLocalCalc],
+        ['🧳 보홀 출국·짐 싸기 체크리스트', () => openPackingDrawer('cebu')],
         ['🖨️ 선택·비교 요약 인쇄', printHoneymoonSummary]
-      ], { ariaLabel: '세부·보홀 신혼여행 추가 도구' })),
-    'CONFIRMED HONEYMOON · CEBU & BOHOL PACKAGE');
+      ], { ariaLabel: '보홀 하나투어 신혼여행 추가 도구' })),
+    'CONFIRMED HONEYMOON · BOHOL HANATOUR');
   pageHead.classList.add('honeymoon-slim-header');
 
   return [

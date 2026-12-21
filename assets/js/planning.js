@@ -16,8 +16,8 @@ import {
   computeCashDenominations,
   estimateBanquetTables,
   crossCheckGuestsAndGifts
-} from './ledger.js?v=wedding-features-105';
-import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-105';
+} from './ledger.js?v=wedding-features-106';
+import { isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-106';
 
 export {
   guestListSummary,
@@ -518,7 +518,7 @@ export function collectMasterTimeline({ content = {}, prefs = {}, studio = null,
       category: '✈️ 신혼여행',
       title: `신혼여행 · ${selectedTrip.title}`,
       detail: selectedTrip.endDate ? `${selectedTrip.startDate} ~ ${selectedTrip.endDate} (최종 선택)` : '최종 선택 여행 출발',
-      location: selectedTrip.country || '필리핀 세부·보홀',
+      location: selectedTrip.country || '필리핀 보홀',
       route: 'honeymoon'
     });
   } else if (activeTrips.length && VALID_YMD.test(activeTrips[0]?.startDate || '')) {
@@ -530,11 +530,11 @@ export function collectMasterTimeline({ content = {}, prefs = {}, studio = null,
         date: start,
         endDate: end && end >= start ? end : '',
         category: '✈️ 신혼여행',
-        title: cebuTrips.length ? '🇵🇭 세부·보홀 패키지 신혼여행 (4박 6일)' : '신혼여행 출국·귀국 예정 기간',
+        title: cebuTrips.length ? '🇵🇭 보홀 · 하나투어 패키지 신혼여행 (4박 6일)' : '신혼여행 출국·귀국 예정 기간',
         detail: cebuTrips.length
-          ? (end ? `${start} ~ ${end} · 세부·보홀 패키지 확정 (${cebuTrips.length}개 패키지 검토 중)` : `세부·보홀 패키지 확정 (${cebuTrips.length}개 패키지 검토 중)`)
+          ? (end ? `${start} ~ ${end} · 보홀 하나투어 패키지 확정 (${cebuTrips.length}종 검토 중)` : `보홀 하나투어 패키지 확정 (${cebuTrips.length}종 검토 중)`)
           : (end ? `${start} ~ ${end} · 후보 ${activeTrips.length}곳 검토 중` : `후보 ${activeTrips.length}곳 검토 중`),
-        location: cebuTrips.length ? '필리핀 세부·보홀 (막탄 CEB · 보홀 TAG)' : '',
+        location: cebuTrips.length ? '필리핀 보홀 팡라오 (TAG 직항 · 하나투어)' : '',
         route: 'honeymoon'
       });
     }
@@ -842,14 +842,14 @@ export function weddingPhaseInfo({ content = {}, prefs = {}, studio = null, now 
   return {
     phase: 'pre-shoot',
     badge: `🌿 웨딩 준비 집중 보드 · 촬영 ${shootDiff !== null ? `D-${shootDiff}` : '예정'}${weddingDiff !== null ? ` · 본식 D-${weddingDiff}` : ''}`,
-    title: '라크마 촬영 · 한복/예복 · 산전검사 · 세부·보홀 패키지 큰 틀을 다져요',
-    subtitle: '촬영 무료 변경 기한과 목포·순천 한복/예복 상담, 산전검사 지원금, 확정된 세부·보홀 4박 6일 패키지 비교를 먼저 정리해 두세요.',
+    title: '라크마 촬영 · 한복/예복 · 산전검사 · 보홀 하나투어 큰 틀을 다져요',
+    subtitle: '촬영 무료 변경 기한과 목포·순천 한복/예복 상담, 산전검사 지원금, 확정된 보홀 단독 하나투어 4박 6일 패키지 비교를 먼저 정리해 두세요.',
     metrics: [
       `라크마 촬영 ${shootDate} (${shootTotal ? `준비물 ${shootDone}/${shootTotal}` : '공식 가이드'}${outfitCount ? ` · 착장 ${outfitCount}벌` : ''})`,
       selectedTrip
         ? `신혼여행 확정: ${selectedTrip.title}`
         : (cebuCount
-          ? `신혼여행: 🇵🇭 세부·보홀 패키지 확정 (${cebuCount}개 패키지${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'})`
+          ? `신혼여행: 🇵🇭 보홀 하나투어 패키지 확정 (${cebuCount}종${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'})`
           : `신혼여행 후보 ${trips.length}곳${quoteCount ? ` · 실견적 ${quoteCount}건` : ' 비교 중'}`),
       `청첩장 발행 준비도 ${invReadyCount}/8`,
       ...(bgmReady > 0 ? [`본식 BGM ${bgmReady}/9 완료`] : [])
@@ -857,7 +857,7 @@ export function weddingPhaseInfo({ content = {}, prefs = {}, studio = null, now 
     actions: [
       { label: '📸 라크마 촬영 가이드', route: 'studios', primary: true },
       { label: '👘 목포·순천 한복·예복', route: 'attire' },
-      { label: '🇵🇭 세부·보홀 패키지', route: 'honeymoon' },
+      { label: '🇵🇭 보홀 하나투어 패키지', route: 'honeymoon' },
       { label: '🩺 산전검사 · 지원금', route: 'prenatal', subTab: 'subsidy' }
     ]
   };

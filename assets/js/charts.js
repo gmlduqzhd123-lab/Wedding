@@ -1,4 +1,4 @@
-import { E, S } from './dom.js?v=wedding-features-105';
+import { E, S } from './dom.js?v=wedding-features-106';
 
 const BUDGET_COLORS = {
   'seg-venue': '#3b5944',
@@ -250,7 +250,7 @@ export function renderWeddingJourneyDiagram({ todayIso = '', milestones = [], ar
     { key: 'start', date: '2026-10-01', shortDate: '준비 시작', label: '결혼 준비', route: 'home' },
     { key: 'shoot', date: '2027-02-03', shortDate: '2/3(수)', label: '📸 라크마 촬영', route: 'studios' },
     { key: 'wedding', date: '2027-06-05', shortDate: '6/5(토)', label: '💍 순천아모르 본식', route: 'ceremony' },
-    { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 세부·보홀', route: 'honeymoon' }
+    { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 보홀 (하나투어)', route: 'honeymoon' }
   ];
   const { todayPct, passedCount } = computeWeddingJourneyProgress(todayIso, list);
   const xStart = 58;
@@ -607,9 +607,15 @@ export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, t
   const rowH = 29;
   const h = 34 + valid.length * rowH + 10;
 
-  const shortAgency = t => {
+  const shortLabel = t => {
+    const id = String(t.id || '');
+    if (id === 'pkg-bohol-hana-henann-premier') return '프리미엄 · 헤난프리미어';
+    if (id === 'pkg-bohol-hana-southpalms') return '스마트 · 사우스팜';
+    if (id === 'pkg-bohol-hana-henann-alona') return '스탠다드 · 헤난알로나';
+    if (id === 'pkg-bohol-hana-begrand') return '스탠다드 · 비그랜드';
+    if (id === 'pkg-bohol-hana-airtel') return '에어텔+ · 세미자유';
     const m = String(t.title || '').match(/^\[([^\]]+)\]/);
-    return m ? m[1] : String(t.title || t.id).slice(0, 14);
+    return m ? m[1].slice(0, 16) : String(t.title || t.id).slice(0, 14);
   };
 
   const rows = valid.map((t, i) => {
@@ -625,7 +631,7 @@ export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, t
       tabindex: onSelectTrip ? '0' : null,
       'data-budget-range-trip': t.id
     },
-      S('text', { x: '166', y: String(y + 13), 'text-anchor': 'end', class: 'diagram-label' }, (isSel ? '★ ' : '') + shortAgency(t)),
+      S('text', { x: '166', y: String(y + 13), 'text-anchor': 'end', class: 'diagram-label' }, (isSel ? '★ ' : '') + shortLabel(t)),
       S('rect', { x: String(xLeft), y: String(y + 2), width: String(xW), height: '14', rx: '7', class: 'diagram-bar-track' }),
       S('rect', { x: String(xLeft), y: String(y + 2), width: String(barEnd - xLeft), height: '14', rx: '7', class: isSel ? 'diagram-bar-selected' : 'diagram-bar-fill' }),
       qX ? S('polygon', { points: `${qX},${y + 1} ${qX + 6},${y + 9} ${qX},${y + 17} ${qX - 6},${y + 9}`, class: 'diagram-quote-diamond' }) : null,
@@ -643,7 +649,7 @@ export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, t
     class: 'honeymoon-range-svg',
     viewBox: `0 0 640 ${h}`,
     role: 'img',
-    'aria-label': `세부·보홀 5대사 패키지 계획예산 비교 차트 (${floorMan}만~${ceilMan}만 원)`
+    'aria-label': `하나투어 보홀 4박 6일 패키지 계획예산 비교 차트 (${floorMan}만~${ceilMan}만 원)`
   },
     S('text', { x: String(xLeft), y: '18', class: 'diagram-subtext' }, `${floorMan}만`),
     S('text', { x: String(Math.round((xLeft + xRight) / 2)), y: '18', 'text-anchor': 'middle', class: 'diagram-subtext' }, `${Math.round((floorMan + ceilMan) / 2)}만`),
@@ -651,12 +657,12 @@ export function renderHoneymoonBudgetRangeChart(trips = [], { tripQuotes = {}, t
     ...rows
   );
 
-  return E('div', { class: 'diagram-card honeymoon-range-diagram', 'aria-label': '5대사 패키지 예산 분포 비교 차트' },
+  return E('div', { class: 'diagram-card honeymoon-range-diagram', 'aria-label': '하나투어 보홀 패키지 예산 분포 비교 차트' },
     E('div', { class: 'diagram-card-head' },
-      E('strong', { class: 'small' }, '📊 5대사 패키지 2인 계획예산 분포 비교'),
+      E('strong', { class: 'small' }, '📊 하나투어 보홀 4박 6일 패키지 2인 계획예산 분포 비교'),
       E('div', { class: 'diagram-head-tools' },
         E('span', { class: 'small muted' }, '막대 클릭 시 상세 이동 · ◆ 실견적'),
-        diagramZoomBtn('honeymoon-range', '5대사 패키지 예산 비교 차트', svg, onZoom))),
+        diagramZoomBtn('honeymoon-range', '하나투어 보홀 패키지 예산 비교 차트', svg, onZoom))),
     diagramScrollHint(),
     E('div', { class: 'diagram-svg-wrap' }, svg));
 }

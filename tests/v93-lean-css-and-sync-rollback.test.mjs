@@ -69,7 +69,7 @@ test('v93: remaining 4 mobile <36px touch targets are raised to >=36px and READM
 
   const readme = read('README.md');
   assert.ok(readme.includes('목포·순천 한복 & 양복·예복 (`#/attire`)'));
-  assert.ok(readme.includes('세부 2박 + 보홀 2박 패키지'));
+  assert.ok(readme.includes('보홀 단독 · 하나투어 패키지'));
   assert.ok(readme.includes('dist/data/planner-site.json'));
   assert.ok(readme.includes('2인 동기화'));
 });

@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-105';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-105';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-105';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-105';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-105';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-106';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-106';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-106';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-106';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-106';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,8 +16,8 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-105';
-import { renderWeddingJourneyDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-105';
+} from './planning.js?v=wedding-features-106';
+import { renderWeddingJourneyDiagram, openDiagramZoomModal } from './charts.js?v=wedding-features-106';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -190,7 +190,7 @@ export async function copyPreparationSummary(ctx) {
     `• 예식 장소: ${info.venue || '미정'}`,
     `• 스튜디오: ${selectedStudio ? `${selectedStudio.name}${shootInfo}` : `라크마 (2027-02-03 수요일 12:00 촬영 확정 · ${weddingDday('2027-02-03')})`}${outfitCount ? ` · 착장 시안 ${outfitCount}벌` : ''}`,
     `• 한복·맞춤예복: 목포·순천 29곳 · 관심 ${attireFavCount}곳 · 준비 체크 ${attireCheckCount}/10${attireQuoteValues.length ? ` · 실견적 ${attireQuoteValues.length}곳(합계 ${won(attireQuoteSum)})` : ''}`,
-    `• 신혼여행: ${selectedTrip ? `${selectedTrip.title} (2인 계획예산 ${won(selectedTrip.budget)})` : `🇵🇭 세부·보홀 4박 6일 패키지 확정 (2027-06-06~06-11 · 관심 ${(prefs.tripFavorites || []).length}곳)`}${quoteCount ? ` · 실견적 ${quoteCount}건` : ''}`,
+    `• 신혼여행: ${selectedTrip ? `${selectedTrip.title} (2인 계획예산 ${won(selectedTrip.budget)})` : `🇵🇭 보홀 단독 · 하나투어 4박 6일 패키지 확정 (2027-06-06~06-11 · 관심 ${(prefs.tripFavorites || []).length}곳)`}${quoteCount ? ` · 실견적 ${quoteCount}건` : ''}`,
     ...(bgmReady ? [`• 본식 BGM: 9구간 중 ${bgmReady}곡 음원 준비 완료`] : []),
     `• 통합 예산: ${bHas ? `목표 ${budget.planned.known === null ? '미입력' : won(budget.planned.known)} / 실제·견적 ${budget.actual.known === null ? '미입력' : won(budget.actual.known)}` : '미입력'}`,
     ...(hSum.totalCount ? [`• 신혼집·혼수: ${hSum.totalCount}품목 (완료 ${hSum.doneCount} · 실제 ${hSum.actualTotal === null ? '미입력' : won(hSum.actualTotal)})`] : []),
@@ -248,7 +248,7 @@ export function homeMenuStatuses(ctx) {
     albums: `${content.albums.length}개의 앨범`,
     studios: '2/3(수) 12:00 촬영 안내',
     attire: attireFavCount || attireCheckCount ? `목포·순천 29곳 · 관심 ${attireFavCount} · 체크 ${attireCheckCount}/10` : '목포·순천 한복 16 · 양복 13',
-    honeymoon: cebuTrips.length ? `🇵🇭 세부·보홀 4박6일 · ${cebuTrips.length}패키지` : `${content.honeymoon.length}개의 여행 후보`,
+    honeymoon: cebuTrips.length ? `🇵🇭 보홀(하나투어) · ${cebuTrips.length}패키지` : `${content.honeymoon.length}개의 여행 후보`,
     ceremony: gCount ? `체크 ${ceremonyDone}/${CEREMONY_PREP_ITEMS.length} · 하객 ${gCount}건` : (dayOpsCount ? `12단계 식순 · 당일 역할/봉투 ${dayOpsCount}건` : `준비 체크 ${ceremonyDone}/${CEREMONY_PREP_ITEMS.length} · 12단계 식순`),
     prenatal: pSched.status !== 'empty' ? `${pSched.statusLabel} · 체크 ${prenatalDone}/${PRENATAL_CHECK_ITEMS.length}` : `순천현대병원 · 준비 체크 ${prenatalDone}/${PRENATAL_CHECK_ITEMS.length}`,
     tips: hCount ? `꿀팁 ${content.tips.length}개 · 혼수 ${hCount}품목` : `꿀팁 ${content.tips.length}개 · 혼수·신혼혜택`
@@ -290,7 +290,7 @@ export function buildShortlistSummaryText(prefs = {}, { trips = [], boholResorts
     ...Object.keys(prefs.tripQuotes || {})
   ])];
   if (tripIds.length) {
-    lines.push('', `✈️ 세부·보홀 패키지 (${tripIds.length}건)`);
+    lines.push('', `✈️ 하나투어 보홀 패키지 (${tripIds.length}건)`);
     for (const id of tripIds) {
       const item = tripMap.get(id);
       const tags = [];
@@ -392,8 +392,8 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
   const needBohol = initCounts.boholResorts > 0;
   const needStudios = initCounts.studios > 0 && ctx.getStudiosState?.().status !== 'ready';
   await Promise.all([
-    needAttire ? import('./attire-data.js?v=wedding-features-105').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
-    needBohol ? import('./bohol-direct-data.js?v=wedding-features-105').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
+    needAttire ? import('./attire-data.js?v=wedding-features-106').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
+    needBohol ? import('./bohol-direct-data.js?v=wedding-features-106').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
     needStudios ? ctx.loadStudios?.().catch(() => {}) : Promise.resolve()
   ]);
 
@@ -575,7 +575,7 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
     ];
 
     const groups = [
-      renderGroup('trips', '✈️', '세부·보홀 패키지', 'honeymoon', 'plans', tripItems),
+      renderGroup('trips', '✈️', '하나투어 보홀 패키지', 'honeymoon', 'plans', tripItems),
       renderGroup('bohol', '🏝️', '보홀 팡라오 리조트', 'honeymoon', 'bohol', boholItems),
       renderGroup('attire', '👘', '목포·순천 한복·예복', 'attire', 'all', attireItems),
       renderGroup('studios', '📸', '참고 스튜디오', 'studios', 'archive', studioItems),
@@ -620,7 +620,7 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
           : E('div', { class: 'shortlist-empty-box' },
             E('p', { class: 'small muted' }, '아직 찜하거나 실견적을 저장한 항목이 없습니다. 아래 탭에서 관심(♥)이나 실견적을 저장하면 이곳에 자동으로 모여 한눈에 비교·공유할 수 있어요.'),
             E('div', { class: 'page-actions' },
-              button('✈️ 세부·보홀 패키지 보기', () => goTo('honeymoon', 'plans'), 'button quiet small-copy-btn'),
+              button('✈️ 하나투어 보홀 패키지 보기', () => goTo('honeymoon', 'plans'), 'button quiet small-copy-btn'),
               button('🏝️ 보홀 리조트 10곳', () => goTo('honeymoon', 'bohol'), 'button quiet small-copy-btn'),
               button('👘 목포·순천 한복·예복', () => goTo('attire', 'all'), 'button quiet small-copy-btn')))),
       E('div', { class: 'form-actions shortlist-modal-actions' },
@@ -693,7 +693,7 @@ export function renderHomeDashboard(ctx) {
       E('div', {},
         E('p', { class: 'eyebrow' }, 'OUR SELECTION & BUDGET BOARD'),
         E('h2', { id: 'home-dashboard-title' }, '우리의 선택 & 예산 한눈에 보기'),
-        E('p', {}, '스튜디오·한복/예복·세부·보홀 신혼여행·통합 예산·산전검사·하객·체크리스트 현황을 바로 확인하세요.')),
+        E('p', {}, '스튜디오·한복/예복·보홀(하나투어) 신혼여행·통합 예산·산전검사·하객·체크리스트 현황을 바로 확인하세요.')),
       E('div', { class: 'page-actions' },
         E('button', {
           type: 'button',
@@ -718,17 +718,17 @@ export function renderHomeDashboard(ctx) {
         { key: 'start', date: '2026-10-01', shortDate: '준비 시작', label: '결혼 준비', route: 'home' },
         { key: 'shoot', date: shootSched?.date || '2027-02-03', shortDate: '2/3(수)', label: '📸 라크마 촬영', dday: weddingDday(shootSched?.date || '2027-02-03'), route: 'studios' },
         { key: 'wedding', date: content.invitation?.date || '2027-06-05', shortDate: '6/5(토)', label: '💍 순천아모르 본식', dday: weddingDday(content.invitation?.date || '2027-06-05'), route: 'ceremony' },
-        { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 세부·보홀', dday: weddingDday('2027-06-06'), route: 'honeymoon' }
+        { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 보홀 (하나투어)', dday: weddingDday('2027-06-06'), route: 'honeymoon' }
       ],
       areas: [
         { key: 'studios', label: '📸 촬영 준비', done: donePrepCount, total: totalPrepCount || 14, route: 'studios', subTab: 'prep' },
         { key: 'attire', label: '👘 한복·예복', done: (prefs.attireChecks || []).length, total: 10, route: 'attire', subTab: 'guide' },
-        { key: 'honeymoon', label: '✈️ 보홀·여행', done: (prefs.boholDirectChecks || []).length, total: 10, route: 'honeymoon', subTab: 'bohol' },
+        { key: 'honeymoon', label: '✈️ 보홀·하나투어', done: (prefs.boholDirectChecks || []).length, total: 8, route: 'honeymoon', subTab: 'bohol' },
         { key: 'ceremony', label: '💍 본식 준비', done: (prefs.ceremonyChecks || []).filter(id => CEREMONY_PREP_ITEMS.some(([cid]) => cid === id)).length, total: CEREMONY_PREP_ITEMS.length, route: 'ceremony', subTab: 'rundown' },
         { key: 'prenatal', label: '🩺 산전검사', done: (prefs.prenatalChecks || []).filter(id => PRENATAL_CHECK_ITEMS.some(([pid]) => pid === id)).length, total: PRENATAL_CHECK_ITEMS.length, route: 'prenatal', subTab: 'guide' },
         { key: 'checklist', label: '✅ 체크리스트', done: doneCount, total: allItems.length, route: 'home' }
       ],
-      onZoom: svg => openDiagramZoomModal(ctx, '결혼 준비 여정 타임라인', svg, '준비 시작부터 라크마 촬영(2/3), 순천아모르 본식(6/5), 세부·보홀 신혼여행(6/6~11)까지의 현재 위치입니다.'),
+      onZoom: svg => openDiagramZoomModal(ctx, '결혼 준비 여정 타임라인', svg, '준비 시작부터 라크마 촬영(2/3), 순천아모르 본식(6/5), 보홀 하나투어 신혼여행(6/6~11)까지의 현재 위치입니다.'),
       onNavigate: (route, subTab) => {
         if (route === 'home') {
           const det = document.getElementById('home-checklist-drawer');
@@ -771,11 +771,11 @@ export function renderHomeDashboard(ctx) {
         const boholFavs = (prefs.boholResortFavorites || []).length;
         const boholExtra = [boholFavs ? `보홀 관심 리조트 ${boholFavs}곳` : '', boholChecks ? `보홀 체크 ${boholChecks}/8` : ''].filter(Boolean).join(' · ');
         return E('article', { class: 'dashboard-card' },
-          E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (세부·보홀 확정)'),
-          E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 세부·보홀 패키지 (4박 6일)'),
+          E('span', { class: 'small muted' }, '🇵🇭 신혼여행 (보홀 단독 · 하나투어)'),
+          E('strong', {}, selectedTrip ? selectedTrip.title : '⭐ 하나투어 보홀 4박 6일 (5종)'),
           E('p', { class: 'small muted' }, selectedTrip ? `2인 계획예산 ${won(selectedTrip.budget)} · 관심 ${tripFavCount}곳` : `2027.06.06(일)~06.11(금) · ${cebuTrips.length || content.honeymoon.length}개 패키지 · 관심 ${tripFavCount}곳`),
           boholExtra ? E('p', { class: 'small muted' }, `✈️ ${boholExtra}`) : null,
-          linkButton('세부·보홀 가이드 · 패키지 →', '#/honeymoon', true));
+          linkButton('하나투어 보홀 패키지 · 가이드 →', '#/honeymoon', true));
       })(),
       E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '💰 통합 예산 & 축의금·혼수'),
@@ -1039,10 +1039,10 @@ export function renderPlannerHome(ctx, { menus = [], menuIcons = {} } = {}) {
       E('span', { class: 'small muted' }, `2 · ${info.date ? info.date.slice(5).replace('-', '/') : '06/05'}`),
       E('strong', {}, '💍 순천아모르 본식'),
       E('span', { class: 'small muted' }, [info.time, dday].filter(Boolean).join(' · '))),
-    E('a', { class: 'hero-milestone-pill is-honeymoon', href: '#/honeymoon' },
+    E('a', { class: 'hero-milestone-pill is-honeymoon', href: '#/honeymoon', title: selectedTrip ? selectedTrip.title : '2027-06-06~06-11 보홀 단독 하나투어 4박 6일' },
       E('span', { class: 'small muted' }, '3 · 06/06~11'),
-      E('strong', {}, selectedTrip ? `✈️ ${selectedTrip.title}` : '✈️ 세부·보홀 4박6일'),
-      E('span', { class: 'small muted' }, selectedTrip ? '확정' : `${cebuCount}패키지·보홀직항`)));
+      E('strong', {}, selectedTrip ? `✈️ ${selectedTrip.title}` : '✈️ 보홀 (하나투어)'),
+      E('span', { class: 'small muted' }, selectedTrip ? '확정' : `하나투어 ${cebuCount}종·직항`)));
   const hero = E('section', { class: 'hero is-planner-compact' },
     E('div', { class: 'hero-copy' },
       E('div', { class: 'hero-badges' },

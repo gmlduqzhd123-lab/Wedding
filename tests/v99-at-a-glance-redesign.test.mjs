@@ -6,22 +6,22 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-test('v99 #1: Honeymoon promotes Bohol Direct to top-level 4-tab mode & defaults SVG route map collapsed', () => {
+test('v99 #1: Honeymoon promotes Bohol Direct to top-level 3-tab Bohol-only mode & defaults SVG route map collapsed', () => {
   const travelUi = read('assets/js/travel-ui.js');
   const travelTools = read('assets/js/travel-tools-ui.js');
   const cebuGuide = read('assets/js/cebu-guide.js');
   const travelCss = read('assets/css/travel.css');
   const appJs = read('assets/js/app.js');
 
-  assert.ok(appJs.includes("honeymoon: ['plans', 'bohol', 'guide', 'tools']"), 'app.js SUBTAB_MAP must support deep-linked honeymoon subtabs');
-  assert.ok(travelUi.includes("const VALID_WORKSPACE_TABS = ['plans', 'bohol', 'guide', 'tools']"), 'travel-ui.js must expose 4 top-level honeymoon workspace tabs');
+  assert.ok(appJs.includes("honeymoon: ['plans', 'bohol', 'tools']"), 'app.js SUBTAB_MAP must support deep-linked 3-tab honeymoon subtabs');
+  assert.ok(travelUi.includes("const VALID_WORKSPACE_TABS = ['plans', 'bohol', 'tools']"), 'travel-ui.js must expose 3 top-level honeymoon workspace tabs');
   assert.ok(travelUi.includes("data-honeymoon-panel': 'bohol'") || travelUi.includes("'data-honeymoon-panel': 'bohol'"), 'travel-ui.js must mount standalone bohol workspace panel');
   assert.ok(travelTools.includes('export function renderBoholDirectPanel('), 'travel-tools-ui.js must export lazy renderBoholDirectPanel');
   assert.ok(travelTools.includes('cebu-glance-board confirmed-cebu-hero is-slim'), 'renderCebuGlanceBoard must apply .is-slim compact class');
   assert.ok(cebuGuide.includes('let routeMapExpanded = false;'), '5-hub SVG route map must default to collapsed (routeMapExpanded = false)');
   assert.ok(cebuGuide.includes('renderBoholDirectHub'), 'cebu-guide.js must re-export renderBoholDirectHub for compatibility');
   assert.ok(cebuGuide.includes("E('div', { class: 'bohol-tab-bridge' }"), 'itineraries tab must use slim .bohol-tab-bridge instead of nesting #bohol-direct-hub');
-  assert.ok(travelCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'travel.css must lay out 4 desktop honeymoon workspace tabs');
+  assert.ok(travelCss.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'), 'travel.css must lay out 3 desktop honeymoon workspace tabs');
 });
 
 test('v99 #2: Bohol Direct 6-day cards default to collapsed 1-screen summaries with expand-all toggle & drawers', () => {

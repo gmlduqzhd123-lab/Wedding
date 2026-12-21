@@ -16,9 +16,9 @@ import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v81: all 40 honeymoon trips including 4 new Cebu combos have at least 2 YouTube references', () => {
-  assert.equal(site.honeymoon.length, 40);
-  for (const id of ['cebu-bohol', 'cebu-crimson-villa', 'cebu-city-nustar', 'cebu-oslob-moalboal']) {
+test('v81: all 45 honeymoon trips including 5 confirmed HanaTour Bohol packages have at least 2 YouTube references', () => {
+  assert.equal(site.honeymoon.length, 45);
+  for (const id of ['pkg-bohol-hana-henann-premier', 'pkg-bohol-hana-southpalms', 'cebu-bohol', 'cebu-crimson-villa', 'cebu-city-nustar', 'cebu-oslob-moalboal']) {
     const trip = site.honeymoon.find(t => t.id === id);
     assert.ok(trip, `Missing trip ${id}`);
   }
@@ -84,20 +84,21 @@ test('v81: A4 print data builders and expanded packing presets format cleanly', 
   }
 });
 
-test('v81: Global search exposes Cebu encyclopedia shortcuts, hides non-Cebu shortcuts, and avoids static loading of deep guides on initial boot', () => {
+test('v81: Global search exposes Bohol+HanaTour shortcuts, hides Cebu & archived destination shortcuts, and avoids static loading of deep guides on initial boot', () => {
   const expectedActions = [
-    ['세부 딥가이드', 'dest-guide:cebu'],
-    ['미쉐린', 'cebu-tab:dining'],
-    ['오션젯', 'cebu-tab:transport'],
-    ['긴급', 'cebu-tab:safety']
+    ['보홀 직항', 'cebu-tab:bohol-direct:courses'],
+    ['T라운지', 'cebu-tab:bohol-direct:flights'],
+    ['선택관광', 'cebu-tab:bohol-direct:spots'],
+    ['로빈슨', 'cebu-tab:bohol-direct:transit'],
+    ['1577', 'cebu-tab:bohol-direct:safety']
   ];
   for (const [query, action] of expectedActions) {
     const hits = searchWeddingWorkspace(query, { content: site });
     assert.ok(hits.some(h => h.route === 'honeymoon' && h.action === action), `Search for "${query}" must expose ${action}`);
   }
-  for (const hiddenQuery of ['발리 딥가이드', '하와이 딥가이드', '괌 딥가이드']) {
+  for (const hiddenQuery of ['세부 딥가이드', '발리 딥가이드', '하와이 딥가이드', '괌 딥가이드']) {
     const hits = searchWeddingWorkspace(hiddenQuery, { content: site });
-    assert.equal(hits.some(h => h.action?.startsWith('dest-guide:')), false, `Confirmed Cebu mode must hide "${hiddenQuery}"`);
+    assert.equal(hits.some(h => h.action?.startsWith('dest-guide:')), false, `Confirmed Bohol-only mode must hide "${hiddenQuery}"`);
   }
 
   const searchSrc = readFileSync(new URL('../assets/js/search-ui.js', import.meta.url), 'utf8');

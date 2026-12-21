@@ -743,7 +743,7 @@
 
 .honeymoon-mode-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin: 0 0 12px;
   padding: 5px;
@@ -1551,16 +1551,16 @@
     gap: 5px;
   }
   .honeymoon-mode-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     padding: 4px;
     margin-bottom: 10px;
   }
   .honeymoon-mode-tab {
     min-height: 40px;
-    padding: 6px 8px;
-    font-size: 0.79rem;
-    line-height: 1.25;
+    padding: 6px 5px;
+    font-size: 0.75rem;
+    line-height: 1.24;
   }
   .cebu-route-map-card {
     padding: 10px;
@@ -2890,6 +2890,28 @@ html.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub,
 body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
   fill: #a7bab0;
 }
+.bohol-hana-tlounge-card {
+  border-color: var(--green-solid);
+  background: linear-gradient(180deg, var(--olive-soft), var(--surface-tint));
+}
+.bohol-hana-contract-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bohol-hana-contract-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 680px) {
+  .bohol-hana-contract-grid {
+    grid-template-columns: 1fr;
+  }
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-hana-tlounge-card,
+body.is-dark-theme:not(.is-guest-mode) .bohol-hana-tlounge-card {
+  border-color: #619e75;
+  background: linear-gradient(180deg, rgba(61, 108, 76, 0.24), var(--surface-tint));
+}
 
 @media print {
   .honeymoon-mode-tabs,
@@ -2950,6 +2972,7 @@ body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
   .bohol-kpi-card,
   .bohol-day-card,
   .bohol-hospital-card,
+  .bohol-hana-tlounge-card,
   .bohol-alert-banner {
     box-shadow: none !important;
     backdrop-filter: none !important;

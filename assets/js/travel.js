@@ -142,15 +142,15 @@ export function upgradeLegacyTrip(trip){
 export function tripFlightBadge(item){
   const line=(item?.plan?.transport||'').split(/\r?\n/)[0]||'';
   const cleaned=line
-    .replace(/^\d{4}-\d{2}-\d{2}\s*(조회|조사(?:\s*당시)?)\s*항공:\s*/,'')
-    .replace(/\s*직항\s*기준\s*패키지\s*구성\.?$/,'')
+    .replace(/^\d{4}-\d{2}-\d{2}\s*(?:[^\n:]{0,24})?항공:\s*/,'')
+    .replace(/\s*직항\s*(?:왕복\s*)?기준\s*패키지\s*구성\.?$/,'')
     .replace(/\s*Economy\s*(Standard|Saver)/i,'')
     .replace(/\s*\([^)]*\)/g,'')
     .trim();
   const text=`${line} ${item?.plan?.itinerary||''} ${item?.plan?.quote?.flightSource||''}`;
   if(/직항/.test(text)&&!/경유/.test(line)){
-    const airline=cleaned.split('.')[0]?.replace(/\s*직항$/,'').trim();
-    return {direct:true,short:'✈️ 직항',detail:airline?`✈️ ${airline} · 직항`:'✈️ 인천 출발 직항'};
+    const airline=cleaned.split('.')[0]?.replace(/\s*직항(?:\s*왕복)?$/,'').trim();
+    return {direct:true,short:'✈️ 직항',detail:airline?`✈️ ${airline} · 직항`:'✈️ 보홀(TAG) 직항'};
   }
   if(/경유/.test(text)){
     const airline=cleaned.split('.')[0]?.trim()||'';
@@ -163,7 +163,7 @@ export function tripFlightBadge(item){
 export const CORE_REGION_KEYS = ['cebu', 'bali', 'hawaii', 'guam'];
 
 export const REGION_DEFS = [
-  { key: 'cebu', label: '세부', flag: '🇵🇭', core: true, currencyCode: 'PHP', currencyUnit: 1, rateHint: '예: 1 PHP ≈ 24.5원 (직접 입력)' },
+  { key: 'cebu', label: '보홀', flag: '🇵🇭', core: true, currencyCode: 'PHP', currencyUnit: 1, rateHint: '예: 1 PHP ≈ 25원 (직접 입력)' },
   { key: 'bali', label: '발리', flag: '🇮🇩', core: true, currencyCode: 'IDR', currencyUnit: 100, rateHint: '예: 100 IDR ≈ 8.5원 (직접 입력)' },
   { key: 'hawaii', label: '하와이', flag: '🇺🇸', core: true, currencyCode: 'USD', currencyUnit: 1, rateHint: '예: 1 USD ≈ 1,380원 (직접 입력)' },
   { key: 'guam', label: '괌', flag: '🇬🇺', core: true, currencyCode: 'USD', currencyUnit: 1, rateHint: '예: 1 USD ≈ 1,380원 (직접 입력)' },
@@ -174,7 +174,7 @@ export const REGION_DEFS = [
 
 export function tripRegionInfo(item = {}) {
   const text = `${item.id || ''} ${item.title || ''} ${item.country || ''}`;
-  if (/cebu|세부|막탄|보홀|필리핀/i.test(text)) return REGION_DEFS[0];
+  if (/cebu|세부|막탄|보홀|bohol|팡라오|panglao|필리핀/i.test(text)) return REGION_DEFS[0];
   if (/bali|발리|짐바란|누사두아|우붓|스미냑/i.test(text)) return REGION_DEFS[1];
   if (/hawaii|하와이|와이키키|오아후/i.test(text)) return REGION_DEFS[2];
   if (/guam|괌|투몬/i.test(text)) return REGION_DEFS[3];
@@ -184,17 +184,26 @@ export function tripRegionInfo(item = {}) {
 }
 
 export const CONFIRMED_HONEYMOON_REGION = 'cebu';
-const ARCHIVED_CEBU_FIT_IDS = new Set([
+export const CONFIRMED_HONEYMOON_AGENCY = '하나투어';
+const ARCHIVED_CEBU_AND_LEGACY_IDS = new Set([
   'cebu',
   'cebu-bohol',
   'cebu-crimson-villa',
   'cebu-city-nustar',
-  'cebu-oslob-moalboal'
+  'cebu-oslob-moalboal',
+  'pkg-cebu-hanatour',
+  'pkg-cebu-modetour',
+  'pkg-cebu-interpark',
+  'pkg-cebu-ybtour',
+  'pkg-cebu-kyowon'
 ]);
 
 export function isConfirmedHoneymoonTrip(item = {}) {
   if (tripRegionInfo(item).key !== CONFIRMED_HONEYMOON_REGION) return false;
-  return !ARCHIVED_CEBU_FIT_IDS.has(item?.id);
+  if (ARCHIVED_CEBU_AND_LEGACY_IDS.has(item?.id)) return false;
+  if (String(item?.id || '').startsWith('pkg-bohol-hana-')) return true;
+  const text = `${item?.id || ''} ${item?.title || ''} ${item?.country || ''}`;
+  return /보홀|bohol|팡라오|panglao/i.test(text) && !/세부|막탄|cebu|mactan/i.test(text);
 }
 
 export function isCoreRegionTrip(item = {}) {
@@ -204,23 +213,23 @@ export function isCoreRegionTrip(item = {}) {
 export const CORE_DESTINATION_GUIDES = {
   cebu: {
     key: 'cebu',
-    name: '세부 · 보홀 4박 6일 패키지',
+    name: '보홀 단독 · 하나투어 4박 6일 패키지',
     flag: '🇵🇭',
-    tagline: '6/6(일) 출발 ~ 6/11(금) 도착 · 4박 6일 · 세부 막탄 2박 + 보홀 팡라오 2박 패키지 (5대 여행사)',
-    flightTime: '인천·부산 직항 약 4.3~5시간 · 시차 -1시간 (세부 CEB 또는 보홀 TAG 직항 · 6/6 일 저녁 출발 → 6/11 금 오전 귀국)',
-    stayPattern: '현지 4박 6일 (세부 2박+보홀 2박 또는 보홀 직항 4박 연박/2+2 · 6/10 0.5박·기내 1박)',
-    juneWeather: '🌦️ 6월 전환기 · PAGASA 제3기후형(평년 26~31℃ · 180.7mm 오후 스콜 · 페리 기상 유의)',
-    entryRule: '30일 무비자 · 공식 eTravel(etravel.gov.ph, 무료 · 입국 72h 전) · TAG 출국 공항세 900 PHP(참고) · PHP',
-    vibe: '예식 다음 날(6/6 일) 저녁 직항으로 출발해 6/11(금) 오전에 귀국하는 4박 6일 세부·보홀 일정입니다. 세부 막탄 2박 + 보홀 팡라오 2박 패키지 외에도, 오션젯 페리 없이 보홀(TAG) 직항 4박 연박·2+2로 다녀오는 전용 가이드가 준비되어 있습니다.',
-    areas: '세부 막탄(푼타엔가뇨 샹그릴라·쉐라톤·두짓타니 / 마리바고 크림슨 풀빌라·플랜테이션 베이) 2박 + 보홀 팡라오 2박 조합이 정석이며, 세부 IN·보홀(TAG) OUT 다구간이나 보홀(TAG) 직항 4박(알로나·두말루안·돌호·다나오 10대 리조트)을 선택하면 6월 우기 귀국일 페리 결항 변수를 원천 차단할 수 있습니다.',
+    tagline: '2027-06-06(일) 출발 ~ 06-11(금) 도착 · 4박 6일 · 보홀(TAG) 직항 · 하나투어 5종 (하나팩 2.0·스마트초이스·에어텔+)',
+    flightTime: '인천(ICN T1 · 7C2125/7C2126) 4.5~5h 또는 부산 김해(PUS · 7C2157/7C2158) 4.3h 직항 · 시차 -1h',
+    stayPattern: '보홀 팡라오 5성 리조트 4박 연박 (공항 차 10~20분 · 페리 이동 ZERO · 6/10 귀국일 T라운지 3~5h)',
+    juneWeather: '🌦️ 6월 전환기 · PAGASA 기준 평년 26~31℃ · 180.7mm 오후 스콜 (오전 호핑 · 오후 스파/리조트)',
+    entryRule: '30일 무비자 · 무료 공식 eTravel(etravel.gov.ph · 입국 72h 전) · TAG 출국 공항세 900 PHP 포함(확인 데스크 스탬프 필수) · PHP',
+    vibe: '예식 다음 날(6/6 일) 저녁 제주항공 보홀(TAG) 직항으로 출발해 6/11(금) 오전에 귀국하는 보홀 단독 하나투어 패키지입니다. 페리 이동 없이 공항에서 10~20분 만에 팡라오 5성 리조트로 직행하며, 귀국일에는 공항 1분 거리 보홀 T라운지(3~5시간)로 새벽 출국 피로를 줄일 수 있습니다.',
+    areas: '하나투어 대표 리조트는 알로나 비치프론트(헤난 프리미어 코스트·헤난 알로나 비치), 두말루안 화이트샌드(2025.08 신축 사우스팜 엠갤러리·보홀비치클럽), 다나오(비 그랜드 리조트)에 집중되어 있어 모두 TAG 공항에서 10~15분 거리입니다.',
     highlights: [
-      '세부 막탄 5성 전용 비치·호핑 + 보홀 발리카삭 바다거북 스노클링 & 돌고래 워칭',
-      '보홀 초콜릿힐·타르시어 안경원숭이 보호구역·로복강 선상 뷔페·반딧불이 투어',
-      '세부↔보홀 오션젯 고속페리(2시간 · 비즈니스석 권장) 또는 세부 IN·보홀 OUT 다구간 동선',
-      '패키지 핵심 체크: 가이드·기사 경비(USD 60/인)·NO쇼핑·노옵션·6/10 0.5박 마사지+공항 드롭'
+      '하나팩 2.0 프리미엄(NO쇼핑·NO옵션·NO팁·T라운지 5h) vs 스탠다드(NO쇼핑·NO팁) vs 스마트초이스(사우스팜 2일 자유) vs 에어텔+',
+      '발리카삭 거북이 호핑·버진아일랜드(2026 재개장)·나팔링 정어리떼(고프로)·초콜릿힐·타르시어·로복강·반딧불이',
+      '순천 출발 시 부산 김해(PUS · 7C2157/7C2158) 직항으로 공항 이동 시간·피로 대폭 절감 가능 (요일 확인)',
+      '계약 전 체크: 예약 후 3일 내 계약금 30만/인 · 121일 전 환급 · 일반 특별약관 vs 선발권 특가 규정 & 리조트 컨펌 확인'
     ],
-    bestFor: '6월 6일(일)~11일(금) 4박 6일 동안 이동 스트레스 없이 세부 휴양과 보홀 자연·해양 투어를 한 번에 누리고 싶은 커플',
-    caution: '6월 우기 초입의 오후 스콜·강풍에 대비해 호핑은 오전 출발로 잡고, 세부 IN/OUT 패키지라면 6/10 귀국일 오션젯 페리 결항 시 대체·환불 규정 또는 세부 IN·보홀(TAG) OUT 다구간 가능 여부를 꼭 확인하세요.'
+    bestFor: '6월 6일(일)~11일(금) 4박 6일 동안 페리 결항 걱정 없이 보홀 직항과 하나투어 안전 보장(SAFETY&JOY · H-care · T라운지)으로 편하게 다녀오고 싶은 커플',
+    caution: '하나투어 패키지 온라인 OK 직후에도 리조트 최종 컨펌을 확인해야 하며, 선발권 특가 상품은 일반 특별약관보다 취소수수료(50~100%)가 높고 평일 09:00~18:00 유선(1577-1233)으로만 취소 접수 가능합니다.'
   },
   bali: {
     key: 'bali',
@@ -291,11 +300,11 @@ export function isPoolvillaTrip(item = {}) {
 }
 
 export function isNoShoppingTrip(item = {}) {
-  return /노쇼핑|노옵션|no쇼핑/i.test(`${item.title || ''} ${item.pros || ''} ${item.plan?.lodgingNotes || ''} ${item.plan?.transport || ''}`);
+  return /노쇼핑|노옵션|no쇼핑|no옵션/i.test(`${item.title || ''} ${item.pros || ''} ${item.plan?.lodgingNotes || ''} ${item.plan?.transport || ''}`);
 }
 
 export function isSemiPackageTrip(item = {}) {
-  return isBundledPackageTrip(item) && /세미패키지|반자유|우리끼리/.test(`${item.title || ''} ${item.pros || ''}`);
+  return isBundledPackageTrip(item) && /세미패키지|세미자유|에어텔|반자유|2일 자유|우리끼리/.test(`${item.title || ''} ${item.pros || ''}`);
 }
 
 export function buildRegionMatrix(trips = [], { coreOnly = false } = {}) {
@@ -357,6 +366,8 @@ export function recommendHoneymoonTrips(trips = [], { maxBudget = 10000000, styl
     const isPool = isPoolvillaTrip(trip);
     const isNoShop = isNoShoppingTrip(trip);
     const isDry = climateBadgeInfo(trip).dry;
+    const hasTLounge = /T라운지|라운지/.test(`${trip.title || ''} ${trip.pros || ''}`);
+    const isNoTip = /NO팁|노팁|가이드\s*경비\s*없음/.test(`${trip.title || ''} ${trip.pros || ''}`);
 
     if (budget !== null) {
       if (budget <= maxBudget) {
@@ -373,38 +384,42 @@ export function recommendHoneymoonTrips(trips = [], { maxBudget = 10000000, styl
       if (!isPkg) { score += 26; reasons.push('자유여행 직접조회'); }
       else score -= 10;
     } else if (style === 'semi') {
-      if (isSemi) { score += 26; reasons.push('반자유·세미패키지'); }
+      if (isSemi) { score += 26; reasons.push('반자유·에어텔+'); }
       else if (!isPkg) score += 6;
       else score -= 4;
     } else if (style === 'package') {
-      if (isPkg) { score += 22; reasons.push('여행사 패키지'); }
+      if (isPkg && !isSemi) { score += 22; reasons.push('하나팩 2.0 풀패키지'); }
+      else if (isPkg) score += 10;
       else score -= 10;
     }
 
     if (priority === 'poolvilla') {
-      if (isPool) { score += 28; reasons.push('풀빌라 포함'); }
-      if (isNoShop) { score += 6; reasons.push('노쇼핑·노옵션'); }
+      if (isPool) { score += 28; reasons.push('풀빌라·럭셔리'); }
+      if (hasTLounge) { score += 8; reasons.push('T라운지 포함'); }
     } else if (priority === 'noshopping') {
-      if (isNoShop) { score += 28; reasons.push('노쇼핑·노옵션'); }
-      if (isPool) { score += 6; reasons.push('풀빌라 포함'); }
+      if (isNoShop) { score += 20; reasons.push('NO쇼핑'); }
+      if (isNoTip) { score += 14; reasons.push('NO팁·경비포함'); }
+    } else if (priority === 'tlounge') {
+      if (hasTLounge) { score += 28; reasons.push('보홀 T라운지 포함'); }
+      if (isNoTip) { score += 8; reasons.push('NO팁·경비포함'); }
     } else if (priority === 'dry') {
       if (isDry) { score += 28; reasons.push('6월 건기·맑음'); }
       if (isPool) score += 6;
     } else if (priority === 'value') {
       if (budget !== null) {
-        const savingRatio = Math.max(0, Math.min(1, (10000000 - budget) / 6000000));
+        const savingRatio = Math.max(0, Math.min(1, (5000000 - budget) / 2000000));
         score += Math.round(savingRatio * 30);
-        if (budget <= 6000000) reasons.push('600만 이하 가성비');
+        if (budget <= 3900000) reasons.push('300만 원대 실속');
       }
-      if (isNoShop) score += 4;
+      if (isNoTip) score += 6;
     } else {
-      if (isDry) { score += 10; reasons.push('6월 건기 경향'); }
-      if (isPool) { score += 9; reasons.push('풀빌라 포함'); }
-      if (isNoShop) { score += 9; reasons.push('노쇼핑·노옵션'); }
-      if (budget !== null && budget <= 7500000) score += 6;
+      if (hasTLounge) { score += 11; reasons.push('보홀 T라운지 포함'); }
+      if (isNoTip) { score += 10; reasons.push('NO팁·경비포함'); }
+      if (isNoShop) { score += 8; reasons.push('NO쇼핑'); }
+      if (budget !== null && budget <= 4200000) score += 6;
     }
 
-    if (!reasons.length && isDry) reasons.push('6월 건기 경향');
+    if (!reasons.length && isNoShop) reasons.push('NO쇼핑 보홀 직항');
     return { trip, score, reasons: [...new Set(reasons)].slice(0, 3) };
   });
 
@@ -414,20 +429,20 @@ export function recommendHoneymoonTrips(trips = [], { maxBudget = 10000000, styl
 
 export const REGION_PACKING_SUGGESTIONS = {
   cebu: {
-    label: '🇵🇭 세부 · 보홀 패키지 맞춤 필수 준비물',
+    label: '🇵🇭 보홀 · 하나투어 4박 6일 맞춤 준비물',
     items: [
-      { category: '📄 필수 서류·결제', title: '필리핀 공식 전자입국신고서(eTravel, etravel.gov.ph 무료) 도착 72시간 전 QR 스크린샷 & 여권(6개월+)' },
-      { category: '📄 필수 서류·결제', title: '가이드·기사 경비 현금(4박 6일 USD 60/인 확인) + 트래블카드 + 소액 페소(팁·오션젯 터미널피·수하물비용)' },
-      { category: '📄 필수 서류·결제', title: '여행사 확정 일정표·항공/리조트/오션젯 바우처·영문 여행자보험·청첩장 사본 (허니문 특전용)' },
-      { category: '🔌 전자기기·통신', title: '그랩(Grab) 앱 한국 사전 가입·카드 등록 · 필리핀 Globe/Smart eSIM & 세부·보홀 오프라인 구글맵' },
-      { category: '🔌 전자기기·통신', title: '220V 멀티어댑터(A/C 겸용 — 구형 11자 콘센트 대비) · 보조배터리(기내 반입) · 멀티탭' },
-      { category: '🔌 전자기기·통신', title: '스마트폰 방수팩 · 액션캠/부력봉 · 막탄·발리카삭 호핑용 10~20L 방수 드라이백' },
-      { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-Safe) 선크림 · 아쿠아슈즈 · 래시가드 · 여분 수영복 2벌+ (호핑·발리카삭 거북이)' },
-      { category: '🏖️ 의류·해변 용품', title: '얇은 긴팔 가디건·바람막이 (오션젯 페리 2시간 강냉방·공항·쇼핑몰 대비 필수!)' },
-      { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜 대비 접이식 우양산 + 6/10 귀국일 마사지 0.5박용 편한 여벌 옷·기내 세면 파우치' },
-      { category: '💊 상비약·세면·기타', title: '여행용 샤워기 필터 & 여분 리필 2개 (세부·보홀 석회질 수질 민감 커플 필수)' },
-      { category: '💊 상비약·세면·기타', title: '배멀미약(오션젯 고속페리·방카 호핑용) + 지사제·정장제·수분전해질(물갈이 대비)' },
-      { category: '💊 상비약·세면·기타', title: '모기기피제(DEET/이카리딘 · 보홀 초콜릿힐·반딧불이·야외식당) · 알로에 수딩젤 · 방수 밴드' }
+      { category: '📄 필수 서류·결제', title: '필리핀 무료 공식 eTravel(etravel.gov.ph) 도착 72시간 전 QR 스크린샷 & 여권(잔여 6개월+)' },
+      { category: '📄 필수 서류·결제', title: '하나투어 확정 일정표·이티켓(TAG 공항세 900 PHP 포함 여부 확인)·3억/1억 여행자보험 증서·청첩장 사본' },
+      { category: '📄 필수 서류·결제', title: '리조트 체크인 현금 디포짓 (헤난 룸/박당 2,000 PHP 현금 권장 — 카드는 승인취소 1~2개월 소요) + 소액 PHP·USD' },
+      { category: '📄 필수 서류·결제', title: '스마트초이스/세이브 선택 시 투어매니저·기사 경비 현금(4박 6일 USD 60/인) + 선택관광·호핑 헬퍼 매너팁(100 PHP) 예비' },
+      { category: '🔌 전자기기·통신', title: '필리핀 Globe/Smart eSIM · 보홀 오프라인 구글맵 · Grab/Maxim 앱(심야엔 하나투어 차량/셔틀 이용)' },
+      { category: '🔌 전자기기·통신', title: '220V 멀티어댑터(A/C 겸용) · 보조배터리(기내 반입) · 스마트폰 방수팩 · 발리카삭/나팔링 방수 드라이백' },
+      { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-Safe) 선크림 (2026 버진아일랜드 재개장 검사 필수!) · 아쿠아슈즈 · 래시가드 · 수영복 2벌+' },
+      { category: '🏖️ 의류·해변 용품', title: '버진아일랜드 모래톱용 식수·간식·다회용 텀블러 (모래톱 상점 금지 · 일회용 플라스틱 최소화)' },
+      { category: '🏖️ 의류·해변 용품', title: '6/10 귀국일 T라운지(3~5h) 샤워·휴식용 편한 여벌 옷·기내 세면 파우치 + 6월 스콜 대비 접이식 우양산' },
+      { category: '💊 상비약·세면·기타', title: '여행용 샤워기 필터 & 리필 2개 (보홀 팡라오 석회질 수질 민감 커플 필수)' },
+      { category: '💊 상비약·세면·기타', title: '방카 호핑용 배멀미약 + 지사제·정장제·전해질 분말 (물갈이 대비)' },
+      { category: '💊 상비약·세면·기타', title: '모기기피제(DEET/이카리딘 · 초콜릿힐·로복강·반딧불이 투어) · 알로에 수딩젤 · 방수 밴드' }
     ]
   },
   bali: {
@@ -488,25 +503,25 @@ export const REGION_PACKING_SUGGESTIONS = {
 };
 
 export const BOHOL_DIRECT_PACKING_PRESET = {
-  label: '✈️ 보홀 직항(TAG) 전용 필수 준비물',
+  label: '✈️ 보홀 직항 · 하나투어 T라운지 핵심 준비물',
   items: [
-    { category: '📄 필수 서류·결제', title: 'TAG 출국 공항세 900 PHP/인 현금 예비 + e-ticket 포함 여부 확인 (확인 데스크 스탬프 필수)' },
-    { category: '📄 필수 서류·결제', title: '보홀 팡라오 소액 페소 현금 (나팔링 300·히낙다난 50/125·초콜릿힐 150·툭툭 총액용)' },
+    { category: '📄 필수 서류·결제', title: 'TAG 출국 공항세 900 PHP/인 하나투어 포함 확인 + 출국 시 왼편 확인 데스크 도장·티켓 부착 필수' },
+    { category: '📄 필수 서류·결제', title: '보홀 팡라오 소액 페소 현금 (헤난 현금 디포짓 2,000 PHP/박 · 호핑 헬퍼 팁 100 PHP · 툭툭 총액용)' },
     { category: '🏖️ 의류·해변 용품', title: '산호친화(Reef-safe) 선크림 (2026 버진아일랜드 재개장 검사 필수 · 일반 선크림 제한)' },
     { category: '🏖️ 의류·해변 용품', title: '버진아일랜드 모래톱용 식수·간식·다회용 텀블러 (모래톱 상점 금지 · 플라스틱 최소화)' },
-    { category: '🏖️ 의류·해변 용품', title: '6월 오후 스콜·호핑 대비 방수팩·아쿠아슈즈·속건 비치타월·얇은 우비' },
-    { category: '💊 상비약·세면·기타', title: '보홀 탁빌라란 24시 병원 3곳 연락처 저장 & 영문 여행자보험 증서 (새벽 픽업 바우처 포함)' }
+    { category: '🏖️ 의류·해변 용품', title: '6/10 보홀 T라운지(3~5h) 샤워용 여벌 옷·기내 파우치 + 6월 스콜 대비 방수팩·아쿠아슈즈' },
+    { category: '💊 상비약·세면·기타', title: '하나투어 1577-1233 · H-care 24h · 탁빌라란 24시 병원 3곳 연락처 저장 & 영문 보험 증서' }
   ]
 };
 
 export const HONEYMOON_AGENCY_QUESTIONS = [
-  '허니문 특전(스파·플로팅 조식·스냅·와인 등) 적용 조건과 청첩장 제출 기한이 어떻게 되나요?',
-  '안내된 금액에 항공 유류할증료·공항세·현지 세금 및 가이드·기사 팁이 모두 포함인가요?',
-  '노쇼핑·노옵션 상품인 경우, 현지에서 선택관광이나 팁 등 추가 필수 경비가 전혀 없나요?',
-  '귀국편이 밤 비행기인 경우 체크아웃 후 레이트 체크아웃 또는 짐 보관·라운지 이용이 포함되나요?',
-  '객실 업그레이드(풀빌라·오션뷰)나 허니문 베드 데코레이션 요청 시 추가 비용이 있나요?',
-  '항공권 발권 전·후 취소 및 날짜 변경 시 위약금 발생 기준일(D-며칠)이 어떻게 되나요?',
-  '해외여행자보험 보장 한도와 공항↔리조트 왕복 단독 픽업 차량 포함 여부를 확인하고 싶습니다.'
+  '2027-06-06(일) 출발 ~ 06-11(금) 도착 4박 6일 기준, 순천 출발에 유리한 부산 김해(7C2157/7C2158) 또는 인천(7C2125/7C2126) 직항 좌석과 요금이 어떻게 되나요?',
+  '선택 상품이 [하나팩 2.0 프리미엄 / 스탠다드 / 스마트초이스 / 에어텔+] 중 어느 등급이며, NO쇼핑·NO옵션·NO팁(투어매니저·기사 경비 USD 60/인 포함 여부)이 서면 명시되나요?',
+  '유류할증료·국내공항세·보홀 TAG 출국 공항세(900 PHP)와 제주항공 무료 위탁수하물(15kg)이 총액에 모두 포함인가요?',
+  '귀국일(6/10 목) 체크아웃 후 공항 1분 거리 보홀 T라운지(3~5시간 무료 · 호텔 픽업·공항 드랍) 또는 레이트 체크아웃이 포함되나요?',
+  '온라인 예약 직후 리조트(헤난 프리미어/알로나 · 사우스팜 엠갤러리 · 비그랜드) 최종 객실 컨펌까지 며칠 걸리며, 풀억세스/아쿠아룸 업그레이드 추가금은 얼마인가요?',
+  '적용 약관이 [일반 국외여행 특별약관(120일전 10%~)]인지 [선발권 특가 특별약관(50~100%)]인지, 그리고 계약금(3일 내 1인 30만 원) 환불 마감일(121일 전)이 언제인가요?',
+  '여행자보험 보장 한도(하나팩 2.0 3억 vs 세이브 1억 · H-care 24h 긴급의료)와 허니문 특전(청첩장 제출 기한·베드데코 등) 적용 조건이 궁금합니다.'
 ];
 
 export function calculateLocalSpending({ nights = 6, dailyFood = 0, activities = 0, spa = 0, transport = 0, tips = 0, shopping = 0, fxRate = 0, currencyUnit = 1 } = {}) {

@@ -43,19 +43,21 @@ import { collectMasterTimeline, weddingPhaseInfo } from '../assets/js/planning.j
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v84: Confirmed Cebu+Bohol package mode identifies 5 packages and separates 35 hidden archive trips', () => {
+test('v84: Confirmed Bohol-only HanaTour package mode identifies 5 packages and separates 40 hidden archive trips', () => {
   assert.equal(CONFIRMED_HONEYMOON_REGION, 'cebu');
-  const cebuTrips = site.honeymoon.filter(isConfirmedHoneymoonTrip);
+  const boholTrips = site.honeymoon.filter(isConfirmedHoneymoonTrip);
   const hiddenTrips = site.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
-  assert.equal(cebuTrips.length, 5, 'site.json must expose 5 confirmed Cebu+Bohol packages');
-  assert.equal(hiddenTrips.length, 35, 'site.json must preserve 35 hidden archive trips (5 Cebu FIT + 30 non-Cebu)');
+  assert.equal(boholTrips.length, 5, 'site.json must expose 5 confirmed HanaTour Bohol packages');
+  assert.equal(hiddenTrips.length, 40, 'site.json must preserve 40 hidden archive trips (10 legacy Cebu+Bohol/FIT + 30 non-Cebu)');
 
-  assert.equal(getHoneymoonWorkspaceTab(), 'guide');
-  setHoneymoonWorkspaceTab('plans');
   assert.equal(getHoneymoonWorkspaceTab(), 'plans');
+  setHoneymoonWorkspaceTab('bohol');
+  assert.equal(getHoneymoonWorkspaceTab(), 'bohol');
   setHoneymoonWorkspaceTab('invalid-mode');
-  assert.equal(getHoneymoonWorkspaceTab(), 'plans');
+  assert.equal(getHoneymoonWorkspaceTab(), 'bohol');
   setHoneymoonWorkspaceTab('guide');
+  assert.equal(getHoneymoonWorkspaceTab(), 'bohol', 'Legacy guide tab must normalize to bohol');
+  setHoneymoonWorkspaceTab('plans');
 
   assert.equal(getTripViewMode(), 'table');
   setTripViewMode('compact');
@@ -160,30 +162,30 @@ test('v84: Exhaustive 7-tab Cebu+Bohol encyclopedia covers route map hubs, 14 re
   assert.equal(getCebuActiveTab(), 'resorts');
 });
 
-test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focus on confirmed Cebu+Bohol packages while hiding archived destinations', () => {
+test('v84: Global search, Master Timeline, Phase Focus, and 12-item packing focus on confirmed Bohol-only HanaTour packages while hiding archived destinations & competing agencies', () => {
   assert.equal(REGION_PACKING_SUGGESTIONS.cebu.items.length, 12);
 
-  // Unquoted non-Cebu destinations must be hidden from Global Search
-  for (const hiddenTerm of ['짐바란', '와이키키', '투몬', '깜라인', '호이안']) {
+  // Unquoted non-Bohol / legacy Cebu / competing agency items must be hidden from Global Search
+  for (const hiddenTerm of ['짐바란', '와이키키', '투몬', '깜라인', '호이안', '크림슨', '모두투어']) {
     const hits = searchWeddingWorkspace(hiddenTerm, { content: site });
-    assert.equal(hits.some(h => h.route === 'honeymoon'), false, `Hidden non-Cebu term "${hiddenTerm}" must not surface in Global Search`);
+    assert.equal(hits.some(h => h.route === 'honeymoon'), false, `Hidden term "${hiddenTerm}" must not surface in Global Search`);
   }
 
-  // Cebu encyclopedia tabs and Cebu+Bohol packages must surface cleanly
-  const emergencyHits = searchWeddingWorkspace('영사관', { content: site });
-  assert.ok(emergencyHits.some(h => h.action === 'cebu-tab:safety'));
-  const michelinHits = searchWeddingWorkspace('하우스오브레촌', { content: site });
-  assert.ok(michelinHits.some(h => h.action === 'cebu-tab:dining'));
-  const esimHits = searchWeddingWorkspace('eSIM', { content: site });
-  assert.ok(esimHits.some(h => h.action === 'cebu-tab:transport'));
-  const cebuTripHits = searchWeddingWorkspace('크림슨', { content: site });
-  assert.ok(cebuTripHits.some(h => h.focusTripId === 'pkg-cebu-modetour'));
+  // Bohol+HanaTour shortcuts and 5 confirmed HanaTour Bohol packages must surface cleanly
+  const safetyHits = searchWeddingWorkspace('1577', { content: site });
+  assert.ok(safetyHits.some(h => h.action === 'cebu-tab:bohol-direct:safety'));
+  const loungeHits = searchWeddingWorkspace('T라운지', { content: site });
+  assert.ok(loungeHits.some(h => h.action === 'cebu-tab:bohol-direct:flights'));
+  const mallHits = searchWeddingWorkspace('로빈슨', { content: site });
+  assert.ok(mallHits.some(h => h.action === 'cebu-tab:bohol-direct:transit'));
+  const boholTripHits = searchWeddingWorkspace('사우스팜', { content: site });
+  assert.ok(boholTripHits.some(h => h.focusTripId === 'pkg-bohol-hana-southpalms'));
 
-  // Master timeline and phase focus reflect confirmed Cebu+Bohol packages
+  // Master timeline and phase focus reflect confirmed Bohol-only HanaTour packages
   const timeline = collectMasterTimeline({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
   const honeyEvent = timeline.find(e => e.id === 'master-honeymoon-window');
-  assert.ok(honeyEvent && honeyEvent.title.includes('세부·보홀') && honeyEvent.detail.includes('5개 패키지'));
+  assert.ok(honeyEvent && honeyEvent.title.includes('보홀') && honeyEvent.title.includes('하나투어') && honeyEvent.detail.includes('5종'));
 
   const phase = weddingPhaseInfo({ content: site, prefs: {}, now: new Date('2026-12-05T00:00:00Z') });
-  assert.ok(phase.metrics.some(m => m.includes('세부·보홀 패키지') && m.includes('5개 패키지')));
+  assert.ok(phase.metrics.some(m => m.includes('보홀 하나투어 패키지') && m.includes('5종')));
 });

@@ -200,7 +200,7 @@ test('v91: manifest shortcuts, home summary copy, planner-site split & exact SHA
   const manifest = JSON.parse(read('manifest.webmanifest'));
   const honeySc = manifest.shortcuts.find(s => s.url === './#/honeymoon');
   const attireSc = manifest.shortcuts.find(s => s.url === './#/attire');
-  assert.ok(honeySc && honeySc.name.includes('세부·보홀') && honeySc.description.includes('4박 6일'));
+  assert.ok(honeySc && honeySc.name.includes('보홀') && honeySc.name.includes('하나투어') && honeySc.description.includes('4박 6일'));
   assert.ok(attireSc && attireSc.short_name === '한복·예복');
 
   const homeDash = read('assets/js/home-dashboard-ui.js');
@@ -218,7 +218,7 @@ test('v91: manifest shortcuts, home summary copy, planner-site split & exact SHA
   const archived = site.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
   const order = site.honeymoon.map(t => t.id);
   assert.equal(confirmed.length, 5);
-  assert.equal(archived.length, 35);
+  assert.equal(archived.length, 40);
 
   const liteBytes = Buffer.byteLength(JSON.stringify({ ...site, honeymoon: confirmed }), 'utf8');
   const fullBytes = Buffer.byteLength(JSON.stringify(site), 'utf8');

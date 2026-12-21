@@ -46,7 +46,7 @@ test('unknown costs, taxes and agency package planning allocations remain incomp
  const data=validateContent(source);
  const fitTrips=data.honeymoon.filter(t=>!t.id.startsWith('pkg-'));
  const pkgTrips=data.honeymoon.filter(t=>t.id.startsWith('pkg-'));
- assert.equal(pkgTrips.length,30);
+ assert.equal(pkgTrips.length,35);
  for(const trip of fitTrips){
   const q=trip.plan.quote;
   if(checked[trip.id]){

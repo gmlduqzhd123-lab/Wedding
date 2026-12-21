@@ -35,7 +35,7 @@ const read = rel => readFileSync(new URL(rel, ROOT), 'utf8');
 const site = JSON.parse(read('data/site.json'));
 
 test('v97: Bohol direct (TAG) dataset is complete, verified 2026-12, and uses valid HTTPS URLs & phone numbers', () => {
-  assert.equal(BOHOL_DIRECT_META.verifiedDate, '2026-12-19');
+  assert.equal(BOHOL_DIRECT_META.verifiedDate, '2026-12-21');
   assert.equal(BOHOL_DIRECT_META.airportCode, 'TAG');
   assert.ok(BOHOL_DIRECT_META.windowLabel.includes('2027-06-06') && BOHOL_DIRECT_META.windowLabel.includes('06-11'));
   assert.equal(BOHOL_DIRECT_OVERVIEW.length, 4);
@@ -60,7 +60,7 @@ test('v97: Bohol direct (TAG) dataset is complete, verified 2026-12, and uses va
       assert.ok(Array.isArray(d.slots) && d.slots.length >= 1, `${c.key} ${d.day} requires time slots`);
     }
     const text = buildBoholDirectItineraryText(c.key);
-    assert.ok(text.includes('보홀 직항') && text.includes('2027-06-06'));
+    assert.ok(text.includes('보홀 단독') && text.includes('2027-06-06'));
   }
 
   // 10 Panglao resorts with unique IDs & HTTPS URLs
@@ -81,12 +81,13 @@ test('v97: Bohol direct (TAG) dataset is complete, verified 2026-12, and uses va
   assert.ok(BOHOL_DIRECT_SPOTS.some(s => s.name.includes('고래상어') && s.status.includes('2026.11')));
   assert.ok(BOHOL_DIRECT_SPOTS.some(s => s.name.includes('나팔링') && s.fee.includes('300 PHP')));
 
-  // Transit, 6 active dining spots (excluding temporarily closed venues), 4 malls
+  // Transit, 6 active dining spots (excluding temporarily closed venues), 5 malls (incl. 2026.09 Robinsons)
   assert.equal(BOHOL_DIRECT_TRANSIT.routes.length, 6);
-  assert.ok(BOHOL_DIRECT_TRANSIT.routes.some(r => r.cost.includes('1,030 PHP')));
+  assert.ok(BOHOL_DIRECT_TRANSIT.routes.some(r => r.route.includes('T라운지')));
   assert.equal(BOHOL_DIRECT_DINING.length, 6);
   assert.equal(BOHOL_DIRECT_DINING.some(d => /shaka|momo beach/i.test(d.name)), false);
-  assert.equal(BOHOL_DIRECT_MALLS.length, 4);
+  assert.equal(BOHOL_DIRECT_MALLS.length, 5);
+  assert.ok(BOHOL_DIRECT_MALLS.some(m => m.name.includes('로빈슨')));
 
   // 3 Bohol 24h hospitals with dialable international phone numbers
   assert.equal(BOHOL_DIRECT_HOSPITALS.length, 3);
@@ -102,7 +103,7 @@ test('v97: Bohol direct (TAG) dataset is complete, verified 2026-12, and uses va
   for (const [, href] of BOHOL_DIRECT_OFFICIAL_LINKS) assert.match(href, /^https:\/\//);
 
   const cheat = buildBoholDirectCheatSheetText();
-  assert.ok(cheat.includes('900 PHP') && cheat.includes('2026.02.03') && cheat.includes('1,030 PHP'));
+  assert.ok(cheat.includes('900 PHP') && cheat.includes('2026.02') && cheat.includes('T라운지'));
 });
 
 test('v97: Course C & TAG terminal fee updated in cebu-guide.js and wired to navigation, search, and lazy SW cache', () => {
@@ -129,7 +130,7 @@ test('v97: Course C & TAG terminal fee updated in cebu-guide.js and wired to nav
 
   // Global search surfaces Bohol direct guide entry
   const globalHits = searchWeddingWorkspace('오션니카', { content: site });
-  assert.ok(globalHits.some(h => h.id === 'guide-bohol-direct' && h.action === 'cebu-tab:bohol-direct'));
+  assert.ok(globalHits.some(h => h.id === 'guide-bohol-direct' && h.action === 'cebu-tab:bohol-direct:courses'));
 
   // Guest boot graph excludes bohol-direct-data.js; SW caches it in PLANNER_PRECACHE_URLS only
   const visited = new Set();

@@ -5,9 +5,12 @@ import {validateContent,parseContent} from '../assets/js/content.js';
 import {budgetSummary,stayReview} from '../assets/js/travel.js';
 const raw=JSON.parse(await readFile(new URL('../data/site.json',import.meta.url),'utf8'));
 
-test('forty Incheon direct-flight beach candidates (28 core Cebu/Bali/Hawaii/Guam + 12 More Destinations Nha Trang/Da Nang) satisfy confirmed June dates and complete budget allocations',()=>{
+test('forty-five direct-flight beach candidates (5 confirmed HanaTour Bohol + 40 archived Cebu/Bali/Hawaii/Guam/Nha Trang/Da Nang) satisfy confirmed June dates and complete budget allocations',()=>{
   const data=validateContent(raw);
-  assert.equal(data.honeymoon.length,40);assert.equal(new Set(data.honeymoon.map(t=>t.id)).size,40);
+  assert.equal(data.honeymoon.length,45);assert.equal(new Set(data.honeymoon.map(t=>t.id)).size,45);
+  const expectedBoholHanaIds=[
+    'pkg-bohol-hana-henann-premier','pkg-bohol-hana-southpalms','pkg-bohol-hana-henann-alona','pkg-bohol-hana-begrand','pkg-bohol-hana-airtel'
+  ];
   const expectedCoreIds=[
     'cebu','cebu-bohol','cebu-crimson-villa','cebu-city-nustar','cebu-oslob-moalboal',
     'bali','hawaii','guam',
@@ -17,15 +20,17 @@ test('forty Incheon direct-flight beach candidates (28 core Cebu/Bali/Hawaii/Gua
     'nhatrang','danang',
     ...['nhatrang','danang'].flatMap(dest=>['hanatour','modetour','interpark','ybtour','kyowon'].map(ag=>`pkg-${dest}-${ag}`))
   ];
-  assert.deepEqual(data.honeymoon.map(t=>t.id),[...expectedCoreIds,...expectedMoreIds]);
+  assert.deepEqual(data.honeymoon.map(t=>t.id),[...expectedBoholHanaIds,...expectedCoreIds,...expectedMoreIds]);
   for(const trip of data.honeymoon){
     const isSevenNights=trip.id==='guam'||trip.id==='danang'||/^pkg-(guam|danang)-/.test(trip.id);
+    const isBoholHana=/^pkg-bohol-hana-/.test(trip.id);
     const isCebu=/^(?:cebu(?:-|$)|pkg-cebu-)/.test(trip.id);
-    assert.equal(trip.startDate,'2027-06-06');assert.equal(trip.endDate,isCebu?'2027-06-11':'2027-06-13');
+    const isFourNights=isBoholHana||isCebu;
+    assert.equal(trip.startDate,'2027-06-06');assert.equal(trip.endDate,isFourNights?'2027-06-11':'2027-06-13');
     assert.match(trip.plan.transport,/직항/);assert.doesNotMatch(trip.plan.transport.split(/\r?\n/)[0],/경유/);
     assert(trip.budget>0&&trip.budget<=10000000);assert.equal(budgetSummary(trip).unallocated,0);assert(trip.plan.costs.reserve>0);
-    assert.equal(trip.plan.climateMonth,6);assert.equal(trip.plan.checkedOn,isCebu?'2026-12-13':'2026-11-08');assert.equal(stayReview(trip).warnings.length,0);
-    assert.equal(stayReview(trip).nights,isCebu?4:(isSevenNights?7:6),trip.id);
+    assert.equal(trip.plan.climateMonth,6);assert.equal(trip.plan.checkedOn,isBoholHana?'2026-12-21':(isCebu?'2026-12-13':'2026-11-08'));assert.equal(stayReview(trip).warnings.length,0);
+    assert.equal(stayReview(trip).nights,isFourNights?4:(isSevenNights?7:6),trip.id);
     assert.match(trip.plan.researchNotes,/최종 요금은 확인되지/);assert(trip.plan.comparisonNote);assert.match(trip.plan.sourceUrl,/^https:\/\//);
     for(const reference of trip.plan.references){assert(reference.title);assert.match(reference.url,/^https:\/\//);}
     assert(![trip.startDate,trip.endDate,...trip.plan.stays.flatMap(s=>[s.checkIn,s.checkOut])].some(date=>date.startsWith('2027-05-')));

@@ -6,7 +6,7 @@ import {
   isPoolvillaTrip,
   isNoShoppingTrip,
   isSemiPackageTrip
-} from './travel.js?v=wedding-features-105';
+} from './travel.js?v=wedding-features-106';
 
 export const tripFilterState = {
   favoritesOnly: false,
@@ -26,11 +26,19 @@ export function defaultTripPageStep(width = typeof window !== 'undefined' ? wind
 
 export function tripStyleInfo(item) {
   const title = (item.title || '').trim(), id = item.id || '';
-  const bracketMatch = title.match(/^\[([^\]]{1,24})\]/);
-  if (bracketMatch || /^pkg-/.test(id) || /(패키지|세미패키지|올인클루시브)/.test(title)) {
+  const bracketMatch = title.match(/^\[([^\]]{1,32})\]/);
+  if (bracketMatch || /^pkg-/.test(id) || /(패키지|세미패키지|올인클루시브|에어텔|하나팩|스마트초이스)/.test(title)) {
     const rawTag = bracketMatch ? bracketMatch[1].trim() : '';
     let agencyKey = 'package', agencyLabel = '패키지';
-    if (rawTag.startsWith('하나투어') || /-hanatour$/.test(id)) { agencyKey = 'hanatour'; agencyLabel = '하나투어'; }
+    let tierKey = '', tierLabel = '';
+    if (rawTag.startsWith('하나투어') || /-hanatour$/.test(id) || /^pkg-bohol-hana-/.test(id)) {
+      agencyKey = 'hanatour';
+      agencyLabel = '하나투어';
+      if (/프리미엄/.test(rawTag) || /하나팩\s*2\.0\s*프리미엄/.test(title)) { tierKey = 'hana-premium'; tierLabel = '하나팩 2.0 프리미엄'; }
+      else if (/스탠다드/.test(rawTag) || /하나팩\s*2\.0\s*스탠다드/.test(title)) { tierKey = 'hana-standard'; tierLabel = '하나팩 2.0 스탠다드'; }
+      else if (/스마트초이스|세이브/.test(rawTag) || /스마트초이스/.test(title)) { tierKey = 'hana-smart'; tierLabel = '스마트초이스 (자유형)'; }
+      else if (/에어텔|세미자유/.test(rawTag) || /에어텔\+/.test(title)) { tierKey = 'hana-airtel'; tierLabel = '에어텔+ 세미자유'; }
+    }
     else if (rawTag.startsWith('모두투어') || /-modetour$/.test(id)) { agencyKey = 'modetour'; agencyLabel = '모두투어'; }
     else if (rawTag.includes('인터파크') || /-interpark$/.test(id)) { agencyKey = 'interpark'; agencyLabel = 'NOL 인터파크투어'; }
     else if (rawTag.startsWith('노랑풍선') || /-ybtour$/.test(id)) { agencyKey = 'ybtour'; agencyLabel = '노랑풍선'; }
@@ -40,14 +48,18 @@ export function tripStyleInfo(item) {
       agencyKey = `custom:${brand}`;
       agencyLabel = brand;
     }
-    const subType = /세미패키지|반자유|우리끼리/.test(title) ? '반자유·세미패키지' : /올인클루시브/.test(title) ? '올인클루시브 패키지' : '허니문 패키지';
-    return { isPackage: true, agencyKey, agencyLabel, subType, shortBadge: `📦 ${agencyLabel}`, badge: `📦 ${agencyLabel} · ${subType}` };
+    const subType = tierLabel
+      || (/세미패키지|세미자유|에어텔|반자유|우리끼리/.test(title) ? '반자유·세미패키지' : /올인클루시브/.test(title) ? '올인클루시브 패키지' : '허니문 패키지');
+    const shortBadge = tierLabel ? `📦 ${tierLabel}` : `📦 ${agencyLabel}`;
+    return { isPackage: true, agencyKey, agencyLabel, tierKey, tierLabel, subType, shortBadge, badge: `📦 ${agencyLabel} · ${subType}` };
   }
   const hasCheckedQuote = Boolean(item.plan?.quote?.checkedOn);
   return {
     isPackage: false,
     agencyKey: 'fit',
     agencyLabel: '자유여행',
+    tierKey: '',
+    tierLabel: '',
     subType: '직접 구성 가안',
     shortBadge: '🧳 자유여행 가안',
     badge: hasCheckedQuote ? '🧳 자유여행 · 날짜지정 직접조회' : '🧳 자유여행 · 직접 구성 가안'
@@ -64,12 +76,15 @@ export function matchesTripQuickFilter(item, key = tripFilterState.quickFilter) 
   if (key === 'semi') return isSemiPackageTrip(item);
   if (key === 'direct') return tripFlightBadge(item).direct;
   if (key === 'dry') return climateBadgeInfo(item).dry;
+  if (key === 'under4m') return item.budget !== null && item.budget <= 4000000;
   if (key === 'under45m') return item.budget !== null && item.budget <= 4500000;
   if (key === 'under6m') return item.budget !== null && item.budget <= 6000000;
   if (key === 'mid6to8m') return item.budget !== null && item.budget > 6000000 && item.budget <= 8000000;
   if (key === 'over8m') return item.budget !== null && item.budget > 8000000;
   if (key === 'poolvilla') return isPoolvillaTrip(item);
   if (key === 'noshopping') return isNoShoppingTrip(item);
+  if (key === 'notip') return /NO팁|노팁|가이드[^.\n]*경비\s*없음/.test(`${item.title || ''} ${item.pros || ''}`);
+  if (key === 'tlounge') return /T라운지|보홀\s*라운지/.test(`${item.title || ''} ${item.pros || ''} ${item.plan?.transport || ''}`);
   if (key === 'longstay') return stayReview(item).nights >= 6;
   return true;
 }
@@ -79,6 +94,7 @@ export function matchesTripAgency(item, agencyFilter = tripFilterState.agencyFil
   const style = tripStyleInfo(item);
   if (agencyFilter === 'fit') return !style.isPackage;
   if (agencyFilter === 'package-all') return style.isPackage;
+  if (agencyFilter.startsWith('hana-')) return style.tierKey === agencyFilter;
   return style.agencyKey === agencyFilter;
 }
 

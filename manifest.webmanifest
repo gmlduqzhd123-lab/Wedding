@@ -58,9 +58,9 @@
       "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
     },
     {
-      "name": "세부·보홀 신혼여행",
+      "name": "보홀 (하나투어) 신혼여행",
       "short_name": "신혼여행",
-      "description": "2027-06-06~06-11 세부·보홀 4박 6일 패키지 5선 및 리조트·동선 백과",
+      "description": "2027-06-06~06-11 보홀 단독 4박 6일 하나투어 패키지 5선 및 직항·T라운지 가이드",
       "url": "./#/honeymoon",
       "icons": [{ "src": "./assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
     },

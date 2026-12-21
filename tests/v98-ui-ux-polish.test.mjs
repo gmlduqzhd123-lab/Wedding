@@ -38,7 +38,7 @@ test('v98 P0: dark-mode scroll-top contrast, scroll-margin-top offsets, and dedi
 
   // Dedicated Bohol direct A4 print sheet respects selected theme & includes TAG steps, 3 hospitals, 8 checklist
   const luxurySheet = buildBoholDirectPrintSheetData('luxury-split');
-  assert.ok(luxurySheet.title.includes('보홀 직항'));
+  assert.ok(luxurySheet.title.includes('보홀 단독') && luxurySheet.title.includes('하나투어'));
   assert.ok(luxurySheet.itinerary.title.includes('2+2'));
   assert.equal(luxurySheet.itinerary.days.length, 6);
   assert.equal(luxurySheet.lastDayTimeline.length, 10, 'Print sheet must include 5 TAG arrival + 5 departure steps');
@@ -46,7 +46,7 @@ test('v98 P0: dark-mode scroll-top contrast, scroll-margin-top offsets, and dedi
   for (const h of BOHOL_DIRECT_HOSPITALS) {
     assert.ok(luxurySheet.emergencyContacts.some(c => c.phone === h.phone), `Print sheet must include ${h.name}`);
   }
-  assert.equal(luxurySheet.questionsHeading, '보홀 직항 전용 출발·현지 체크리스트');
+  assert.equal(luxurySheet.questionsHeading, '하나투어 보홀 4박 6일 출발·계약 체크리스트');
   assert.equal(luxurySheet.questions.length, BOHOL_DIRECT_CHECKLIST.length);
 
   // Flush-docked sticky nav (no 4-6px peek-through gap) & minimum subtag font size

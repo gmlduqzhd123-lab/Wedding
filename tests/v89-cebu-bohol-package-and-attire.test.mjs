@@ -35,15 +35,21 @@ import { searchWeddingWorkspace } from '../assets/js/search-ui.js';
 
 const site = JSON.parse(readFileSync(new URL('../data/site.json', import.meta.url), 'utf8'));
 
-test('v89: Cebu+Bohol 4박6일 (2027-06-06~06-11) package lineup, patterns, Bohol resorts, and 35-item archive', () => {
+test('v89: Bohol-only HanaTour 4박6일 (2027-06-06~06-11) package lineup, patterns, Bohol resorts, and 40-item archive', () => {
   const active = site.honeymoon.filter(isConfirmedHoneymoonTrip);
   const archived = site.honeymoon.filter(t => !isConfirmedHoneymoonTrip(t));
 
-  assert.equal(active.length, 5, 'Exactly 5 Cebu+Bohol packages are active by default');
-  assert.equal(archived.length, 35, '5 Cebu FIT + 30 non-Cebu trips are archived');
+  assert.equal(active.length, 5, 'Exactly 5 HanaTour Bohol packages are active by default');
+  assert.equal(archived.length, 40, '10 legacy Cebu+Bohol/FIT + 30 non-Cebu trips are archived');
   assert.deepEqual(
     active.map(t => t.id),
-    ['pkg-cebu-hanatour', 'pkg-cebu-modetour', 'pkg-cebu-interpark', 'pkg-cebu-ybtour', 'pkg-cebu-kyowon']
+    [
+      'pkg-bohol-hana-henann-premier',
+      'pkg-bohol-hana-southpalms',
+      'pkg-bohol-hana-henann-alona',
+      'pkg-bohol-hana-begrand',
+      'pkg-bohol-hana-airtel'
+    ]
   );
 
   for (const pkg of active) {
@@ -52,10 +58,10 @@ test('v89: Cebu+Bohol 4박6일 (2027-06-06~06-11) package lineup, patterns, Boho
     assert.equal(stayReview(pkg).nights, 4, `${pkg.id} must have 4 local nights`);
     assert.equal(stayReview(pkg).warnings.length, 0);
     assert.equal(budgetSummary(pkg).unallocated, 0);
-    assert.ok(pkg.title.includes('4박 6일') && pkg.title.includes('보홀'), `${pkg.id} must reflect Cebu+Bohol 4박 6일`);
+    assert.ok(pkg.title.includes('4박 6일') && pkg.title.includes('보홀') && pkg.title.includes('하나투어'), `${pkg.id} must reflect HanaTour Bohol 4박 6일`);
   }
 
-  assert.equal(isNoShoppingTrip(active[0]), true, 'Case-insensitive NO쇼핑 matching works on Hanatour package');
+  assert.equal(isNoShoppingTrip(active[0]), true, 'Case-insensitive NO쇼핑 matching works on Hanatour Bohol package');
   assert.equal(CEBU_BOHOL_PACKAGE_PATTERNS.length, 3);
   assert.equal(CEBU_VS_BOHOL_COMPARE.length, 5);
   assert.equal(CEBU_PACKAGE_CHECKPOINTS.length, 6);
