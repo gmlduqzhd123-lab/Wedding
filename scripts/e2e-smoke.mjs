@@ -546,8 +546,16 @@ try {
   // Cebu+Bohol recommender Top 3 + Final selection practical action board (also live-syncs KPI #2)
   await cdp.eval(`document.querySelector('.honeymoon-recommender summary').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.recommender-card').length === 3`);
+  // v103 P0 #2: desktop 1280px 5-package matrix table must fit with zero horizontal overflow
+  const matrixOverflow = await cdp.eval(`(() => { const t = document.querySelector('.cebu-plans-matrix-table'); return t ? Math.round(t.scrollWidth - t.parentElement.clientWidth) : -1; })()`);
+  assert(matrixOverflow >= 0 && matrixOverflow <= 2, `Desktop 1280px .cebu-plans-matrix-table must fit without horizontal overflow, got: ${matrixOverflow}px`);
   await cdp.eval(`document.querySelectorAll('.cebu-plans-matrix-table [data-trip-action="tripSelected"]')[0].click()`);
-  await cdp.waitFor(`() => [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('캘린더(.ics)')) && document.querySelectorAll('.cebu-kpi-card')[1]?.innerText.includes('세부')`);
+  await cdp.waitFor(`() => [...document.querySelectorAll('#selected-trip-region button')].some(b => b.textContent.includes('캘린더(.ics)')) && document.querySelectorAll('.cebu-kpi-card')[1]?.innerText.includes('세부') && Boolean(document.querySelector('[data-honeymoon-budget-sync]'))`);
+  // v103 P1 #4: 1-click Honeymoon -> Integrated Budget sync + Undo
+  await cdp.eval(`document.querySelector('[data-honeymoon-budget-sync]').click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('.honeymoon-budget-sync-bar .budget-synced-badge')) && Boolean(document.querySelector('.toast-undo-btn'))`);
+  await cdp.eval(`document.querySelector('.toast-undo-btn').click()`);
+  await cdp.waitFor(`() => !document.querySelector('.honeymoon-budget-sync-bar .budget-synced-badge')`);
   await cdp.eval(`[...document.querySelectorAll('#selected-trip-region button')].find(b => b.textContent.includes('여행사 상담 질문집')).click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog').open && document.querySelectorAll('.agency-question-list li').length === 7 && document.querySelectorAll('#editor-body .cebu-questions-list li').length === 10`);
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
@@ -1555,11 +1563,32 @@ try {
   assert.deepEqual(lightContrastBad, [], 'Light-mode WCAG AA contrast failures (<4.5:1):\n' + lightContrastBad.join('\n'));
   await cdp.eval(`location.hash = '#/home'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]'))`);
-  // v102: Shortlist Hub modal aggregates saved trips/bohol/attire/studios/tips & supports KakaoTalk summary copy
+  // v102+v103: Shortlist Hub modal aggregates saved trips/bohol/attire/studios/tips, supports category filtering & 1-click remove with Undo
   await cdp.eval(`document.querySelector('[data-open-shortlist]').click()`);
   await cdp.waitFor(`() => document.querySelector('#editor-dialog')?.open === true && Boolean(document.querySelector('.shortlist-hub-modal')) && document.querySelectorAll('.shortlist-group-card').length >= 1`);
+  assert.equal(await cdp.eval(`document.querySelectorAll('[data-shortlist-filter]').length`), 6, 'Shortlist Hub must expose 6 interactive filter chips');
+  const firstGroupKey = await cdp.eval(`document.querySelector('.shortlist-group-card')?.dataset.shortlistGroup || ''`);
+  await cdp.eval(`document.querySelector('[data-shortlist-filter="' + ${JSON.stringify(firstGroupKey)} + '"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.shortlist-group-card').length === 1`);
+  await cdp.eval(`document.querySelector('[data-shortlist-filter="all"]').click()`);
+  const beforeRemoveRows = await cdp.eval(`document.querySelectorAll('.shortlist-item-row').length`);
+  if (await cdp.eval(`Boolean(document.querySelector('[data-shortlist-remove]'))`)) {
+    await cdp.eval(`document.querySelector('[data-shortlist-remove]').click()`);
+    await cdp.waitFor(`() => Boolean(document.querySelector('.toast-undo-btn'))`);
+    await cdp.eval(`document.querySelector('.toast-undo-btn').click()`);
+    await cdp.waitFor(`() => document.querySelectorAll('.shortlist-item-row').length === ${beforeRemoveRows}`);
+  }
   await cdp.eval(`document.querySelector('#close-dialog').click()`);
   await cdp.waitFor(`() => !document.querySelector('#editor-dialog')?.open`);
+  // v103 P0 #1 regression guard: mobile 390px #/honeymoon/bohol date chip inside .cebu-quick-bar must stay single-line (<=44px)
+  await setViewport(390, 844);
+  await cdp.eval(`location.hash = '#/honeymoon/bohol'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && Boolean(document.querySelector('.cebu-quick-bar > .spec-chip'))`);
+  const boholChipH = await cdp.eval(`Math.round(document.querySelector('.cebu-quick-bar > .spec-chip')?.getBoundingClientRect().height || 0)`);
+  assert(boholChipH > 0 && boholChipH <= 44, `Mobile 390px Bohol .cebu-quick-bar date chip must stay single-line <=44px, got: ${boholChipH}px`);
+  await setViewport(1280, 800);
+  await cdp.eval(`location.hash = '#/home'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]'))`);
   await cdp.eval(`if (!document.body.classList.contains('is-dark-theme')) document.querySelector('#theme-toggle-btn').click()`);
   await cdp.waitFor(`() => document.body.classList.contains('is-dark-theme')`);
   for (const [label, clickJs] of [

@@ -1,8 +1,8 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-102';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-102';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-102';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-102';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-103';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-103';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-103';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-103';
 
 import {
   ATTIRE_VERIFIED_ON,
@@ -12,7 +12,7 @@ import {
   ATTIRE_TOUR_ROUTES,
   ATTIRE_PAGE_SIZE,
   ATTIRE_AREA_CLUSTERS
-} from './attire-data.js?v=wedding-features-102';
+} from './attire-data.js?v=wedding-features-103';
 
 export {
   ATTIRE_VERIFIED_ON,

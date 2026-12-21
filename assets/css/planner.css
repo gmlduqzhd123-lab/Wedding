@@ -7476,7 +7476,134 @@ body.is-dark-theme:not(.is-guest-mode) .shortlist-item-title-line strong {
   .phase-focus-card.is-compact-focus .phase-focus-title {
     font-size: 14px;
   }
-  .shortlist-item-row > .button {
+  .shortlist-item-row > .button,
+  .shortlist-row-actions > .button {
+    min-height: 36px;
+  }
+  /* v103 P0 #3: raise remaining 24px mobile summary touch targets to >=38px */
+  .lachma-policy-details > summary,
+  .ceremony-doc-details > summary,
+  .cashflow-table-fold > summary {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 6px 2px;
+  }
+  /* v103 P1 #6a: slim mobile studio card header actions to 1-row horizontal strip */
+  .selected-studio-head {
+    gap: 8px;
+  }
+  .selected-studio-head .page-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+  .selected-studio-head .page-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .selected-studio-head .page-actions > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+}
+
+/* v103 P1 #5 & #6b: Interactive Shortlist Hub filters, quote total bar, remove button & budget empty quick-seed */
+.shortlist-filter-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+.shortlist-filter-btn.is-active {
+  background: var(--green-solid);
+  border-color: var(--green-solid);
+  color: #ffffff;
+}
+.shortlist-quote-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--border-accent);
+  background: var(--olive-soft);
+}
+.shortlist-quote-total-copy {
+  display: grid;
+  gap: 2px;
+}
+.shortlist-quote-total-copy strong {
+  font-size: 13.5px;
+  color: var(--green-dark);
+}
+.shortlist-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.shortlist-remove-btn {
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--muted);
+}
+.shortlist-remove-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.budget-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cashflow-table-fold {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-subtle);
+}
+.cashflow-table-fold > summary {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+.cashflow-table-fold > .table-scroll {
+  margin-top: 10px;
+}
+html.is-dark-theme:not(.is-guest-mode) .shortlist-quote-total-bar,
+body.is-dark-theme:not(.is-guest-mode) .shortlist-quote-total-bar {
+  background: #1d2b22;
+  border-color: #3a5643;
+}
+html.is-dark-theme:not(.is-guest-mode) .shortlist-quote-total-copy strong,
+body.is-dark-theme:not(.is-guest-mode) .shortlist-quote-total-copy strong,
+html.is-dark-theme:not(.is-guest-mode) .cashflow-table-fold > summary,
+body.is-dark-theme:not(.is-guest-mode) .cashflow-table-fold > summary {
+  color: #a9dfba;
+}
+html.is-dark-theme:not(.is-guest-mode) .cashflow-table-fold,
+body.is-dark-theme:not(.is-guest-mode) .cashflow-table-fold {
+  background: #18211c;
+  border-color: #2f4036;
+}
+@media (max-width: 680px) {
+  .shortlist-filter-btn {
+    min-height: 36px;
+  }
+  .shortlist-remove-btn {
+    min-width: 36px;
     min-height: 36px;
   }
 }

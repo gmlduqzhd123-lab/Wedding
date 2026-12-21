@@ -2732,6 +2732,42 @@ body.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details > summar
     display: flex;
     align-items: center;
   }
+  /* v103 P0 #1: prevent span.spec-chip date pill from stacking vertically inside horizontal scroll quick bar */
+  .cebu-quick-bar > *,
+  .cebu-route-hub-chips > *,
+  .cebu-guide-search-chips > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* v103 P0 #2 & P1 #4: 0px desktop overflow on 5-package matrix table + honeymoon budget sync bar */
+.cebu-plans-matrix-table th,
+.cebu-plans-matrix-table td {
+  padding: 9px 10px;
+}
+.cebu-plan-title-cell {
+  min-width: 170px;
+}
+.cebu-plan-budget-cell {
+  min-width: 112px;
+}
+.cebu-plan-stay-cell {
+  min-width: 158px;
+}
+.cebu-plan-quote-cell {
+  min-width: 112px;
+}
+.cebu-plan-row-actions > .button {
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#honeymoon-budget-sync-region:empty {
+  display: none;
+}
+.honeymoon-budget-sync-bar {
+  margin-bottom: 10px;
 }
 
 @media print {

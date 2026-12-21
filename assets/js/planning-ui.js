@@ -1,9 +1,9 @@
-import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-102';
-import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-102';
-import { quoteReview } from './travel.js?v=wedding-features-102';
-import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-102';
+import { E, button, externalLink, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-103';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-103';
+import { VENDOR_CATEGORIES } from './preferences.js?v=wedding-features-103';
+import { quoteReview } from './travel.js?v=wedding-features-103';
+import { scheduleCalendar, multiScheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-103';
 import {
   DEFAULT_VENDOR_SCHEDULES,
   WEDDING_BUDGET_CATEGORIES,
@@ -17,10 +17,10 @@ import {
   buildBudgetSummaryText,
   cashFlowSettlementSummary,
   buildCashFlowSummaryText
-} from './planning.js?v=wedding-features-102';
-import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-102';
-import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-102';
-import { renderBudgetDonutChart } from './charts.js?v=wedding-features-102';
+} from './planning.js?v=wedding-features-103';
+import { youtubeVideoId, isYoutubeUrl, openYoutubeModal, youtubeThumbBanner } from './youtube-ui.js?v=wedding-features-103';
+import { BENEFIT_CHECK_ITEMS, renderHomeItemsBoard, renderBenefitsGuideBoard, focusHomeSearch } from './life-planning-ui.js?v=wedding-features-103';
+import { renderBudgetDonutChart } from './charts.js?v=wedding-features-103';
 
 export { DEFAULT_VENDOR_SCHEDULES, WEDDING_BUDGET_CATEGORIES, activeVendorSchedules, focusHomeSearch };
 
@@ -496,6 +496,60 @@ function renderBudgetCalculator(ctx) {
     partner2: inv.partner2
   });
   const canExportBudget = hasAny || net.giftCount > 0 || cashFlowSummary.totalRemaining !== null;
+  const savedSeeds = (() => {
+    const seeds = {};
+    const labels = [];
+    const attireVals = Object.values(prefs.attireQuotes || {}).map(q => q?.total).filter(v => typeof v === 'number' && v >= 0);
+    if (attireVals.length) {
+      const sum = attireVals.reduce((a, b) => a + b, 0);
+      seeds.rings = { planned: sum, actual: sum, note: `한복·예복 실견적 ${attireVals.length}곳 연동` };
+      labels.push(`한복·예복 ${won(sum)}`);
+    }
+    const trips = content?.honeymoon || [];
+    const selTrip = prefs.tripSelected ? trips.find(t => t.id === prefs.tripSelected) : null;
+    const tripAmt = q => (typeof q?.total === 'number' && q.total >= 0)
+      ? q.total
+      : (typeof q?.airfare === 'number' && typeof q?.lodging === 'number' ? q.airfare + q.lodging : null);
+    let hmAmt = null, hmNote = '';
+    if (selTrip) {
+      const qAmt = tripAmt(prefs.tripQuotes?.[selTrip.id]);
+      if (qAmt !== null) { hmAmt = qAmt; hmNote = `신혼여행 실견적 연동 (${selTrip.title})`; }
+      else if (typeof selTrip.budget === 'number') { hmAmt = selTrip.budget; hmNote = `선택 패키지 계획예산 (${selTrip.title})`; }
+    } else {
+      const priced = Object.entries(prefs.tripQuotes || {}).map(([id, q]) => ({ id, amt: tripAmt(q) })).filter(x => x.amt !== null);
+      if (priced.length) {
+        priced.sort((a, b) => a.amt - b.amt);
+        const t = trips.find(x => x.id === priced[0].id);
+        hmAmt = priced[0].amt;
+        hmNote = `신혼여행 실견적 연동 (${t?.title || priced[0].id})`;
+      }
+    }
+    if (hmAmt !== null) {
+      seeds.honeymoon = { planned: hmAmt, actual: hmAmt, note: hmNote };
+      labels.push(`신혼여행 ${won(hmAmt)}`);
+    }
+    return { seeds, labels, count: Object.keys(seeds).length };
+  })();
+  const applySavedBudgetSeeds = () => {
+    if (!savedSeeds.count) return;
+    const prevPlan = structuredClone(ctx.getPrefs().budgetPlan || {});
+    const nextPlan = { ...prevPlan, ...savedSeeds.seeds };
+    ctx.queuePreference(async () => {
+      const ok = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: nextPlan });
+      if (ok) {
+        ctx.render();
+        ctx.toast(`저장해 둔 ${savedSeeds.labels.join(' · ')}을 통합 예산표에 불러왔습니다.`, {
+          undoLabel: '되돌리기',
+          onUndo: () => ctx.queuePreference(async () => {
+            const restored = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: prevPlan });
+            if (restored) { ctx.render(); ctx.toast('통합 예산 불러오기를 되돌렸습니다.'); }
+            return restored;
+          })
+        });
+      }
+      return ok;
+    });
+  };
   return E('section', { class: 'wedding-budget-calc', 'aria-labelledby': 'wedding-budget-title' },
     E('div', { class: 'section-heading' },
       E('div', {},
@@ -510,7 +564,7 @@ function renderBudgetCalculator(ctx) {
           downloadText(budgetPlanToCsv(plan, prefs.giftLedger || [], exportBudgetOptions()), 'wedding-budget-plan.csv', 'text/csv;charset=utf-8');
           ctx.toast('결혼 준비 통합 예산표 CSV(wedding-budget-plan.csv)를 다운로드했습니다.');
         }, 'button quiet') : null,
-        button(hasAny ? '예산 입력·수정' : '첫 예산표 작성하기', () => openBudgetEditor(ctx), 'button quiet'))),
+        button(hasAny ? '예산 입력·수정' : '첫 예산표 작성하기', () => openBudgetEditor(ctx), hasAny ? 'button quiet' : 'button'))),
     hasAny ? E('div', { class: 'budget-calc-body' },
       E('div', { class: 'budget-summary-cards' },
         E('div', { class: 'budget-stat-card' }, E('span', { class: 'small muted' }, `목표 예산 ${budget.planned.complete ? '합계' : '입력 소계'}`), E('strong', {}, totalPlanned === null ? '미입력' : won(totalPlanned))),
@@ -538,7 +592,17 @@ function renderBudgetCalculator(ctx) {
           E('dt', {}, '실제·견적'), E('dd', {}, r.actual === null ? '미입력' : won(r.actual))),
         r.note ? E('p', { class: 'small muted' }, r.note) : E('p', { class: 'small muted' }, r.desc)))))
       : E('div', { class: 'budget-empty-prompt' },
-        E('p', { class: 'small muted' }, '아직 입력한 결혼 예산 항목이 없습니다. 오른쪽 위의 ‘첫 예산표 작성하기’ 버튼을 눌러 신혼여행 계획예산과 웨딩홀·스드메 예산을 함께 정리해 보세요.'),
+        E('p', { class: 'small muted' }, savedSeeds.count
+          ? `아직 통합 예산표가 비어 있습니다. 다른 탭에 저장해 둔 ${savedSeeds.labels.join(' · ')} 항목을 1클릭으로 불러와 바로 시작할 수 있어요.`
+          : '아직 입력한 결혼 예산 항목이 없습니다. ‘첫 예산표 작성하기’ 버튼을 눌러 신혼여행·웨딩홀·스드메·한복 예산을 정리해 보세요.'),
+        savedSeeds.count ? E('div', { class: 'budget-empty-actions' },
+          E('button', {
+            type: 'button',
+            class: 'button small-copy-btn',
+            'data-budget-quick-seed': 'true',
+            onclick: applySavedBudgetSeeds
+          }, `✨ 저장된 실견적(${savedSeeds.count}개 항목) 바로 불러오기`),
+          button('직접 입력하기', () => openBudgetEditor(ctx), 'button quiet small-copy-btn')) : null,
         netSettlementCard),
     renderCashFlowBoard(ctx),
     renderVenueSimulator(ctx),
@@ -610,6 +674,28 @@ function renderCashFlowBoard(ctx) {
   });
   updateSplitView();
 
+  const cashFlowTableWrap = E('div', { class: 'table-scroll' },
+    E('table', { class: 'core-guide-table cashflow-table' },
+      E('thead', {},
+        E('tr', {},
+          E('th', { scope: 'col' }, '항목'),
+          E('th', { scope: 'col' }, '예상 총액'),
+          E('th', { scope: 'col' }, '기납부 계약금'),
+          E('th', { scope: 'col' }, '남은 잔금'),
+          E('th', { scope: 'col' }, '연동 출처'))),
+      E('tbody', {}, cf.rows.map(r => E('tr', {},
+        E('th', { scope: 'row' }, r.label),
+        E('td', {}, r.total === null ? '미입력' : won(r.total)),
+        E('td', {}, r.deposit > 0 ? won(r.deposit) : '—'),
+        E('td', {}, r.remaining === null ? '미입력' : E('strong', {}, won(r.remaining))),
+        E('td', { class: 'small muted' }, r.basis))))));
+
+  const tableSection = cf.hasData
+    ? cashFlowTableWrap
+    : E('details', { class: 'disclosure cashflow-table-fold' },
+      E('summary', {}, '📊 6대 항목별 계약금·잔금 상세 표 펼쳐 보기 (입력 전)'),
+      cashFlowTableWrap);
+
   return E('section', { class: 'cashflow-board', 'aria-labelledby': 'cashflow-board-title' },
     E('div', { class: 'cashflow-board-head' },
       E('div', {},
@@ -631,21 +717,7 @@ function renderCashFlowBoard(ctx) {
       E('div', { class: 'ledger-kpi-card' },
         E('span', { class: 'small muted' }, `월 적립 필요 (${cf.monthsUntilWedding}개월)`),
         E('strong', {}, cf.monthlySavingsNeeded === null ? '미입력' : `월 ${won(cf.monthlySavingsNeeded)}`))),
-    E('div', { class: 'table-scroll' },
-      E('table', { class: 'core-guide-table cashflow-table' },
-        E('thead', {},
-          E('tr', {},
-            E('th', { scope: 'col' }, '항목'),
-            E('th', { scope: 'col' }, '예상 총액'),
-            E('th', { scope: 'col' }, '기납부 계약금'),
-            E('th', { scope: 'col' }, '남은 잔금'),
-            E('th', { scope: 'col' }, '연동 출처'))),
-        E('tbody', {}, cf.rows.map(r => E('tr', {},
-          E('th', { scope: 'row' }, r.label),
-          E('td', {}, r.total === null ? '미입력' : won(r.total)),
-          E('td', {}, r.deposit > 0 ? won(r.deposit) : '—'),
-          E('td', {}, r.remaining === null ? '미입력' : E('strong', {}, won(r.remaining))),
-          E('td', { class: 'small muted' }, r.basis)))))),
+    tableSection,
     E('div', { class: 'cashflow-daycash-strip' },
       E('span', { class: 'spec-chip highlight' }, `📸 라크마 촬영 당일 현금: ${won(cf.shootOnSiteCash)}`),
       E('span', { class: 'spec-chip' }, `✉️ 본식 당일 현금 봉투: 총 ${won(cf.dayCashTotal)} (미준비 ${won(cf.dayCashPending)})`)),

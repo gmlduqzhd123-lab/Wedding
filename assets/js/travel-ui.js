@@ -1,8 +1,8 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-102';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-102';
-import { safeUrl, validDate } from './content.js?v=wedding-features-102';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-102';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-102';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-103';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
+import { safeUrl, validDate } from './content.js?v=wedding-features-103';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-103';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-103';
 import {
   COST_LABELS,
   budgetSummary,
@@ -20,7 +20,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-102';
+} from './travel.js?v=wedding-features-103';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -35,7 +35,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-102';
+} from './travel-tools-ui.js?v=wedding-features-103';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -48,14 +48,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-102';
+} from './travel-filters.js?v=wedding-features-103';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-102';
+} from './youtube-ui.js?v=wedding-features-103';
 
 export {
   tripFlightBadge,
@@ -543,6 +543,91 @@ function toggleTripPrefAction(ctx, itemId, key, { toastLabel = '' } = {}) {
   });
 }
 
+export function resolveHoneymoonBudgetSyncTarget(content = {}, prefs = {}) {
+  const trips = content?.honeymoon || [];
+  const quotes = prefs?.tripQuotes || {};
+  const selected = prefs?.tripSelected ? trips.find(t => t.id === prefs.tripSelected) : null;
+  const quoteAmount = (item, q) => {
+    if (!q || typeof q !== 'object') return null;
+    if (typeof q.total === 'number' && q.total >= 0) return q.total;
+    if (typeof q.airfare === 'number' && typeof q.lodging === 'number') return q.airfare + q.lodging;
+    const info = item ? formatTripQuoteDelta(item, q) : null;
+    return typeof info?.effectiveTotal === 'number' ? info.effectiveTotal : null;
+  };
+  if (selected) {
+    const qAmt = quoteAmount(selected, quotes[selected.id]);
+    if (qAmt !== null) {
+      return { amount: qAmt, sourceLabel: '최종 선택 패키지 실견적', tripTitle: selected.title, isQuote: true };
+    }
+    if (typeof selected.budget === 'number' && selected.budget >= 0) {
+      return { amount: selected.budget, sourceLabel: '최종 선택 패키지 계획예산', tripTitle: selected.title, isQuote: false };
+    }
+  }
+  const priced = [];
+  for (const [id, q] of Object.entries(quotes)) {
+    const item = trips.find(t => t.id === id);
+    const amt = quoteAmount(item, q);
+    if (amt !== null) priced.push({ id, amount: amt, title: item?.title || id });
+  }
+  if (!priced.length) return null;
+  priced.sort((a, b) => a.amount - b.amount);
+  const best = priced[0];
+  return {
+    amount: best.amount,
+    sourceLabel: priced.length > 1 ? `신혼여행 실견적 ${priced.length}건 중 최저가` : '기록한 신혼여행 실견적',
+    tripTitle: best.title,
+    isQuote: true,
+    quoteCount: priced.length
+  };
+}
+
+function honeymoonBudgetSyncBar(ctx) {
+  if (ctx.isGuestMode()) return null;
+  const content = ctx.getContent();
+  const prefs = ctx.getPrefs();
+  const target = resolveHoneymoonBudgetSyncTarget(content, prefs);
+  if (!target) return null;
+  const isSynced = prefs.budgetPlan?.honeymoon?.actual === target.amount;
+  const syncToBudget = () => {
+    const prevPlan = structuredClone(ctx.getPrefs().budgetPlan || {});
+    const nextPlan = structuredClone(prevPlan);
+    const cur = nextPlan.honeymoon || { planned: null, actual: null, note: '' };
+    nextPlan.honeymoon = {
+      planned: cur.planned ?? target.amount,
+      actual: target.amount,
+      note: `${target.sourceLabel} 연동 (${target.tripTitle})`
+    };
+    ctx.queuePreference(async () => {
+      const ok = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: nextPlan });
+      if (ok) {
+        ctx.render();
+        ctx.toast(`신혼여행 ${target.isQuote ? '실견적' : '계획예산'}(${won(target.amount)})을 통합 예산 ‘신혼여행’ 항목에 반영했습니다.`, {
+          undoLabel: '되돌리기',
+          onUndo: () => ctx.queuePreference(async () => {
+            const restored = await ctx.savePrefs({ ...ctx.getPrefs(), budgetPlan: prevPlan });
+            if (restored) { ctx.render(); ctx.toast('신혼여행 통합 예산 반영을 되돌렸습니다.'); }
+            return restored;
+          })
+        });
+      }
+      return ok;
+    });
+  };
+  return E('section', { class: 'attire-budget-sync-bar honeymoon-budget-sync-bar', role: 'region', 'aria-label': '신혼여행 예산 통합 예산표 연동' },
+    E('div', { class: 'attire-budget-sync-copy' },
+      E('strong', {}, `💰 ${target.sourceLabel} · ${won(target.amount)}`),
+      E('span', { class: 'small muted' }, `${target.tripTitle} 기준 — 통합 예산표 ‘신혼여행 (2인)’ 항목에 바로 반영할 수 있어요.`)),
+    E('div', { class: 'attire-budget-sync-actions' },
+      isSynced ? E('span', { class: 'spec-chip direct budget-synced-badge' }, '✓ 통합 예산표 반영됨') : null,
+      E('button', {
+        type: 'button',
+        class: isSynced ? 'button quiet small-copy-btn' : 'button small-copy-btn',
+        'data-honeymoon-budget-sync': 'true',
+        onclick: syncToBudget
+      }, isSynced ? '예산표 다시 반영' : '💰 통합 예산표(신혼여행) 반영'),
+      button('📊 예산표 보기 →', () => ctx.navigateToRoute('tips', 'budget'), 'button quiet small-copy-btn')));
+}
+
 export function updateTripChoices(ctx) {
   if (ctx.currentRoute() !== 'honeymoon') return;
   if (tripFilterState.favoritesOnly || tripFilterState.withNoteOnly || tripFilterState.withQuoteOnly) { ctx.render(); return; }
@@ -589,10 +674,16 @@ export function updateTripChoices(ctx) {
   if (region) region.replaceChildren(...(comparison ? [comparison] : []));
   const trayRegion = $('#trip-compare-tray-region'), tray = renderCompareFloatingTray(ctx);
   if (trayRegion) trayRegion.replaceChildren(...(tray ? [tray] : []));
+  const syncRegion = $('#honeymoon-budget-sync-region');
+  if (syncRegion) {
+    const syncNode = honeymoonBudgetSyncBar(ctx);
+    syncRegion.replaceChildren(...(syncNode ? [syncNode] : []));
+  }
   const selRegion = $('#selected-trip-region');
   if (selRegion) {
     selRegion.classList.toggle('is-unselected', !prefs.tripSelected);
-    selRegion.replaceChildren(selectedTripSummary(ctx));
+    const selNode = selectedTripSummary(ctx);
+    selRegion.replaceChildren(...(selNode ? [selNode] : []));
   }
   const localRegion = $('#local-calc-region'), localCalc = renderLocalSpendingSimulator(ctx, selectedTrip);
   if (localRegion) localRegion.replaceChildren(...(localCalc ? [localCalc] : []));
@@ -1520,6 +1611,7 @@ export function renderHoneymoon(ctx) {
     E('div', { class: 'honeymoon-tools-strip', 'aria-label': '세부·보홀 패키지 추천·요약 도구' },
       renderTripRecommenderSection(ctx, { onFocusTrip: focusTripFromTool, onCompareTrips: setCompareTrips }),
       travelOverview(ctx)),
+    E('div', { id: 'honeymoon-budget-sync-region' }, honeymoonBudgetSyncBar(ctx)),
     E('div', { id: 'selected-trip-region', class: prefs.tripSelected ? '' : 'is-unselected' }, selectedTripSummary(ctx)),
     E('div', { id: 'trip-comparison-region' }, tripComparison(ctx)),
     plansListNode,
