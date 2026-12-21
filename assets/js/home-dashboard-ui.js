@@ -1,8 +1,8 @@
-import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-103';
-import { formatDate, weddingDday } from './content.js?v=wedding-features-103';
-import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-103';
-import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-103';
-import { multiScheduleCalendar } from './calendar.js?v=wedding-features-103';
+import { $, E, button, linkButton, downloadText, actionOverflowMenu, formatPartner } from './dom.js?v=wedding-features-104';
+import { formatDate, weddingDday } from './content.js?v=wedding-features-104';
+import { CHECKLIST_STAGES, pruneContentPreferences } from './preferences.js?v=wedding-features-104';
+import { dateSpan, isConfirmedHoneymoonTrip } from './travel.js?v=wedding-features-104';
+import { multiScheduleCalendar } from './calendar.js?v=wedding-features-104';
 import {
   weddingBudgetSummary,
   guestListSummary,
@@ -16,7 +16,8 @@ import {
   collectMasterTimeline,
   weddingPhaseInfo,
   activeFieldOpsBanner
-} from './planning.js?v=wedding-features-103';
+} from './planning.js?v=wedding-features-104';
+import { renderWeddingJourneyDiagram } from './charts.js?v=wedding-features-104';
 
 const won = value => (value === null ? '미확인' : `${value.toLocaleString('ko-KR')}원`);
 let checklistIncompleteOnly = false;
@@ -391,8 +392,8 @@ export async function openShortlistHubModal(ctx, { initialFilter = 'all' } = {})
   const needBohol = initCounts.boholResorts > 0;
   const needStudios = initCounts.studios > 0 && ctx.getStudiosState?.().status !== 'ready';
   await Promise.all([
-    needAttire ? import('./attire-data.js?v=wedding-features-103').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
-    needBohol ? import('./bohol-direct-data.js?v=wedding-features-103').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
+    needAttire ? import('./attire-data.js?v=wedding-features-104').then(m => { attireShops = m.ATTIRE_SHOPS || []; }).catch(() => {}) : Promise.resolve(),
+    needBohol ? import('./bohol-direct-data.js?v=wedding-features-104').then(m => { boholResorts = m.BOHOL_DIRECT_RESORTS || []; }).catch(() => {}) : Promise.resolve(),
     needStudios ? ctx.loadStudios?.().catch(() => {}) : Promise.resolve()
   ]);
 
@@ -711,6 +712,32 @@ export function renderHomeDashboard(ctx) {
     ddayOpsStrip,
     backupStrip,
     prenatalStrip,
+    renderWeddingJourneyDiagram({
+      todayIso: new Date().toISOString().slice(0, 10),
+      milestones: [
+        { key: 'start', date: '2026-10-01', shortDate: '준비 시작', label: '결혼 준비', route: 'home' },
+        { key: 'shoot', date: shootSched?.date || '2027-02-03', shortDate: '2/3(수)', label: '📸 라크마 촬영', dday: weddingDday(shootSched?.date || '2027-02-03'), route: 'studios' },
+        { key: 'wedding', date: content.invitation?.date || '2027-06-05', shortDate: '6/5(토)', label: '💍 순천아모르 본식', dday: weddingDday(content.invitation?.date || '2027-06-05'), route: 'ceremony' },
+        { key: 'honeymoon', date: '2027-06-06', shortDate: '6/6~11', label: '✈️ 세부·보홀', dday: weddingDday('2027-06-06'), route: 'honeymoon' }
+      ],
+      areas: [
+        { key: 'studios', label: '📸 촬영 준비', done: donePrepCount, total: totalPrepCount || 14, route: 'studios', subTab: 'prep' },
+        { key: 'attire', label: '👘 한복·예복', done: (prefs.attireChecks || []).length, total: 10, route: 'attire', subTab: 'guide' },
+        { key: 'honeymoon', label: '✈️ 보홀·여행', done: (prefs.boholDirectChecks || []).length, total: 10, route: 'honeymoon', subTab: 'bohol' },
+        { key: 'ceremony', label: '💍 본식 준비', done: (prefs.ceremonyChecks || []).filter(id => CEREMONY_PREP_ITEMS.some(([cid]) => cid === id)).length, total: CEREMONY_PREP_ITEMS.length, route: 'ceremony', subTab: 'rundown' },
+        { key: 'prenatal', label: '🩺 산전검사', done: (prefs.prenatalChecks || []).filter(id => PRENATAL_CHECK_ITEMS.some(([pid]) => pid === id)).length, total: PRENATAL_CHECK_ITEMS.length, route: 'prenatal', subTab: 'guide' },
+        { key: 'checklist', label: '✅ 체크리스트', done: doneCount, total: allItems.length, route: 'home' }
+      ],
+      onNavigate: (route, subTab) => {
+        if (route === 'home') {
+          const det = document.getElementById('home-checklist-drawer');
+          if (det && det.tagName === 'DETAILS') det.open = true;
+          document.getElementById('home-checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        ctx.navigateToRoute(route, subTab);
+      }
+    }),
     E('div', { class: 'dashboard-grid' },
       E('article', { class: 'dashboard-card' },
         E('span', { class: 'small muted' }, '📸 웨딩 스튜디오'),

@@ -1,8 +1,9 @@
-import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-103';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
-import { safeUrl, validDate } from './content.js?v=wedding-features-103';
-import { pruneContentPreferences } from './preferences.js?v=wedding-features-103';
-import { scheduleCalendar } from './calendar.js?v=wedding-features-103';
+import { $, E, button, externalLink, searchBox, downloadText, actionOverflowMenu, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
+import { safeUrl, validDate } from './content.js?v=wedding-features-104';
+import { pruneContentPreferences } from './preferences.js?v=wedding-features-104';
+import { scheduleCalendar } from './calendar.js?v=wedding-features-104';
+import { renderHoneymoonBudgetRangeChart } from './charts.js?v=wedding-features-104';
 import {
   COST_LABELS,
   budgetSummary,
@@ -20,7 +21,7 @@ import {
   isConfirmedHoneymoonTrip,
   buildTripComparisonText,
   buildSelectedTripSummaryText
-} from './travel.js?v=wedding-features-103';
+} from './travel.js?v=wedding-features-104';
 import {
   isPackingExpanded,
   setPackingExpanded,
@@ -35,7 +36,7 @@ import {
   renderTripRecommenderSection,
   renderLocalSpendingSimulator,
   renderHoneymoonPackingList
-} from './travel-tools-ui.js?v=wedding-features-103';
+} from './travel-tools-ui.js?v=wedding-features-104';
 import {
   tripFilterState,
   defaultTripPageStep,
@@ -48,14 +49,14 @@ import {
   resetTripFilters,
   matchesTripPool,
   matchesAllTripFilters
-} from './travel-filters.js?v=wedding-features-103';
+} from './travel-filters.js?v=wedding-features-104';
 import {
   youtubeVideoId,
   isYoutubeUrl,
   youtubeThumbUrl,
   openYoutubeModal,
   youtubeThumbBanner
-} from './youtube-ui.js?v=wedding-features-103';
+} from './youtube-ui.js?v=wedding-features-104';
 
 export {
   tripFlightBadge,
@@ -1183,6 +1184,23 @@ function travelOverview(ctx) {
         E('span', { class: 'spec-chip' }, fitCount ? `패키지 ${pkgCount} · 자유 ${fitCount}` : `5대 여행사 패키지 ${pkgCount}종`),
         E('span', { class: 'spec-chip direct' }, directCount === ordered.length ? '✈️ 전 노선 직항 · 6/6~6/11' : `✈️ 직항 ${directCount}곳`),
         budgets.length ? E('span', { class: 'spec-chip highlight' }, `💰 ${minBudget}만~${maxBudget}만 원`) : null),
+      renderHoneymoonBudgetRangeChart(ordered, {
+        tripQuotes: ctx.getPrefs().tripQuotes || {},
+        tripSelected: ctx.getPrefs().tripSelected || '',
+        onSelectTrip: tripId => {
+          const target = ordered.find(t => t.id === tripId);
+          if (!target) return;
+          if (!matchesAllTripFilters(ctx, target)) resetTripFilters();
+          ensureTripVisible(ctx, target.id);
+          ctx.render();
+          const card = main.querySelector(`[data-trip-id="${target.id}"]`);
+          if (card) {
+            const det = card.querySelector('.travel-details');
+            if (det) det.open = true;
+            ctx.focusTrip(target.id);
+          }
+        }
+      }),
       E('p', { class: 'form-note honeymoon-note' }, `2027년 6월 6일(일) 한국 출발 ~ 6월 11일(금) 한국 도착(4박 6일 · 세부 막탄 2박 + 보홀 팡라오 2박 · 성인 2인·객실 1실) 기준 국내 5대 종합여행사 패키지·세미패키지 ${ordered.length}종입니다. 공개 상품 구성을 바탕으로 잡은 계획예산 배분으로 실제 예약이나 확정 견적이 아닙니다. 가이드 경비·NO쇼핑·오션젯 좌석·6/10 0.5박 포함 여부는 상담 시 서면 확인하세요.`),
       E('ol', { class: 'overview-board' }, ordered.map(item => {
         const flight = tripFlightBadge(item);

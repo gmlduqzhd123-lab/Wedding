@@ -1,8 +1,9 @@
-import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-103';
-import { formatDate } from './content.js?v=wedding-features-103';
-import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-103';
-import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-103';
-import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-103';
+import { E, button, enhanceTablistKeyboard, actionOverflowMenu, mobileFold } from './dom.js?v=wedding-features-104';
+import { formatDate } from './content.js?v=wedding-features-104';
+import { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP } from './planning.js?v=wedding-features-104';
+import { renderGuestListBoard, renderGiftLedgerBoard, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch } from './guest-ledger-ui.js?v=wedding-features-104';
+import { renderWeddingDayOpsBoard } from './wedding-day-ui.js?v=wedding-features-104';
+import { renderCeremonyHallDiagram } from './charts.js?v=wedding-features-104';
 
 export { CEREMONY_PREP_ITEMS, CEREMONY_BGM_SLOTS, CEREMONY_STEP_BGM_MAP, openQuickGiftEntryModal, focusGuestSearch, focusGiftSearch };
 
@@ -950,6 +951,7 @@ export function renderCeremony(ctx) {
         E('span', { class: 'amor-cue-tag' }, '🍽️ 폐회식 연회홀 안내'),
         E('strong', {}, cPlan.banquetFloor ? `${cPlan.banquetFloor} 연회홀 반영됨` : '연회홀 층수 사전 확인'),
         E('p', { class: 'small muted' }, '폐회식 직후 가족·친지·친구 원판 촬영 안내와 함께 연회홀 층수를 멘트로 안내합니다.'))),
+    renderCeremonyHallDiagram({ mc: cPlan.mc, song: cPlan.song, banquetFloor: cPlan.banquetFloor }),
     E('div', { class: 'ceremony-grid' },
       E('article', { class: 'ceremony-box' },
         mobileFold('ceremony-timetable', [

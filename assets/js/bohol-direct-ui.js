@@ -1,6 +1,6 @@
-import { E, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-103';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
-import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-103';
+import { E, S, button, externalLink, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
+import { buildDestinationPrintSheetData, printDestinationDeepGuide } from './guide-print.js?v=wedding-features-104';
 import {
   BOHOL_DIRECT_META,
   BOHOL_DIRECT_OVERVIEW,
@@ -18,7 +18,7 @@ import {
   buildBoholDirectItineraryText,
   buildBoholDirectCheatSheetText,
   buildBoholFavoriteResortsText
-} from './bohol-direct-data.js?v=wedding-features-103';
+} from './bohol-direct-data.js?v=wedding-features-104';
 
 export { buildBoholFavoriteResortsText };
 
@@ -629,6 +629,81 @@ export function renderBoholDirectHub(ctx) {
             ? renderBoholSafetyPane()
             : renderCoursesPane();
 
+  const renderPanglaoRouteMap = () => {
+    const areaCounts = {
+      alona: BOHOL_DIRECT_RESORTS.filter(r => r.area === 'alona').length,
+      dumaluan: BOHOL_DIRECT_RESORTS.filter(r => r.area === 'dumaluan').length,
+      doljo: BOHOL_DIRECT_RESORTS.filter(r => r.area === 'doljo').length,
+      danao: BOHOL_DIRECT_RESORTS.filter(r => r.area === 'danao').length
+    };
+    const jumpZone = (tab, area = '') => {
+      boholSubTab = tab;
+      if (area) {
+        boholResortArea = area;
+        boholResortFavOnly = false;
+      }
+      ctx.render();
+      document.querySelector(`.bohol-sub-tab[data-bohol-tab="${tab}"]`)?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+    };
+    const makePin = ({ zone, tab, area, x, y, title, sub, active = false, hub = false }) => {
+      const w = hub ? 132 : 124;
+      const h = 38;
+      const g = S('g', {
+        class: 'bohol-map-pin' + (active ? ' is-active' : '') + (hub ? ' is-hub' : ''),
+        role: 'button',
+        tabindex: '0',
+        'data-bohol-map-zone': zone,
+        'aria-label': `${title} (${sub}) 보기`
+      },
+        S('rect', { x: String(x - w / 2), y: String(y - h / 2), width: String(w), height: String(h), rx: '10', class: 'bohol-pin-box' }),
+        S('text', { x: String(x), y: String(y - 2), 'text-anchor': 'middle', class: 'bohol-pin-title' }, title),
+        S('text', { x: String(x), y: String(y + 12), 'text-anchor': 'middle', class: 'bohol-pin-sub' }, sub)
+      );
+      const go = () => jumpZone(tab, area);
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+      return g;
+    };
+
+    const svg = S('svg', {
+      class: 'bohol-panglao-svg',
+      viewBox: '0 0 680 184',
+      role: 'img',
+      'aria-label': '보홀 팡라오 섬 TAG 공항 기준 4대 리조트 권역 및 해양·육상 투어 동선 미니맵'
+    },
+      // Ocean backdrop & island silhouettes
+      S('rect', { x: '4', y: '4', width: '672', height: '176', rx: '14', class: 'bohol-map-ocean' }),
+      S('rect', { x: '132', y: '20', width: '356', height: '144', rx: '46', class: 'bohol-map-island' }),
+      S('rect', { x: '518', y: '18', width: '148', height: '148', rx: '24', class: 'bohol-map-mainland' }),
+      S('circle', { cx: '66', cy: '134', r: '24', class: 'bohol-map-islet' }),
+      S('line', { x1: '488', y1: '86', x2: '518', y2: '86', class: 'bohol-map-bridge' }),
+      S('text', { x: '310', y: '158', 'text-anchor': 'middle', class: 'bohol-map-watermark' }, 'PANGLAO ISLAND · 팡라오 섬'),
+      S('text', { x: '592', y: '158', 'text-anchor': 'middle', class: 'bohol-map-watermark' }, 'BOHOL 본섬'),
+      // Route connectors from TAG Airport (310, 48)
+      S('line', { x1: '310', y1: '48', x2: '200', y2: '52', class: 'bohol-map-route' }),
+      S('line', { x1: '310', y1: '48', x2: '214', y2: '120', class: 'bohol-map-route' }),
+      S('line', { x1: '310', y1: '48', x2: '326', y2: '122', class: 'bohol-map-route' }),
+      S('line', { x1: '310', y1: '48', x2: '434', y2: '116', class: 'bohol-map-route' }),
+      S('line', { x1: '214', y1: '120', x2: '72', y2: '130', class: 'bohol-map-route is-sea' }),
+      S('line', { x1: '376', y1: '48', x2: '590', y2: '78', class: 'bohol-map-route' }),
+      // Clickable pins
+      makePin({ zone: 'flights', tab: 'flights', x: 310, y: 44, title: '✈️ TAG 보홀 공항', sub: '직항 · 900 PHP', active: boholSubTab === 'flights', hub: true }),
+      makePin({ zone: 'doljo', tab: 'resorts', area: 'doljo', x: 184, y: 50, title: `🌅 돌호 (${areaCounts.doljo}곳)`, sub: '차 15~20분 · 선셋', active: boholSubTab === 'resorts' && boholResortArea === 'doljo' }),
+      makePin({ zone: 'danao', tab: 'resorts', area: 'danao', x: 204, y: 120, title: `🌿 다나오 (${areaCounts.danao}곳)`, sub: '차 10~15분 · 한적', active: boholSubTab === 'resorts' && boholResortArea === 'danao' }),
+      makePin({ zone: 'alona', tab: 'resorts', area: 'alona', x: 326, y: 120, title: `🏖️ 알로나 (${areaCounts.alona}곳)`, sub: '차 10분 · 번화가', active: boholSubTab === 'resorts' && boholResortArea === 'alona' }),
+      makePin({ zone: 'dumaluan', tab: 'resorts', area: 'dumaluan', x: 448, y: 112, title: `🌴 두말루안 (${areaCounts.dumaluan}곳)`, sub: '차 15분 · 백사장', active: boholSubTab === 'resorts' && boholResortArea === 'dumaluan' }),
+      makePin({ zone: 'balicasag', tab: 'spots', x: 70, y: 128, title: '🐢 발리카삭', sub: '보트 30분 · 호핑', active: boholSubTab === 'spots' }),
+      makePin({ zone: 'inland', tab: 'spots', x: 592, y: 80, title: '🐒 육상 투어', sub: '차 1~1.5h · 초콜릿힐', active: boholSubTab === 'spots' })
+    );
+
+    return E('details', { class: 'cebu-sub-drawer bohol-map-drawer', open: true },
+      E('summary', { class: 'cebu-sub-drawer-summary' },
+        E('span', {}, '🗺️ 팡라오 섬 동선 & 4대 리조트 권역 미니맵 (권역 클릭 시 리조트 바로 필터)'),
+        E('span', { class: 'spec-chip direct' }, '공항 → 10~20분')),
+      E('div', { class: 'cebu-sub-drawer-body bohol-map-body' },
+        E('div', { class: 'diagram-svg-wrap' }, svg)));
+  };
+
   const subTabBar = enhanceTablistKeyboard(E('div', {
     class: 'bohol-sub-tabs',
     role: 'tablist',
@@ -670,6 +745,7 @@ export function renderBoholDirectHub(ctx) {
       E('span', { class: 'cebu-kpi-label' }, k.label),
       E('strong', { class: 'bohol-kpi-val' }, k.value),
       E('p', { class: 'small muted' }, k.sub)))),
+    renderPanglaoRouteMap(),
     subTabBar,
     paneNode,
     E('p', { class: 'small muted bohol-disclaimer' }, BOHOL_DIRECT_META.disclaimer));

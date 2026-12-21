@@ -681,6 +681,14 @@ try {
   await cdp.waitFor(`() => !(JSON.parse(localStorage.getItem('wedding:v1:preferences') || '{}').boholDirectChecks || []).includes('bohol-chk-1')`);
   await cdp.eval(`document.querySelector('[data-bohol-tab="courses"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.bohol-day-card').length === 6`);
+  // v104 #1: Interactive Panglao Island SVG minimap (7 clickable pins -> clicking dumaluan switches to 3 Dumaluan resorts)
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('svg.bohol-panglao-svg')) && document.querySelectorAll('[data-bohol-map-zone]').length === 7`), true, 'Bohol Direct hub must render interactive Panglao SVG minimap with 7 zone pins');
+  await cdp.eval(`document.querySelector('[data-bohol-map-zone="dumaluan"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
+  await cdp.waitFor(`() => document.querySelector('[data-bohol-tab="resorts"]')?.getAttribute('aria-selected') === 'true' && document.querySelectorAll('.bohol-resort-table tbody tr').length === 3`);
+  await cdp.eval(`document.querySelector('[data-bohol-area="all"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-resort-table tbody tr').length === 10`);
+  await cdp.eval(`document.querySelector('[data-bohol-tab="courses"]').click()`);
+  await cdp.waitFor(`() => document.querySelectorAll('.bohol-day-card').length === 6`);
 
   // Return to 'guide' workspace mode for remaining Cebu+Bohol tabs (Dining, Transport, Safety, Checklist)
   await cdp.eval(`document.querySelector('[data-honeymoon-mode="guide"]').click()`);
@@ -984,6 +992,7 @@ try {
   await cdp.eval(`location.hash = '#/studios'`);
   await cdp.waitFor(`() => document.querySelector('[data-studio-tab="briefing"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('.lachma-deep-guide'))`);
   assert.equal(await cdp.eval(`Boolean(document.querySelector('.studio-briefing-split .lachma-at-a-glance')) && document.querySelector('.lachma-at-a-glance')?.innerText.includes('루나메이크업') && document.querySelector('.lachma-at-a-glance')?.innerText.includes('25만')`), true, 'Studios briefing must render 2-col Lachma at-a-glance box');
+  assert.equal(await cdp.eval(`Boolean(document.querySelector('svg.shoot-flow-svg'))`), true, 'Studios briefing must render 4-step shoot flow SVG diagram');
   // Switch to 'prep' subtab for 4-outfit starter template, reorder, A4 print & shoot prep checklist
   await cdp.eval(`document.querySelector('[data-studio-tab="prep"]').click()`);
   await cdp.waitFor(`() => document.querySelector('[data-studio-tab="prep"]')?.getAttribute('aria-selected') === 'true' && Boolean(document.querySelector('#shoot-prep-pending-only')) && Boolean(document.querySelector('.shoot-brief-board'))`);
@@ -1035,6 +1044,7 @@ try {
   await cdp.eval(`location.hash = '#/attire'`);
   await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'attire' && document.querySelectorAll('.attire-shop-card').length === 8 && Boolean(document.querySelector('.attire-load-more-bar'))`);
   assert.equal(await cdp.eval(`document.querySelectorAll('.attire-kpi-strip.is-slim-bar .attire-status-chip').length`), 4, 'Attire tab must render 1-row slim status bar with 4 chips');
+  assert.equal(await cdp.eval(`document.querySelectorAll('.attire-dist-strip [data-attire-dist-area]').length`), 7, 'Attire tab must render 7-cluster proportional distribution bar');
   const attireStripH = await cdp.eval(`Math.round(document.querySelector('.attire-kpi-strip.is-slim-bar')?.getBoundingClientRect().height || 0)`);
   assert(attireStripH > 0 && attireStripH <= 64, `Attire slim status bar must stay compact <=64px, got: ${attireStripH}px`);
   const attireBarH = await cdp.eval(`Math.round(document.querySelector('.attire-controls-bar')?.getBoundingClientRect().height || 0)`);
@@ -1043,8 +1053,8 @@ try {
   // Expand all 29 shops via load-more bar
   await cdp.eval(`[...document.querySelectorAll('.attire-load-more-bar button')].find(b => b.textContent.includes('전체 29곳')).click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 29`);
-  // Living-area cluster filter (남악 -> 2 shops)
-  await cdp.eval(`document.querySelector('[data-attire-area="목포:남악"]').click()`);
+  // Living-area cluster filter via clickable distribution bar (남악 -> 2 shops)
+  await cdp.eval(`document.querySelector('[data-attire-dist-area="목포:남악"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 2`);
   await cdp.eval(`document.querySelector('[data-attire-area="all"]').click()`);
   await cdp.waitFor(`() => document.querySelectorAll('.attire-shop-card').length === 8`);
@@ -1587,8 +1597,19 @@ try {
   const boholChipH = await cdp.eval(`Math.round(document.querySelector('.cebu-quick-bar > .spec-chip')?.getBoundingClientRect().height || 0)`);
   assert(boholChipH > 0 && boholChipH <= 44, `Mobile 390px Bohol .cebu-quick-bar date chip must stay single-line <=44px, got: ${boholChipH}px`);
   await setViewport(1280, 800);
+  // v104 #2, #4, #5, #6 SVG diagrams E2E checks
+  await cdp.eval(`location.hash = '#/ceremony/rundown'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'ceremony' && Boolean(document.querySelector('svg.ceremony-hall-svg'))`);
+  await cdp.eval(`location.hash = '#/prenatal/subsidy'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'prenatal' && Boolean(document.querySelector('svg.prenatal-flow-svg'))`);
+  await cdp.eval(`location.hash = '#/honeymoon/plans'`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'honeymoon' && Boolean(document.querySelector('.travel-overview-compact'))`);
+  await cdp.eval(`document.querySelector('.travel-overview-compact summary').click()`);
+  await cdp.waitFor(`() => Boolean(document.querySelector('svg.honeymoon-range-svg')) && document.querySelectorAll('[data-budget-range-trip]').length === 5`);
+  await cdp.eval(`document.querySelector('.travel-overview-compact summary').click()`);
   await cdp.eval(`location.hash = '#/home'`);
-  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]'))`);
+  await cdp.waitFor(`() => document.querySelector('#main')?.dataset.renderedRoute === 'home' && Boolean(document.querySelector('[data-open-shortlist]')) && Boolean(document.querySelector('svg.wedding-journey-svg'))`);
+  assert.equal(await cdp.eval(`document.querySelectorAll('[data-journey-area]').length`), 6, 'Home journey diagram must render 6 clickable domain progress bars');
   await cdp.eval(`if (!document.body.classList.contains('is-dark-theme')) document.querySelector('#theme-toggle-btn').click()`);
   await cdp.waitFor(`() => document.body.classList.contains('is-dark-theme')`);
   for (const [label, clickJs] of [

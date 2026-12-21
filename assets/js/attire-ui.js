@@ -1,8 +1,9 @@
-import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-103';
-import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-103';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-103';
-import { activeVendorSchedules } from './planning.js?v=wedding-features-103';
-import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-103';
+import { E, button, externalLink, enhanceTablistKeyboard, mobileFold, downloadText, actionOverflowMenu } from './dom.js?v=wedding-features-104';
+import { readUiState, writeUiState } from './ui-shell.js?v=wedding-features-104';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
+import { activeVendorSchedules } from './planning.js?v=wedding-features-104';
+import { printAttireCompareSheet } from './guide-print.js?v=wedding-features-104';
+import { renderAttireAreaDistChart } from './charts.js?v=wedding-features-104';
 
 import {
   ATTIRE_VERIFIED_ON,
@@ -12,7 +13,7 @@ import {
   ATTIRE_TOUR_ROUTES,
   ATTIRE_PAGE_SIZE,
   ATTIRE_AREA_CLUSTERS
-} from './attire-data.js?v=wedding-features-103';
+} from './attire-data.js?v=wedding-features-104';
 
 export {
   ATTIRE_VERIFIED_ON,
@@ -1242,6 +1243,14 @@ export function renderAttire(ctx) {
     drawResults();
 
     bodyPanel = E('section', { class: 'attire-directory-panel', 'aria-label': '목포·순천 한복 및 양복·예복 업체 목록' },
+      renderAttireAreaDistChart(visibleClusters, {
+        activeArea: attireAreaFilter,
+        onSelectArea: areaId => {
+          attireAreaFilter = areaId;
+          attireVisibleLimit = ATTIRE_PAGE_SIZE;
+          ctx.render();
+        }
+      }),
       controls,
       resultsWrap,
       E('div', { class: 'prenatal-sources-box attire-disclaimer-box' },

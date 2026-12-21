@@ -1,7 +1,8 @@
-import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-103';
-import { weddingDday } from './content.js?v=wedding-features-103';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-103';
-import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-103';
+import { $, E, button, externalLink, image, downloadText, searchBox, enhanceTablistKeyboard } from './dom.js?v=wedding-features-104';
+import { weddingDday } from './content.js?v=wedding-features-104';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
+import { studioFeeInfo, shootDeadlineSummary } from './planning.js?v=wedding-features-104';
+import { renderShootFlowDiagram } from './charts.js?v=wedding-features-104';
 
 let studioSubTab = 'briefing';
 export function setStudioSubTab(tab) {
@@ -782,6 +783,14 @@ function renderLachmaStudioCard(ctx, studio, mode = 'briefing') {
         }, image(im.src, `${studio.name} · ${im.file}`), E('span', { class: 'studio-photo-zoom', 'aria-hidden': 'true' }, '🔍 원본 보기')))),
         E('p', { class: 'small muted studio-sample-caption' }, '제공된 라크마 스튜디오 대표 샘플 사진입니다. 개인 포토 앨범과는 별도로 구분됩니다.')),
       atAGlanceBox),
+    studio.deepGuide ? renderShootFlowDiagram({
+      shootDate: sched?.date || '2027-02-03',
+      shootTime: sched?.time || '12:00',
+      dday: shootDday,
+      lunaLabel: lunaLoc?.name || '루나메이크업 (1층)',
+      lachmaLabel: lachmaLoc?.name || '라크마 스튜디오',
+      helperFee: '헬퍼비 현금 25만'
+    }) : null,
     E('details', { class: 'disclosure lachma-policy-details', open: Boolean(savedMemo) },
       E('summary', {}, `📝 스튜디오 장단점 · 우리 개인 메모${savedMemo ? ' (작성됨)' : ''}`),
       E('div', { class: 'lachma-policy-body' },

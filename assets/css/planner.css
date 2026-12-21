@@ -7608,6 +7608,435 @@ body.is-dark-theme:not(.is-guest-mode) .cashflow-table-fold {
   }
 }
 
+/* v104: Zero-Dependency SVG Diagrams & Visual Charts (#2~#6) */
+.diagram-card,
+.journey-diagram-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  box-shadow: var(--card-shadow);
+}
+.diagram-fold-card {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  box-shadow: var(--card-shadow);
+}
+.diagram-fold-card > summary {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+.diagram-fold-body {
+  margin-top: 10px;
+}
+.diagram-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.diagram-card-head strong {
+  color: var(--green-dark);
+}
+.diagram-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.diagram-svg-wrap > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+.diagram-panel {
+  fill: var(--surface-subtle);
+  stroke: var(--border-card);
+  stroke-width: 1.2;
+}
+.diagram-stage-box {
+  fill: var(--olive-soft);
+  stroke: var(--border-accent);
+  stroke-width: 1.2;
+}
+.diagram-stage-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--green-dark);
+}
+.diagram-seat-groom {
+  fill: #e7f0e9;
+  stroke: #b9d2bf;
+  stroke-width: 1.2;
+}
+.diagram-seat-bride {
+  fill: #fbf1ef;
+  stroke: #e9cbc4;
+  stroke-width: 1.2;
+}
+.diagram-seat-title {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.diagram-aisle-box {
+  fill: var(--surface);
+  stroke: var(--olive-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.diagram-aisle-title {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--green-dark);
+}
+.diagram-door-box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.diagram-step-box {
+  fill: var(--surface-subtle);
+  stroke: var(--line-strong);
+  stroke-width: 1.1;
+}
+.diagram-step-accent {
+  fill: var(--rose-soft);
+  stroke: var(--rose-accent);
+  stroke-width: 1.4;
+}
+.diagram-step-done {
+  fill: var(--olive-soft);
+  stroke: var(--green-solid);
+  stroke-width: 1.4;
+}
+.diagram-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.diagram-subtext {
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+.diagram-accent-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--green-dark);
+}
+.diagram-flow-line {
+  stroke: var(--green-solid);
+  stroke-width: 1.8;
+  fill: none;
+}
+.diagram-flow-line.is-done {
+  stroke: var(--green-dark);
+  stroke-width: 2.2;
+}
+.diagram-arrow-head {
+  fill: var(--green-solid);
+}
+.diagram-track-bg {
+  stroke: var(--line-strong);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.diagram-track-fill {
+  stroke: var(--green-solid);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.diagram-node {
+  cursor: pointer;
+}
+.diagram-node:hover .diagram-dot,
+.diagram-node:focus-visible .diagram-dot {
+  stroke-width: 3.5;
+}
+.diagram-dot {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 2.4;
+}
+.diagram-node.is-done .diagram-dot {
+  fill: var(--green-solid);
+  stroke: var(--green-solid);
+}
+.diagram-node.is-next .diagram-dot {
+  fill: var(--surface);
+  stroke: var(--green-solid);
+  stroke-width: 3.2;
+}
+.diagram-today-dot {
+  fill: var(--rose-accent);
+  stroke: var(--surface);
+  stroke-width: 2.2;
+}
+.diagram-today-pill {
+  fill: var(--rose-accent-dark);
+}
+.diagram-today-text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+.journey-area-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.journey-area-item {
+  display: grid;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.journey-area-item:hover {
+  border-color: var(--olive);
+  transform: translateY(-1px);
+}
+.journey-area-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.journey-area-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.journey-area-stat {
+  font-size: 11px;
+  color: var(--green-dark);
+  flex: 0 0 auto;
+}
+.journey-area-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.journey-area-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green-solid);
+}
+.diagram-range-row {
+  cursor: pointer;
+}
+.diagram-range-row:hover .diagram-bar-fill {
+  fill: var(--green-dark);
+}
+.diagram-bar-track {
+  fill: var(--surface-subtle);
+  stroke: var(--line);
+  stroke-width: 0.8;
+}
+.diagram-bar-fill {
+  fill: #6c8f77;
+}
+.diagram-bar-selected {
+  fill: var(--green-solid);
+}
+.diagram-quote-diamond {
+  fill: var(--rose-accent-dark);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.attire-dist-strip {
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-card);
+  box-shadow: var(--card-shadow);
+}
+.attire-dist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.attire-dist-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.attire-dist-bar::-webkit-scrollbar {
+  display: none;
+}
+.attire-dist-seg {
+  min-width: 56px;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.14s ease, border-color 0.14s ease;
+}
+.attire-dist-seg.is-c0 { background: #2c4433; }
+.attire-dist-seg.is-c1 { background: #3b5944; }
+.attire-dist-seg.is-c2 { background: #4a6b54; }
+.attire-dist-seg.is-c3 { background: #3e5c70; }
+.attire-dist-seg.is-c4 { background: #52687c; }
+.attire-dist-seg.is-c5 { background: #8b4c45; }
+.attire-dist-seg.is-c6 { background: #6b5370; }
+.attire-dist-seg.is-active {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+.attire-dist-seg:hover {
+  opacity: 0.92;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-card,
+body.is-dark-theme:not(.is-guest-mode) .diagram-card,
+html.is-dark-theme:not(.is-guest-mode) .journey-diagram-card,
+body.is-dark-theme:not(.is-guest-mode) .journey-diagram-card,
+html.is-dark-theme:not(.is-guest-mode) .diagram-fold-card,
+body.is-dark-theme:not(.is-guest-mode) .diagram-fold-card,
+html.is-dark-theme:not(.is-guest-mode) .attire-dist-strip,
+body.is-dark-theme:not(.is-guest-mode) .attire-dist-strip {
+  background: #18211c;
+  border-color: #2f4036;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-card-head strong,
+body.is-dark-theme:not(.is-guest-mode) .diagram-card-head strong,
+html.is-dark-theme:not(.is-guest-mode) .diagram-fold-card > summary,
+body.is-dark-theme:not(.is-guest-mode) .diagram-fold-card > summary,
+html.is-dark-theme:not(.is-guest-mode) .journey-area-stat,
+body.is-dark-theme:not(.is-guest-mode) .journey-area-stat {
+  color: #a9dfba;
+}
+html.is-dark-theme:not(.is-guest-mode) .journey-area-item,
+body.is-dark-theme:not(.is-guest-mode) .journey-area-item {
+  background: #1d2821;
+  border-color: #324539;
+  color: #edf4ef;
+}
+html.is-dark-theme:not(.is-guest-mode) .journey-area-track,
+body.is-dark-theme:not(.is-guest-mode) .journey-area-track {
+  background: #2c3c32;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-panel,
+body.is-dark-theme:not(.is-guest-mode) .diagram-panel,
+html.is-dark-theme:not(.is-guest-mode) .diagram-step-box,
+body.is-dark-theme:not(.is-guest-mode) .diagram-step-box,
+html.is-dark-theme:not(.is-guest-mode) .diagram-door-box,
+body.is-dark-theme:not(.is-guest-mode) .diagram-door-box,
+html.is-dark-theme:not(.is-guest-mode) .diagram-aisle-box,
+body.is-dark-theme:not(.is-guest-mode) .diagram-aisle-box {
+  fill: #1d2821;
+  stroke: #384e40;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-stage-box,
+body.is-dark-theme:not(.is-guest-mode) .diagram-stage-box,
+html.is-dark-theme:not(.is-guest-mode) .diagram-seat-groom,
+body.is-dark-theme:not(.is-guest-mode) .diagram-seat-groom,
+html.is-dark-theme:not(.is-guest-mode) .diagram-step-done,
+body.is-dark-theme:not(.is-guest-mode) .diagram-step-done {
+  fill: #203227;
+  stroke: #497558;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-seat-bride,
+body.is-dark-theme:not(.is-guest-mode) .diagram-seat-bride,
+html.is-dark-theme:not(.is-guest-mode) .diagram-step-accent,
+body.is-dark-theme:not(.is-guest-mode) .diagram-step-accent {
+  fill: #322322;
+  stroke: #9c625b;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-stage-text,
+body.is-dark-theme:not(.is-guest-mode) .diagram-stage-text,
+html.is-dark-theme:not(.is-guest-mode) .diagram-accent-text,
+body.is-dark-theme:not(.is-guest-mode) .diagram-accent-text,
+html.is-dark-theme:not(.is-guest-mode) .diagram-aisle-title,
+body.is-dark-theme:not(.is-guest-mode) .diagram-aisle-title {
+  fill: #a9dfba;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-seat-title,
+body.is-dark-theme:not(.is-guest-mode) .diagram-seat-title,
+html.is-dark-theme:not(.is-guest-mode) .diagram-label,
+body.is-dark-theme:not(.is-guest-mode) .diagram-label {
+  fill: #edf4ef;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-subtext,
+body.is-dark-theme:not(.is-guest-mode) .diagram-subtext {
+  fill: #a8b9ae;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-bar-track,
+body.is-dark-theme:not(.is-guest-mode) .diagram-bar-track {
+  fill: #223027;
+  stroke: #364a3d;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-bar-fill,
+body.is-dark-theme:not(.is-guest-mode) .diagram-bar-fill {
+  fill: #5a8e6c;
+}
+html.is-dark-theme:not(.is-guest-mode) .diagram-bar-selected,
+body.is-dark-theme:not(.is-guest-mode) .diagram-bar-selected {
+  fill: #7ac493;
+}
+html.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active,
+body.is-dark-theme:not(.is-guest-mode) .attire-dist-seg.is-active {
+  border-color: #ffffff;
+}
+@media (max-width: 960px) {
+  .journey-area-bars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .journey-area-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journey-area-item {
+    min-height: 44px;
+  }
+  .diagram-fold-card > summary {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+  }
+  .diagram-svg-wrap > svg {
+    min-width: 540px;
+  }
+  .attire-dist-seg {
+    min-height: 36px;
+    flex: 0 0 auto !important;
+    min-width: 72px;
+  }
+}
+
 @media print {
   .mobile-fold > .mobile-fold-summary::after { display: none; }
   .attire-controls-bar,

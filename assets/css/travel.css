@@ -2770,6 +2770,127 @@ body.is-dark-theme:not(.is-guest-mode) .honeymoon-tools-strip > details > summar
   margin-bottom: 10px;
 }
 
+/* v104 #1: Bohol Panglao Island Interactive SVG Minimap */
+.bohol-map-drawer {
+  margin: 0 0 12px;
+}
+.bohol-map-body {
+  padding-top: 8px;
+}
+.bohol-panglao-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+.bohol-map-ocean {
+  fill: #edf5f7;
+  stroke: #cfe2e7;
+  stroke-width: 1.2;
+}
+.bohol-map-island {
+  fill: #f6f3e8;
+  stroke: #c6d6c9;
+  stroke-width: 1.5;
+}
+.bohol-map-mainland {
+  fill: #eef4ef;
+  stroke: #c4d6c8;
+  stroke-width: 1.4;
+}
+.bohol-map-islet {
+  fill: #f5f1e4;
+  stroke: #c8d6c7;
+  stroke-width: 1.4;
+}
+.bohol-map-bridge {
+  stroke: #7a9883;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.bohol-map-watermark {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: #7d8f83;
+}
+.bohol-map-route {
+  stroke: #5b8267;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.bohol-map-route.is-sea {
+  stroke: #4d819c;
+}
+.bohol-map-pin {
+  cursor: pointer;
+}
+.bohol-pin-box {
+  fill: var(--surface);
+  stroke: var(--olive-line);
+  stroke-width: 1.3;
+  transition: fill 0.14s ease, stroke 0.14s ease;
+}
+.bohol-map-pin:hover .bohol-pin-box,
+.bohol-map-pin:focus-visible .bohol-pin-box {
+  stroke: var(--green-solid);
+  stroke-width: 2;
+}
+.bohol-map-pin.is-hub .bohol-pin-box {
+  fill: var(--olive-soft);
+  stroke: var(--green-solid);
+  stroke-width: 1.6;
+}
+.bohol-map-pin.is-active .bohol-pin-box {
+  fill: var(--green-solid);
+  stroke: var(--green-dark);
+}
+.bohol-pin-title {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.bohol-pin-sub {
+  font-size: 9.5px;
+  fill: var(--muted);
+}
+.bohol-map-pin.is-active .bohol-pin-title,
+.bohol-map-pin.is-active .bohol-pin-sub {
+  fill: #ffffff;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-map-ocean,
+body.is-dark-theme:not(.is-guest-mode) .bohol-map-ocean {
+  fill: #152227;
+  stroke: #2a434d;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-map-island,
+body.is-dark-theme:not(.is-guest-mode) .bohol-map-island,
+html.is-dark-theme:not(.is-guest-mode) .bohol-map-mainland,
+body.is-dark-theme:not(.is-guest-mode) .bohol-map-mainland,
+html.is-dark-theme:not(.is-guest-mode) .bohol-map-islet,
+body.is-dark-theme:not(.is-guest-mode) .bohol-map-islet {
+  fill: #1e2a23;
+  stroke: #374e3f;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-pin-box,
+body.is-dark-theme:not(.is-guest-mode) .bohol-pin-box {
+  fill: #18221c;
+  stroke: #3c5745;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-map-pin.is-hub .bohol-pin-box,
+body.is-dark-theme:not(.is-guest-mode) .bohol-map-pin.is-hub .bohol-pin-box {
+  fill: #213629;
+  stroke: #619e75;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-pin-title,
+body.is-dark-theme:not(.is-guest-mode) .bohol-pin-title {
+  fill: #edf4ef;
+}
+html.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub,
+body.is-dark-theme:not(.is-guest-mode) .bohol-pin-sub {
+  fill: #a7bab0;
+}
+
 @media print {
   .honeymoon-mode-tabs,
   .cebu-deep-tabs,

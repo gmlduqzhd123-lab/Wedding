@@ -1,6 +1,7 @@
-import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-103';
-import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-103';
-import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-103';
+import { E, button, externalLink, downloadText, enhanceTablistKeyboard, mobileFold } from './dom.js?v=wedding-features-104';
+import { scheduleCalendar, scheduleGoogleCalendarUrl } from './calendar.js?v=wedding-features-104';
+import { PRENATAL_CHECK_ITEMS, prenatalDeadlineSummary } from './planning.js?v=wedding-features-104';
+import { renderPrenatalFlowDiagram } from './charts.js?v=wedding-features-104';
 
 export { PRENATAL_CHECK_ITEMS };
 
@@ -366,6 +367,7 @@ export function renderPrenatal(ctx) {
     calButtons.length ? E('div', { class: 'page-actions prenatal-link-row' }, ...calButtons) : null);
 
   const subsidyPanel = E('section', { class: 'prenatal-panel', 'aria-label': '산전검사 지원금 제도 및 수령 절차' },
+    renderPrenatalFlowDiagram(ctx.getPrefs().prenatalSchedule),
     deadlineCalcCard,
     E('div', { class: 'prenatal-alert-banner', role: 'note' },
       E('strong', {}, '⚠️ 지원금 받기 전 가장 중요한 주의사항 2가지'),
